@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 import re
-from typing import Any, Union
+from typing import Union
 
 from autosar.xml.base import ARObject
 from autosar.xml.element._base import ARElement, Identifiable
@@ -13,6 +13,7 @@ from autosar.xml.element.constant import ValueSpecification, ValueSpecificationE
 from autosar.xml.element.documentation import Annotation
 from autosar.xml.element.mode_declaration import ModeRequestTypeMap
 import autosar.xml.enumeration as ar_enum
+import autosar.xml.exception as ar_except
 from autosar.xml.reference import (
     AbstractImplementationDataTypeElementRef,
     ApplicationArrayElementRef,
@@ -350,6 +351,15 @@ class SymbolProps(ImplementationProps):
     """
 
 
+def _find_implementation_sub_element(elements: list[ImplementationDataTypeElement],
+                                     ref: str) -> ImplementationDataTypeElement | None:
+    name, separator, remainder = ref.partition('/')
+    for element in elements:
+        if element.name == name:
+            return element.find(remainder) if separator else element
+    return None
+
+
 class ImplementationDataTypeElement(Identifiable):
     """
     Complex type AR:IMPLEMENTATION-DATA-TYPE-ELEMENT
@@ -394,13 +404,16 @@ class ImplementationDataTypeElement(Identifiable):
                 raise TypeError("'sw_data_def_props' must be one of (SwDataDefProps, SwDataDefPropsConditional)")
 
     def append(self, elem: "ImplementationDataTypeElement") -> None:
-        """
-        Appends elem to sub_element list
-        """
+        """Append a sub-element and set its parent."""
         if isinstance(elem, ImplementationDataTypeElement):
+            elem.parent = self
             self.sub_elements.append(elem)
         else:
             raise TypeError("'elem' must be of type ImplementationDataTypeElement")
+
+    def find(self, ref: str) -> ImplementationDataTypeElement | None:
+        """Find a sub-element by its relative short-name path."""
+        return _find_implementation_sub_element(self.sub_elements, ref)
 
     def ref(self) -> AbstractImplementationDataTypeElementRef | None:
         """
@@ -450,10 +463,9 @@ class ImplementationDataType(AutosarDataType):
                 raise TypeError("'symbol_props' must be of type SymbolProps")
 
     def append(self, elem: ImplementationDataTypeElement) -> None:
-        """
-        Appends elem to sub_element list
-        """
+        """Append a sub-element and set its parent."""
         if isinstance(elem, ImplementationDataTypeElement):
+            elem.parent = self
             self.sub_elements.append(elem)
         else:
             raise TypeError("'elem' must be of type ImplementationDataTypeElement")
@@ -466,12 +478,9 @@ class ImplementationDataType(AutosarDataType):
         ref_str = self._calc_ref_string()
         return None if ref_str is None else ImplementationDataTypeRef(ref_str)
 
-    def find(self, ref: str) -> Any:
-        """
-        Finds item by reference
-        """
-        assert "/" not in ref
-        return self._find_by_name(self.sub_elements, ref)
+    def find(self, ref: str) -> ImplementationDataTypeElement | None:
+        """Find a sub-element by its relative short-name path."""
+        return _find_implementation_sub_element(self.sub_elements, ref)
 
 
 class DataPrototype(Identifiable):
@@ -696,9 +705,30 @@ class ApplicationArrayDataType(ApplicationCompositeDataType):
                  **kwargs) -> None:
         super().__init__(name, **kwargs)
         self.dynamic_array_size_profile: str | None = None                  # .DYNAMIC-ARRAY-SIZE-PROFILE
-        self.element: ApplicationArrayElement | None = None                 # .ELEMENT
+        self._element: ApplicationArrayElement | None = None                # .ELEMENT
         self._assign_optional('dynamic_array_size_profile', dynamic_array_size_profile, str)
-        self._assign_optional_strict('element', element, ApplicationArrayElement)
+        self.element = element
+
+    @property
+    def element(self) -> ApplicationArrayElement | None:
+        """The array element, if present."""
+        return self._element
+
+    @element.setter
+    def element(self, element: ApplicationArrayElement | None) -> None:
+        if element is not None and not isinstance(element, ApplicationArrayElement):
+            raise ar_except.AssignmentTypeError("element", ApplicationArrayElement, element)
+        if self._element is not None and self._element.parent is self:
+            self._element.parent = None
+        self._element = element
+        if element is not None:
+            element.parent = self
+
+    def find(self, ref: str) -> ApplicationArrayElement | None:
+        """Find the array element by short name."""
+        if self.element is not None and self.element.name == ref:
+            return self.element
+        return None
 
     def ref(self) -> ApplicationDataTypeRef | None:
         """
@@ -755,10 +785,9 @@ class ApplicationRecordDataType(ApplicationCompositeDataType):
                 self.extend(elements)
 
     def append(self, element: ApplicationRecordElement) -> None:
-        """
-        Appends element to elements list
-        """
+        """Append a record element and set its parent."""
         if isinstance(element, ApplicationRecordElement):
+            element.parent = self
             self.elements.append(element)
         else:
             raise TypeError("'element' must be of type ApplicationRecordElement")
@@ -769,6 +798,10 @@ class ApplicationRecordDataType(ApplicationCompositeDataType):
         """
         for element in elements:  # We want to type-check each element before adding to internal list
             self.append(element)
+
+    def find(self, ref: str) -> ApplicationRecordElement | None:
+        """Find a record element by short name."""
+        return self._find_by_name(self.elements, ref)
 
     def ref(self) -> ApplicationDataTypeRef | None:
         """

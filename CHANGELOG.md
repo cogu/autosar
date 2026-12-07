@@ -42,6 +42,8 @@ Non-collectable elements are various sub-elements to collectable elements.
   The writer now emits the required `xml:space="preserve"` attribute on verbatim text.
 * Fixed reference lookup for named port interface children, including nested client-server
   arguments. Mode groups and operation arguments now get parent links when created or read from XML.
+* Fixed reference generation and lookup for application array and record elements and nested
+  implementation data-type elements.
 
 ## [v0.5.7] - 2026-09-07
 

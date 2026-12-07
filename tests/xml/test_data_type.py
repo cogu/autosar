@@ -842,6 +842,34 @@ class TestImplementationDataTypeElement(unittest.TestCase):
 
 class TestImplementationDataType(unittest.TestCase):
 
+    def test_nested_element_references_resolve(self):
+        value = ar_element.ImplementationDataTypeElement("Value")
+        field = ar_element.ImplementationDataTypeElement("Field")
+        field.append(value)
+        header = ar_element.ImplementationDataTypeElement("Header", sub_elements=field)
+        datatype = ar_element.ImplementationDataType("Packet", sub_elements=[header])
+        xml = autosar.xml.Writer().write_str_elem(datatype)
+        restored = read_as(autosar.xml.Reader(), xml, ar_element.ImplementationDataType)
+
+        for candidate in (datatype, restored):
+            with self.subTest(restored=candidate is restored):
+                workspace = autosar.xml.Workspace()
+                workspace.create_package("Types").append(candidate)
+                header = candidate.sub_elements[0]
+                field = header.sub_elements[0]
+                value = field.sub_elements[0]
+                self.assertIs(header.parent, candidate)
+                self.assertIs(field.parent, header)
+                self.assertIs(value.parent, field)
+                ref = value.ref()
+                assert ref is not None
+                self.assertEqual(str(ref), "/Types/Packet/Header/Field/Value")
+                self.assertIs(workspace.find(ref), value)
+                self.assertIs(candidate.find("Header"), header)
+                self.assertIs(header.find("Field/Value"), value)
+                self.assertIsNone(workspace.find("/Types/Packet/Header/Missing/Value"))
+                self.assertIsNone(workspace.find(f"{ref}/Missing"))
+
     def test_read_write_name_only(self):
         writer = autosar.xml.Writer()
         element = ar_element.ImplementationDataType('TypeName')
@@ -1538,6 +1566,36 @@ class TestApplicationRecordElement(unittest.TestCase):
 
 class TestApplicationArrayDataType(unittest.TestCase):
 
+    def test_array_element_reference_resolves_until_replaced_or_removed(self):
+        datatype = ar_element.ApplicationArrayDataType("Array", element=ar_element.ApplicationArrayElement("Item"))
+        xml = autosar.xml.Writer().write_str_elem(datatype)
+        restored = read_as(autosar.xml.Reader(), xml, ar_element.ApplicationArrayDataType)
+
+        for candidate in (datatype, restored):
+            with self.subTest(restored=candidate is restored):
+                workspace = autosar.xml.Workspace()
+                workspace.create_package("Types").append(candidate)
+                element = candidate.element
+                assert element is not None
+                self.assertIs(element.parent, candidate)
+                ref = element.ref()
+                assert ref is not None
+                self.assertEqual(str(ref), "/Types/Array/Item")
+                self.assertIs(workspace.find(ref), element)
+                self.assertIsNone(workspace.find(f"{ref}/Missing"))
+
+                replacement = ar_element.ApplicationArrayElement("Replacement")
+                candidate.element = replacement
+                self.assertIsNone(element.ref())
+                self.assertIsNone(workspace.find(ref))
+                replacement_ref = replacement.ref()
+                assert replacement_ref is not None
+                self.assertIs(workspace.find(replacement_ref), replacement)
+
+                candidate.element = None
+                self.assertIsNone(replacement.ref())
+                self.assertIsNone(workspace.find(replacement_ref))
+
     def test_read_write_name_only(self):
         writer = autosar.xml.Writer()
         element = ar_element.ApplicationArrayDataType("TypeName")
@@ -1619,6 +1677,26 @@ class TestApplicationArrayDataType(unittest.TestCase):
 
 
 class TestApplicationRecordDataType(unittest.TestCase):
+
+    def test_record_element_references_resolve(self):
+        datatype = ar_element.ApplicationRecordDataType(
+            "Record", elements=[ar_element.ApplicationRecordElement("First")])
+        datatype.append(ar_element.ApplicationRecordElement("Second"))
+        xml = autosar.xml.Writer().write_str_elem(datatype)
+        restored = read_as(autosar.xml.Reader(), xml, ar_element.ApplicationRecordDataType)
+
+        for candidate in (datatype, restored):
+            with self.subTest(restored=candidate is restored):
+                workspace = autosar.xml.Workspace()
+                workspace.create_package("Types").append(candidate)
+                self.assertEqual([element.name for element in candidate.elements], ["First", "Second"])
+                for element in candidate.elements:
+                    self.assertIs(element.parent, candidate)
+                    ref = element.ref()
+                    assert ref is not None
+                    self.assertEqual(str(ref), f"/Types/Record/{element.name}")
+                    self.assertIs(workspace.find(ref), element)
+                    self.assertIsNone(workspace.find(f"{ref}/Missing"))
 
     def test_read_write_name_only(self):
         writer = autosar.xml.Writer()
