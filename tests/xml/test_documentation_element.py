@@ -5,43 +5,46 @@ import os
 import sys
 import unittest
 import datetime
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../src')))
+
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
+sys.path[:0] = [os.path.join(REPO_ROOT, 'src'), REPO_ROOT]
 import autosar.xml.enumeration as ar_enum # noqa E402
 import autosar.xml.element as ar_element # noqa E402
 import autosar.xml # noqa E402
+from tests.xml._utils import read_as # noqa E402
 
 
 class TestMixedContent(unittest.TestCase):
 
     def test_round_trip_preserves_inline_elements_and_text(self):
-        cases = (
-            ('LONG-NAME', '<LONG-NAME>\n'
+        cases: tuple[tuple[type[ar_element.ARObject], str | None, str], ...] = (
+            (ar_element.MultilanguageLongName, 'LONG-NAME', '<LONG-NAME>\n'
              '  <L-4 L="EN">Name <SUB>1</SUB> and <SUP/> end</L-4>\n'
              '</LONG-NAME>'),
-            ('DESC', '<DESC>\n'
+            (ar_element.MultiLanguageOverviewParagraph, 'DESC', '<DESC>\n'
              '  <L-2 L="EN">First<BR/> second <SUP>2</SUP> <IE>index</IE> end</L-2>\n'
              '</DESC>'),
-            (None, '<L-1 L="EN">A <E TYPE="ITALIC">note</E> and <SUP>2</SUP> end</L-1>'),
-            (None, '<L-5 L="EN" xml:space="preserve"><BR/>  before <TT>word</TT>\n  after  </L-5>'),
-            ('DISPLAY-NAME', '<DISPLAY-NAME>m<SUP>2</SUP>/s<SUB>i</SUB> suffix</DISPLAY-NAME>'),
+            (ar_element.LanguageParagraph, None,
+             '<L-1 L="EN">A <E TYPE="ITALIC">note</E> and <SUP>2</SUP> end</L-1>'),
+            (ar_element.LanguageVerbatim, None,
+             '<L-5 L="EN" xml:space="preserve"><BR/>  before <TT>word</TT>\n  after  </L-5>'),
+            (ar_element.SingleLanguageUnitNames, 'DISPLAY-NAME',
+             '<DISPLAY-NAME>m<SUP>2</SUP>/s<SUB>i</SUB> suffix</DISPLAY-NAME>'),
         )
-        for tag, xml in cases:
+        for expected_type, tag, xml in cases:
             with self.subTest(xml=xml):
-                elem = autosar.xml.Reader().read_str_elem(xml)
-                assert elem is not None
+                elem = read_as(autosar.xml.Reader(), xml, expected_type)
                 self.assertEqual(autosar.xml.Writer().write_str_elem(elem, tag), xml)
 
     def test_round_trip_preserves_escaped_text(self):
         xml = ('<L-1 L="EN">A &amp; B <E>x &lt; y</E> '
                '<TT TEX-RENDER="x &amp; &quot;y&quot;">term</TT> &gt; z</L-1>')
-        elem = autosar.xml.Reader().read_str_elem(xml)
-        assert elem is not None
+        elem = read_as(autosar.xml.Reader(), xml, ar_element.LanguageParagraph)
         self.assertEqual(autosar.xml.Writer().write_str_elem(elem), xml)
 
     def test_round_trip_preserves_empty_emphasis(self):
         xml = '<L-5 L="EN" xml:space="preserve"><E TYPE="PLAIN"/> text</L-5>'
-        elem = autosar.xml.Reader().read_str_elem(xml)
-        assert elem is not None
+        elem = read_as(autosar.xml.Reader(), xml, ar_element.LanguageVerbatim)
         self.assertEqual(autosar.xml.Writer().write_str_elem(elem), xml)
 
 
@@ -55,8 +58,7 @@ class TestBreak(unittest.TestCase):
     def test_read_element(self):
         xml = '<BR/>'
         reader = autosar.xml.Reader()
-        elem: ar_element.Break = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.Break)
+        read_as(reader, xml, ar_element.Break)
 
 
 class TestEmphasisText(unittest.TestCase):
@@ -98,8 +100,7 @@ class TestEmphasisText(unittest.TestCase):
     def test_read_element_default(self):
         xml = '<E>Services</E>'
         reader = autosar.xml.Reader()
-        elem: ar_element.EmphasisText = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.EmphasisText)
+        elem = read_as(reader, xml, ar_element.EmphasisText)
         self.assertEqual(elem.elements[0], 'Services')
 
 
@@ -114,8 +115,7 @@ class TestIndexEntry(unittest.TestCase):
     def test_read_element_default(self):
         xml = '<IE>Entry</IE>'
         reader = autosar.xml.Reader()
-        elem: ar_element.IndexEntry = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.IndexEntry)
+        elem = read_as(reader, xml, ar_element.IndexEntry)
         self.assertEqual(elem.text, 'Entry')
 
 
@@ -142,15 +142,13 @@ class TestTechnicalTerm(unittest.TestCase):
     def test_read_element_default(self):
         xml = '<TT>Integrator</TT>'
         reader = autosar.xml.Reader()
-        elem: ar_element.TechnicalTerm = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.TechnicalTerm)
+        elem = read_as(reader, xml, ar_element.TechnicalTerm)
         self.assertEqual(elem.text, 'Integrator')
 
     def test_read_element_with_type(self):
         xml = '<TT TYPE="ROLE">Integrator</TT>'
         reader = autosar.xml.Reader()
-        elem: ar_element.TechnicalTerm = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.TechnicalTerm)
+        elem = read_as(reader, xml, ar_element.TechnicalTerm)
         self.assertEqual(elem.text, 'Integrator')
         self.assertEqual(elem.type, 'ROLE')
 
@@ -166,8 +164,7 @@ class TestSubscript(unittest.TestCase):
     def test_read_element_default(self):
         xml = '<SUB>subscript-text</SUB>'
         reader = autosar.xml.Reader()
-        elem: ar_element.Subscript = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.Subscript)
+        elem = read_as(reader, xml, ar_element.Subscript)
         self.assertEqual(elem.text, 'subscript-text')
 
 
@@ -182,8 +179,7 @@ class TestSuperScript(unittest.TestCase):
     def test_read_element_default(self):
         reader = autosar.xml.Reader()
         xml = '<SUP>superscript-text</SUP>'
-        elem: ar_element.TechnicalTerm = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.Superscript)
+        elem = read_as(reader, xml, ar_element.Superscript)
         self.assertEqual(elem.text, 'superscript-text')
 
 
@@ -218,8 +214,7 @@ class TestMultilanguageLongName(unittest.TestCase):
 </LONG-NAME>
 '''
         reader = autosar.xml.Reader()
-        elem: ar_element.MultilanguageLongName = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.MultilanguageLongName)
+        elem = read_as(reader, xml, ar_element.MultilanguageLongName)
         self.assertEqual(elem.elements[0].parts[0], 'My Name')
         self.assertEqual(elem.elements[0].language, ar_enum.Language.EN)
 
@@ -241,8 +236,7 @@ class TestMultiLanguageOverviewParagraph(unittest.TestCase):
 </DESC>
 '''
         reader = autosar.xml.Reader()
-        elem: ar_element.MultilanguageLongName = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.MultiLanguageOverviewParagraph)
+        elem = read_as(reader, xml, ar_element.MultiLanguageOverviewParagraph)
         self.assertEqual(elem.elements[0].parts[0], 'Description')
         self.assertEqual(elem.elements[0].language, ar_enum.Language.EN)
 
@@ -253,8 +247,7 @@ class TestMultiLanguageOverviewParagraph(unittest.TestCase):
 </DESC>
 '''
         reader = autosar.xml.Reader()
-        elem: ar_element.MultilanguageLongName = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.MultiLanguageOverviewParagraph)
+        elem = read_as(reader, xml, ar_element.MultiLanguageOverviewParagraph)
         self.assertEqual(elem.elements[0].parts[0], '测试')
         self.assertEqual(elem.elements[0].language, ar_enum.Language.ZH)
 
@@ -271,8 +264,7 @@ class TestLanguageParagraph(unittest.TestCase):
     def test_read_element_english_simple(self):
         xml = '<L-1 L="EN">Text</L-1>'
         reader = autosar.xml.Reader()
-        elem: ar_element.LanguageParagraph = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.LanguageParagraph)
+        elem = read_as(reader, xml, ar_element.LanguageParagraph)
         self.assertEqual(elem.parts[0], 'Text')
         self.assertEqual(elem.language, ar_enum.Language.EN)
 
@@ -314,8 +306,7 @@ class TestMultiLanguageParagraph(unittest.TestCase):
 </P>
 '''
         reader = autosar.xml.Reader()
-        elem: ar_element.MultiLanguageParagraph = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.MultiLanguageParagraph)
+        elem = read_as(reader, xml, ar_element.MultiLanguageParagraph)
         self.assertEqual(elem.elements[0].parts[0], 'Text')
         self.assertEqual(elem.elements[0].language, ar_enum.Language.FOR_ALL)
 
@@ -332,8 +323,7 @@ class TestLanguageVerbatim(unittest.TestCase):
     def test_read_element_for_all_simple(self):
         xml = '<L-5 L="FOR-ALL">  Text surrounded by spaces   </L-5>'
         reader = autosar.xml.Reader()
-        elem: ar_element.LanguageVerbatim = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.LanguageVerbatim)
+        elem = read_as(reader, xml, ar_element.LanguageVerbatim)
         self.assertEqual(elem.parts[0], '  Text surrounded by spaces   ')
         self.assertEqual(elem.language, ar_enum.Language.FOR_ALL)
 
@@ -355,8 +345,7 @@ class TestMultiLanguageVerbatim(unittest.TestCase):
 </VERBATIM>
 '''
         reader = autosar.xml.Reader()
-        elem: ar_element.MultiLanguageVerbatim = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.MultiLanguageVerbatim)
+        elem = read_as(reader, xml, ar_element.MultiLanguageVerbatim)
         self.assertEqual(elem.elements[0].parts[0], 'Text')
         self.assertEqual(elem.elements[0].language, ar_enum.Language.FOR_ALL)
 
@@ -394,8 +383,7 @@ class TestDocumentationBlock(unittest.TestCase):
     def test_read_element_default(self):
         xml = '<ANNOTATION-TEXT/>'
         reader = autosar.xml.Reader()
-        elem: ar_element.DocumentationBlock = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DocumentationBlock)
+        read_as(reader, xml, ar_element.DocumentationBlock)
 
     def test_read_element_with_paragraph(self):
         xml = '''
@@ -405,10 +393,9 @@ class TestDocumentationBlock(unittest.TestCase):
   </P>
 </ANNOTATION-TEXT>'''
         reader = autosar.xml.Reader()
-        elem: ar_element.DocumentationBlock = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DocumentationBlock)
+        elem = read_as(reader, xml, ar_element.DocumentationBlock)
         child_elem = elem.elements[0]
-        self.assertIsInstance(child_elem, ar_element.MultiLanguageParagraph)
+        assert isinstance(child_elem, ar_element.MultiLanguageParagraph)
         self.assertEqual(child_elem.elements[0].parts[0], 'Paragraph Text')
         self.assertEqual(child_elem.elements[0].language, ar_enum.Language.EN)
 
@@ -420,10 +407,9 @@ class TestDocumentationBlock(unittest.TestCase):
   </VERBATIM>
 </ANNOTATION-TEXT>'''
         reader = autosar.xml.Reader()
-        elem: ar_element.DocumentationBlock = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DocumentationBlock)
+        elem = read_as(reader, xml, ar_element.DocumentationBlock)
         child_elem = elem.elements[0]
-        self.assertIsInstance(child_elem, ar_element.MultiLanguageVerbatim)
+        assert isinstance(child_elem, ar_element.MultiLanguageVerbatim)
         self.assertEqual(child_elem.elements[0].parts[0], 'Verbatim Text')
         self.assertEqual(child_elem.elements[0].language, ar_enum.Language.EN)
 
@@ -457,8 +443,7 @@ class TestAnnotation(unittest.TestCase):
     def test_read_element_default(self):
         xml = '<ANNOTATION/>'
         reader = autosar.xml.Reader()
-        elem: ar_element.Annotation = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.Annotation)
+        read_as(reader, xml, ar_element.Annotation)
 
     def test_read_element_with_label_and_annotation_text(self):
         xml = '''
@@ -474,14 +459,12 @@ class TestAnnotation(unittest.TestCase):
 </ANNOTATION>
 '''
         reader = autosar.xml.Reader()
-        elem: ar_element.Annotation = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.Annotation)
-        annotation_label: ar_element.MultilanguageLongName = elem.label
-        self.assertIsInstance(
-            annotation_label, ar_element.MultilanguageLongName)
+        elem = read_as(reader, xml, ar_element.Annotation)
+        annotation_label = elem.label
+        assert isinstance(annotation_label, ar_element.MultilanguageLongName)
         self.assertEqual(annotation_label.elements[0].parts[0], "My Label")
-        annotation_text: ar_element.DocumentationBlock = elem.text
-        self.assertIsInstance(annotation_text, ar_element.DocumentationBlock)
+        annotation_text = elem.text
+        assert isinstance(annotation_text, ar_element.DocumentationBlock)
         self.assertEqual(
             annotation_text.elements[0].elements[0].parts[0], "Paragraph Text")
 
@@ -494,8 +477,7 @@ class TestSingleLanguageUnitNames(unittest.TestCase):
         xml = '<DISPLAY-NAME></DISPLAY-NAME>'
         self.assertEqual(writer.write_str_elem(element, "DISPLAY-NAME"), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.Annotation = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SingleLanguageUnitNames)
+        read_as(reader, xml, ar_element.SingleLanguageUnitNames)
 
     def test_write_read_simple(self):
         writer = autosar.xml.Writer()
@@ -503,8 +485,7 @@ class TestSingleLanguageUnitNames(unittest.TestCase):
         xml = '<DISPLAY-NAME>KmPerHour</DISPLAY-NAME>'
         self.assertEqual(writer.write_str_elem(element, "DISPLAY-NAME"), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SingleLanguageUnitNames = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SingleLanguageUnitNames)
+        elem = read_as(reader, xml, ar_element.SingleLanguageUnitNames)
         self.assertEqual(str(elem), "KmPerHour")
 
     def test_write_read_superscript(self):
@@ -514,10 +495,10 @@ class TestSingleLanguageUnitNames(unittest.TestCase):
         xml = '<DISPLAY-NAME>m<SUP>2</SUP></DISPLAY-NAME>'
         self.assertEqual(writer.write_str_elem(element, "DISPLAY-NAME"), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SingleLanguageUnitNames = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SingleLanguageUnitNames)
+        elem = read_as(reader, xml, ar_element.SingleLanguageUnitNames)
         self.assertEqual(elem.parts[0], "m")
-        child_elem: ar_element.Superscript = elem.parts[1]
+        child_elem = elem.parts[1]
+        assert isinstance(child_elem, ar_element.Superscript)
         self.assertEqual(child_elem.text, "2")
         self.assertEqual(str(elem), "m^2")
 
@@ -530,8 +511,7 @@ class TestMultiLanguagePlainText(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element, "USED-LANGUAGES"), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.MultiLanguagePlainText = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.MultiLanguagePlainText)
+        read_as(reader, xml, ar_element.MultiLanguagePlainText)
 
     def test_parts_from_single_element(self):
         language_text = ar_element.LanguagePlainText(ar_enum.Language.EN, "MyText")
@@ -542,8 +522,7 @@ class TestMultiLanguagePlainText(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element, "USED-LANGUAGES"), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.MultiLanguagePlainText = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.MultiLanguagePlainText)
+        elem = read_as(reader, xml, ar_element.MultiLanguagePlainText)
         self.assertEqual(len(elem.elements), 1)
         child = elem.elements[0]
         self.assertEqual(child.language, ar_enum.Language.EN)
@@ -559,8 +538,7 @@ class TestMultiLanguagePlainText(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element, "USED-LANGUAGES"), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.MultiLanguagePlainText = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.MultiLanguagePlainText)
+        elem = read_as(reader, xml, ar_element.MultiLanguagePlainText)
         self.assertEqual(len(elem.elements), 2)
         child = elem.elements[0]
         self.assertEqual(child.language, ar_enum.Language.EN)
@@ -578,8 +556,7 @@ class TestDate(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.Date = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.Date)
+        elem = read_as(reader, xml, ar_element.Date)
         self.assertEqual(elem.value, datetime.date(2009, 7, 23))
 
     def test_time_from_string_timezone_utc(self):
@@ -588,8 +565,7 @@ class TestDate(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.Date = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.Date)
+        elem = read_as(reader, xml, ar_element.Date)
         self.assertEqual(elem.value, datetime.datetime(2009, 7, 23, 14, 38, 0, tzinfo=datetime.timezone.utc))
 
     def test_time_from_string_timezone_z(self):
@@ -598,8 +574,7 @@ class TestDate(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.Date = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.Date)
+        elem = read_as(reader, xml, ar_element.Date)
         self.assertEqual(elem.value, datetime.datetime(2009, 7, 23, 14, 38, 0, tzinfo=datetime.timezone.utc))
 
     def test_string_timezone_positive(self):
@@ -608,8 +583,7 @@ class TestDate(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.Date = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.Date)
+        elem = read_as(reader, xml, ar_element.Date)
         self.assertIsInstance(elem.value, datetime.datetime)
         td = datetime.timedelta(hours=6)
         tz = datetime.timezone(td)
@@ -621,8 +595,7 @@ class TestDate(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.Date = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.Date)
+        elem = read_as(reader, xml, ar_element.Date)
         self.assertIsInstance(elem.value, datetime.datetime)
         td = datetime.timedelta(hours=-9)
         tz = datetime.timezone(td)
@@ -635,8 +608,7 @@ class TestDate(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.Date = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.Date)
+        elem = read_as(reader, xml, ar_element.Date)
         self.assertEqual(elem.value, date)
 
     def test_datetime_timezone_positive(self):
@@ -647,8 +619,7 @@ class TestDate(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.Date = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.Date)
+        elem = read_as(reader, xml, ar_element.Date)
         self.assertIsInstance(elem.value, datetime.datetime)
         self.assertEqual(elem.value, date)
 
@@ -660,8 +631,7 @@ class TestDate(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.Date = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.Date)
+        elem = read_as(reader, xml, ar_element.Date)
         self.assertIsInstance(elem.value, datetime.datetime)
         self.assertEqual(elem.value, date)
 
@@ -679,8 +649,7 @@ class TestRevisionLabelString(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element, "REVISION-LABEL"), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.Date = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RevisionLabelString)
+        elem = read_as(reader, xml, ar_element.RevisionLabelString)
         self.assertEqual(elem.value, revision)
 
     def test_revision_with_number_suffix(self):
@@ -690,8 +659,7 @@ class TestRevisionLabelString(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element, "REVISION-LABEL"), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.Date = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RevisionLabelString)
+        elem = read_as(reader, xml, ar_element.RevisionLabelString)
         self.assertEqual(elem.value, revision)
 
     def test_revision_with_vendor_specific_data(self):
@@ -701,8 +669,7 @@ class TestRevisionLabelString(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element, "REVISION-LABEL"), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.Date = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RevisionLabelString)
+        elem = read_as(reader, xml, ar_element.RevisionLabelString)
         self.assertEqual(elem.value, revision)
 
     def test_revision_with_separator(self):
@@ -712,8 +679,7 @@ class TestRevisionLabelString(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element, "REVISION-LABEL"), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.Date = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RevisionLabelString)
+        elem = read_as(reader, xml, ar_element.RevisionLabelString)
         self.assertEqual(elem.value, revision)
 
 
