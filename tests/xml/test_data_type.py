@@ -8,7 +8,7 @@ import sys
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../src')))
 import autosar.xml.enumeration as ar_enum # noqa E402
 import autosar.xml.element as ar_element # noqa E402
-import autosar # noqa E402
+import autosar.xml # noqa E402
 
 
 class TestSwBaseType(unittest.TestCase):
@@ -1917,8 +1917,8 @@ class TestDataTypeMappingSet(unittest.TestCase):
         impl_ref = "/ImplementationTypes/ShortName"
         mode_ref = "/ModeGroups/MyModeDeclarationGroup"
         mode_request_type_map = ar_element.ModeRequestTypeMap(
-            implementation_data_type=ar_element.ImplementationDataTypeRef(impl_ref),
-            mode_group=ar_element.ModeDeclarationGroupRef(mode_ref))
+            implementation_data_type_ref=ar_element.ImplementationDataTypeRef(impl_ref),
+            mode_group_ref=ar_element.ModeDeclarationGroupRef(mode_ref))
         element = ar_element.DataTypeMappingSet("MappingSet", mode_request_type_maps=mode_request_type_map)
         xml = f'''<DATA-TYPE-MAPPING-SET>
   <SHORT-NAME>MappingSet</SHORT-NAME>
@@ -1936,11 +1936,11 @@ class TestDataTypeMappingSet(unittest.TestCase):
         self.assertIsInstance(elem, ar_element.DataTypeMappingSet)
         self.assertEqual(len(elem.mode_request_type_maps), 1)
         mode_request_type_map: ar_element.ModeRequestTypeMap = elem.mode_request_type_maps[0]
-        self.assertEqual(str(mode_request_type_map.implementation_data_type), impl_ref)
-        self.assertEqual(mode_request_type_map.implementation_data_type.dest,
+        self.assertEqual(str(mode_request_type_map.implementation_data_type_ref), impl_ref)
+        self.assertEqual(mode_request_type_map.implementation_data_type_ref.dest,
                          ar_enum.IdentifiableSubTypes.IMPLEMENTATION_DATA_TYPE)
-        self.assertEqual(str(mode_request_type_map.mode_group), mode_ref)
-        self.assertEqual(mode_request_type_map.mode_group.dest,
+        self.assertEqual(str(mode_request_type_map.mode_group_ref), mode_ref)
+        self.assertEqual(mode_request_type_map.mode_group_ref.dest,
                          ar_enum.IdentifiableSubTypes.MODE_DECLARATION_GROUP)
 
 
@@ -2192,12 +2192,12 @@ class TestModeRequestTypeMap(unittest.TestCase):
         reader = autosar.xml.Reader()
         elem: ar_element.ModeRequestTypeMap = reader.read_str_elem(xml)
         self.assertIsInstance(elem, ar_element.ModeRequestTypeMap)
-        self.assertEqual(str(elem.implementation_data_type), impl_ref_str)
+        self.assertEqual(str(elem.implementation_data_type_ref), impl_ref_str)
 
     def test_mode_group(self):
         mode_group_ref_str = "/ModeGrops/MyModeDeclarationGroup"
         mode_group_ref = ar_element.ModeDeclarationGroupRef(mode_group_ref_str)
-        element = ar_element.ModeRequestTypeMap(mode_group=mode_group_ref)
+        element = ar_element.ModeRequestTypeMap(mode_group_ref=mode_group_ref)
         xml = f'''<MODE-REQUEST-TYPE-MAP>
   <MODE-GROUP-REF DEST="MODE-DECLARATION-GROUP">{mode_group_ref_str}</MODE-GROUP-REF>
 </MODE-REQUEST-TYPE-MAP>'''
@@ -2206,7 +2206,7 @@ class TestModeRequestTypeMap(unittest.TestCase):
         reader = autosar.xml.Reader()
         elem: ar_element.ModeRequestTypeMap = reader.read_str_elem(xml)
         self.assertIsInstance(elem, ar_element.ModeRequestTypeMap)
-        self.assertEqual(str(elem.mode_group), mode_group_ref_str)
+        self.assertEqual(str(elem.mode_group_ref), mode_group_ref_str)
 
 
 if __name__ == '__main__':

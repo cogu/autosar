@@ -16,6 +16,9 @@ Non-collectable elements are various sub-elements to collectable elements.
 * Split `autosar.xml.element` into smaller modules while preserving existing public imports.
 * Improved type annotations across XML element classes and software-component builder APIs,
   including optional fields, parent relationships, reference types, and factory return values.
+* Constructor keywords and attributes for plain XML `-REF` elements now consistently end in `_ref`.
+  For example, use `reference_value_ref` instead of `reference_value` on `ReferenceValueSpecification`.
+  XML tags and the names for other reference kinds are unchanged.
 
 ### Fixed
 

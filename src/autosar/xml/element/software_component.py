@@ -281,10 +281,14 @@ class ModeSwitchSenderComSpec(ProvidePortComSpec):
                  queue_length: int | None = None
                  ) -> None:
         super().__init__()
-        self.mode_group_ref: ModeDeclarationGroupPrototypeRef | None = None  # .ENHANCED-MODE-API
-        self.enhanced_mode_api: bool | None = None  # .MODE-GROUP-REF
-        self.mode_switched_ack: ModeSwitchedAckRequest | None = None  # .MODE-SWITCHED-ACK
-        self.queue_length: int | None = None  # .QUEUE-LENGTH
+        # .MODE-GROUP-REF
+        self.mode_group_ref: ModeDeclarationGroupPrototypeRef | None = None
+        # .ENHANCED-MODE-API
+        self.enhanced_mode_api: bool | None = None
+        # .MODE-SWITCHED-ACK
+        self.mode_switched_ack: ModeSwitchedAckRequest | None = None
+        # .QUEUE-LENGTH
+        self.queue_length: int | None = None
         self._assign_optional("mode_group_ref", mode_group_ref, ModeDeclarationGroupPrototypeRef)
         self._assign_optional("enhanced_mode_api", enhanced_mode_api, bool)
         if mode_switched_ack is not None:
@@ -1576,13 +1580,13 @@ class DelegationSwConnector(SwConnector):
     def __init__(self,
                  name: str,
                  inner_port: PortInCompositionTypeInstanceRef | None = None,
-                 outer_port: PortPrototypeRef | None = None,
+                 outer_port_ref: PortPrototypeRef | None = None,
                  **kwargs) -> None:
         super().__init__(name, **kwargs)
         self.inner_port: PortInCompositionTypeInstanceRef | None = None  # .INNER-PORT-IREF
-        self.outer_port: PortPrototypeRef | None = None  # .OUTER-PORT-REF"
+        self.outer_port_ref: PortPrototypeRef | None = None  # .OUTER-PORT-REF"
         self._assign_optional_strict("inner_port", inner_port, PortInCompositionTypeInstanceRef)
-        self._assign_optional_strict("outer_port", outer_port, PortPrototypeRef)
+        self._assign_optional_strict("outer_port_ref", outer_port_ref, PortPrototypeRef)
 
     @property
     def xml_tag(self) -> str | None:
@@ -1606,15 +1610,15 @@ class PassThroughSwConnector(SwConnector):
 
     def __init__(self,
                  name: str,
-                 provide_port: PortPrototypeRef | None = None,
-                 require_port: PortPrototypeRef | None = None,
+                 provide_port_ref: PortPrototypeRef | None = None,
+                 require_port_ref: PortPrototypeRef | None = None,
                  **kwargs) -> None:
         super().__init__(name, **kwargs)
-        self.provide_port: PortPrototypeRef | None = None  # .PROVIDED-OUTER-PORT-REF
-        self.require_port: PortPrototypeRef | None = None  # .REQUIRED-OUTER-PORT-REF
+        self.provide_port_ref: PortPrototypeRef | None = None  # .PROVIDED-OUTER-PORT-REF
+        self.require_port_ref: PortPrototypeRef | None = None  # .REQUIRED-OUTER-PORT-REF
         # .SERVICE-INTERFACE-ELEMENT-MAPPING-REFS not yet supported
-        self._assign_optional_strict("provide_port", provide_port, PortPrototypeRef)
-        self._assign_optional_strict("require_port", require_port, PortPrototypeRef)
+        self._assign_optional_strict("provide_port_ref", provide_port_ref, PortPrototypeRef)
+        self._assign_optional_strict("require_port_ref", require_port_ref, PortPrototypeRef)
 
 
 class CompositionSwComponentType(SwComponentType, Searchable):
@@ -1856,15 +1860,15 @@ class POperationInAtomicSwcInstanceRef(ARObject):
     """
 
     def __init__(self,
-                 context_port: AbstractProvidedPortPrototypeRef | PortPrototypeRef | None = None,
-                 target_provided_operation: ClientServerOperationRef | str | None = None,
+                 context_port_ref: AbstractProvidedPortPrototypeRef | PortPrototypeRef | None = None,
+                 target_provided_operation_ref: ClientServerOperationRef | str | None = None,
                  ) -> None:
         # .CONTEXT-P-PORT-REF (Keep name consistent in similar classes)
-        self.context_port: AbstractProvidedPortPrototypeRef | None = None
+        self.context_port_ref: AbstractProvidedPortPrototypeRef | None = None
         # .TARGET-PROVIDED-OPERATION-REF
-        self.target_provided_operation: ClientServerOperationRef | None = None
-        self._assign_optional("context_port", context_port, AbstractProvidedPortPrototypeRef)
-        self._assign_optional("target_provided_operation", target_provided_operation, ClientServerOperationRef)
+        self.target_provided_operation_ref: ClientServerOperationRef | None = None
+        self._assign_optional("context_port_ref", context_port_ref, AbstractProvidedPortPrototypeRef)
+        self._assign_optional("target_provided_operation_ref", target_provided_operation_ref, ClientServerOperationRef)
 
 
 class PModeGroupInAtomicSwcInstanceRef(ModeGroupInAtomicSwcInstanceRef):
@@ -1875,17 +1879,17 @@ class PModeGroupInAtomicSwcInstanceRef(ModeGroupInAtomicSwcInstanceRef):
     """
 
     def __init__(self,
-                 context_port: AbstractProvidedPortPrototypeRef | PortPrototypeRef | None = None,
-                 target_mode_group: ModeDeclarationGroupPrototypeRef | str | None = None,
+                 context_port_ref: AbstractProvidedPortPrototypeRef | PortPrototypeRef | None = None,
+                 target_mode_group_ref: ModeDeclarationGroupPrototypeRef | str | None = None,
                  ) -> None:
         # .CONTEXT-P-PORT-REF
-        self.context_port: AbstractProvidedPortPrototypeRef | None = None
+        self.context_port_ref: AbstractProvidedPortPrototypeRef | None = None
         # .TARGET-MODE-GROUP-REF
-        self.target_mode_group: ModeDeclarationGroupPrototypeRef | None = None
+        self.target_mode_group_ref: ModeDeclarationGroupPrototypeRef | None = None
 
-        self._assign_optional("context_port", context_port, AbstractProvidedPortPrototypeRef)
-        self._assign_optional("target_mode_group",
-                              target_mode_group,
+        self._assign_optional("context_port_ref", context_port_ref, AbstractProvidedPortPrototypeRef)
+        self._assign_optional("target_mode_group_ref",
+                              target_mode_group_ref,
                               ModeDeclarationGroupPrototypeRef)
 
 
@@ -1897,16 +1901,16 @@ class PTriggerInAtomicSwcTypeInstanceRef(ARObject):
     """
 
     def __init__(self,
-                 context_port: AbstractProvidedPortPrototypeRef | PortPrototypeRef | None = None,
-                 target_trigger: TriggerRef | str | None = None,
+                 context_port_ref: AbstractProvidedPortPrototypeRef | PortPrototypeRef | None = None,
+                 target_trigger_ref: TriggerRef | str | None = None,
                  ) -> None:
         # .CONTEXT-P-PORT-REF (Keep name consistent in similar classes)
-        self.context_port: AbstractProvidedPortPrototypeRef | None = None
+        self.context_port_ref: AbstractProvidedPortPrototypeRef | None = None
         # .TARGET-TRIGGER-REF
-        self.target_trigger: TriggerRef | None = None
+        self.target_trigger_ref: TriggerRef | None = None
 
-        self._assign_optional("context_port", context_port, AbstractProvidedPortPrototypeRef)
-        self._assign_optional("target_trigger", target_trigger, TriggerRef)
+        self._assign_optional("context_port_ref", context_port_ref, AbstractProvidedPortPrototypeRef)
+        self._assign_optional("target_trigger_ref", target_trigger_ref, TriggerRef)
 
 
 class ROperationInAtomicSwcInstanceRef(ARObject):
@@ -1916,15 +1920,15 @@ class ROperationInAtomicSwcInstanceRef(ARObject):
     """
 
     def __init__(self,
-                 context_port: AbstractRequiredPortPrototypeRef | PortPrototypeRef | None = None,
-                 target_required_operation: ClientServerOperationRef | str | None = None,
+                 context_port_ref: AbstractRequiredPortPrototypeRef | PortPrototypeRef | None = None,
+                 target_required_operation_ref: ClientServerOperationRef | str | None = None,
                  ) -> None:
         # .CONTEXT-R-PORT-REF (Keep name consistent in similar classes)
-        self.context_port: AbstractRequiredPortPrototypeRef | None = None
+        self.context_port_ref: AbstractRequiredPortPrototypeRef | None = None
         # .TARGET-REQUIRED-OPERATION-REF
-        self.target_required_operation: ClientServerOperationRef | None = None
-        self._assign_optional("context_port", context_port, AbstractRequiredPortPrototypeRef)
-        self._assign_optional("target_required_operation", target_required_operation, ClientServerOperationRef)
+        self.target_required_operation_ref: ClientServerOperationRef | None = None
+        self._assign_optional("context_port_ref", context_port_ref, AbstractRequiredPortPrototypeRef)
+        self._assign_optional("target_required_operation_ref", target_required_operation_ref, ClientServerOperationRef)
 
 
 class RModeInAtomicSwcInstanceRef(ARObject):
@@ -1934,21 +1938,21 @@ class RModeInAtomicSwcInstanceRef(ARObject):
     """
 
     def __init__(self,
-                 context_port: AbstractRequiredPortPrototypeRef | PortPrototypeRef | None = None,
-                 context_mode_declaration_group_prototype: ModeDeclarationGroupPrototypeRef | None = None,
-                 target_mode_declaration: ModeDeclarationRef | None = None,
+                 context_port_ref: AbstractRequiredPortPrototypeRef | PortPrototypeRef | None = None,
+                 context_mode_declaration_group_prototype_ref: ModeDeclarationGroupPrototypeRef | None = None,
+                 target_mode_declaration_ref: ModeDeclarationRef | None = None,
                  ) -> None:
         # .CONTEXT-PORT-REF
-        self.context_port: AbstractRequiredPortPrototypeRef | None = None
+        self.context_port_ref: AbstractRequiredPortPrototypeRef | None = None
         # .CONTEXT-MODE-DECLARATION-GROUP-PROTOTYPE-REF
-        self.context_mode_declaration_group_prototype: ModeDeclarationGroupPrototypeRef | None = None
+        self.context_mode_declaration_group_prototype_ref: ModeDeclarationGroupPrototypeRef | None = None
         # .TARGET-MODE-DECLARATION-REF
-        self.target_mode_declaration: ModeDeclarationRef | None = None
-        self._assign_optional("context_port", context_port, AbstractRequiredPortPrototypeRef)
-        self._assign_optional("context_mode_declaration_group_prototype",
-                              context_mode_declaration_group_prototype,
+        self.target_mode_declaration_ref: ModeDeclarationRef | None = None
+        self._assign_optional("context_port_ref", context_port_ref, AbstractRequiredPortPrototypeRef)
+        self._assign_optional("context_mode_declaration_group_prototype_ref",
+                              context_mode_declaration_group_prototype_ref,
                               ModeDeclarationGroupPrototypeRef)
-        self._assign_optional("target_mode_declaration", target_mode_declaration, ModeDeclarationRef)
+        self._assign_optional("target_mode_declaration_ref", target_mode_declaration_ref, ModeDeclarationRef)
 
 
 class RModeGroupInAtomicSwcInstanceRef(ModeGroupInAtomicSwcInstanceRef):
@@ -1958,16 +1962,16 @@ class RModeGroupInAtomicSwcInstanceRef(ModeGroupInAtomicSwcInstanceRef):
     """
 
     def __init__(self,
-                 context_port: AbstractRequiredPortPrototypeRef | PortPrototypeRef | None = None,
-                 target_mode_group: ModeDeclarationGroupPrototypeRef | str | None = None,
+                 context_port_ref: AbstractRequiredPortPrototypeRef | PortPrototypeRef | None = None,
+                 target_mode_group_ref: ModeDeclarationGroupPrototypeRef | str | None = None,
                  ) -> None:
         # .CONTEXT-R-PORT-REF
-        self.context_port: AbstractRequiredPortPrototypeRef | None = None
+        self.context_port_ref: AbstractRequiredPortPrototypeRef | None = None
         # .TARGET-MODE-GROUP-REF
-        self.target_mode_group: ModeDeclarationGroupPrototypeRef | None = None
+        self.target_mode_group_ref: ModeDeclarationGroupPrototypeRef | None = None
 
-        self._assign_optional("context_port", context_port, AbstractRequiredPortPrototypeRef)
-        self._assign_optional("target_mode_group", target_mode_group, ModeDeclarationGroupPrototypeRef)
+        self._assign_optional("context_port_ref", context_port_ref, AbstractRequiredPortPrototypeRef)
+        self._assign_optional("target_mode_group_ref", target_mode_group_ref, ModeDeclarationGroupPrototypeRef)
 
 
 class RVariableInAtomicSwcInstanceRef(ARObject):
@@ -1977,16 +1981,16 @@ class RVariableInAtomicSwcInstanceRef(ARObject):
     """
 
     def __init__(self,
-                 context_port: AbstractRequiredPortPrototypeRef | PortPrototypeRef | None = None,
-                 target_data_element: VariableDataPrototypeRef | str | None = None,
+                 context_port_ref: AbstractRequiredPortPrototypeRef | PortPrototypeRef | None = None,
+                 target_data_element_ref: VariableDataPrototypeRef | str | None = None,
                  ) -> None:
         # .CONTEXT-R-PORT-REF (Keep name consistent in similar classes)
-        self.context_port: AbstractRequiredPortPrototypeRef | None = None
+        self.context_port_ref: AbstractRequiredPortPrototypeRef | None = None
         # .TARGET-DATA-ELEMENT-REF
-        self.target_data_element: VariableDataPrototypeRef | None = None
+        self.target_data_element_ref: VariableDataPrototypeRef | None = None
 
-        self._assign_optional("context_port", context_port, AbstractRequiredPortPrototypeRef)
-        self._assign_optional("target_data_element", target_data_element, VariableDataPrototypeRef)
+        self._assign_optional("context_port_ref", context_port_ref, AbstractRequiredPortPrototypeRef)
+        self._assign_optional("target_data_element_ref", target_data_element_ref, VariableDataPrototypeRef)
 
 
 class RTriggerInAtomicSwcInstanceRef(ARObject):
@@ -1996,16 +2000,16 @@ class RTriggerInAtomicSwcInstanceRef(ARObject):
     """
 
     def __init__(self,
-                 context_port: AbstractRequiredPortPrototypeRef | PortPrototypeRef | None = None,
-                 target_trigger: TriggerRef | str | None = None,
+                 context_port_ref: AbstractRequiredPortPrototypeRef | PortPrototypeRef | None = None,
+                 target_trigger_ref: TriggerRef | str | None = None,
                  ) -> None:
         # .CONTEXT-R-PORT-REF (Keep name consistent in similar classes)
-        self.context_port: AbstractRequiredPortPrototypeRef | None = None
+        self.context_port_ref: AbstractRequiredPortPrototypeRef | None = None
         # .TARGET-TRIGGER-REF
-        self.target_trigger: TriggerRef | None = None
+        self.target_trigger_ref: TriggerRef | None = None
 
-        self._assign_optional("context_port", context_port, AbstractRequiredPortPrototypeRef)
-        self._assign_optional("target_trigger", target_trigger, TriggerRef)
+        self._assign_optional("context_port_ref", context_port_ref, AbstractRequiredPortPrototypeRef)
+        self._assign_optional("target_trigger_ref", target_trigger_ref, TriggerRef)
 
 
 __all__ = [

@@ -217,14 +217,14 @@ class ModeRequestTypeMap(ARObject):
     """
 
     def __init__(self,
-                 implementation_data_type: ImplementationDataTypeRef | None = None,
-                 mode_group: ModeDeclarationGroupRef | None = None) -> None:
+                 implementation_data_type_ref: ImplementationDataTypeRef | None = None,
+                 mode_group_ref: ModeDeclarationGroupRef | None = None) -> None:
         # .IMPLEMENTATION-DATA-TYPE-REF
-        self.implementation_data_type: ImplementationDataTypeRef | None = None
+        self.implementation_data_type_ref: ImplementationDataTypeRef | None = None
         # .MODE-GROUP-REF
-        self.mode_group: ModeDeclarationGroupRef | None = None
-        self._assign_optional('implementation_data_type', implementation_data_type, ImplementationDataTypeRef)
-        self._assign_optional('mode_group', mode_group, ModeDeclarationGroupRef)
+        self.mode_group_ref: ModeDeclarationGroupRef | None = None
+        self._assign_optional('implementation_data_type_ref', implementation_data_type_ref, ImplementationDataTypeRef)
+        self._assign_optional('mode_group_ref', mode_group_ref, ModeDeclarationGroupRef)
 
 
 __all__ = [

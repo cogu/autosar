@@ -2525,10 +2525,10 @@ class Reader:
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get('IMPLEMENTATION-DATA-TYPE-REF')
         if xml_child is not None:
-            data['implementation_data_type'] = self._read_impl_data_type_ref(xml_child)
+            data['implementation_data_type_ref'] = self._read_impl_data_type_ref(xml_child)
         xml_child = child_elements.get('MODE-GROUP-REF')
         if xml_child is not None:
-            data['mode_group'] = self._read_mode_declaration_group_ref(xml_child)
+            data['mode_group_ref'] = self._read_mode_declaration_group_ref(xml_child)
         self._report_unprocessed_elements(child_elements)
         return ar_element.ModeRequestTypeMap(**data)
 
@@ -3350,7 +3350,7 @@ class Reader:
         """
         xml_child = child_elements.get("REFERENCE-VALUE-REF")
         if xml_child is not None:
-            data["reference_value"] = self._read_data_prototype_ref(xml_child)
+            data["reference_value_ref"] = self._read_data_prototype_ref(xml_child)
 
     def _read_numerical_rule_based_value_specification(self,
                                                        xml_element: ElementTree.Element
@@ -5066,7 +5066,7 @@ class Reader:
                 data["inner_port"] = self._read_port_in_composition_type_instance_ref(xml_grand_child)
         xml_child = child_elements.get("OUTER-PORT-REF")
         if xml_child is not None:
-            data["outer_port"] = self._read_port_prototype_ref(xml_child)
+            data["outer_port_ref"] = self._read_port_prototype_ref(xml_child)
         self._report_unprocessed_elements(child_elements)
         return ar_element.DelegationSwConnector(**data)
 
@@ -5083,10 +5083,10 @@ class Reader:
         self._read_sw_connector(child_elements, data)
         xml_child = child_elements.get("PROVIDED-OUTER-PORT-REF")
         if xml_child is not None:
-            data["provide_port"] = self._read_port_prototype_ref(xml_child)
+            data["provide_port_ref"] = self._read_port_prototype_ref(xml_child)
         xml_child = child_elements.get("REQUIRED-OUTER-PORT-REF")
         if xml_child is not None:
-            data["require_port"] = self._read_port_prototype_ref(xml_child)
+            data["require_port_ref"] = self._read_port_prototype_ref(xml_child)
         child_elements.skip("SERVICE-INTERFACE-ELEMENT-MAPPING-REFS")
         self._report_unprocessed_elements(child_elements)
         return ar_element.PassThroughSwConnector(**data)
@@ -5173,11 +5173,11 @@ class Reader:
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("CONTEXT-P-PORT-REF")
         if xml_child is not None:
-            data["context_port"] = self._read_abstract_provided_port_prototype_ref(xml_child)
+            data["context_port_ref"] = self._read_abstract_provided_port_prototype_ref(xml_child)
         xml_child = child_elements.get("TARGET-MODE-GROUP-REF")
         if xml_child is not None:
             child_element = self._read_mode_declaration_group_prototype_ref(xml_child)
-            data["target_mode_group"] = child_element
+            data["target_mode_group_ref"] = child_element
         return ar_element.PModeGroupInAtomicSwcInstanceRef(**data)
 
     def _read_p_operation_in_atomic_swc_instance_ref(self,
@@ -5191,10 +5191,10 @@ class Reader:
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("CONTEXT-P-PORT-REF")
         if xml_child is not None:
-            data["context_port"] = self._read_abstract_provided_port_prototype_ref(xml_child)
+            data["context_port_ref"] = self._read_abstract_provided_port_prototype_ref(xml_child)
         xml_child = child_elements.get("TARGET-PROVIDED-OPERATION-REF")
         if xml_child is not None:
-            data["target_provided_operation"] = self._read_client_server_operation_ref(xml_child)
+            data["target_provided_operation_ref"] = self._read_client_server_operation_ref(xml_child)
         self._report_unprocessed_elements(child_elements)
         return ar_element.POperationInAtomicSwcInstanceRef(**data)
 
@@ -5209,10 +5209,10 @@ class Reader:
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("CONTEXT-P-PORT-REF")
         if xml_child is not None:
-            data["context_port"] = self._read_abstract_provided_port_prototype_ref(xml_child)
+            data["context_port_ref"] = self._read_abstract_provided_port_prototype_ref(xml_child)
         xml_child = child_elements.get("TARGET-TRIGGER-REF")
         if xml_child is not None:
-            data["target_trigger"] = self._read_trigger_ref(xml_child)
+            data["target_trigger_ref"] = self._read_trigger_ref(xml_child)
         self._report_unprocessed_elements(child_elements)
         return ar_element.PTriggerInAtomicSwcTypeInstanceRef(**data)
 
@@ -5227,14 +5227,14 @@ class Reader:
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("CONTEXT-PORT-REF")
         if xml_child is not None:
-            data["context_port"] = self._read_abstract_required_port_prototype_ref(xml_child)
+            data["context_port_ref"] = self._read_abstract_required_port_prototype_ref(xml_child)
         xml_child = child_elements.get("CONTEXT-MODE-DECLARATION-GROUP-PROTOTYPE-REF")
         if xml_child is not None:
             child_element = self._read_mode_declaration_group_prototype_ref(xml_child)
-            data["context_mode_declaration_group_prototype"] = child_element
+            data["context_mode_declaration_group_prototype_ref"] = child_element
         xml_child = child_elements.get("TARGET-MODE-DECLARATION-REF")
         if xml_child is not None:
-            data["target_mode_declaration"] = self._read_mode_declaration_ref(xml_child)
+            data["target_mode_declaration_ref"] = self._read_mode_declaration_ref(xml_child)
         self._report_unprocessed_elements(child_elements)
         return ar_element.RModeInAtomicSwcInstanceRef(**data)
 
@@ -5249,11 +5249,11 @@ class Reader:
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("CONTEXT-R-PORT-REF")
         if xml_child is not None:
-            data["context_port"] = self._read_abstract_required_port_prototype_ref(xml_child)
+            data["context_port_ref"] = self._read_abstract_required_port_prototype_ref(xml_child)
         xml_child = child_elements.get("TARGET-MODE-GROUP-REF")
         if xml_child is not None:
             child_element = self._read_mode_declaration_group_prototype_ref(xml_child)
-            data["target_mode_group"] = child_element
+            data["target_mode_group_ref"] = child_element
         return ar_element.RModeGroupInAtomicSwcInstanceRef(**data)
 
     def _read_r_operation_in_atomic_swc_instance_ref(self,
@@ -5267,10 +5267,10 @@ class Reader:
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("CONTEXT-R-PORT-REF")
         if xml_child is not None:
-            data["context_port"] = self._read_abstract_required_port_prototype_ref(xml_child)
+            data["context_port_ref"] = self._read_abstract_required_port_prototype_ref(xml_child)
         xml_child = child_elements.get("TARGET-REQUIRED-OPERATION-REF")
         if xml_child is not None:
-            data["target_required_operation"] = self._read_client_server_operation_ref(xml_child)
+            data["target_required_operation_ref"] = self._read_client_server_operation_ref(xml_child)
         self._report_unprocessed_elements(child_elements)
         return ar_element.ROperationInAtomicSwcInstanceRef(**data)
 
@@ -5285,10 +5285,10 @@ class Reader:
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("CONTEXT-R-PORT-REF")
         if xml_child is not None:
-            data["context_port"] = self._read_abstract_required_port_prototype_ref(xml_child)
+            data["context_port_ref"] = self._read_abstract_required_port_prototype_ref(xml_child)
         xml_child = child_elements.get("TARGET-DATA-ELEMENT-REF")
         if xml_child is not None:
-            data["target_data_element"] = self._read_variable_data_prototype_ref(xml_child)
+            data["target_data_element_ref"] = self._read_variable_data_prototype_ref(xml_child)
         self._report_unprocessed_elements(child_elements)
         return ar_element.RVariableInAtomicSwcInstanceRef(**data)
 
@@ -5303,10 +5303,10 @@ class Reader:
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("CONTEXT-R-PORT-REF")
         if xml_child is not None:
-            data["context_port"] = self._read_abstract_required_port_prototype_ref(xml_child)
+            data["context_port_ref"] = self._read_abstract_required_port_prototype_ref(xml_child)
         xml_child = child_elements.get("TARGET-TRIGGER-REF")
         if xml_child is not None:
-            data["target_trigger"] = self._read_trigger_ref(xml_child)
+            data["target_trigger_ref"] = self._read_trigger_ref(xml_child)
         self._report_unprocessed_elements(child_elements)
         return ar_element.RTriggerInAtomicSwcInstanceRef(**data)
 
@@ -5453,7 +5453,7 @@ class Reader:
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("EXCLUSIVE-AREA-REF")
         if xml_child is not None:
-            data["exclusive_area"] = self._read_exclusive_area_ref(xml_child)
+            data["exclusive_area_ref"] = self._read_exclusive_area_ref(xml_child)
         child_elements.skip("VARIATION-POINT")  # Not supported
         self._report_unprocessed_elements(child_elements)
         return ar_element.ExclusiveAreaRefConditional(**data)
@@ -5520,7 +5520,7 @@ class Reader:
         self._read_server_call_point(child_elements, data)
         xml_child = child_elements.get("CALLED-FROM-WITHIN-EXCLUSIVE-AREA-REF")
         if xml_child is not None:
-            data["called_from_within_exclusive_area"] = self._read_exclusive_area_nesting_order_ref(xml_child)
+            data["called_from_within_exclusive_area_ref"] = self._read_exclusive_area_nesting_order_ref(xml_child)
         self._report_unprocessed_elements(child_elements)
         return ar_element.SynchronousServerCallPoint(**data)
 
@@ -5547,7 +5547,7 @@ class Reader:
         """
         xml_child = child_elements.get("ASYNCHRONOUS-SERVER-CALL-POINT-REF")
         if xml_child is not None:
-            data["async_server_call_point"] = self._read_async_server_call_point_ref(xml_child)
+            data["async_server_call_point_ref"] = self._read_async_server_call_point_ref(xml_child)
 
     def _read_external_triggering_point_ident(self,
                                               xml_element: ElementTree.Element
@@ -5665,16 +5665,16 @@ class Reader:
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("PORT-PROTOTYPE-REF")
         if xml_child is not None:
-            data["port_prototype"] = self._read_port_prototype_ref(xml_child)
+            data["port_prototype_ref"] = self._read_port_prototype_ref(xml_child)
         xml_child = child_elements.get("ROOT-PARAMETER-DATA-PROTOTYPE-REF")
         if xml_child is not None:
-            data["root_parameter_data_prototype"] = self._read_data_prototype_ref(xml_child)
+            data["root_parameter_data_prototype_ref"] = self._read_data_prototype_ref(xml_child)
         xml_child = child_elements.get("CONTEXT-DATA-PROTOTYPE-REF")
         if xml_child is not None:
-            data["context_data_prototype"] = self._read_appl_composite_element_data_proto_ref(xml_child)
+            data["context_data_prototype_ref"] = self._read_appl_composite_element_data_proto_ref(xml_child)
         xml_child = child_elements.get("TARGET-DATA-PROTOTYPE-REF")
         if xml_child is not None:
-            data["target_data_prototype"] = self._read_data_prototype_ref(xml_child)
+            data["target_data_prototype_ref"] = self._read_data_prototype_ref(xml_child)
         xml_child = child_elements.get("MODE-GROUP-IREF")
         child_elements.skip("VARIATION-POINT")
         self._report_unprocessed_elements(child_elements)
@@ -5692,7 +5692,7 @@ class Reader:
             data["autosar_parameter"] = self._read_parameter_in_atomic_swc_type_instance_ref(xml_child)
         xml_child = child_elements.get("LOCAL-PARAMETER-REF")
         if xml_child is not None:
-            data["local_parameter"] = self._read_data_prototype_ref(xml_child)
+            data["local_parameter_ref"] = self._read_data_prototype_ref(xml_child)
         self._report_unprocessed_elements(child_elements)
         return ar_element.AutosarParameterRef(**data)
 
@@ -5746,7 +5746,7 @@ class Reader:
             data["timeout"] = self._read_number(xml_child.text)
         xml_child = child_elements.get("TRIGGER-REF")
         if xml_child is not None:
-            data["trigger"] = self._read_rte_event_ref(xml_child)
+            data["trigger_ref"] = self._read_rte_event_ref(xml_child)
 
     def _read_executable_entity(self, child_elements: ChildElementMap, data: dict) -> None:
         """
@@ -5806,7 +5806,7 @@ class Reader:
                 data["runs_insides"] = runs_insides
         xml_child = child_elements.get('SW-ADDR-METHOD-REF')
         if xml_child is not None:
-            data['sw_addr_method'] = self._read_sw_addr_method_ref(xml_child)
+            data['sw_addr_method_ref'] = self._read_sw_addr_method_ref(xml_child)
 
     def _read_runnable_entity(self, xml_element: ElementTree.Element) -> ar_element.RunnableEntity:
         """
@@ -5946,7 +5946,7 @@ class Reader:
             data["disabled_modes"] = disabled_modes
         xml_child = child_elements.get("START-ON-EVENT-REF")
         if xml_child is not None:
-            data["start_on_event"] = self._read_runnable_entity_ref(xml_child)
+            data["start_on_event_ref"] = self._read_runnable_entity_ref(xml_child)
         child_elements.skip("VARIATION-POINT")  # Not supported
 
     def _read_async_server_call_returns_event(self,
@@ -5964,7 +5964,7 @@ class Reader:
         self._read_rte_event_group(child_elements, data)
         xml_child = child_elements.get("EVENT-SOURCE-REF")
         if xml_child is not None:
-            data["event_source"] = self._read_async_server_call_result_point_ref(xml_child)
+            data["event_source_ref"] = self._read_async_server_call_result_point_ref(xml_child)
         self._report_unprocessed_elements(child_elements)
         return ar_element.AsynchronousServerCallReturnsEvent(**data)
 
@@ -6037,7 +6037,7 @@ class Reader:
         self._read_rte_event_group(child_elements, data)
         xml_child = child_elements.get("EVENT-SOURCE-REF")
         if xml_child is not None:
-            data["event_source"] = self._read_variable_access_ref(xml_child)
+            data["event_source_ref"] = self._read_variable_access_ref(xml_child)
         self._report_unprocessed_elements(child_elements)
         return ar_element.DataSendCompletedEvent(**data)
 
@@ -6056,7 +6056,7 @@ class Reader:
         self._read_rte_event_group(child_elements, data)
         xml_child = child_elements.get("EVENT-SOURCE-REF")
         if xml_child is not None:
-            data["event_source"] = self._read_variable_access_ref(xml_child)
+            data["event_source_ref"] = self._read_variable_access_ref(xml_child)
         self._report_unprocessed_elements(child_elements)
         return ar_element.DataWriteCompletedEvent(**data)
 
@@ -6126,7 +6126,7 @@ class Reader:
         self._read_rte_event_group(child_elements, data)
         xml_child = child_elements.get("EVENT-SOURCE-REF")
         if xml_child is not None:
-            data["event_source"] = self._read_internal_triggering_point_ref(xml_child)
+            data["event_source_ref"] = self._read_internal_triggering_point_ref(xml_child)
         self._report_unprocessed_elements(child_elements)
         return ar_element.InternalTriggerOccurredEvent(**data)
 
@@ -6145,7 +6145,7 @@ class Reader:
         self._read_rte_event_group(child_elements, data)
         xml_child = child_elements.get("EVENT-SOURCE-REF")
         if xml_child is not None:
-            data["event_source"] = self._read_mode_switch_point_ref(xml_child)
+            data["event_source_ref"] = self._read_mode_switch_point_ref(xml_child)
         self._report_unprocessed_elements(child_elements)
         return ar_element.ModeSwitchedAckEvent(**data)
 
@@ -6348,10 +6348,10 @@ class Reader:
             data["port_arg_values"] = port_arg_values
         xml_child = child_elements.get("PORT-REF")
         if xml_child is not None:
-            data["port"] = self._read_port_prototype_ref(xml_child)
+            data["port_ref"] = self._read_port_prototype_ref(xml_child)
         xml_child = child_elements.get("PORT-REF")
         if xml_child is not None:
-            data["port"] = self._read_port_prototype_ref(xml_child)
+            data["port_ref"] = self._read_port_prototype_ref(xml_child)
         xml_child = child_elements.get("SUPPORTED-FEATURES")
         if xml_child is not None:
             supported_features = []
@@ -6421,7 +6421,7 @@ class Reader:
             data["api_principle"] = ar_enum.xml_to_enum("ApiPrinciple", xml_child.text)
         xml_child = child_elements.get("EXCLUSIVE-AREA-REF")
         if xml_child is not None:
-            data["exclusive_area"] = self._read_exclusive_area_ref(xml_child)
+            data["exclusive_area_ref"] = self._read_exclusive_area_ref(xml_child)
 
     def _read_included_data_type_set(self,
                                      xml_element: ElementTree.Element

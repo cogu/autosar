@@ -148,26 +148,26 @@ class ParameterInAtomicSwcTypeInstanceRef(ARObject):
     """
 
     def __init__(self,
-                 port_prototype: PortPrototypeRef | None = None,
-                 root_parameter_data_prototype: DataPrototypeRef | None = None,
-                 context_data_prototype: ApplicationCompositeElementDataPrototypeRef | None = None,
-                 target_data_prototype: DataPrototypeRef | ParameterDataPrototypeRef | None = None
+                 port_prototype_ref: PortPrototypeRef | None = None,
+                 root_parameter_data_prototype_ref: DataPrototypeRef | None = None,
+                 context_data_prototype_ref: ApplicationCompositeElementDataPrototypeRef | None = None,
+                 target_data_prototype_ref: DataPrototypeRef | ParameterDataPrototypeRef | None = None
                  ) -> None:
         super().__init__()
         # .PORT-PROTOTYPE-REF
-        self.port_prototype: PortPrototypeRef | None = None
+        self.port_prototype_ref: PortPrototypeRef | None = None
         # .ROOT-PARAMETER-DATA-PROTOTYPE-REF
-        self.root_parameter_data_prototype: DataPrototypeRef | None = None
+        self.root_parameter_data_prototype_ref: DataPrototypeRef | None = None
         # .CONTEXT-DATA-PROTOTYPE-REF
-        self.context_data_prototype: ApplicationCompositeElementDataPrototypeRef | None = None
+        self.context_data_prototype_ref: ApplicationCompositeElementDataPrototypeRef | None = None
         # .TARGET-DATA-PROTOTYPE-REF
-        self.target_data_prototype: DataPrototypeRef | None = None
+        self.target_data_prototype_ref: DataPrototypeRef | None = None
 
-        self._assign_optional("port_prototype", port_prototype, PortPrototypeRef)
-        self._assign_optional("root_parameter_data_prototype", root_parameter_data_prototype, DataPrototypeRef)
-        self._assign_optional("context_data_prototype",
-                              context_data_prototype, ApplicationCompositeElementDataPrototypeRef)
-        self._assign_optional("target_data_prototype", target_data_prototype, DataPrototypeRef)
+        self._assign_optional("port_prototype_ref", port_prototype_ref, PortPrototypeRef)
+        self._assign_optional("root_parameter_data_prototype_ref", root_parameter_data_prototype_ref, DataPrototypeRef)
+        self._assign_optional("context_data_prototype_ref",
+                              context_data_prototype_ref, ApplicationCompositeElementDataPrototypeRef)
+        self._assign_optional("target_data_prototype_ref", target_data_prototype_ref, DataPrototypeRef)
 
 
 class AutosarParameterRef(ARObject):
@@ -179,15 +179,15 @@ class AutosarParameterRef(ARObject):
 
     def __init__(self,
                  autosar_parameter: ParameterInAtomicSwcTypeInstanceRef | None = None,
-                 local_parameter: DataPrototypeRef | None = None) -> None:
+                 local_parameter_ref: DataPrototypeRef | None = None) -> None:
         super().__init__()
         # .AUTOSAR-PARAMETER-IREF
         self.autosar_parameter: ParameterInAtomicSwcTypeInstanceRef | None = None
         # .LOCAL-PARAMETER-REF
-        self.local_parameter: DataPrototypeRef | None = None
+        self.local_parameter_ref: DataPrototypeRef | None = None
 
         self._assign_optional_strict("autosar_parameter", autosar_parameter, ParameterInAtomicSwcTypeInstanceRef)
-        self._assign_optional("local_parameter", local_parameter, DataPrototypeRef)
+        self._assign_optional("local_parameter_ref", local_parameter_ref, DataPrototypeRef)
 
 
 __all__ = [

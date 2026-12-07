@@ -217,9 +217,9 @@ class ExclusiveAreaRefConditional(ARObject):
     """
 
     def __init__(self,
-                 exclusive_area: ExclusiveAreaRef | str | None = None) -> None:
-        self.exclusive_area: ExclusiveAreaRef | None = None  # .EXCLUSIVE-AREA-REF
-        self._assign_optional("exclusive_area", exclusive_area, ExclusiveAreaRef)
+                 exclusive_area_ref: ExclusiveAreaRef | str | None = None) -> None:
+        self.exclusive_area_ref: ExclusiveAreaRef | None = None  # .EXCLUSIVE-AREA-REF
+        self._assign_optional("exclusive_area_ref", exclusive_area_ref, ExclusiveAreaRef)
 
 
 ActivationReasonArgumentType = ExecutableEntityActivationReason | list[ExecutableEntityActivationReason] | None
@@ -255,7 +255,7 @@ class ExecutableEntity(Identifiable):
                  minimum_start_interval: int | float | None = None,
                  reentrancy_level: ar_enum.ReentrancyLevel | None = None,
                  runs_insides: RunsInsidesArgumentType = None,
-                 sw_addr_method: str | SwAddrMethodRef | None = None,
+                 sw_addr_method_ref: str | SwAddrMethodRef | None = None,
                  **kwargs) -> None:
         super().__init__(name, **kwargs)
         self.activation_reasons: list[ExecutableEntityActivationReason] = []  # .ACTIVATION-REASONS
@@ -266,7 +266,7 @@ class ExecutableEntity(Identifiable):
         self.reentrancy_level: ar_enum.ReentrancyLevel | None = None  # .REENTRANCY-LEVEL
         # .RUNS-INSIDES or .RUNS-INSIDE-EXCLUSIVE-AREA-REFS depending on schema version
         self.runs_insides: list[ExclusiveAreaRefConditional] = []
-        self.sw_addr_method: str | SwAddrMethodRef | None = None  # .SW-ADDR-METHOD-REF
+        self.sw_addr_method_ref: str | SwAddrMethodRef | None = None  # .SW-ADDR-METHOD-REF
 
         if activation_reasons is not None:
             if isinstance(activation_reasons, list):
@@ -294,7 +294,7 @@ class ExecutableEntity(Identifiable):
                     self.append_runs_insides(elem)
             else:
                 self.append_runs_insides(runs_insides)
-        self._assign_optional('sw_addr_method', sw_addr_method, SwAddrMethodRef)
+        self._assign_optional('sw_addr_method_ref', sw_addr_method_ref, SwAddrMethodRef)
 
     def append_activation_reason(self, activation_reason: ExecutableEntityActivationReason) -> None:
         """
@@ -411,13 +411,15 @@ class AsynchronousServerCallResultPoint(AbstractAccessPoint):
 
     def __init__(self,
                  name: str,
-                 async_server_call_point: AsynchronousServerCallPointRef | str | None = None,
+                 async_server_call_point_ref: AsynchronousServerCallPointRef | str | None = None,
                  **kwargs):
         super().__init__(name, **kwargs)
         # .ASYNCHRONOUS-SERVER-CALL-POINT-REF
-        self.async_server_call_point: AsynchronousServerCallPointRef | None = None
+        self.async_server_call_point_ref: AsynchronousServerCallPointRef | None = None
 
-        self._assign_optional("async_server_call_point", async_server_call_point, AsynchronousServerCallPointRef)
+        self._assign_optional("async_server_call_point_ref",
+                              async_server_call_point_ref,
+                              AsynchronousServerCallPointRef)
 
     def ref(self) -> AsynchronousServerCallResultPointRef | None:
         """
@@ -436,14 +438,14 @@ class SynchronousServerCallPoint(ServerCallPoint):
 
     def __init__(self,
                  name: str,
-                 called_from_within_exclusive_area: ExclusiveAreaNestingOrderRef | None = None,
+                 called_from_within_exclusive_area_ref: ExclusiveAreaNestingOrderRef | None = None,
                  **kwargs):
         super().__init__(name, **kwargs)
         # .CALLED-FROM-WITHIN-EXCLUSIVE-AREA-REF
-        self.called_from_within_exclusive_area: ExclusiveAreaNestingOrderRef | None = None
+        self.called_from_within_exclusive_area_ref: ExclusiveAreaNestingOrderRef | None = None
 
-        self._assign_optional("called_from_within_exclusive_area",
-                              called_from_within_exclusive_area,
+        self._assign_optional("called_from_within_exclusive_area_ref",
+                              called_from_within_exclusive_area_ref,
                               ExclusiveAreaNestingOrderRef)
 
 
@@ -617,16 +619,16 @@ class WaitPoint(Identifiable):
 
     def __init__(self,
                  name: str,
-                 trigger: RteEventRef | None = None,
+                 trigger_ref: RteEventRef | None = None,
                  timeout: int | float | None = None,
                  **kwargs):
         super().__init__(name, **kwargs)
         # .TIMEOUT
         self.timeout: float | None = None
         # .TRIGGER-REF
-        self.trigger: RteEventRef | None = None
+        self.trigger_ref: RteEventRef | None = None
 
-        self._assign_optional("trigger", trigger, RteEventRef)
+        self._assign_optional("trigger_ref", trigger_ref, RteEventRef)
         self._assign_optional("timeout", timeout, float)
 
 
@@ -1117,8 +1119,8 @@ class RunnableEntity(ExecutableEntity):
         if target_data is None:
             raise builtins.RuntimeError(f"Unable to find a matching parameter element '{parameter_name}' "
                                         f"in port interface '{port_interface.name}'")
-        parameter_iref = ParameterInAtomicSwcTypeInstanceRef(port_prototype=port.ref(),
-                                                             target_data_prototype=target_data.ref())
+        parameter_iref = ParameterInAtomicSwcTypeInstanceRef(port_prototype_ref=port.ref(),
+                                                             target_data_prototype_ref=target_data.ref())
         name: str | None = None
         if access_point_args is not None and "name" in access_point_args:
             name = access_point_args["name"]
@@ -1443,14 +1445,14 @@ class RteEvent(Identifiable):
 
     def __init__(self,
                  name: str,
-                 start_on_event: RunnableEntityRef | str | None = None,
+                 start_on_event_ref: RunnableEntityRef | str | None = None,
                  disabled_modes: RModeInAtomicSwcInstanceRef | list[RModeInAtomicSwcInstanceRef] | None = None,
                  **kwargs) -> None:
         super().__init__(name, **kwargs)
         # .DISABLED-MODE-IREFS
         self.disabled_modes: list[RModeInAtomicSwcInstanceRef] = []
         # .START-ON-EVENT-REF
-        self.start_on_event: RunnableEntityRef | None = None
+        self.start_on_event_ref: RunnableEntityRef | None = None
 
         if disabled_modes is not None:
             if isinstance(disabled_modes, RModeInAtomicSwcInstanceRef):
@@ -1458,7 +1460,7 @@ class RteEvent(Identifiable):
             elif isinstance(disabled_modes, list):
                 for disabled_mode in disabled_modes:
                     self.append_disabled_mode(disabled_mode)
-        self._assign_optional("start_on_event", start_on_event, RunnableEntityRef)
+        self._assign_optional("start_on_event_ref", start_on_event_ref, RunnableEntityRef)
 
     def append_disabled_mode(self, disabled_mode: RModeInAtomicSwcInstanceRef) -> None:
         """
@@ -1478,13 +1480,13 @@ class AsynchronousServerCallReturnsEvent(RteEvent):
 
     def __init__(self,
                  name: str,
-                 start_on_event: RunnableEntityRef | str | None = None,
-                 event_source: AsynchronousServerCallResultPointRef | str | None = None,
+                 start_on_event_ref: RunnableEntityRef | str | None = None,
+                 event_source_ref: AsynchronousServerCallResultPointRef | str | None = None,
                  **kwargs) -> None:
-        super().__init__(name, start_on_event, **kwargs)
+        super().__init__(name, start_on_event_ref, **kwargs)
         # .EVENT-SOURCE-REF
-        self.event_source: AsynchronousServerCallResultPointRef | None = None
-        self._assign_optional("event_source", event_source, AsynchronousServerCallResultPointRef)
+        self.event_source_ref: AsynchronousServerCallResultPointRef | None = None
+        self._assign_optional("event_source_ref", event_source_ref, AsynchronousServerCallResultPointRef)
 
     def ref(self) -> RteEventRef | None:
         """
@@ -1523,10 +1525,10 @@ class DataReceiveErrorEvent(RteEvent):
 
     def __init__(self,
                  name: str,
-                 start_on_event: RunnableEntityRef | str | None = None,
+                 start_on_event_ref: RunnableEntityRef | str | None = None,
                  data: RVariableInAtomicSwcInstanceRef | None = None,
                  **kwargs) -> None:
-        super().__init__(name, start_on_event, **kwargs)
+        super().__init__(name, start_on_event_ref, **kwargs)
         # .DATA-IREF
         self.data: RVariableInAtomicSwcInstanceRef | None = None
         self._assign_optional_strict("data", data, RVariableInAtomicSwcInstanceRef)
@@ -1566,10 +1568,10 @@ class DataReceivedEvent(RteEvent):
 
     def __init__(self,
                  name: str,
-                 start_on_event: RunnableEntityRef | str | None = None,
+                 start_on_event_ref: RunnableEntityRef | str | None = None,
                  data: RVariableInAtomicSwcInstanceRef | None = None,
                  **kwargs) -> None:
-        super().__init__(name, start_on_event, **kwargs)
+        super().__init__(name, start_on_event_ref, **kwargs)
         # .DATA-IREF
         self.data: RVariableInAtomicSwcInstanceRef | None = None
         self._assign_optional_strict("data", data, RVariableInAtomicSwcInstanceRef)
@@ -1609,13 +1611,13 @@ class DataSendCompletedEvent(RteEvent):
 
     def __init__(self,
                  name: str,
-                 start_on_event: RunnableEntityRef | str | None = None,
-                 event_source: VariableAccessRef | str | None = None,
+                 start_on_event_ref: RunnableEntityRef | str | None = None,
+                 event_source_ref: VariableAccessRef | str | None = None,
                  **kwargs) -> None:
-        super().__init__(name, start_on_event, **kwargs)
+        super().__init__(name, start_on_event_ref, **kwargs)
         # .EVENT-SOURCE-REF
-        self.event_source: VariableAccessRef | None = None
-        self._assign_optional("event_source", event_source, VariableAccessRef)
+        self.event_source_ref: VariableAccessRef | None = None
+        self._assign_optional("event_source_ref", event_source_ref, VariableAccessRef)
 
     def ref(self) -> RteEventRef | None:
         """
@@ -1636,13 +1638,13 @@ class DataWriteCompletedEvent(RteEvent):
 
     def __init__(self,
                  name: str,
-                 start_on_event: RunnableEntityRef | str | None = None,
-                 event_source: VariableAccessRef | str | None = None,
+                 start_on_event_ref: RunnableEntityRef | str | None = None,
+                 event_source_ref: VariableAccessRef | str | None = None,
                  **kwargs) -> None:
-        super().__init__(name, start_on_event, **kwargs)
+        super().__init__(name, start_on_event_ref, **kwargs)
         # .EVENT-SOURCE-REF
-        self.event_source: VariableAccessRef | None = None
-        self._assign_optional("event_source", event_source, VariableAccessRef)
+        self.event_source_ref: VariableAccessRef | None = None
+        self._assign_optional("event_source_ref", event_source_ref, VariableAccessRef)
 
     def ref(self) -> RteEventRef | None:
         """
@@ -1663,10 +1665,10 @@ class ExternalTriggerOccurredEvent(RteEvent):
 
     def __init__(self,
                  name: str,
-                 start_on_event: RunnableEntityRef | str | None = None,
+                 start_on_event_ref: RunnableEntityRef | str | None = None,
                  trigger: RTriggerInAtomicSwcInstanceRef | str | None = None,
                  **kwargs) -> None:
-        super().__init__(name, start_on_event, **kwargs)
+        super().__init__(name, start_on_event_ref, **kwargs)
         # .TRIGGER-IREF
         self.trigger: RTriggerInAtomicSwcInstanceRef | None = None
         self._assign_optional_strict("trigger", trigger, RTriggerInAtomicSwcInstanceRef)
@@ -1723,13 +1725,13 @@ class InternalTriggerOccurredEvent(RteEvent):
 
     def __init__(self,
                  name: str,
-                 start_on_event: RunnableEntityRef | str | None = None,
-                 event_source: InternalTriggeringPointRef | str | None = None,
+                 start_on_event_ref: RunnableEntityRef | str | None = None,
+                 event_source_ref: InternalTriggeringPointRef | str | None = None,
                  **kwargs) -> None:
-        super().__init__(name, start_on_event, **kwargs)
+        super().__init__(name, start_on_event_ref, **kwargs)
         # .EVENT-SOURCE-REF
-        self.event_source: InternalTriggeringPointRef | None = None
-        self._assign_optional("event_source", event_source, InternalTriggeringPointRef)
+        self.event_source_ref: InternalTriggeringPointRef | None = None
+        self._assign_optional("event_source_ref", event_source_ref, InternalTriggeringPointRef)
 
     def ref(self) -> RteEventRef | None:
         """
@@ -1750,13 +1752,13 @@ class ModeSwitchedAckEvent(RteEvent):
 
     def __init__(self,
                  name: str,
-                 start_on_event: RunnableEntityRef | str | None = None,
-                 event_source: ModeSwitchPointRef | str | None = None,
+                 start_on_event_ref: RunnableEntityRef | str | None = None,
+                 event_source_ref: ModeSwitchPointRef | str | None = None,
                  **kwargs) -> None:
-        super().__init__(name, start_on_event, **kwargs)
+        super().__init__(name, start_on_event_ref, **kwargs)
         # .EVENT-SOURCE-REF
-        self.event_source: ModeSwitchPointRef | None = None
-        self._assign_optional("event_source", event_source, ModeSwitchPointRef)
+        self.event_source_ref: ModeSwitchPointRef | None = None
+        self._assign_optional("event_source_ref", event_source_ref, ModeSwitchPointRef)
 
     def ref(self) -> RteEventRef | None:
         """
@@ -1777,10 +1779,10 @@ class OperationInvokedEvent(RteEvent):
 
     def __init__(self,
                  name: str,
-                 start_on_event: RunnableEntityRef | str | None = None,
+                 start_on_event_ref: RunnableEntityRef | str | None = None,
                  operation: POperationInAtomicSwcInstanceRef | None = None,
                  **kwargs) -> None:
-        super().__init__(name, start_on_event, **kwargs)
+        super().__init__(name, start_on_event_ref, **kwargs)
         # .OPERATION-IREF
         self.operation: POperationInAtomicSwcInstanceRef | None = None
         self._assign_optional_strict("operation", operation, POperationInAtomicSwcInstanceRef)
@@ -1844,10 +1846,10 @@ class SwcModeManagerErrorEvent(RteEvent):
 
     def __init__(self,
                  name: str,
-                 start_on_event: RunnableEntityRef | str | None = None,
+                 start_on_event_ref: RunnableEntityRef | str | None = None,
                  mode_group: PModeGroupInAtomicSwcInstanceRef | str | None = None,
                  **kwargs) -> None:
-        super().__init__(name, start_on_event, **kwargs)
+        super().__init__(name, start_on_event_ref, **kwargs)
         # .MODE-GROUP-IREF
         self.mode_group: PModeGroupInAtomicSwcInstanceRef | None = None
         self._assign_optional_strict("mode_group", mode_group, PModeGroupInAtomicSwcInstanceRef)
@@ -1886,11 +1888,11 @@ class SwcModeSwitchEvent(RteEvent):
 
     def __init__(self,
                  name: str,
-                 start_on_event: RunnableEntityRef | str | None = None,
+                 start_on_event_ref: RunnableEntityRef | str | None = None,
                  activation: ar_enum.ModeActivationKind | None = None,
                  mode: SwcModeSwitchEventModeType = None,
                  **kwargs) -> None:
-        super().__init__(name, start_on_event, **kwargs)
+        super().__init__(name, start_on_event_ref, **kwargs)
         # .ACTIVATION
         self.activation: ar_enum.ModeActivationKind | None = None
         # .MODE-IREFS
@@ -1952,11 +1954,11 @@ class TimingEvent(RteEvent):
 
     def __init__(self,
                  name: str,
-                 start_on_event: RunnableEntityRef | str | None = None,
+                 start_on_event_ref: RunnableEntityRef | str | None = None,
                  period: int | float | None = None,
                  offset: int | float | None = None,
                  **kwargs) -> None:
-        super().__init__(name, start_on_event, **kwargs)
+        super().__init__(name, start_on_event_ref, **kwargs)
         # .OFFSET
         self.offset: int | float | None = None
         # .PERIOD
@@ -1984,11 +1986,11 @@ class TransformerHardErrorEvent(RteEvent):
 
     def __init__(self,
                  name: str,
-                 start_on_event: RunnableEntityRef | str | None = None,
+                 start_on_event_ref: RunnableEntityRef | str | None = None,
                  operation: POperationInAtomicSwcInstanceRef | None = None,
                  required_trigger: RTriggerInAtomicSwcInstanceRef | None = None,
                  **kwargs) -> None:
-        super().__init__(name, start_on_event, **kwargs)
+        super().__init__(name, start_on_event_ref, **kwargs)
         # .OPERATION-IREF
         self.operation: POperationInAtomicSwcInstanceRef | None = None
         # .REQUIRED-TRIGGER-IREF
@@ -2060,7 +2062,7 @@ class PortApiOption(ARObject):
     """
 
     def __init__(self,
-                 port: PortPrototypeRef | None = None,
+                 port_ref: PortPrototypeRef | None = None,
                  enable_take_address: bool | None = None,
                  indirect_api: bool | None = None,
                  error_handling: ar_enum.DataTransformationErrorHandling | None = None,
@@ -2078,7 +2080,7 @@ class PortApiOption(ARObject):
         # .PORT-ARG-VALUES
         self.port_arg_values: list[PortDefinedArgumentValue] = []
         # .PORT-REF
-        self.port: PortPrototypeRef | None = port
+        self.port_ref: PortPrototypeRef | None = port_ref
         # .SUPPORTED-FEATURES
         self.supported_features: list[SwcSupportedFeature] = []
         # .TRANSFORMER-STATUS-FORWARDING
@@ -2088,7 +2090,7 @@ class PortApiOption(ARObject):
         self._assign_optional("enable_take_address", enable_take_address, bool)
         self._assign_optional("error_handling", error_handling, ar_enum.DataTransformationErrorHandling)
         self._assign_optional("indirect_api", indirect_api, bool)
-        self._assign_optional("port", port, PortPrototypeRef)
+        self._assign_optional("port_ref", port_ref, PortPrototypeRef)
         self._assign_optional("transformer_status_forwarding",
                               transformer_status_forwarding,
                               ar_enum.DataTransformationStatusForwarding)
@@ -2191,13 +2193,13 @@ class SwcExclusiveAreaPolicy(ARObject):
     """
 
     def __init__(self,
-                 exclusive_area: ExclusiveAreaRef | str | None = None,
+                 exclusive_area_ref: ExclusiveAreaRef | str | None = None,
                  api_principle: ar_enum.ApiPrinciple | str | None = None) -> None:
         # .EXCLUSIVE-AREA-REF
-        self.exclusive_area: ExclusiveAreaRef | None = None
+        self.exclusive_area_ref: ExclusiveAreaRef | None = None
         # .API-PRINCIPLE
         self.api_principle: ar_enum.ApiPrinciple | None = None
-        self._assign_optional("exclusive_area", exclusive_area, ExclusiveAreaRef)
+        self._assign_optional("exclusive_area_ref", exclusive_area_ref, ExclusiveAreaRef)
         self._assign_optional("api_principle", api_principle, ar_enum.ApiPrinciple)
 
 
@@ -3035,8 +3037,8 @@ class SwcInternalBehavior(InternalBehavior):
         Generation options for port-related calls in the RTE.
         """
         if isinstance(element, PortApiOption):
-            if element.port is not None:
-                parts = str(element.port).split("/")
+            if element.port_ref is not None:
+                parts = str(element.port_ref).split("/")
                 self.port_api_option[parts[-1]] = element
         else:
             raise TypeError(f"element: Expected type PortApiOption, got '{str(type(element))}'")
@@ -3097,7 +3099,7 @@ class SwcInternalBehavior(InternalBehavior):
                 "exclusive_area_nesting_order": exclusive_area_nesting_order,
                 "reentrancy_level": reentrancy_level,
                 "runs_insides": runs_insides,
-                "sw_addr_method": sw_addr_method
+                "sw_addr_method_ref": sw_addr_method
                 }
         data.update(kwargs)
         runnable = RunnableEntity(name, **data)

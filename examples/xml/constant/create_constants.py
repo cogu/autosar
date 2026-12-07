@@ -62,13 +62,13 @@ def create_reference_value_constants(workspace: autosar.xml.Workspace):
         "/PortInterfaces/EngineStatus/EngineSpeed",
         ar_enum.IdentifiableSubTypes.VARIABLE_DATA_PROTOTYPE
     )
-    ref_value = ar_element.ReferenceValueSpecification(reference_value=ref)
+    ref_value = ar_element.ReferenceValueSpecification(reference_value_ref=ref)
     workspace.add_element("Constants", ar_element.ConstantSpecification("RefValueConstant", ref_value))
 
     # ReferenceValueSpecification used inside a RecordValueSpecification (e.g. pointer/reference field)
     record_value = ar_element.RecordValueSpecification(fields=[
         ar_element.TextValueSpecification(value="EngineSpeedRef"),
-        ar_element.ReferenceValueSpecification(label="TargetData", reference_value=ref)
+        ar_element.ReferenceValueSpecification(label="TargetData", reference_value_ref=ref)
     ])
     workspace.add_element("Constants", ar_element.ConstantSpecification("RecordWithRefValue", record_value))
 

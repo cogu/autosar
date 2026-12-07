@@ -550,12 +550,12 @@ class TestReferenceValueSpecification(unittest.TestCase):
         reader = autosar.xml.Reader()
         elem: ar_element.ReferenceValueSpecification = reader.read_str_elem(xml)
         self.assertIsInstance(elem, ar_element.ReferenceValueSpecification)
-        self.assertIsNone(elem.reference_value)
+        self.assertIsNone(elem.reference_value_ref)
 
     def test_read_write_reference_value_from_object(self):
         ref = ar_element.DataPrototypeRef("/Component/MyPrototype",
                                           ar_enum.IdentifiableSubTypes.VARIABLE_DATA_PROTOTYPE)
-        element = ar_element.ReferenceValueSpecification(reference_value=ref)
+        element = ar_element.ReferenceValueSpecification(reference_value_ref=ref)
         writer = autosar.xml.Writer()
         xml = '''<REFERENCE-VALUE-SPECIFICATION>
   <REFERENCE-VALUE-REF DEST="VARIABLE-DATA-PROTOTYPE">/Component/MyPrototype</REFERENCE-VALUE-REF>
@@ -564,15 +564,15 @@ class TestReferenceValueSpecification(unittest.TestCase):
         reader = autosar.xml.Reader()
         elem: ar_element.ReferenceValueSpecification = reader.read_str_elem(xml)
         self.assertIsInstance(elem, ar_element.ReferenceValueSpecification)
-        self.assertIsInstance(elem.reference_value, ar_element.DataPrototypeRef)
-        self.assertEqual(str(elem.reference_value), "/Component/MyPrototype")
-        self.assertEqual(elem.reference_value.dest, ar_enum.IdentifiableSubTypes.VARIABLE_DATA_PROTOTYPE)
+        self.assertIsInstance(elem.reference_value_ref, ar_element.DataPrototypeRef)
+        self.assertEqual(str(elem.reference_value_ref), "/Component/MyPrototype")
+        self.assertEqual(elem.reference_value_ref.dest, ar_enum.IdentifiableSubTypes.VARIABLE_DATA_PROTOTYPE)
 
     def test_read_write_label(self):
         ref = ar_element.DataPrototypeRef("/Component/MyPrototype",
                                           ar_enum.IdentifiableSubTypes.VARIABLE_DATA_PROTOTYPE)
         element = ar_element.ReferenceValueSpecification(label="MyLabel",
-                                                         reference_value=ref)
+                                                         reference_value_ref=ref)
         writer = autosar.xml.Writer()
         xml = '''<REFERENCE-VALUE-SPECIFICATION>
   <SHORT-LABEL>MyLabel</SHORT-LABEL>
@@ -583,22 +583,22 @@ class TestReferenceValueSpecification(unittest.TestCase):
         elem: ar_element.ReferenceValueSpecification = reader.read_str_elem(xml)
         self.assertIsInstance(elem, ar_element.ReferenceValueSpecification)
         self.assertEqual(elem.label, "MyLabel")
-        self.assertEqual(str(elem.reference_value), "/Component/MyPrototype")
-        self.assertEqual(elem.reference_value.dest, ar_enum.IdentifiableSubTypes.VARIABLE_DATA_PROTOTYPE)
+        self.assertEqual(str(elem.reference_value_ref), "/Component/MyPrototype")
+        self.assertEqual(elem.reference_value_ref.dest, ar_enum.IdentifiableSubTypes.VARIABLE_DATA_PROTOTYPE)
 
     def test_make_value_with_check(self):
         ref = ar_element.DataPrototypeRef("/Component/MyPrototype",
                                           ar_enum.IdentifiableSubTypes.VARIABLE_DATA_PROTOTYPE)
         val = ar_element.ValueSpecification.make_value_with_check(ref)
         self.assertIsInstance(val, ar_element.ReferenceValueSpecification)
-        self.assertEqual(str(val.reference_value), "/Component/MyPrototype")
-        self.assertEqual(val.reference_value.dest, ar_enum.IdentifiableSubTypes.VARIABLE_DATA_PROTOTYPE)
+        self.assertEqual(str(val.reference_value_ref), "/Component/MyPrototype")
+        self.assertEqual(val.reference_value_ref.dest, ar_enum.IdentifiableSubTypes.VARIABLE_DATA_PROTOTYPE)
 
     def test_invalid_reference_value_type(self):
         with self.assertRaises(TypeError):
-            ar_element.ReferenceValueSpecification(reference_value=123)
+            ar_element.ReferenceValueSpecification(reference_value_ref=123)
         with self.assertRaises(TypeError):
-            ar_element.ReferenceValueSpecification(reference_value="/Component/MyPrototype")
+            ar_element.ReferenceValueSpecification(reference_value_ref="/Component/MyPrototype")
 
 
 class TestNumericalOrText(unittest.TestCase):

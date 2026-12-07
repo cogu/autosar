@@ -1848,7 +1848,7 @@ class TestDelegationSwConnector(unittest.TestCase):
     def test_outer_port_with_provide_port(self):
         port_ref_str = "ComponentTypes/ComponentName/PortName"
         port_ref = ar_element.PortPrototypeRef(port_ref_str, ar_enum.IdentifiableSubTypes.P_PORT_PROTOTYPE)
-        element = ar_element.DelegationSwConnector("ShortName", outer_port=port_ref)
+        element = ar_element.DelegationSwConnector("ShortName", outer_port_ref=port_ref)
         writer = autosar.xml.Writer()
         xml = f'''<DELEGATION-SW-CONNECTOR>
   <SHORT-NAME>ShortName</SHORT-NAME>
@@ -1858,13 +1858,13 @@ class TestDelegationSwConnector(unittest.TestCase):
         reader = autosar.xml.Reader()
         elem: ar_element.DelegationSwConnector = reader.read_str_elem(xml)
         self.assertIsInstance(elem, ar_element.DelegationSwConnector)
-        self.assertIsInstance(elem.outer_port, ar_element.PortPrototypeRef)
-        self.assertEqual(str(elem.outer_port), port_ref_str)
+        self.assertIsInstance(elem.outer_port_ref, ar_element.PortPrototypeRef)
+        self.assertEqual(str(elem.outer_port_ref), port_ref_str)
 
     def test_outer_port_with_require_port(self):
         port_ref_str = "ComponentTypes/ComponentName/PortName"
         port_ref = ar_element.PortPrototypeRef(port_ref_str, ar_enum.IdentifiableSubTypes.R_PORT_PROTOTYPE)
-        element = ar_element.DelegationSwConnector("ShortName", outer_port=port_ref)
+        element = ar_element.DelegationSwConnector("ShortName", outer_port_ref=port_ref)
         writer = autosar.xml.Writer()
         xml = f'''<DELEGATION-SW-CONNECTOR>
   <SHORT-NAME>ShortName</SHORT-NAME>
@@ -1874,8 +1874,8 @@ class TestDelegationSwConnector(unittest.TestCase):
         reader = autosar.xml.Reader()
         elem: ar_element.DelegationSwConnector = reader.read_str_elem(xml)
         self.assertIsInstance(elem, ar_element.DelegationSwConnector)
-        self.assertIsInstance(elem.outer_port, ar_element.PortPrototypeRef)
-        self.assertEqual(str(elem.outer_port), port_ref_str)
+        self.assertIsInstance(elem.outer_port_ref, ar_element.PortPrototypeRef)
+        self.assertEqual(str(elem.outer_port_ref), port_ref_str)
 
 
 class TestPassThroughSwConnector(unittest.TestCase):
@@ -1895,7 +1895,7 @@ class TestPassThroughSwConnector(unittest.TestCase):
     def test_provide_port(self):
         port_ref_str = "ComponentTypes/ComponentName/PortName"
         port_ref = ar_element.PortPrototypeRef(port_ref_str, ar_enum.IdentifiableSubTypes.P_PORT_PROTOTYPE)
-        element = ar_element.PassThroughSwConnector("ShortName", provide_port=port_ref)
+        element = ar_element.PassThroughSwConnector("ShortName", provide_port_ref=port_ref)
         writer = autosar.xml.Writer()
         xml = f'''<PASS-THROUGH-SW-CONNECTOR>
   <SHORT-NAME>ShortName</SHORT-NAME>
@@ -1905,13 +1905,13 @@ class TestPassThroughSwConnector(unittest.TestCase):
         reader = autosar.xml.Reader()
         elem: ar_element.PassThroughSwConnector = reader.read_str_elem(xml)
         self.assertIsInstance(elem, ar_element.PassThroughSwConnector)
-        self.assertIsInstance(elem.provide_port, ar_element.PortPrototypeRef)
-        self.assertEqual(elem.provide_port.dest, ar_enum.IdentifiableSubTypes.P_PORT_PROTOTYPE)
+        self.assertIsInstance(elem.provide_port_ref, ar_element.PortPrototypeRef)
+        self.assertEqual(elem.provide_port_ref.dest, ar_enum.IdentifiableSubTypes.P_PORT_PROTOTYPE)
 
     def test_require_port(self):
         port_ref_str = "ComponentTypes/ComponentName/PortName"
         port_ref = ar_element.PortPrototypeRef(port_ref_str, ar_enum.IdentifiableSubTypes.R_PORT_PROTOTYPE)
-        element = ar_element.PassThroughSwConnector("ShortName", require_port=port_ref)
+        element = ar_element.PassThroughSwConnector("ShortName", require_port_ref=port_ref)
         writer = autosar.xml.Writer()
         xml = f'''<PASS-THROUGH-SW-CONNECTOR>
   <SHORT-NAME>ShortName</SHORT-NAME>
@@ -1921,8 +1921,8 @@ class TestPassThroughSwConnector(unittest.TestCase):
         reader = autosar.xml.Reader()
         elem: ar_element.PassThroughSwConnector = reader.read_str_elem(xml)
         self.assertIsInstance(elem, ar_element.PassThroughSwConnector)
-        self.assertIsInstance(elem.require_port, ar_element.PortPrototypeRef)
-        self.assertEqual(elem.require_port.dest, ar_enum.IdentifiableSubTypes.R_PORT_PROTOTYPE)
+        self.assertIsInstance(elem.require_port_ref, ar_element.PortPrototypeRef)
+        self.assertEqual(elem.require_port_ref.dest, ar_enum.IdentifiableSubTypes.R_PORT_PROTOTYPE)
 
 
 class TestCompositionSwComponentType(unittest.TestCase):
@@ -2010,7 +2010,7 @@ class TestCompositionSwComponentType(unittest.TestCase):
                                                                      port_ref=port1_ref)
         connector = ar_element.DelegationSwConnector("ConnectorName",
                                                      inner_port=port_instance1,
-                                                     outer_port=port2_ref)
+                                                     outer_port_ref=port2_ref)
         element = ar_element.CompositionSwComponentType("ShortName", connectors=connector)
         writer = autosar.xml.Writer()
         xml = f'''<COMPOSITION-SW-COMPONENT-TYPE>
@@ -2042,8 +2042,8 @@ class TestCompositionSwComponentType(unittest.TestCase):
         port1_ref = ar_element.PortPrototypeRef(port1_ref_str, ar_enum.IdentifiableSubTypes.P_PORT_PROTOTYPE)
         port2_ref = ar_element.PortPrototypeRef(port2_ref_str, ar_enum.IdentifiableSubTypes.R_PORT_PROTOTYPE)
         connector = ar_element.PassThroughSwConnector("ConnectorName",
-                                                      provide_port=port1_ref,
-                                                      require_port=port2_ref)
+                                                      provide_port_ref=port1_ref,
+                                                      require_port_ref=port2_ref)
         element = ar_element.CompositionSwComponentType("ShortName", connectors=connector)
         writer = autosar.xml.Writer()
         xml = f'''<COMPOSITION-SW-COMPONENT-TYPE>
@@ -2159,7 +2159,7 @@ class TestRModeInAtomicSwcInstanceRef(unittest.TestCase):
     def test_context_port(self):
         ref_str = "/Components/ComponentName/RequirePortName"
         port_ref = ar_element.PortPrototypeRef(ref_str, ar_enum.IdentifiableSubTypes.R_PORT_PROTOTYPE)
-        element = ar_element.RModeInAtomicSwcInstanceRef(context_port=port_ref)
+        element = ar_element.RModeInAtomicSwcInstanceRef(context_port_ref=port_ref)
         writer = autosar.xml.Writer()
         xml = f'''<DISABLED-MODE-IREF>
   <CONTEXT-PORT-REF DEST="R-PORT-PROTOTYPE">{ref_str}</CONTEXT-PORT-REF>
@@ -2168,13 +2168,13 @@ class TestRModeInAtomicSwcInstanceRef(unittest.TestCase):
         reader = autosar.xml.Reader()
         elem: ar_element.RModeInAtomicSwcInstanceRef = reader.read_str_elem(xml)
         self.assertIsInstance(elem, ar_element.RModeInAtomicSwcInstanceRef)
-        self.assertEqual(str(elem.context_port), ref_str)
-        self.assertEqual(elem.context_port.dest, ar_enum.IdentifiableSubTypes.R_PORT_PROTOTYPE)
+        self.assertEqual(str(elem.context_port_ref), ref_str)
+        self.assertEqual(elem.context_port_ref.dest, ar_enum.IdentifiableSubTypes.R_PORT_PROTOTYPE)
 
     def test_context_mode_declaration_group_prototype(self):
         ref_str = "/ModeDeclarationGroups/ModeDeclarationGroupName"
         mode_decl_ref = ar_element.ModeDeclarationGroupPrototypeRef(ref_str)
-        element = ar_element.RModeInAtomicSwcInstanceRef(context_mode_declaration_group_prototype=mode_decl_ref)
+        element = ar_element.RModeInAtomicSwcInstanceRef(context_mode_declaration_group_prototype_ref=mode_decl_ref)
         writer = autosar.xml.Writer()
         tag = "CONTEXT-MODE-DECLARATION-GROUP-PROTOTYPE-REF"
         xml = f'''<DISABLED-MODE-IREF>
@@ -2184,12 +2184,12 @@ class TestRModeInAtomicSwcInstanceRef(unittest.TestCase):
         reader = autosar.xml.Reader()
         elem: ar_element.RModeInAtomicSwcInstanceRef = reader.read_str_elem(xml)
         self.assertIsInstance(elem, ar_element.RModeInAtomicSwcInstanceRef)
-        self.assertEqual(str(elem.context_mode_declaration_group_prototype), ref_str)
+        self.assertEqual(str(elem.context_mode_declaration_group_prototype_ref), ref_str)
 
     def test_target_mode_declaration(self):
         ref_str = "/ModeDeclarationGroups/ModeDeclarationGroupName/ModeName"
         mode_ref = ar_element.ModeDeclarationRef(ref_str)
-        element = ar_element.RModeInAtomicSwcInstanceRef(target_mode_declaration=mode_ref)
+        element = ar_element.RModeInAtomicSwcInstanceRef(target_mode_declaration_ref=mode_ref)
         writer = autosar.xml.Writer()
         xml = f'''<DISABLED-MODE-IREF>
   <TARGET-MODE-DECLARATION-REF DEST="MODE-DECLARATION">{ref_str}</TARGET-MODE-DECLARATION-REF>
@@ -2198,7 +2198,7 @@ class TestRModeInAtomicSwcInstanceRef(unittest.TestCase):
         reader = autosar.xml.Reader()
         elem: ar_element.RModeInAtomicSwcInstanceRef = reader.read_str_elem(xml)
         self.assertIsInstance(elem, ar_element.RModeInAtomicSwcInstanceRef)
-        self.assertEqual(str(elem.target_mode_declaration), ref_str)
+        self.assertEqual(str(elem.target_mode_declaration_ref), ref_str)
 
 
 class TestRModeGroupInAtomicSwcInstanceRef(unittest.TestCase):
@@ -2215,7 +2215,7 @@ class TestRModeGroupInAtomicSwcInstanceRef(unittest.TestCase):
     def test_context_port(self):
         ref_str = "/Components/ComponentName/RequirePortName"
         port_ref = ar_element.PortPrototypeRef(ref_str, ar_enum.IdentifiableSubTypes.R_PORT_PROTOTYPE)
-        element = ar_element.RModeGroupInAtomicSwcInstanceRef(context_port=port_ref)
+        element = ar_element.RModeGroupInAtomicSwcInstanceRef(context_port_ref=port_ref)
         xml = f'''<R-MODE-GROUP-IN-ATOMIC-SWC-INSTANCE-REF>
   <CONTEXT-R-PORT-REF DEST="R-PORT-PROTOTYPE">{ref_str}</CONTEXT-R-PORT-REF>
 </R-MODE-GROUP-IN-ATOMIC-SWC-INSTANCE-REF>'''
@@ -2224,13 +2224,13 @@ class TestRModeGroupInAtomicSwcInstanceRef(unittest.TestCase):
         reader = autosar.xml.Reader()
         elem: ar_element.RModeGroupInAtomicSwcInstanceRef = reader.read_str_elem(xml)
         self.assertIsInstance(elem, ar_element.RModeGroupInAtomicSwcInstanceRef)
-        self.assertEqual(str(elem.context_port), ref_str)
-        self.assertEqual(elem.context_port.dest, ar_enum.IdentifiableSubTypes.R_PORT_PROTOTYPE)
+        self.assertEqual(str(elem.context_port_ref), ref_str)
+        self.assertEqual(elem.context_port_ref.dest, ar_enum.IdentifiableSubTypes.R_PORT_PROTOTYPE)
 
     def test_target_mode_group(self):
         ref_str = "/ModeDeclarationGroups/ModeDeclarationGroupName"
         mode_group_ref = ar_element.ModeDeclarationGroupPrototypeRef(ref_str)
-        element = ar_element.RModeGroupInAtomicSwcInstanceRef(target_mode_group=mode_group_ref)
+        element = ar_element.RModeGroupInAtomicSwcInstanceRef(target_mode_group_ref=mode_group_ref)
         inner_tag = "TARGET-MODE-GROUP-REF"
         xml = f'''<R-MODE-GROUP-IN-ATOMIC-SWC-INSTANCE-REF>
   <{inner_tag} DEST="MODE-DECLARATION-GROUP-PROTOTYPE">{ref_str}</{inner_tag}>
@@ -2240,7 +2240,7 @@ class TestRModeGroupInAtomicSwcInstanceRef(unittest.TestCase):
         reader = autosar.xml.Reader()
         elem: ar_element.RModeGroupInAtomicSwcInstanceRef = reader.read_str_elem(xml)
         self.assertIsInstance(elem, ar_element.RModeGroupInAtomicSwcInstanceRef)
-        self.assertEqual(str(elem.target_mode_group), ref_str)
+        self.assertEqual(str(elem.target_mode_group_ref), ref_str)
 
 
 if __name__ == '__main__':

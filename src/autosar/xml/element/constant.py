@@ -213,12 +213,12 @@ class ReferenceValueSpecification(ValueSpecification):
     """
 
     def __init__(self,
-                 reference_value: DataPrototypeRef | None = None,
+                 reference_value_ref: DataPrototypeRef | None = None,
                  label: str | None = None) -> None:
         super().__init__(label)
         # .REFERENCE-VALUE-REF
-        self.reference_value: DataPrototypeRef | None = None
-        self._assign_optional_strict("reference_value", reference_value, DataPrototypeRef)
+        self.reference_value_ref: DataPrototypeRef | None = None
+        self._assign_optional_strict("reference_value_ref", reference_value_ref, DataPrototypeRef)
 
 
 class ArrayValueSpecification(ValueSpecification):

@@ -2246,10 +2246,10 @@ class Writer(_XMLWriter):
             self._add_content(tag)
         else:
             self._add_child(tag)
-            if elem.implementation_data_type is not None:
-                self._write_impl_data_type_ref(elem.implementation_data_type, "IMPLEMENTATION-DATA-TYPE-REF")
-            if elem.mode_group is not None:
-                self._write_mode_declaration_group_ref(elem.mode_group, "MODE-GROUP-REF")
+            if elem.implementation_data_type_ref is not None:
+                self._write_impl_data_type_ref(elem.implementation_data_type_ref, "IMPLEMENTATION-DATA-TYPE-REF")
+            if elem.mode_group_ref is not None:
+                self._write_mode_declaration_group_ref(elem.mode_group_ref, "MODE-GROUP-REF")
             self._leave_child()
 
 # --- Reference Elements
@@ -2965,8 +2965,8 @@ class Writer(_XMLWriter):
         """
         Writes group AR:REFERENCE-VALUE-SPECIFICATION
         """
-        if elem.reference_value is not None:
-            self._write_data_prototype_ref(elem.reference_value, "REFERENCE-VALUE-REF")
+        if elem.reference_value_ref is not None:
+            self._write_data_prototype_ref(elem.reference_value_ref, "REFERENCE-VALUE-REF")
 
     def _write_numerical_rule_based_value_specification(self,
                                                         elem: ar_element.NumericalRuleBasedValueSpecification) -> None:
@@ -4429,8 +4429,8 @@ class Writer(_XMLWriter):
                 self._leave_child()
             else:
                 self._warn(f"Unable to determine direction of port reference for '{elem.name}', Skipping.")
-        if elem.outer_port is not None:
-            self._write_port_prototype_ref(elem.outer_port, "OUTER-PORT-REF")
+        if elem.outer_port_ref is not None:
+            self._write_port_prototype_ref(elem.outer_port_ref, "OUTER-PORT-REF")
         self._leave_child()
 
     def _write_passthrough_sw_connector(self, elem: ar_element.PassThroughSwConnector) -> None:
@@ -4443,10 +4443,10 @@ class Writer(_XMLWriter):
         self._write_referrable(elem)
         self._write_multilanguage_referrable(elem)
         self._write_identifiable(elem)
-        if elem.provide_port is not None:
-            self._write_port_prototype_ref(elem.provide_port, "PROVIDED-OUTER-PORT-REF")
-        if elem.require_port is not None:
-            self._write_port_prototype_ref(elem.require_port, "REQUIRED-OUTER-PORT-REF")
+        if elem.provide_port_ref is not None:
+            self._write_port_prototype_ref(elem.provide_port_ref, "PROVIDED-OUTER-PORT-REF")
+        if elem.require_port_ref is not None:
+            self._write_port_prototype_ref(elem.require_port_ref, "REQUIRED-OUTER-PORT-REF")
         self._leave_child()
 
     def _write_composition_sw_component_type(self, elem: ar_element.CompositionSwComponentType) -> None:
@@ -4519,10 +4519,10 @@ class Writer(_XMLWriter):
             self._add_content(tag)
         else:
             self._add_child(tag)
-            if elem.context_port is not None:
-                self._write_abstract_provided_port_prototype_ref(elem.context_port, "CONTEXT-P-PORT-REF")
-            if elem.target_mode_group is not None:
-                self._write_mode_declaration_group_prototype_ref(elem.target_mode_group,
+            if elem.context_port_ref is not None:
+                self._write_abstract_provided_port_prototype_ref(elem.context_port_ref, "CONTEXT-P-PORT-REF")
+            if elem.target_mode_group_ref is not None:
+                self._write_mode_declaration_group_prototype_ref(elem.target_mode_group_ref,
                                                                  "TARGET-MODE-GROUP-REF")
             self._leave_child()
 
@@ -4539,10 +4539,10 @@ class Writer(_XMLWriter):
             self._add_content(tag)
         else:
             self._add_child(tag)
-            if elem.context_port is not None:
-                self._write_abstract_provided_port_prototype_ref(elem.context_port, "CONTEXT-P-PORT-REF")
-            if elem.target_provided_operation is not None:
-                self._write_client_server_operation_ref(elem.target_provided_operation,
+            if elem.context_port_ref is not None:
+                self._write_abstract_provided_port_prototype_ref(elem.context_port_ref, "CONTEXT-P-PORT-REF")
+            if elem.target_provided_operation_ref is not None:
+                self._write_client_server_operation_ref(elem.target_provided_operation_ref,
                                                         "TARGET-PROVIDED-OPERATION-REF")
             self._leave_child()
 
@@ -4559,10 +4559,10 @@ class Writer(_XMLWriter):
             self._add_content(tag)
         else:
             self._add_child(tag)
-            if elem.context_port is not None:
-                self._write_abstract_provided_port_prototype_ref(elem.context_port, "CONTEXT-P-PORT-REF")
-            if elem.target_trigger is not None:
-                self._write_trigger_ref(elem.target_trigger, "TARGET-TRIGGER-REF")
+            if elem.context_port_ref is not None:
+                self._write_abstract_provided_port_prototype_ref(elem.context_port_ref, "CONTEXT-P-PORT-REF")
+            if elem.target_trigger_ref is not None:
+                self._write_trigger_ref(elem.target_trigger_ref, "TARGET-TRIGGER-REF")
             self._leave_child()
 
     def _write_r_mode_in_atomic_swc_instance_ref(self, elem: ar_element.RModeInAtomicSwcInstanceRef, tag: str) -> None:
@@ -4575,13 +4575,13 @@ class Writer(_XMLWriter):
             self._add_content(tag)
         else:
             self._add_child(tag)
-            if elem.context_port is not None:
-                self._write_abstract_required_port_prototype_ref(elem.context_port, "CONTEXT-PORT-REF")
-            if elem.context_mode_declaration_group_prototype is not None:
-                self._write_mode_declaration_group_prototype_ref(elem.context_mode_declaration_group_prototype,
+            if elem.context_port_ref is not None:
+                self._write_abstract_required_port_prototype_ref(elem.context_port_ref, "CONTEXT-PORT-REF")
+            if elem.context_mode_declaration_group_prototype_ref is not None:
+                self._write_mode_declaration_group_prototype_ref(elem.context_mode_declaration_group_prototype_ref,
                                                                  "CONTEXT-MODE-DECLARATION-GROUP-PROTOTYPE-REF")
-            if elem.target_mode_declaration is not None:
-                self._write_mode_declaration_ref(elem.target_mode_declaration, "TARGET-MODE-DECLARATION-REF")
+            if elem.target_mode_declaration_ref is not None:
+                self._write_mode_declaration_ref(elem.target_mode_declaration_ref, "TARGET-MODE-DECLARATION-REF")
             self._leave_child()
 
     def _write_r_mode_group_in_atomic_swc_instance_ref(self,
@@ -4596,10 +4596,10 @@ class Writer(_XMLWriter):
             self._add_content(tag)
         else:
             self._add_child(tag)
-            if elem.context_port is not None:
-                self._write_abstract_required_port_prototype_ref(elem.context_port, "CONTEXT-R-PORT-REF")
-            if elem.target_mode_group is not None:
-                self._write_mode_declaration_group_prototype_ref(elem.target_mode_group, "TARGET-MODE-GROUP-REF")
+            if elem.context_port_ref is not None:
+                self._write_abstract_required_port_prototype_ref(elem.context_port_ref, "CONTEXT-R-PORT-REF")
+            if elem.target_mode_group_ref is not None:
+                self._write_mode_declaration_group_prototype_ref(elem.target_mode_group_ref, "TARGET-MODE-GROUP-REF")
             self._leave_child()
 
     def _write_r_operation_in_atomic_swc_instance_ref(self,
@@ -4615,10 +4615,10 @@ class Writer(_XMLWriter):
             self._add_content(tag)
         else:
             self._add_child(tag)
-            if elem.context_port is not None:
-                self._write_abstract_required_port_prototype_ref(elem.context_port, "CONTEXT-R-PORT-REF")
-            if elem.target_required_operation is not None:
-                self._write_client_server_operation_ref(elem.target_required_operation,
+            if elem.context_port_ref is not None:
+                self._write_abstract_required_port_prototype_ref(elem.context_port_ref, "CONTEXT-R-PORT-REF")
+            if elem.target_required_operation_ref is not None:
+                self._write_client_server_operation_ref(elem.target_required_operation_ref,
                                                         "TARGET-REQUIRED-OPERATION-REF")
             self._leave_child()
 
@@ -4635,10 +4635,10 @@ class Writer(_XMLWriter):
             self._add_content(tag)
         else:
             self._add_child(tag)
-            if elem.context_port is not None:
-                self._write_abstract_required_port_prototype_ref(elem.context_port, "CONTEXT-R-PORT-REF")
-            if elem.target_data_element is not None:
-                self._write_variable_data_prototype_ref(elem.target_data_element, "TARGET-DATA-ELEMENT-REF")
+            if elem.context_port_ref is not None:
+                self._write_abstract_required_port_prototype_ref(elem.context_port_ref, "CONTEXT-R-PORT-REF")
+            if elem.target_data_element_ref is not None:
+                self._write_variable_data_prototype_ref(elem.target_data_element_ref, "TARGET-DATA-ELEMENT-REF")
             self._leave_child()
 
     def _write_r_trigger_in_atomic_swc_instance_ref(self,
@@ -4654,10 +4654,10 @@ class Writer(_XMLWriter):
             self._add_content(tag)
         else:
             self._add_child(tag)
-            if elem.context_port is not None:
-                self._write_abstract_required_port_prototype_ref(elem.context_port, "CONTEXT-R-PORT-REF")
-            if elem.target_trigger is not None:
-                self._write_trigger_ref(elem.target_trigger, "TARGET-TRIGGER-REF")
+            if elem.context_port_ref is not None:
+                self._write_abstract_required_port_prototype_ref(elem.context_port_ref, "CONTEXT-R-PORT-REF")
+            if elem.target_trigger_ref is not None:
+                self._write_trigger_ref(elem.target_trigger_ref, "TARGET-TRIGGER-REF")
             self._leave_child()
 
     # --- SWC Internal behavior elements
@@ -4793,8 +4793,8 @@ class Writer(_XMLWriter):
             self._add_content(tag)
         else:
             self._add_child(tag)
-            if elem.exclusive_area is not None:
-                self._write_exclusive_area_ref(elem.exclusive_area, "EXCLUSIVE-AREA-REF")
+            if elem.exclusive_area_ref is not None:
+                self._write_exclusive_area_ref(elem.exclusive_area_ref, "EXCLUSIVE-AREA-REF")
             self._leave_child()
 
     def _write_swc_exclusive_area_policy(self, elem: ar_element.SwcExclusiveAreaPolicy) -> None:
@@ -4817,8 +4817,8 @@ class Writer(_XMLWriter):
         """
         if elem.api_principle is not None:
             self._add_content("API-PRINCIPLE", ar_enum.enum_to_xml(elem.api_principle))
-        if elem.exclusive_area is not None:
-            self._write_exclusive_area_ref(elem.exclusive_area, "EXCLUSIVE-AREA-REF")
+        if elem.exclusive_area_ref is not None:
+            self._write_exclusive_area_ref(elem.exclusive_area_ref, "EXCLUSIVE-AREA-REF")
 
     def _write_included_data_type_set(self, elem: ar_element.IncludedDataTypeSet) -> None:
         """
@@ -6455,8 +6455,8 @@ class Writer(_XMLWriter):
         self._write_identifiable(elem)
         self._write_abstract_access_point(elem)
         self._write_server_call_point(elem)
-        if elem.called_from_within_exclusive_area is not None:
-            self._write_exclusive_area_nesting_order_ref(elem.called_from_within_exclusive_area,
+        if elem.called_from_within_exclusive_area_ref is not None:
+            self._write_exclusive_area_nesting_order_ref(elem.called_from_within_exclusive_area_ref,
                                                          "CALLED-FROM-WITHIN-EXCLUSIVE-AREA-REF")
         self._leave_child()
 
@@ -6478,8 +6478,8 @@ class Writer(_XMLWriter):
         """
         Writes group AR:ASYNCHRONOUS-SERVER-CALL-RESULT-POINT
         """
-        if elem.async_server_call_point is not None:
-            self._write_async_server_call_point_ref(elem.async_server_call_point)
+        if elem.async_server_call_point_ref is not None:
+            self._write_async_server_call_point_ref(elem.async_server_call_point_ref)
 
     def _write_external_triggering_point_ident(self, elem: ar_element.ExternalTriggeringPointIdent) -> None:
         """
@@ -6592,15 +6592,16 @@ class Writer(_XMLWriter):
             self._add_content(tag)
         else:
             self._add_child(tag)
-            if elem.port_prototype is not None:
-                self._write_port_prototype_ref(elem.port_prototype, "PORT-PROTOTYPE-REF")
-            if elem.root_parameter_data_prototype is not None:
-                self._write_data_prototype_ref(elem.root_parameter_data_prototype, "ROOT-PARAMETER-DATA-PROTOTYPE-REF")
-            if elem.context_data_prototype is not None:
-                self._write_appl_composite_element_data_proto_ref(elem.context_data_prototype,
+            if elem.port_prototype_ref is not None:
+                self._write_port_prototype_ref(elem.port_prototype_ref, "PORT-PROTOTYPE-REF")
+            if elem.root_parameter_data_prototype_ref is not None:
+                self._write_data_prototype_ref(elem.root_parameter_data_prototype_ref,
+                                               "ROOT-PARAMETER-DATA-PROTOTYPE-REF")
+            if elem.context_data_prototype_ref is not None:
+                self._write_appl_composite_element_data_proto_ref(elem.context_data_prototype_ref,
                                                                   "CONTEXT-DATA-PROTOTYPE-REF")
-            if elem.target_data_prototype is not None:
-                self._write_data_prototype_ref(elem.target_data_prototype, "TARGET-DATA-PROTOTYPE-REF")
+            if elem.target_data_prototype_ref is not None:
+                self._write_data_prototype_ref(elem.target_data_prototype_ref, "TARGET-DATA-PROTOTYPE-REF")
             self._leave_child()
 
     def _write_autosar_parameter_ref(self, elem: ar_element.AutosarParameterRef, tag: str) -> None:
@@ -6615,8 +6616,8 @@ class Writer(_XMLWriter):
             self._add_child(tag)
             if elem.autosar_parameter is not None:
                 self._write_parameter_in_atomic_swc_type_instance_ref(elem.autosar_parameter)
-            if elem.local_parameter is not None:
-                self._write_data_prototype_ref(elem.local_parameter, "LOCAL-PARAMETER-REF")
+            if elem.local_parameter_ref is not None:
+                self._write_data_prototype_ref(elem.local_parameter_ref, "LOCAL-PARAMETER-REF")
             self._leave_child()
 
     def _write_parameter_access(self, elem: ar_element.ParameterAccess) -> None:
@@ -6661,8 +6662,8 @@ class Writer(_XMLWriter):
         """
         if elem.timeout is not None:
             self._add_content("TIMEOUT", self._format_number(elem.timeout))
-        if elem.trigger is not None:
-            self._write_rte_event_ref(elem.trigger, "TRIGGER-REF")
+        if elem.trigger_ref is not None:
+            self._write_rte_event_ref(elem.trigger_ref, "TRIGGER-REF")
 
     def _write_executable_entity(self, elem: ar_element.ExecutableEntity) -> None:
         """
@@ -6679,7 +6680,7 @@ class Writer(_XMLWriter):
             if self.schema_version < 50:
                 self._add_child("CAN-ENTER-EXCLUSIVE-AREA-REFS")
                 for child_elem in elem.can_enter_leave:
-                    self._write_exclusive_area_ref(child_elem.exclusive_area,
+                    self._write_exclusive_area_ref(child_elem.exclusive_area_ref,
                                                    "CAN-ENTER-EXCLUSIVE-AREA-REF")
                 self._leave_child()
             else:
@@ -6703,7 +6704,7 @@ class Writer(_XMLWriter):
             if self.schema_version < 50:
                 self._add_child("RUNS-INSIDE-EXCLUSIVE-AREA-REFS")
                 for child_elem in elem.runs_insides:
-                    self._write_exclusive_area_ref(child_elem.exclusive_area,
+                    self._write_exclusive_area_ref(child_elem.exclusive_area_ref,
                                                    "RUNS-INSIDE-EXCLUSIVE-AREA-REF")
                 self._leave_child()
             else:
@@ -6711,8 +6712,8 @@ class Writer(_XMLWriter):
                 for child_elem in elem.runs_insides:
                     self._write_exclusive_area_ref_conditional(child_elem)
                 self._leave_child()
-        if elem.sw_addr_method is not None:
-            self._write_sw_addr_method_ref(elem.sw_addr_method)
+        if elem.sw_addr_method_ref is not None:
+            self._write_sw_addr_method_ref(elem.sw_addr_method_ref)
 
     def _write_runnable_entity(self, elem: ar_element.RunnableEntity) -> None:
         """
@@ -6831,8 +6832,8 @@ class Writer(_XMLWriter):
             for disabled_mode in elem.disabled_modes:
                 self._write_r_mode_in_atomic_swc_instance_ref(disabled_mode, "DISABLED-MODE-IREF")
             self._leave_child()
-        if elem.start_on_event is not None:
-            self._write_runnable_entity_ref(elem.start_on_event, "START-ON-EVENT-REF")
+        if elem.start_on_event_ref is not None:
+            self._write_runnable_entity_ref(elem.start_on_event_ref, "START-ON-EVENT-REF")
 
     def _write_async_server_call_returns_event(self, elem: ar_element.AsynchronousServerCallReturnsEvent) -> None:
         """
@@ -6845,8 +6846,8 @@ class Writer(_XMLWriter):
         self._write_multilanguage_referrable(elem)
         self._write_identifiable(elem)
         self._write_rte_event_group(elem)
-        if elem.event_source is not None:
-            self._write_async_server_call_result_point_ref(elem.event_source)
+        if elem.event_source_ref is not None:
+            self._write_async_server_call_result_point_ref(elem.event_source_ref)
         self._leave_child()
 
     def _write_background_event(self, elem: ar_element.BackgroundEvent) -> None:
@@ -6903,8 +6904,8 @@ class Writer(_XMLWriter):
         self._write_multilanguage_referrable(elem)
         self._write_identifiable(elem)
         self._write_rte_event_group(elem)
-        if elem.event_source is not None:
-            self._write_variable_access_ref(elem.event_source, "EVENT-SOURCE-REF")
+        if elem.event_source_ref is not None:
+            self._write_variable_access_ref(elem.event_source_ref, "EVENT-SOURCE-REF")
         self._leave_child()
 
     def _write_data_write_completed_event(self, elem: ar_element.DataWriteCompletedEvent) -> None:
@@ -6918,8 +6919,8 @@ class Writer(_XMLWriter):
         self._write_multilanguage_referrable(elem)
         self._write_identifiable(elem)
         self._write_rte_event_group(elem)
-        if elem.event_source is not None:
-            self._write_variable_access_ref(elem.event_source, "EVENT-SOURCE-REF")
+        if elem.event_source_ref is not None:
+            self._write_variable_access_ref(elem.event_source_ref, "EVENT-SOURCE-REF")
         self._leave_child()
 
     def _write_external_trigger_occured_event(self, elem: ar_element.ExternalTriggerOccurredEvent) -> None:
@@ -6974,8 +6975,8 @@ class Writer(_XMLWriter):
         self._write_multilanguage_referrable(elem)
         self._write_identifiable(elem)
         self._write_rte_event_group(elem)
-        if elem.event_source is not None:
-            self._write_internal_triggering_point_ref(elem.event_source)
+        if elem.event_source_ref is not None:
+            self._write_internal_triggering_point_ref(elem.event_source_ref)
         self._leave_child()
 
     def _write_mode_switched_ack_event(self, elem: ar_element.ModeSwitchedAckEvent) -> None:
@@ -6989,8 +6990,8 @@ class Writer(_XMLWriter):
         self._write_multilanguage_referrable(elem)
         self._write_identifiable(elem)
         self._write_rte_event_group(elem)
-        if elem.event_source is not None:
-            self._write_mode_switch_point_ref(elem.event_source)
+        if elem.event_source_ref is not None:
+            self._write_mode_switch_point_ref(elem.event_source_ref)
         self._leave_child()
 
     def _write_operation_invoked_event(self, elem: ar_element.OperationInvokedEvent) -> None:
@@ -7152,8 +7153,8 @@ class Writer(_XMLWriter):
             for port_arg_value in elem.port_arg_values:
                 self._write_port_defined_argument_value(port_arg_value)
             self._leave_child()
-        if elem.port is not None:
-            self._write_port_prototype_ref(elem.port, "PORT-REF")
+        if elem.port_ref is not None:
+            self._write_port_prototype_ref(elem.port_ref, "PORT-REF")
         if len(elem.supported_features) > 0:
             self._add_child("SUPPORTED-FEATURES")
             for supported_feature in elem.supported_features:

@@ -475,7 +475,7 @@ class TestEventCreationAPI(unittest.TestCase):
         event = behavior.create_background_event("MyApplication_Background")
         self.assertIsInstance(event, ar_element.BackgroundEvent)
         self.assertEqual(event.name, "BT_MyApplication_Background")
-        self.assertEqual(str(event.start_on_event), self.expected_behavior_ref + "/MyApplication_Background")
+        self.assertEqual(str(event.start_on_event_ref), self.expected_behavior_ref + "/MyApplication_Background")
 
     def test_create_data_receive_error_event_using_port_name_only(self):
         workspace = autosar.xml.Workspace()
@@ -486,9 +486,9 @@ class TestEventCreationAPI(unittest.TestCase):
         event = behavior.create_data_receive_error_event("EngineSpeed_Updated", "EngineSpeed")
         self.assertIsInstance(event, ar_element.DataReceiveErrorEvent)
         self.assertEqual(event.name, "DRET_EngineSpeed_Updated_EngineSpeed_EngineSpeed")
-        self.assertEqual(str(event.start_on_event), self.expected_behavior_ref + "/EngineSpeed_Updated")
-        self.assertEqual(str(event.data.context_port), "/ComponentTypes/MyApplication/EngineSpeed")
-        self.assertEqual(str(event.data.target_data_element), "/PortInterfaces/EngineSpeed_I/EngineSpeed")
+        self.assertEqual(str(event.start_on_event_ref), self.expected_behavior_ref + "/EngineSpeed_Updated")
+        self.assertEqual(str(event.data.context_port_ref), "/ComponentTypes/MyApplication/EngineSpeed")
+        self.assertEqual(str(event.data.target_data_element_ref), "/PortInterfaces/EngineSpeed_I/EngineSpeed")
 
     def test_create_data_receive_error_event_using_port_and_data_element(self):
         workspace = autosar.xml.Workspace()
@@ -499,9 +499,9 @@ class TestEventCreationAPI(unittest.TestCase):
         event = behavior.create_data_receive_error_event("EngineSpeed_Updated", "EngineSpeed/EngineSpeed")
         self.assertIsInstance(event, ar_element.DataReceiveErrorEvent)
         self.assertEqual(event.name, "DRET_EngineSpeed_Updated_EngineSpeed_EngineSpeed")
-        self.assertEqual(str(event.start_on_event), self.expected_behavior_ref + "/EngineSpeed_Updated")
-        self.assertEqual(str(event.data.context_port), "/ComponentTypes/MyApplication/EngineSpeed")
-        self.assertEqual(str(event.data.target_data_element), "/PortInterfaces/EngineSpeed_I/EngineSpeed")
+        self.assertEqual(str(event.start_on_event_ref), self.expected_behavior_ref + "/EngineSpeed_Updated")
+        self.assertEqual(str(event.data.context_port_ref), "/ComponentTypes/MyApplication/EngineSpeed")
+        self.assertEqual(str(event.data.target_data_element_ref), "/PortInterfaces/EngineSpeed_I/EngineSpeed")
 
     def test_create_data_received_event_using_port_name_only(self):
         workspace = autosar.xml.Workspace()
@@ -512,9 +512,9 @@ class TestEventCreationAPI(unittest.TestCase):
         event = behavior.create_data_received_event("EngineSpeed_Updated", "EngineSpeed")
         self.assertIsInstance(event, ar_element.DataReceivedEvent)
         self.assertEqual(event.name, "DRT_EngineSpeed_Updated_EngineSpeed_EngineSpeed")
-        self.assertEqual(str(event.start_on_event), self.expected_behavior_ref + "/EngineSpeed_Updated")
-        self.assertEqual(str(event.data.context_port), "/ComponentTypes/MyApplication/EngineSpeed")
-        self.assertEqual(str(event.data.target_data_element), "/PortInterfaces/EngineSpeed_I/EngineSpeed")
+        self.assertEqual(str(event.start_on_event_ref), self.expected_behavior_ref + "/EngineSpeed_Updated")
+        self.assertEqual(str(event.data.context_port_ref), "/ComponentTypes/MyApplication/EngineSpeed")
+        self.assertEqual(str(event.data.target_data_element_ref), "/PortInterfaces/EngineSpeed_I/EngineSpeed")
 
     def test_create_data_received_event_using_port_and_data_element(self):
         workspace = autosar.xml.Workspace()
@@ -525,9 +525,9 @@ class TestEventCreationAPI(unittest.TestCase):
         event = behavior.create_data_received_event("EngineSpeed_Updated", "EngineSpeed/EngineSpeed")
         self.assertIsInstance(event, ar_element.DataReceivedEvent)
         self.assertEqual(event.name, "DRT_EngineSpeed_Updated_EngineSpeed_EngineSpeed")
-        self.assertEqual(str(event.start_on_event), self.expected_behavior_ref + "/EngineSpeed_Updated")
-        self.assertEqual(str(event.data.context_port), "/ComponentTypes/MyApplication/EngineSpeed")
-        self.assertEqual(str(event.data.target_data_element), "/PortInterfaces/EngineSpeed_I/EngineSpeed")
+        self.assertEqual(str(event.start_on_event_ref), self.expected_behavior_ref + "/EngineSpeed_Updated")
+        self.assertEqual(str(event.data.context_port_ref), "/ComponentTypes/MyApplication/EngineSpeed")
+        self.assertEqual(str(event.data.target_data_element_ref), "/PortInterfaces/EngineSpeed_I/EngineSpeed")
 
     def test_create_init_event(self):
         workspace = autosar.xml.Workspace()
@@ -538,7 +538,7 @@ class TestEventCreationAPI(unittest.TestCase):
         event = behavior.create_init_event("MyApplication_Init")
         self.assertIsInstance(event, ar_element.InitEvent)
         self.assertEqual(event.name, "IT_MyApplication_Init")
-        self.assertEqual(str(event.start_on_event), self.expected_behavior_ref + "/MyApplication_Init")
+        self.assertEqual(str(event.start_on_event_ref), self.expected_behavior_ref + "/MyApplication_Init")
 
     def test_create_os_task_execution_event(self):
         workspace = autosar.xml.Workspace()
@@ -549,7 +549,7 @@ class TestEventCreationAPI(unittest.TestCase):
         event = behavior.create_os_task_execution_event("MyApplication_Task")
         self.assertIsInstance(event, ar_element.OsTaskExecutionEvent)
         self.assertEqual(event.name, "OTET_MyApplication_Task")
-        self.assertEqual(str(event.start_on_event), self.expected_behavior_ref + "/MyApplication_Task")
+        self.assertEqual(str(event.start_on_event_ref), self.expected_behavior_ref + "/MyApplication_Task")
 
     def test_create_os_task_execution_event_with_explicit_name(self):
         workspace = autosar.xml.Workspace()
@@ -559,7 +559,7 @@ class TestEventCreationAPI(unittest.TestCase):
         event = behavior.create_os_task_execution_event("MyApplication_Task", "MyTaskEvent")
         self.assertIsInstance(event, ar_element.OsTaskExecutionEvent)
         self.assertEqual(event.name, "MyTaskEvent")
-        self.assertEqual(str(event.start_on_event), self.expected_behavior_ref + "/MyApplication_Task")
+        self.assertEqual(str(event.start_on_event_ref), self.expected_behavior_ref + "/MyApplication_Task")
 
     def test_create_operation_invoked_event_port_name_only(self):
         workspace = autosar.xml.Workspace()
@@ -570,9 +570,9 @@ class TestEventCreationAPI(unittest.TestCase):
         event = behavior.create_operation_invoked_event("MyApplication_CheckPointReached", "AliveSupervision")
         self.assertIsInstance(event, ar_element.OperationInvokedEvent)
         self.assertEqual(event.name, "OIT_MyApplication_CheckPointReached_AliveSupervision_CheckPointReached")
-        self.assertEqual(str(event.start_on_event), self.expected_behavior_ref + "/MyApplication_CheckPointReached")
-        self.assertEqual(str(event.operation.context_port), "/ComponentTypes/MyApplication/AliveSupervision")
-        self.assertEqual(str(event.operation.target_provided_operation),
+        self.assertEqual(str(event.start_on_event_ref), self.expected_behavior_ref + "/MyApplication_CheckPointReached")
+        self.assertEqual(str(event.operation.context_port_ref), "/ComponentTypes/MyApplication/AliveSupervision")
+        self.assertEqual(str(event.operation.target_provided_operation_ref),
                          "/PortInterfaces/AliveSupervision_I/CheckPointReached")
 
     def test_create_operation_invoked_event_with_operation_name(self):
@@ -585,9 +585,9 @@ class TestEventCreationAPI(unittest.TestCase):
                                                         "AliveSupervision/CheckPointReached")
         self.assertIsInstance(event, ar_element.OperationInvokedEvent)
         self.assertEqual(event.name, "OIT_MyApplication_CheckPointReached_AliveSupervision_CheckPointReached")
-        self.assertEqual(str(event.start_on_event), self.expected_behavior_ref + "/MyApplication_CheckPointReached")
-        self.assertEqual(str(event.operation.context_port), "/ComponentTypes/MyApplication/AliveSupervision")
-        self.assertEqual(str(event.operation.target_provided_operation),
+        self.assertEqual(str(event.start_on_event_ref), self.expected_behavior_ref + "/MyApplication_CheckPointReached")
+        self.assertEqual(str(event.operation.context_port_ref), "/ComponentTypes/MyApplication/AliveSupervision")
+        self.assertEqual(str(event.operation.target_provided_operation_ref),
                          "/PortInterfaces/AliveSupervision_I/CheckPointReached")
 
     def test_create_swc_mode_manager_error_event(self):
@@ -599,9 +599,10 @@ class TestEventCreationAPI(unittest.TestCase):
         event = behavior.create_swc_mode_manager_error_event("MyApplication_ApplicationModeError", "ApplicationMode")
         self.assertIsInstance(event, ar_element.SwcModeManagerErrorEvent)
         self.assertEqual(event.name, "MMET_MyApplication_ApplicationModeError_ApplicationMode_mode",)
-        self.assertEqual(str(event.start_on_event), self.expected_behavior_ref + "/MyApplication_ApplicationModeError")
-        self.assertEqual(str(event.mode_group.context_port), "/ComponentTypes/MyApplication/ApplicationMode")
-        self.assertEqual(str(event.mode_group.target_mode_group),
+        self.assertEqual(str(event.start_on_event_ref),
+                         self.expected_behavior_ref + "/MyApplication_ApplicationModeError")
+        self.assertEqual(str(event.mode_group.context_port_ref), "/ComponentTypes/MyApplication/ApplicationMode")
+        self.assertEqual(str(event.mode_group.target_mode_group_ref),
                          "/PortInterfaces/ApplicationMode_I/mode")
 
     def test_create_swc_mode_switch_event(self):
@@ -614,10 +615,11 @@ class TestEventCreationAPI(unittest.TestCase):
                                                            "VehicleMode/ACCESSORY")
         self.assertIsInstance(event, ar_element.SwcModeSwitchEvent)
         self.assertEqual(event.name, "MST_MyApplication_Init",)
-        self.assertEqual(str(event.start_on_event), self.expected_behavior_ref + "/MyApplication_Init")
-        self.assertEqual(str(event.mode.context_port), "/ComponentTypes/MyApplication/VehicleMode")
-        self.assertEqual(str(event.mode.context_mode_declaration_group_prototype), "/PortInterfaces/VehicleMode_I/mode")
-        self.assertEqual(str(event.mode.target_mode_declaration), "/ModeDeclarations/VehicleMode/ACCESSORY")
+        self.assertEqual(str(event.start_on_event_ref), self.expected_behavior_ref + "/MyApplication_Init")
+        self.assertEqual(str(event.mode.context_port_ref), "/ComponentTypes/MyApplication/VehicleMode")
+        self.assertEqual(str(event.mode.context_mode_declaration_group_prototype_ref),
+                         "/PortInterfaces/VehicleMode_I/mode")
+        self.assertEqual(str(event.mode.target_mode_declaration_ref), "/ModeDeclarations/VehicleMode/ACCESSORY")
 
     def test_create_swc_mode_switch_event_with_transition(self):
         workspace = autosar.xml.Workspace()
@@ -629,15 +631,15 @@ class TestEventCreationAPI(unittest.TestCase):
                                                            ["VehicleMode/PARKING", "VehicleMode/ACCESSORY"])
         self.assertIsInstance(event, ar_element.SwcModeSwitchEvent)
         self.assertEqual(event.name, "MST_MyApplication_Init",)
-        self.assertEqual(str(event.start_on_event), self.expected_behavior_ref + "/MyApplication_Init")
-        self.assertEqual(str(event.mode[0].context_port), "/ComponentTypes/MyApplication/VehicleMode")
-        self.assertEqual(str(event.mode[0].context_mode_declaration_group_prototype),
+        self.assertEqual(str(event.start_on_event_ref), self.expected_behavior_ref + "/MyApplication_Init")
+        self.assertEqual(str(event.mode[0].context_port_ref), "/ComponentTypes/MyApplication/VehicleMode")
+        self.assertEqual(str(event.mode[0].context_mode_declaration_group_prototype_ref),
                          "/PortInterfaces/VehicleMode_I/mode")
-        self.assertEqual(str(event.mode[0].target_mode_declaration), "/ModeDeclarations/VehicleMode/PARKING")
-        self.assertEqual(str(event.mode[1].context_port), "/ComponentTypes/MyApplication/VehicleMode")
-        self.assertEqual(str(event.mode[1].context_mode_declaration_group_prototype),
+        self.assertEqual(str(event.mode[0].target_mode_declaration_ref), "/ModeDeclarations/VehicleMode/PARKING")
+        self.assertEqual(str(event.mode[1].context_port_ref), "/ComponentTypes/MyApplication/VehicleMode")
+        self.assertEqual(str(event.mode[1].context_mode_declaration_group_prototype_ref),
                          "/PortInterfaces/VehicleMode_I/mode")
-        self.assertEqual(str(event.mode[1].target_mode_declaration), "/ModeDeclarations/VehicleMode/ACCESSORY")
+        self.assertEqual(str(event.mode[1].target_mode_declaration_ref), "/ModeDeclarations/VehicleMode/ACCESSORY")
 
     def test_create_multiple_swc_mode_switch_events_with_same_base_name(self):
         workspace = autosar.xml.Workspace()
@@ -661,9 +663,9 @@ class TestEventCreationAPI(unittest.TestCase):
         self.assertEqual(event1.name, "MST_MyApplication_Init_0",)
         self.assertEqual(event2.name, "MST_MyApplication_Init_1",)
         self.assertEqual(event3.name, "MST_MyApplication_Init_2",)
-        self.assertEqual(str(event1.mode.target_mode_declaration), "/ModeDeclarations/VehicleMode/ACCESSORY")
-        self.assertEqual(str(event2.mode.target_mode_declaration), "/ModeDeclarations/VehicleMode/PARKING")
-        self.assertEqual(str(event3.mode.target_mode_declaration), "/ModeDeclarations/VehicleMode/RUNNING")
+        self.assertEqual(str(event1.mode.target_mode_declaration_ref), "/ModeDeclarations/VehicleMode/ACCESSORY")
+        self.assertEqual(str(event2.mode.target_mode_declaration_ref), "/ModeDeclarations/VehicleMode/PARKING")
+        self.assertEqual(str(event3.mode.target_mode_declaration_ref), "/ModeDeclarations/VehicleMode/RUNNING")
 
     def test_create_timing_event_without_offset(self):
         workspace = autosar.xml.Workspace()
@@ -674,7 +676,7 @@ class TestEventCreationAPI(unittest.TestCase):
         event = behavior.create_timing_event("MyApplication_Run", 0.02)
         self.assertIsInstance(event, ar_element.TimingEvent)
         self.assertEqual(event.name, "TMT_MyApplication_Run")
-        self.assertEqual(str(event.start_on_event), self.expected_behavior_ref + "/MyApplication_Run")
+        self.assertEqual(str(event.start_on_event_ref), self.expected_behavior_ref + "/MyApplication_Run")
         self.assertAlmostEqual(event.period, 0.02)
         self.assertIsNone(event.offset)
 
@@ -687,9 +689,9 @@ class TestEventCreationAPI(unittest.TestCase):
         event = behavior.create_external_trigger_event("MyApplication_Run", "TriggerPort/Trigger")
         self.assertIsInstance(event, ar_element.ExternalTriggerOccurredEvent)
         self.assertEqual(event.name, "ETT_MyApplication_Run")
-        self.assertEqual(str(event.start_on_event), self.expected_behavior_ref + "/MyApplication_Run")
-        self.assertEqual(str(event.trigger.context_port), "/ComponentTypes/MyApplication/TriggerPort")
-        self.assertEqual(str(event.trigger.target_trigger), "/PortInterfaces/ExternalTrigger_I/Trigger")
+        self.assertEqual(str(event.start_on_event_ref), self.expected_behavior_ref + "/MyApplication_Run")
+        self.assertEqual(str(event.trigger.context_port_ref), "/ComponentTypes/MyApplication/TriggerPort")
+        self.assertEqual(str(event.trigger.target_trigger_ref), "/PortInterfaces/ExternalTrigger_I/Trigger")
 
     def test_external_trigger_event_with_port_name(self):
         workspace = autosar.xml.Workspace()
@@ -700,9 +702,9 @@ class TestEventCreationAPI(unittest.TestCase):
         event = behavior.create_external_trigger_event("MyApplication_Run", "TriggerPort")
         self.assertIsInstance(event, ar_element.ExternalTriggerOccurredEvent)
         self.assertEqual(event.name, "ETT_MyApplication_Run")
-        self.assertEqual(str(event.start_on_event), self.expected_behavior_ref + "/MyApplication_Run")
-        self.assertEqual(str(event.trigger.context_port), "/ComponentTypes/MyApplication/TriggerPort")
-        self.assertEqual(str(event.trigger.target_trigger), "/PortInterfaces/ExternalTrigger_I/Trigger")
+        self.assertEqual(str(event.start_on_event_ref), self.expected_behavior_ref + "/MyApplication_Run")
+        self.assertEqual(str(event.trigger.context_port_ref), "/ComponentTypes/MyApplication/TriggerPort")
+        self.assertEqual(str(event.trigger.target_trigger_ref), "/PortInterfaces/ExternalTrigger_I/Trigger")
 
     def test_internal_trigger_event(self):
         workspace = autosar.xml.Workspace()
@@ -715,9 +717,9 @@ class TestEventCreationAPI(unittest.TestCase):
         event = behavior.create_internal_trigger_event("Runnable2", "MyEvent")
         self.assertIsInstance(event, ar_element.InternalTriggerOccurredEvent)
         self.assertEqual(event.name, "ITT_Runnable2")
-        self.assertEqual(str(event.start_on_event), self.expected_behavior_ref + "/Runnable2")
+        self.assertEqual(str(event.start_on_event_ref), self.expected_behavior_ref + "/Runnable2")
         ref = "/ComponentTypes/MyApplication/MyApplication_InternalBehavior/Runnable1/MyEvent"
-        self.assertEqual(str(event.event_source), ref)
+        self.assertEqual(str(event.event_source_ref), ref)
 
 
 class TestRunnableEntityAPI(unittest.TestCase):
@@ -948,8 +950,8 @@ class TestRunnableEntityAPI(unittest.TestCase):
         self.assertEqual(len(runnable.external_triggering_point), 1)
         child: ar_element.ExternalTriggeringPoint = runnable.external_triggering_point[0]
         self.assertEqual(child.ident.name, "EXTERNAL_TriggerPort_Trigger")
-        self.assertEqual(str(child.trigger.context_port), "/ComponentTypes/MyApplication/TriggerPort")
-        self.assertEqual(str(child.trigger.target_trigger), "/PortInterfaces/ExternalTrigger_I/Trigger")
+        self.assertEqual(str(child.trigger.context_port_ref), "/ComponentTypes/MyApplication/TriggerPort")
+        self.assertEqual(str(child.trigger.target_trigger_ref), "/PortInterfaces/ExternalTrigger_I/Trigger")
 
     def test_create_external_triggering_point(self):
         workspace = autosar.xml.Workspace()
@@ -962,8 +964,8 @@ class TestRunnableEntityAPI(unittest.TestCase):
         self.assertEqual(len(runnable.external_triggering_point), 1)
         child: ar_element.ExternalTriggeringPoint = runnable.external_triggering_point[0]
         self.assertEqual(child.ident.name, "EXTERNAL_TriggerPort_Trigger")
-        self.assertEqual(str(child.trigger.context_port), "/ComponentTypes/MyApplication/TriggerPort")
-        self.assertEqual(str(child.trigger.target_trigger), "/PortInterfaces/ExternalTrigger_I/Trigger")
+        self.assertEqual(str(child.trigger.context_port_ref), "/ComponentTypes/MyApplication/TriggerPort")
+        self.assertEqual(str(child.trigger.target_trigger_ref), "/PortInterfaces/ExternalTrigger_I/Trigger")
 
     def test_create_internal_triggering_point(self):
         workspace = autosar.xml.Workspace()
@@ -989,14 +991,14 @@ class TestRunnableEntityAPI(unittest.TestCase):
         self.assertIsNone(child.ident)
         r_mode_group: ar_element.RModeGroupInAtomicSwcInstanceRef = child.mode_group
         self.assertIsInstance(r_mode_group, ar_element.RModeGroupInAtomicSwcInstanceRef)
-        self.assertEqual(str(r_mode_group.context_port), "/ComponentTypes/MyApplication/VehicleMode")
-        self.assertEqual(str(r_mode_group.target_mode_group), "/PortInterfaces/VehicleMode_I/mode")
+        self.assertEqual(str(r_mode_group.context_port_ref), "/ComponentTypes/MyApplication/VehicleMode")
+        self.assertEqual(str(r_mode_group.target_mode_group_ref), "/PortInterfaces/VehicleMode_I/mode")
         child: ar_element.ModeAccessPoint = runnable.mode_access_point[1]
         self.assertIsNone(child.ident)
         p_mode_group: ar_element.PModeGroupInAtomicSwcInstanceRef = child.mode_group
         self.assertIsInstance(p_mode_group, ar_element.PModeGroupInAtomicSwcInstanceRef)
-        self.assertEqual(str(p_mode_group.context_port), "/ComponentTypes/MyApplication/ApplicationMode")
-        self.assertEqual(str(p_mode_group.target_mode_group), "/PortInterfaces/ApplicationMode_I/mode")
+        self.assertEqual(str(p_mode_group.context_port_ref), "/ComponentTypes/MyApplication/ApplicationMode")
+        self.assertEqual(str(p_mode_group.target_mode_group_ref), "/PortInterfaces/ApplicationMode_I/mode")
 
     def test_create_named_mode_access_point(self):
         workspace = autosar.xml.Workspace()
@@ -1010,14 +1012,14 @@ class TestRunnableEntityAPI(unittest.TestCase):
         self.assertEqual(child.ident.name, "ACCESS_VehicleMode_mode")
         r_mode_group: ar_element.RModeGroupInAtomicSwcInstanceRef = child.mode_group
         self.assertIsInstance(r_mode_group, ar_element.RModeGroupInAtomicSwcInstanceRef)
-        self.assertEqual(str(r_mode_group.context_port), "/ComponentTypes/MyApplication/VehicleMode")
-        self.assertEqual(str(r_mode_group.target_mode_group), "/PortInterfaces/VehicleMode_I/mode")
+        self.assertEqual(str(r_mode_group.context_port_ref), "/ComponentTypes/MyApplication/VehicleMode")
+        self.assertEqual(str(r_mode_group.target_mode_group_ref), "/PortInterfaces/VehicleMode_I/mode")
         child: ar_element.ModeAccessPoint = runnable.mode_access_point[1]
         self.assertEqual(child.ident.name, "ACCESS_ApplicationMode_mode")
         p_mode_group: ar_element.PModeGroupInAtomicSwcInstanceRef = child.mode_group
         self.assertIsInstance(p_mode_group, ar_element.PModeGroupInAtomicSwcInstanceRef)
-        self.assertEqual(str(p_mode_group.context_port), "/ComponentTypes/MyApplication/ApplicationMode")
-        self.assertEqual(str(p_mode_group.target_mode_group), "/PortInterfaces/ApplicationMode_I/mode")
+        self.assertEqual(str(p_mode_group.context_port_ref), "/ComponentTypes/MyApplication/ApplicationMode")
+        self.assertEqual(str(p_mode_group.target_mode_group_ref), "/PortInterfaces/ApplicationMode_I/mode")
 
     def test_create_mode_switch_point(self):
         workspace = autosar.xml.Workspace()
@@ -1031,8 +1033,8 @@ class TestRunnableEntityAPI(unittest.TestCase):
         self.assertEqual(child.name, "SWITCH_ApplicationMode_mode")
         mode_group: ar_element.PModeGroupInAtomicSwcInstanceRef = child.mode_group
         self.assertIsInstance(mode_group, ar_element.PModeGroupInAtomicSwcInstanceRef)
-        self.assertEqual(str(mode_group.context_port), "/ComponentTypes/MyApplication/ApplicationMode")
-        self.assertEqual(str(mode_group.target_mode_group), "/PortInterfaces/ApplicationMode_I/mode")
+        self.assertEqual(str(mode_group.context_port_ref), "/ComponentTypes/MyApplication/ApplicationMode")
+        self.assertEqual(str(mode_group.target_mode_group_ref), "/PortInterfaces/ApplicationMode_I/mode")
 
     def test_create_mode_switch_point_extra_args(self):
         workspace = autosar.xml.Workspace()
@@ -1047,8 +1049,8 @@ class TestRunnableEntityAPI(unittest.TestCase):
         self.assertEqual(child.name, "SWITCH_ApplicationMode_mode")
         mode_group: ar_element.PModeGroupInAtomicSwcInstanceRef = child.mode_group
         self.assertIsInstance(mode_group, ar_element.PModeGroupInAtomicSwcInstanceRef)
-        self.assertEqual(str(mode_group.context_port), "/ComponentTypes/MyApplication/ApplicationMode")
-        self.assertEqual(str(mode_group.target_mode_group), "/PortInterfaces/ApplicationMode_I/mode")
+        self.assertEqual(str(mode_group.context_port_ref), "/ComponentTypes/MyApplication/ApplicationMode")
+        self.assertEqual(str(mode_group.target_mode_group_ref), "/PortInterfaces/ApplicationMode_I/mode")
         self.assertEqual(child.return_value_provision, ar_enum.RteApiReturnValueProvision.RETURN_VALUE_PROVIDED)
 
     def test_parameter_access(self):
@@ -1062,13 +1064,13 @@ class TestRunnableEntityAPI(unittest.TestCase):
         child: ar_element.ParameterAccess = runnable.parameter_access[0]
         self.assertEqual(child.name, "PRM_CalibrationData_p1")
         parameter = child.accessed_parameter.autosar_parameter
-        self.assertEqual(str(parameter.port_prototype), "/ComponentTypes/MyApplication/CalibrationData")
-        self.assertEqual(str(parameter.target_data_prototype), "/PortInterfaces/Calibration_I/p1")
+        self.assertEqual(str(parameter.port_prototype_ref), "/ComponentTypes/MyApplication/CalibrationData")
+        self.assertEqual(str(parameter.target_data_prototype_ref), "/PortInterfaces/Calibration_I/p1")
         child = runnable.parameter_access[1]
         self.assertEqual(child.name, "PRM_CalibrationData_p2")
         parameter = child.accessed_parameter.autosar_parameter
-        self.assertEqual(str(parameter.port_prototype), "/ComponentTypes/MyApplication/CalibrationData")
-        self.assertEqual(str(parameter.target_data_prototype), "/PortInterfaces/Calibration_I/p2")
+        self.assertEqual(str(parameter.port_prototype_ref), "/ComponentTypes/MyApplication/CalibrationData")
+        self.assertEqual(str(parameter.target_data_prototype_ref), "/PortInterfaces/Calibration_I/p2")
 
     def test_parameter_access_with_extra_args(self):
         workspace = autosar.xml.Workspace()
@@ -1082,8 +1084,8 @@ class TestRunnableEntityAPI(unittest.TestCase):
         child: ar_element.ParameterAccess = runnable.parameter_access[0]
         self.assertEqual(child.name, "PRM_CalibrationData_p1")
         parameter = child.accessed_parameter.autosar_parameter
-        self.assertEqual(str(parameter.port_prototype), "/ComponentTypes/MyApplication/CalibrationData")
-        self.assertEqual(str(parameter.target_data_prototype), "/PortInterfaces/Calibration_I/p1")
+        self.assertEqual(str(parameter.port_prototype_ref), "/ComponentTypes/MyApplication/CalibrationData")
+        self.assertEqual(str(parameter.target_data_prototype_ref), "/PortInterfaces/Calibration_I/p1")
         self.assertEqual(str(child.sw_data_def_props.variants[0].sw_addr_method_ref), "/SWADDR/Protected")
 
     def test_server_call_point(self):
@@ -1095,7 +1097,7 @@ class TestRunnableEntityAPI(unittest.TestCase):
         runnable = behavior.create_runnable("MyApplication_Run")
         exclusive_are_ref = ar_element.ExclusiveAreaNestingOrderRef("/ComponentTypes/MyApplication/MyExclusiveArea")
         runnable.create_port_access([("SYNC:Timer/GetTime",
-                                      {"timeout": 0.0, "called_from_within_exclusive_area": exclusive_are_ref}),
+                                      {"timeout": 0.0, "called_from_within_exclusive_area_ref": exclusive_are_ref}),
                                      ("ASYNC:Timer/IsTimerElapsed", {"timeout": 1.0})])
 
         self.assertEqual(len(runnable.server_call_point), 2)
@@ -1103,16 +1105,17 @@ class TestRunnableEntityAPI(unittest.TestCase):
         self.assertIsInstance(child, ar_element.SynchronousServerCallPoint)
         self.assertEqual(child.name, "SC_Timer_GetTime")
         operation = child.operation
-        self.assertEqual(str(operation.context_port), "/ComponentTypes/MyApplication/Timer")
-        self.assertEqual(str(operation.target_required_operation), "/PortInterfaces/FreeRunningTimer_I/GetTime")
+        self.assertEqual(str(operation.context_port_ref), "/ComponentTypes/MyApplication/Timer")
+        self.assertEqual(str(operation.target_required_operation_ref), "/PortInterfaces/FreeRunningTimer_I/GetTime")
         self.assertEqual(child.timeout, 0)
-        self.assertEqual(str(child.called_from_within_exclusive_area), str(exclusive_are_ref))
+        self.assertEqual(str(child.called_from_within_exclusive_area_ref), str(exclusive_are_ref))
         child = runnable.server_call_point[1]
         self.assertIsInstance(child, ar_element.AsynchronousServerCallPoint)
         self.assertEqual(child.name, "SC_Timer_IsTimerElapsed")
         operation = child.operation
-        self.assertEqual(str(operation.context_port), "/ComponentTypes/MyApplication/Timer")
-        self.assertEqual(str(operation.target_required_operation), "/PortInterfaces/FreeRunningTimer_I/IsTimerElapsed")
+        self.assertEqual(str(operation.context_port_ref), "/ComponentTypes/MyApplication/Timer")
+        self.assertEqual(str(operation.target_required_operation_ref),
+                         "/PortInterfaces/FreeRunningTimer_I/IsTimerElapsed")
         self.assertAlmostEqual(child.timeout, 1.0)
 
     def test_custom_symbol(self):
@@ -1222,7 +1225,7 @@ class TestExclusiveAreaAPI(unittest.TestCase):
         self.assertEqual(len(runnable.can_enter_leave), 1)
         elem: ar_element.ExclusiveAreaRefConditional = runnable.can_enter_leave[0]
         self.assertIsInstance(elem, ar_element.ExclusiveAreaRefConditional)
-        self.assertEqual(str(elem.exclusive_area), ref_str)
+        self.assertEqual(str(elem.exclusive_area_ref), ref_str)
 
 
 class TestComSpecCreation(unittest.TestCase):
@@ -1429,18 +1432,18 @@ class TestConnectorCreation(unittest.TestCase):
                 connector = self.composition.create_connector(*refs, self.workspace)
                 self.assertIsInstance(connector, ar_element.PassThroughSwConnector)
                 assert isinstance(connector, ar_element.PassThroughSwConnector)
-                self.assertEqual(str(connector.provide_port), "/Test/Composition/P")
-                self.assertEqual(str(connector.require_port), "/Test/Composition/R")
+                self.assertEqual(str(connector.provide_port_ref), "/Test/Composition/P")
+                self.assertEqual(str(connector.require_port_ref), "/Test/Composition/R")
                 xml = autosar.xml.Writer().write_str_elem(connector)
                 restored = autosar.xml.Reader().read_str_elem(xml)
                 self.assertIsInstance(restored, ar_element.PassThroughSwConnector)
                 assert isinstance(restored, ar_element.PassThroughSwConnector)
-                self.assertEqual(str(restored.provide_port), str(connector.provide_port))
-                self.assertEqual(str(restored.require_port), str(connector.require_port))
-                assert restored.provide_port is not None and connector.provide_port is not None
-                assert restored.require_port is not None and connector.require_port is not None
-                self.assertEqual(restored.provide_port.dest, connector.provide_port.dest)
-                self.assertEqual(restored.require_port.dest, connector.require_port.dest)
+                self.assertEqual(str(restored.provide_port_ref), str(connector.provide_port_ref))
+                self.assertEqual(str(restored.require_port_ref), str(connector.require_port_ref))
+                assert restored.provide_port_ref is not None and connector.provide_port_ref is not None
+                assert restored.require_port_ref is not None and connector.require_port_ref is not None
+                self.assertEqual(restored.provide_port_ref.dest, connector.provide_port_ref.dest)
+                self.assertEqual(restored.require_port_ref.dest, connector.require_port_ref.dest)
 
     def test_pass_through_rejects_matching_directions(self):
         for refs in (("P", "P"), ("R", "R")):

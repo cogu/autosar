@@ -270,7 +270,7 @@ class TestExclusiveAreaRefConditional(unittest.TestCase):
 
     def test_exclusive_area_from_str(self):
         ref_str = "/ExclusiveAreas/AreaName"
-        element = ar_element.ExclusiveAreaRefConditional(ref_str)
+        element = ar_element.ExclusiveAreaRefConditional(exclusive_area_ref=ref_str)
         writer = autosar.xml.Writer()
         xml = f'''<EXCLUSIVE-AREA-REF-CONDITIONAL>
   <EXCLUSIVE-AREA-REF DEST="EXCLUSIVE-AREA">{ref_str}</EXCLUSIVE-AREA-REF>
@@ -279,7 +279,7 @@ class TestExclusiveAreaRefConditional(unittest.TestCase):
         reader = autosar.xml.Reader()
         elem: ar_element.ExclusiveAreaRefConditional = reader.read_str_elem(xml)
         self.assertIsInstance(elem, ar_element.ExclusiveAreaRefConditional)
-        self.assertEqual(str(elem.exclusive_area), ref_str)
+        self.assertEqual(str(elem.exclusive_area_ref), ref_str)
 
 
 class TestExclusiveArea(unittest.TestCase):
@@ -355,11 +355,11 @@ class TestSwcExclusiveAreaPolicy(unittest.TestCase):
         elem: ar_element.SwcExclusiveAreaPolicy = reader.read_str_elem(xml)
         self.assertIsInstance(elem, ar_element.SwcExclusiveAreaPolicy)
         self.assertIsNone(elem.api_principle)
-        self.assertIsNone(elem.exclusive_area)
+        self.assertIsNone(elem.exclusive_area_ref)
 
     def test_read_write_common(self):
         ref_str = "/Component/Behavior/Area1"
-        element = ar_element.SwcExclusiveAreaPolicy(exclusive_area=ref_str,
+        element = ar_element.SwcExclusiveAreaPolicy(exclusive_area_ref=ref_str,
                                                     api_principle=ar_enum.ApiPrinciple.COMMON)
         writer = autosar.xml.Writer()
         xml = f'''<SWC-EXCLUSIVE-AREA-POLICY>
@@ -371,11 +371,11 @@ class TestSwcExclusiveAreaPolicy(unittest.TestCase):
         elem: ar_element.SwcExclusiveAreaPolicy = reader.read_str_elem(xml)
         self.assertIsInstance(elem, ar_element.SwcExclusiveAreaPolicy)
         self.assertEqual(elem.api_principle, ar_enum.ApiPrinciple.COMMON)
-        self.assertEqual(str(elem.exclusive_area), ref_str)
+        self.assertEqual(str(elem.exclusive_area_ref), ref_str)
 
     def test_read_write_per_executable(self):
         ref_str = "/Component/Behavior/Area2"
-        element = ar_element.SwcExclusiveAreaPolicy(exclusive_area=ref_str,
+        element = ar_element.SwcExclusiveAreaPolicy(exclusive_area_ref=ref_str,
                                                     api_principle=ar_enum.ApiPrinciple.PER_EXECUTABLE)
         writer = autosar.xml.Writer()
         xml = f'''<SWC-EXCLUSIVE-AREA-POLICY>
@@ -387,7 +387,7 @@ class TestSwcExclusiveAreaPolicy(unittest.TestCase):
         elem: ar_element.SwcExclusiveAreaPolicy = reader.read_str_elem(xml)
         self.assertIsInstance(elem, ar_element.SwcExclusiveAreaPolicy)
         self.assertEqual(elem.api_principle, ar_enum.ApiPrinciple.PER_EXECUTABLE)
-        self.assertEqual(str(elem.exclusive_area), ref_str)
+        self.assertEqual(str(elem.exclusive_area_ref), ref_str)
 
 
 class TestAsynchronousServerCallPoint(unittest.TestCase):
@@ -428,8 +428,8 @@ class TestAsynchronousServerCallPoint(unittest.TestCase):
         target_operation_ref_str = "/PortInterfaces/StoredData_I/Read"
         context_port = ar_element.PortPrototypeRef(context_port_ref_str, ar_enum.IdentifiableSubTypes.R_PORT_PROTOTYPE)
         target_operation = ar_element.ClientServerOperationRef(target_operation_ref_str)
-        operation = ar_element.ROperationInAtomicSwcInstanceRef(context_port=context_port,
-                                                                target_required_operation=target_operation)
+        operation = ar_element.ROperationInAtomicSwcInstanceRef(context_port_ref=context_port,
+                                                                target_required_operation_ref=target_operation)
         element = ar_element.AsynchronousServerCallPoint('MyName', operation=operation)
         xml = f'''<ASYNCHRONOUS-SERVER-CALL-POINT>
   <SHORT-NAME>MyName</SHORT-NAME>
@@ -444,8 +444,8 @@ class TestAsynchronousServerCallPoint(unittest.TestCase):
         elem: ar_element.AsynchronousServerCallPoint = reader.read_str_elem(xml)
         self.assertIsInstance(elem, ar_element.AsynchronousServerCallPoint)
         inner: ar_element.POperationInAtomicSwcInstanceRef = elem.operation
-        self.assertEqual(str(inner.context_port), context_port_ref_str)
-        self.assertEqual(str(inner.target_required_operation), target_operation_ref_str)
+        self.assertEqual(str(inner.context_port_ref), context_port_ref_str)
+        self.assertEqual(str(inner.target_required_operation_ref), target_operation_ref_str)
 
     def test_timeout_from_int(self):
         element = ar_element.AsynchronousServerCallPoint('MyName', timeout=1)
@@ -488,7 +488,7 @@ class SynchronousServerCallPoint(unittest.TestCase):
     def test_called_from_within_exclusive_area(self):
         dest_str = "EXCLUSIVE-AREA-NESTING-ORDER"
         ref_str = "/ExclusiveAreas/ExclusiveAreaName"
-        element = ar_element.SynchronousServerCallPoint('MyName', called_from_within_exclusive_area=ref_str)
+        element = ar_element.SynchronousServerCallPoint('MyName', called_from_within_exclusive_area_ref=ref_str)
         xml = f'''<SYNCHRONOUS-SERVER-CALL-POINT>
   <SHORT-NAME>MyName</SHORT-NAME>
   <CALLED-FROM-WITHIN-EXCLUSIVE-AREA-REF DEST="{dest_str}">{ref_str}</CALLED-FROM-WITHIN-EXCLUSIVE-AREA-REF>
@@ -498,8 +498,8 @@ class SynchronousServerCallPoint(unittest.TestCase):
         reader = autosar.xml.Reader()
         elem: ar_element.SynchronousServerCallPoint = reader.read_str_elem(xml)
         self.assertIsInstance(elem, ar_element.SynchronousServerCallPoint)
-        self.assertIsInstance(elem.called_from_within_exclusive_area, ar_element.ExclusiveAreaNestingOrderRef)
-        self.assertEqual(str(elem.called_from_within_exclusive_area), ref_str)
+        self.assertIsInstance(elem.called_from_within_exclusive_area_ref, ar_element.ExclusiveAreaNestingOrderRef)
+        self.assertEqual(str(elem.called_from_within_exclusive_area_ref), ref_str)
 
 
 class TestExternalTriggeringPoint(unittest.TestCase):
@@ -592,8 +592,8 @@ class TestModeAccessPoint(unittest.TestCase):
         context_mode_decl_group_ref_str = "/PortInterfaces/BswM_ModeSwitchInterface/BswM_Mode"
         context_port = ar_element.PortPrototypeRef(context_port_ref_str, ar_enum.IdentifiableSubTypes.P_PORT_PROTOTYPE)
         mode_group_iref = ar_element.PModeGroupInAtomicSwcInstanceRef(
-            context_port=context_port,
-            target_mode_group=context_mode_decl_group_ref_str)
+            context_port_ref=context_port,
+            target_mode_group_ref=context_mode_decl_group_ref_str)
         element = ar_element.ModeAccessPoint(mode_group=mode_group_iref)
         long_tag = "TARGET-MODE-GROUP-REF"
         xml = f'''<MODE-ACCESS-POINT>
@@ -610,9 +610,9 @@ class TestModeAccessPoint(unittest.TestCase):
         elem: ar_element.ModeAccessPoint = reader.read_str_elem(xml)
         mode_group: ar_element.PModeGroupInAtomicSwcInstanceRef = elem.mode_group
         self.assertIsInstance(mode_group, ar_element.PModeGroupInAtomicSwcInstanceRef)
-        self.assertEqual(str(mode_group.context_port), context_port_ref_str)
-        self.assertEqual(mode_group.context_port.dest, ar_enum.IdentifiableSubTypes.P_PORT_PROTOTYPE)
-        self.assertEqual(str(mode_group.target_mode_group), context_mode_decl_group_ref_str)
+        self.assertEqual(str(mode_group.context_port_ref), context_port_ref_str)
+        self.assertEqual(mode_group.context_port_ref.dest, ar_enum.IdentifiableSubTypes.P_PORT_PROTOTYPE)
+        self.assertEqual(str(mode_group.target_mode_group_ref), context_mode_decl_group_ref_str)
 
     def test_mode_group_with_r_port(self):
         context_port_ref_str = "/Components/ComponentName/RequirePortName"
@@ -620,8 +620,8 @@ class TestModeAccessPoint(unittest.TestCase):
         context_port = ar_element.PortPrototypeRef(context_port_ref_str, ar_enum.IdentifiableSubTypes.R_PORT_PROTOTYPE)
         target_mode_group_ref = ar_element.ModeDeclarationGroupPrototypeRef(target_mode_group_ref_str)
         mode_group_iref = ar_element.RModeGroupInAtomicSwcInstanceRef(
-            context_port=context_port,
-            target_mode_group=target_mode_group_ref)
+            context_port_ref=context_port,
+            target_mode_group_ref=target_mode_group_ref)
         element = ar_element.ModeAccessPoint(mode_group=mode_group_iref)
 
         xml = f'''<MODE-ACCESS-POINT>
@@ -638,9 +638,9 @@ class TestModeAccessPoint(unittest.TestCase):
         elem: ar_element.ModeAccessPoint = reader.read_str_elem(xml)
         mode_group: ar_element.RModeGroupInAtomicSwcInstanceRef = elem.mode_group
         self.assertIsInstance(mode_group, ar_element.RModeGroupInAtomicSwcInstanceRef)
-        self.assertEqual(str(mode_group.context_port), context_port_ref_str)
-        self.assertEqual(mode_group.context_port.dest, ar_enum.IdentifiableSubTypes.R_PORT_PROTOTYPE)
-        self.assertEqual(str(mode_group.target_mode_group), target_mode_group_ref_str)
+        self.assertEqual(str(mode_group.context_port_ref), context_port_ref_str)
+        self.assertEqual(mode_group.context_port_ref.dest, ar_enum.IdentifiableSubTypes.R_PORT_PROTOTYPE)
+        self.assertEqual(str(mode_group.target_mode_group_ref), target_mode_group_ref_str)
 
 
 class TestModeSwitchPoint(unittest.TestCase):
@@ -662,8 +662,8 @@ class TestModeSwitchPoint(unittest.TestCase):
         context_mode_decl_group_ref_str = "/ModeDeclarationGroups/ModeDeclarationGroupName"
         context_port = ar_element.PortPrototypeRef(context_port_ref_str, ar_enum.IdentifiableSubTypes.P_PORT_PROTOTYPE)
         mode_group_iref = ar_element.PModeGroupInAtomicSwcInstanceRef(
-            context_port=context_port,
-            target_mode_group=context_mode_decl_group_ref_str)
+            context_port_ref=context_port,
+            target_mode_group_ref=context_mode_decl_group_ref_str)
         element = ar_element.ModeSwitchPoint("MyName", mode_group=mode_group_iref)
         long_tag = "TARGET-MODE-GROUP-REF"
         xml = f'''<MODE-SWITCH-POINT>
@@ -679,9 +679,9 @@ class TestModeSwitchPoint(unittest.TestCase):
         elem: ar_element.ModeSwitchPoint = reader.read_str_elem(xml)
         mode_group: ar_element.PModeGroupInAtomicSwcInstanceRef = elem.mode_group
         self.assertIsInstance(mode_group, ar_element.PModeGroupInAtomicSwcInstanceRef)
-        self.assertEqual(str(mode_group.context_port), context_port_ref_str)
-        self.assertEqual(mode_group.context_port.dest, ar_enum.IdentifiableSubTypes.P_PORT_PROTOTYPE)
-        self.assertEqual(str(mode_group.target_mode_group), context_mode_decl_group_ref_str)
+        self.assertEqual(str(mode_group.context_port_ref), context_port_ref_str)
+        self.assertEqual(mode_group.context_port_ref.dest, ar_enum.IdentifiableSubTypes.P_PORT_PROTOTYPE)
+        self.assertEqual(str(mode_group.target_mode_group_ref), context_mode_decl_group_ref_str)
 
 
 class TestParameterInAtomicSwcTypeInstanceRef(unittest.TestCase):
@@ -698,7 +698,7 @@ class TestParameterInAtomicSwcTypeInstanceRef(unittest.TestCase):
     def test_port_prototype(self):
         port_ref_str = "/ComponentTypes/MyComponent/ParameterPort"
         port_ref = ar_element.PortPrototypeRef(port_ref_str, ar_enum.IdentifiableSubTypes.R_PORT_PROTOTYPE)
-        element = ar_element.ParameterInAtomicSwcTypeInstanceRef(port_prototype=port_ref)
+        element = ar_element.ParameterInAtomicSwcTypeInstanceRef(port_prototype_ref=port_ref)
         xml = f'''<AUTOSAR-PARAMETER-IREF>
   <PORT-PROTOTYPE-REF DEST="R-PORT-PROTOTYPE">{port_ref_str}</PORT-PROTOTYPE-REF>
 </AUTOSAR-PARAMETER-IREF>'''
@@ -706,14 +706,14 @@ class TestParameterInAtomicSwcTypeInstanceRef(unittest.TestCase):
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
         elem: ar_element.ParameterInAtomicSwcTypeInstanceRef = reader.read_str_elem(xml)
-        self.assertIsInstance(elem.port_prototype, ar_element.PortPrototypeRef)
-        self.assertEqual(str(elem.port_prototype), port_ref_str)
+        self.assertIsInstance(elem.port_prototype_ref, ar_element.PortPrototypeRef)
+        self.assertEqual(str(elem.port_prototype_ref), port_ref_str)
 
     def test_root_parameter_data_prototype(self):
         ref_str = "/DataTypes/ParameterDataPrototype/ElementName"
         dest = ar_enum.IdentifiableSubTypes.PARAMETER_DATA_PROTOTYPE
         element_ref = ar_element.DataPrototypeRef(ref_str, dest)
-        element = ar_element.ParameterInAtomicSwcTypeInstanceRef(root_parameter_data_prototype=element_ref)
+        element = ar_element.ParameterInAtomicSwcTypeInstanceRef(root_parameter_data_prototype_ref=element_ref)
         xml = f'''<AUTOSAR-PARAMETER-IREF>
   <ROOT-PARAMETER-DATA-PROTOTYPE-REF DEST="PARAMETER-DATA-PROTOTYPE">{ref_str}</ROOT-PARAMETER-DATA-PROTOTYPE-REF>
 </AUTOSAR-PARAMETER-IREF>'''
@@ -721,14 +721,14 @@ class TestParameterInAtomicSwcTypeInstanceRef(unittest.TestCase):
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
         elem: ar_element.ParameterInAtomicSwcTypeInstanceRef = reader.read_str_elem(xml)
-        self.assertIsInstance(elem.root_parameter_data_prototype, ar_element.DataPrototypeRef)
-        self.assertEqual(str(elem.root_parameter_data_prototype), ref_str)
+        self.assertIsInstance(elem.root_parameter_data_prototype_ref, ar_element.DataPrototypeRef)
+        self.assertEqual(str(elem.root_parameter_data_prototype_ref), ref_str)
 
     def test_context_data_prototype(self):
         ref_str = "/DataTypes/RecordTypeName/ElementName"
         dest = ar_enum.IdentifiableSubTypes.APPLICATION_RECORD_ELEMENT
         element_ref = ar_element.ApplicationCompositeElementDataPrototypeRef(ref_str, dest)
-        element = ar_element.ParameterInAtomicSwcTypeInstanceRef(context_data_prototype=element_ref)
+        element = ar_element.ParameterInAtomicSwcTypeInstanceRef(context_data_prototype_ref=element_ref)
         xml = f'''<AUTOSAR-PARAMETER-IREF>
   <CONTEXT-DATA-PROTOTYPE-REF DEST="APPLICATION-RECORD-ELEMENT">{ref_str}</CONTEXT-DATA-PROTOTYPE-REF>
 </AUTOSAR-PARAMETER-IREF>'''
@@ -736,14 +736,14 @@ class TestParameterInAtomicSwcTypeInstanceRef(unittest.TestCase):
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
         elem: ar_element.ParameterInAtomicSwcTypeInstanceRef = reader.read_str_elem(xml)
-        self.assertIsInstance(elem.context_data_prototype, ar_element.ApplicationCompositeElementDataPrototypeRef)
-        self.assertEqual(str(elem.context_data_prototype), ref_str)
+        self.assertIsInstance(elem.context_data_prototype_ref, ar_element.ApplicationCompositeElementDataPrototypeRef)
+        self.assertEqual(str(elem.context_data_prototype_ref), ref_str)
 
     def test_target_data_prototype(self):
         ref_str = "/DataTypes/ParameterDataPrototype/ElementName"
         dest = ar_enum.IdentifiableSubTypes.PARAMETER_DATA_PROTOTYPE
         parameter_ref = ar_element.DataPrototypeRef(ref_str, dest)
-        element = ar_element.ParameterInAtomicSwcTypeInstanceRef(target_data_prototype=parameter_ref)
+        element = ar_element.ParameterInAtomicSwcTypeInstanceRef(target_data_prototype_ref=parameter_ref)
         xml = f'''<AUTOSAR-PARAMETER-IREF>
   <TARGET-DATA-PROTOTYPE-REF DEST="PARAMETER-DATA-PROTOTYPE">{ref_str}</TARGET-DATA-PROTOTYPE-REF>
 </AUTOSAR-PARAMETER-IREF>'''
@@ -751,8 +751,8 @@ class TestParameterInAtomicSwcTypeInstanceRef(unittest.TestCase):
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
         elem: ar_element.ParameterInAtomicSwcTypeInstanceRef = reader.read_str_elem(xml)
-        self.assertIsInstance(elem.target_data_prototype, ar_element.DataPrototypeRef)
-        self.assertEqual(str(elem.target_data_prototype), ref_str)
+        self.assertIsInstance(elem.target_data_prototype_ref, ar_element.DataPrototypeRef)
+        self.assertEqual(str(elem.target_data_prototype_ref), ref_str)
 
 
 class TestAutosarParameterRef(unittest.TestCase):
@@ -773,7 +773,7 @@ class TestAutosarParameterRef(unittest.TestCase):
     def test_autosar_parameter(self):
         port_ref_str = "/ComponentTypes/MyComponent/ParameterPort"
         port_ref = ar_element.PortPrototypeRef(port_ref_str, ar_enum.IdentifiableSubTypes.R_PORT_PROTOTYPE)
-        parameter = ar_element.ParameterInAtomicSwcTypeInstanceRef(port_prototype=port_ref)
+        parameter = ar_element.ParameterInAtomicSwcTypeInstanceRef(port_prototype_ref=port_ref)
         element = ar_element.AutosarParameterRef(autosar_parameter=parameter)
         xml = f'''<ACCESSED-PARAMETER>
   <AUTOSAR-PARAMETER-IREF>
@@ -790,7 +790,7 @@ class TestAutosarParameterRef(unittest.TestCase):
         ref_str = "/DataTypes/ParameterDataPrototype"
         dest = ar_enum.IdentifiableSubTypes.PARAMETER_DATA_PROTOTYPE
         parameter_ref = ar_element.DataPrototypeRef(ref_str, dest)
-        element = ar_element.AutosarParameterRef(local_parameter=parameter_ref)
+        element = ar_element.AutosarParameterRef(local_parameter_ref=parameter_ref)
         xml = f'''<ACCESSED-PARAMETER>
   <LOCAL-PARAMETER-REF DEST="PARAMETER-DATA-PROTOTYPE">{ref_str}</LOCAL-PARAMETER-REF>
 </ACCESSED-PARAMETER>'''
@@ -798,8 +798,8 @@ class TestAutosarParameterRef(unittest.TestCase):
         self.assertEqual(writer.write_str_elem(element, self.xml_tag), xml)
         reader = autosar.xml.Reader()
         elem: ar_element.AutosarParameterRef = reader.read_str_elem(xml)
-        self.assertIsInstance(elem.local_parameter, ar_element.DataPrototypeRef)
-        self.assertEqual(str(elem.local_parameter), ref_str)
+        self.assertIsInstance(elem.local_parameter_ref, ar_element.DataPrototypeRef)
+        self.assertEqual(str(elem.local_parameter_ref), ref_str)
 
 
 class TestParameterAccess(unittest.TestCase):
@@ -820,7 +820,7 @@ class TestParameterAccess(unittest.TestCase):
         ref_str = "/DataTypes/ParameterDataPrototype"
         dest = ar_enum.IdentifiableSubTypes.PARAMETER_DATA_PROTOTYPE
         local_param = ar_element.DataPrototypeRef(ref_str, dest)
-        parameter = ar_element.AutosarParameterRef(local_parameter=local_param)
+        parameter = ar_element.AutosarParameterRef(local_parameter_ref=local_param)
         element = ar_element.ParameterAccess('MyName', accessed_parameter=parameter)
         xml = f'''<PARAMETER-ACCESS>
   <SHORT-NAME>MyName</SHORT-NAME>
@@ -873,7 +873,7 @@ class TestAsynchronousServerCallResultPoint(unittest.TestCase):
     def test_async_server_call_point(self):
         dest_str = "ASYNCHRONOUS-SERVER-CALL-POINT"
         ref_str = "/MyPackage/MySwc/MyServerCallPoint"
-        element = ar_element.AsynchronousServerCallResultPoint('MyName', async_server_call_point=ref_str)
+        element = ar_element.AsynchronousServerCallResultPoint('MyName', async_server_call_point_ref=ref_str)
         xml = f'''<ASYNCHRONOUS-SERVER-CALL-RESULT-POINT>
   <SHORT-NAME>MyName</SHORT-NAME>
   <ASYNCHRONOUS-SERVER-CALL-POINT-REF DEST="{dest_str}">{ref_str}</ASYNCHRONOUS-SERVER-CALL-POINT-REF>
@@ -883,8 +883,8 @@ class TestAsynchronousServerCallResultPoint(unittest.TestCase):
         reader = autosar.xml.Reader()
         elem: ar_element.AsynchronousServerCallResultPoint = reader.read_str_elem(xml)
         self.assertIsInstance(elem, ar_element.AsynchronousServerCallResultPoint)
-        self.assertIsInstance(elem.async_server_call_point, ar_element.AsynchronousServerCallPointRef)
-        self.assertEqual(str(elem.async_server_call_point), ref_str)
+        self.assertIsInstance(elem.async_server_call_point_ref, ar_element.AsynchronousServerCallPointRef)
+        self.assertEqual(str(elem.async_server_call_point_ref), ref_str)
 
 
 class TestWaitPoint(unittest.TestCase):
@@ -929,7 +929,7 @@ class TestWaitPoint(unittest.TestCase):
         ref_str = "/ComponentTypes/MyComponent/InternalBehavior/RunnableName"
         dest_str = "INTERNAL-TRIGGER-OCCURRED-EVENT"
         rte_event_ref = ar_element.RteEventRef(ref_str, ar_enum.IdentifiableSubTypes.INTERNAL_TRIGGER_OCCURRED_EVENT)
-        element = ar_element.WaitPoint('MyName', trigger=rte_event_ref)
+        element = ar_element.WaitPoint('MyName', trigger_ref=rte_event_ref)
         xml = f'''<WAIT-POINT>
   <SHORT-NAME>MyName</SHORT-NAME>
   <TRIGGER-REF DEST="{dest_str}">{ref_str}</TRIGGER-REF>
@@ -939,9 +939,9 @@ class TestWaitPoint(unittest.TestCase):
         reader = autosar.xml.Reader()
         elem: ar_element.WaitPoint = reader.read_str_elem(xml)
         self.assertIsInstance(elem, ar_element.WaitPoint)
-        self.assertIsInstance(elem.trigger, ar_element.RteEventRef)
-        self.assertEqual(elem.trigger.value, ref_str)
-        self.assertEqual(elem.trigger.dest, ar_enum.IdentifiableSubTypes.INTERNAL_TRIGGER_OCCURRED_EVENT)
+        self.assertIsInstance(elem.trigger_ref, ar_element.RteEventRef)
+        self.assertEqual(elem.trigger_ref.value, ref_str)
+        self.assertEqual(elem.trigger_ref.dest, ar_enum.IdentifiableSubTypes.INTERNAL_TRIGGER_OCCURRED_EVENT)
 
 
 class TestExecutableEntity(unittest.TestCase):
@@ -1039,7 +1039,7 @@ class TestExecutableEntity(unittest.TestCase):
         self.assertEqual(len(elem.can_enter_leave), 1)
         conditional: ar_element.ExclusiveAreaRefConditional = elem.can_enter_leave[0]
         self.assertIsInstance(conditional, ar_element.ExclusiveAreaRefConditional)
-        self.assertEqual(str(conditional.exclusive_area), ref_str)
+        self.assertEqual(str(conditional.exclusive_area_ref), ref_str)
 
     def test_can_enters_from_list(self):
         ref_str1 = "/MyPackage/MySwc/MyExclusiveArea1"
@@ -1066,10 +1066,10 @@ class TestExecutableEntity(unittest.TestCase):
         self.assertEqual(len(elem.can_enter_leave), 2)
         conditional: ar_element.ExclusiveAreaRefConditional = elem.can_enter_leave[0]
         self.assertIsInstance(conditional, ar_element.ExclusiveAreaRefConditional)
-        self.assertEqual(str(conditional.exclusive_area), ref_str1)
+        self.assertEqual(str(conditional.exclusive_area_ref), ref_str1)
         conditional: ar_element.ExclusiveAreaRefConditional = elem.can_enter_leave[1]
         self.assertIsInstance(conditional, ar_element.ExclusiveAreaRefConditional)
-        self.assertEqual(str(conditional.exclusive_area), ref_str2)
+        self.assertEqual(str(conditional.exclusive_area_ref), ref_str2)
 
     def test_can_enter_exclusive_area_from_element(self):
         # CAN-ENTER-EXCLUSIVE-AREA-REFS is used for XML schema version < 50
@@ -1090,7 +1090,7 @@ class TestExecutableEntity(unittest.TestCase):
         self.assertEqual(len(elem.can_enter_leave), 1)
         conditional: ar_element.ExclusiveAreaRefConditional = elem.can_enter_leave[0]
         self.assertIsInstance(conditional, ar_element.ExclusiveAreaRefConditional)
-        self.assertEqual(str(conditional.exclusive_area), ref_str)
+        self.assertEqual(str(conditional.exclusive_area_ref), ref_str)
 
     def test_can_enter_exclusive_area_from_list(self):
         ref_str1 = "/MyPackage/MySwc/MyExclusiveArea1"
@@ -1115,10 +1115,10 @@ class TestExecutableEntity(unittest.TestCase):
         self.assertEqual(len(elem.can_enter_leave), 2)
         conditional: ar_element.ExclusiveAreaRefConditional = elem.can_enter_leave[0]
         self.assertIsInstance(conditional, ar_element.ExclusiveAreaRefConditional)
-        self.assertEqual(str(conditional.exclusive_area), ref_str1)
+        self.assertEqual(str(conditional.exclusive_area_ref), ref_str1)
         conditional: ar_element.ExclusiveAreaRefConditional = elem.can_enter_leave[1]
         self.assertIsInstance(conditional, ar_element.ExclusiveAreaRefConditional)
-        self.assertEqual(str(conditional.exclusive_area), ref_str2)
+        self.assertEqual(str(conditional.exclusive_area_ref), ref_str2)
 
     def test_can_enter_create_directly_from_reference_string(self):
         ref_str = "/MyPackage/MySwc/MyExclusiveArea"
@@ -1260,7 +1260,7 @@ class TestExecutableEntity(unittest.TestCase):
         self.assertEqual(len(elem.runs_insides), 1)
         conditional: ar_element.ExclusiveAreaRefConditional = elem.runs_insides[0]
         self.assertIsInstance(conditional, ar_element.ExclusiveAreaRefConditional)
-        self.assertEqual(str(conditional.exclusive_area), ref_str)
+        self.assertEqual(str(conditional.exclusive_area_ref), ref_str)
 
     def test_runs_insides_from_list(self):
         ref_str1 = "/MyPackage/MySwc/MyExclusiveArea1"
@@ -1287,10 +1287,10 @@ class TestExecutableEntity(unittest.TestCase):
         self.assertEqual(len(elem.runs_insides), 2)
         conditional: ar_element.ExclusiveAreaRefConditional = elem.runs_insides[0]
         self.assertIsInstance(conditional, ar_element.ExclusiveAreaRefConditional)
-        self.assertEqual(str(conditional.exclusive_area), ref_str1)
+        self.assertEqual(str(conditional.exclusive_area_ref), ref_str1)
         conditional: ar_element.ExclusiveAreaRefConditional = elem.runs_insides[1]
         self.assertIsInstance(conditional, ar_element.ExclusiveAreaRefConditional)
-        self.assertEqual(str(conditional.exclusive_area), ref_str2)
+        self.assertEqual(str(conditional.exclusive_area_ref), ref_str2)
 
     def test_runs_inside_exclusive_area_from_element(self):
         # RUNS-INSIDE-EXCLUSIVE-AREA-REFS is used for XML schema version < 50
@@ -1311,7 +1311,7 @@ class TestExecutableEntity(unittest.TestCase):
         self.assertEqual(len(elem.runs_insides), 1)
         conditional: ar_element.ExclusiveAreaRefConditional = elem.runs_insides[0]
         self.assertIsInstance(conditional, ar_element.ExclusiveAreaRefConditional)
-        self.assertEqual(str(conditional.exclusive_area), ref_str)
+        self.assertEqual(str(conditional.exclusive_area_ref), ref_str)
 
     def test_run_insides_exclusive_area_from_list(self):
         ref_str1 = "/MyPackage/MySwc/MyExclusiveArea1"
@@ -1336,16 +1336,16 @@ class TestExecutableEntity(unittest.TestCase):
         self.assertEqual(len(elem.runs_insides), 2)
         conditional: ar_element.ExclusiveAreaRefConditional = elem.runs_insides[0]
         self.assertIsInstance(conditional, ar_element.ExclusiveAreaRefConditional)
-        self.assertEqual(str(conditional.exclusive_area), ref_str1)
+        self.assertEqual(str(conditional.exclusive_area_ref), ref_str1)
         conditional: ar_element.ExclusiveAreaRefConditional = elem.runs_insides[1]
         self.assertIsInstance(conditional, ar_element.ExclusiveAreaRefConditional)
-        self.assertEqual(str(conditional.exclusive_area), ref_str2)
+        self.assertEqual(str(conditional.exclusive_area_ref), ref_str2)
 
     def test_sw_addr_method_from_element(self):
         ref_str = '/SwAddrMethods/DEFAULT'
         writer = autosar.xml.Writer()
         element = ar_element.RunnableEntity('MyName',
-                                            sw_addr_method=ar_element.SwAddrMethodRef(ref_str))
+                                            sw_addr_method_ref=ar_element.SwAddrMethodRef(ref_str))
         xml = f'''<RUNNABLE-ENTITY>
   <SHORT-NAME>MyName</SHORT-NAME>
   <SW-ADDR-METHOD-REF DEST="SW-ADDR-METHOD">{ref_str}</SW-ADDR-METHOD-REF>
@@ -1354,16 +1354,22 @@ class TestExecutableEntity(unittest.TestCase):
         reader = autosar.xml.Reader()
         elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
         self.assertIsInstance(elem, ar_element.RunnableEntity)
-        ref = elem.sw_addr_method
+        ref = elem.sw_addr_method_ref
         self.assertEqual(ref.value, '/SwAddrMethods/DEFAULT')
         self.assertEqual(ref.dest, ar_enum.IdentifiableSubTypes.SW_ADDR_METHOD)
 
     def test_create_sw_addr_method_from_string(self):
         ref_str = '/SwAddrMethods/DEFAULT'
-        element = ar_element.RunnableEntity('MyName', sw_addr_method=ref_str)
-        ref = element.sw_addr_method
+        element = ar_element.RunnableEntity('MyName', sw_addr_method_ref=ref_str)
+        ref = element.sw_addr_method_ref
         self.assertEqual(ref.value, '/SwAddrMethods/DEFAULT')
         self.assertEqual(ref.dest, ar_enum.IdentifiableSubTypes.SW_ADDR_METHOD)
+
+    def test_create_runnable_forwards_sw_addr_method(self):
+        behavior = ar_element.SwcInternalBehavior('Behavior')
+        ref_str = '/SwAddrMethods/DEFAULT'
+        runnable = behavior.create_runnable('MyName', sw_addr_method=ref_str)
+        self.assertEqual(str(runnable.sw_addr_method_ref), ref_str)
 
 
 class TestRunnablePortAccess(unittest.TestCase):
@@ -1449,7 +1455,7 @@ class TestRunnablePortAccess(unittest.TestCase):
     def test_exclusive_area_reference_by_name(self):
         self.behavior.create_exclusive_area("Area")
         runnable = self.behavior.create_runnable("WithArea", can_enter_leave="Area")
-        self.assertEqual([str(item.exclusive_area) for item in runnable.can_enter_leave],
+        self.assertEqual([str(item.exclusive_area_ref) for item in runnable.can_enter_leave],
                          ["/Test/Component/Behavior/Area"])
 
     def test_unattached_exclusive_area_reference(self):
@@ -1463,9 +1469,9 @@ class TestRunnablePortAccess(unittest.TestCase):
         self.component.append_port(ar_element.PRPortPrototype("Data", interface.ref()))
         event = self.behavior.create_data_received_event("Run", "Data", event_name="Received")
         assert event.data is not None
-        assert event.data.context_port is not None
-        self.assertEqual(str(event.data.target_data_element), "/Test/Data/Value")
-        self.assertEqual(event.data.context_port.dest, ar_enum.IdentifiableSubTypes.PR_PORT_PROTOTYPE)
+        assert event.data.context_port_ref is not None
+        self.assertEqual(str(event.data.target_data_element_ref), "/Test/Data/Value")
+        self.assertEqual(event.data.context_port_ref.dest, ar_enum.IdentifiableSubTypes.PR_PORT_PROTOTYPE)
 
     def test_operation_invoked_event_with_port_only(self):
         interface = ar_element.ClientServerInterface("Operations", operations=ar_element.ClientServerOperation("Read"))
@@ -1473,7 +1479,7 @@ class TestRunnablePortAccess(unittest.TestCase):
         self.component.append_port(ar_element.ProvidePortPrototype("Operations", interface.ref()))
         event = self.behavior.create_operation_invoked_event("Run", "Operations", event_name="Invoked")
         assert event.operation is not None
-        self.assertEqual(str(event.operation.target_provided_operation), "/Test/Operations/Read")
+        self.assertEqual(str(event.operation.target_provided_operation_ref), "/Test/Operations/Read")
 
     def _create_mode_port(self):
         group = ar_element.ModeDeclarationGroup("ModeGroup", mode_declarations=["Off"])
@@ -1489,9 +1495,9 @@ class TestRunnablePortAccess(unittest.TestCase):
         event = self.behavior.create_swc_mode_mode_switch_event(
             "Run", "Modes/Off", ar_enum.ModeActivationKind.ON_ENTRY, "Switch")
         assert isinstance(event.mode, ar_element.RModeInAtomicSwcInstanceRef)
-        assert event.mode.context_port is not None
-        self.assertEqual(event.mode.context_port.dest, ar_enum.IdentifiableSubTypes.PR_PORT_PROTOTYPE)
-        self.assertEqual(str(event.mode.target_mode_declaration), "/Test/ModeGroup/Off")
+        assert event.mode.context_port_ref is not None
+        self.assertEqual(event.mode.context_port_ref.dest, ar_enum.IdentifiableSubTypes.PR_PORT_PROTOTYPE)
+        self.assertEqual(str(event.mode.target_mode_declaration_ref), "/Test/ModeGroup/Off")
 
     def test_mode_transition_is_not_a_mode_declaration(self):
         group = self._create_mode_port()
@@ -1508,9 +1514,9 @@ class TestRunnablePortAccess(unittest.TestCase):
             self.behavior.create_swc_mode_mode_switch_event("Run", "Modes/Off", event_name="Invalid")
 
     def test_event_string_reference(self):
-        event = ar_element.InitEvent("Event", start_on_event="/Test/Component/Behavior/Run")
-        self.assertIsInstance(event.start_on_event, ar_element.RunnableEntityRef)
-        self.assertEqual(str(event.start_on_event), "/Test/Component/Behavior/Run")
+        event = ar_element.InitEvent("Event", start_on_event_ref="/Test/Component/Behavior/Run")
+        self.assertIsInstance(event.start_on_event_ref, ar_element.RunnableEntityRef)
+        self.assertEqual(str(event.start_on_event_ref), "/Test/Component/Behavior/Run")
 
     def test_unique_names_accept_an_iterable(self):
         element = ar_element.Referrable("Name")
@@ -1530,10 +1536,10 @@ class TestRunnablePortAccess(unittest.TestCase):
                 for dest in [valid_dest, ar_enum.IdentifiableSubTypes.PR_PORT_PROTOTYPE]:
                     with self.subTest(reference_type=reference_type, dest=dest):
                         instance = reference_type(ar_element.PortPrototypeRef("/Test/Port", dest))
-                        self.assertIsNotNone(instance.context_port)
-                        if instance.context_port is not None:
-                            self.assertEqual(instance.context_port.dest, dest)
-                            self.assertEqual(str(instance.context_port), "/Test/Port")
+                        self.assertIsNotNone(instance.context_port_ref)
+                        if instance.context_port_ref is not None:
+                            self.assertEqual(instance.context_port_ref.dest, dest)
+                            self.assertEqual(str(instance.context_port_ref), "/Test/Port")
                 with self.subTest(reference_type=reference_type, invalid_dest=invalid_dest):
                     with self.assertRaises(TypeError):
                         reference_type(ar_element.PortPrototypeRef("/Test/Port", invalid_dest))
@@ -1612,7 +1618,7 @@ class TestRunnableEntity(unittest.TestCase):
         self.assertEqual(len(elem.async_server_call_result_point), 1)
         child: ar_element.AsynchronousServerCallResultPoint = elem.async_server_call_result_point[0]
         self.assertEqual(child.name, "MyCallResultPoint")
-        self.assertEqual(str(child.async_server_call_point), ref_str)
+        self.assertEqual(str(child.async_server_call_point_ref), ref_str)
 
     def test_async_server_call_result_point_from_list(self):
         dest_str = "ASYNCHRONOUS-SERVER-CALL-POINT"
@@ -1645,10 +1651,10 @@ class TestRunnableEntity(unittest.TestCase):
         self.assertEqual(len(elem.async_server_call_result_point), 2)
         child: ar_element.AsynchronousServerCallResultPoint = elem.async_server_call_result_point[0]
         self.assertEqual(child.name, "MyCallResultPoint1")
-        self.assertEqual(str(child.async_server_call_point), ref_str1)
+        self.assertEqual(str(child.async_server_call_point_ref), ref_str1)
         child = elem.async_server_call_result_point[1]
         self.assertEqual(child.name, "MyCallResultPoint2")
-        self.assertEqual(str(child.async_server_call_point), ref_str2)
+        self.assertEqual(str(child.async_server_call_point_ref), ref_str2)
 
     def test_can_be_invoked_concurrently(self):
         element = ar_element.RunnableEntity("MyName", can_be_invoked_concurrently=True)
@@ -2179,8 +2185,8 @@ class TestRunnableEntity(unittest.TestCase):
         self.assertEqual(len(elem.external_triggering_point), 1)
         child: ar_element.ExternalTriggeringPoint = elem.external_triggering_point[0]
         self.assertIsInstance(child, ar_element.ExternalTriggeringPoint)
-        self.assertEqual(str(child.trigger.context_port), port_ref_str)
-        self.assertEqual(str(child.trigger.target_trigger), trigger_ref_str)
+        self.assertEqual(str(child.trigger.context_port_ref), port_ref_str)
+        self.assertEqual(str(child.trigger.target_trigger_ref), trigger_ref_str)
 
     def test_external_triggering_point_from_list(self):
         port_ref_str1 = "/ComponentTypes/MyComponentName/MyPortName1"
@@ -2231,12 +2237,12 @@ class TestRunnableEntity(unittest.TestCase):
         self.assertEqual(len(elem.external_triggering_point), 2)
         child: ar_element.ExternalTriggeringPoint = elem.external_triggering_point[0]
         self.assertIsInstance(child, ar_element.ExternalTriggeringPoint)
-        self.assertEqual(str(child.trigger.context_port), port_ref_str1)
-        self.assertEqual(str(child.trigger.target_trigger), trigger_ref_str1)
+        self.assertEqual(str(child.trigger.context_port_ref), port_ref_str1)
+        self.assertEqual(str(child.trigger.target_trigger_ref), trigger_ref_str1)
         child = elem.external_triggering_point[1]
         self.assertIsInstance(child, ar_element.ExternalTriggeringPoint)
-        self.assertEqual(str(child.trigger.context_port), port_ref_str2)
-        self.assertEqual(str(child.trigger.target_trigger), trigger_ref_str2)
+        self.assertEqual(str(child.trigger.context_port_ref), port_ref_str2)
+        self.assertEqual(str(child.trigger.target_trigger_ref), trigger_ref_str2)
 
     def test_internal_triggering_point_from_single_element(self):
         triggering_point = ar_element.InternalTriggeringPoint("MyTriggerPoint")
@@ -2317,8 +2323,8 @@ class TestRunnableEntity(unittest.TestCase):
         self.assertEqual(len(elem.mode_access_point), 1)
         child: ar_element.ModeAccessPoint = elem.mode_access_point[0]
         self.assertIsInstance(child, ar_element.ModeAccessPoint)
-        self.assertEqual(str(child.mode_group.context_port), port_ref_str)
-        self.assertEqual(str(child.mode_group.target_mode_group), mode_group_ref_str)
+        self.assertEqual(str(child.mode_group.context_port_ref), port_ref_str)
+        self.assertEqual(str(child.mode_group.target_mode_group_ref), mode_group_ref_str)
 
     def test_mode_access_point_from_list(self):
         r_port_dest_str = "R-PORT-PROTOTYPE"
@@ -2370,14 +2376,14 @@ class TestRunnableEntity(unittest.TestCase):
         self.assertEqual(len(elem.mode_access_point), 2)
         child: ar_element.ModeAccessPoint = elem.mode_access_point[0]
         self.assertIsInstance(child, ar_element.ModeAccessPoint)
-        self.assertEqual(str(child.mode_group.context_port), port_ref_str1)
+        self.assertEqual(str(child.mode_group.context_port_ref), port_ref_str1)
         self.assertIsInstance(child.mode_group, ar_element.RModeGroupInAtomicSwcInstanceRef)
-        self.assertEqual(str(child.mode_group.target_mode_group), mode_group_ref_str1)
+        self.assertEqual(str(child.mode_group.target_mode_group_ref), mode_group_ref_str1)
         child = elem.mode_access_point[1]
         self.assertIsInstance(child, ar_element.ModeAccessPoint)
         self.assertIsInstance(child.mode_group, ar_element.PModeGroupInAtomicSwcInstanceRef)
-        self.assertEqual(str(child.mode_group.context_port), port_ref_str2)
-        self.assertEqual(str(child.mode_group.target_mode_group), mode_group_ref_str2)
+        self.assertEqual(str(child.mode_group.context_port_ref), port_ref_str2)
+        self.assertEqual(str(child.mode_group.target_mode_group_ref), mode_group_ref_str2)
 
     def test_mode_switch_point_from_single_element(self):
         port_dest_str = "P-PORT-PROTOTYPE"
@@ -2407,8 +2413,8 @@ class TestRunnableEntity(unittest.TestCase):
         self.assertEqual(len(elem.mode_switch_point), 1)
         child: ar_element.ModeSwitchPoint = elem.mode_switch_point[0]
         self.assertIsInstance(child, ar_element.ModeSwitchPoint)
-        self.assertEqual(str(child.mode_group.context_port), port_ref_str)
-        self.assertEqual(str(child.mode_group.target_mode_group), mode_group_ref_str)
+        self.assertEqual(str(child.mode_group.context_port_ref), port_ref_str)
+        self.assertEqual(str(child.mode_group.target_mode_group_ref), mode_group_ref_str)
 
     def test_mode_switch_point_from_list(self):
         port_dest_str = "P-PORT-PROTOTYPE"
@@ -2450,12 +2456,12 @@ class TestRunnableEntity(unittest.TestCase):
         self.assertEqual(len(elem.mode_switch_point), 2)
         child: ar_element.ModeSwitchPoint = elem.mode_switch_point[0]
         self.assertIsInstance(child, ar_element.ModeSwitchPoint)
-        self.assertEqual(str(child.mode_group.context_port), port_ref_str1)
-        self.assertEqual(str(child.mode_group.target_mode_group), mode_group_ref_str1)
+        self.assertEqual(str(child.mode_group.context_port_ref), port_ref_str1)
+        self.assertEqual(str(child.mode_group.target_mode_group_ref), mode_group_ref_str1)
         child = elem.mode_switch_point[1]
         self.assertIsInstance(child, ar_element.ModeSwitchPoint)
-        self.assertEqual(str(child.mode_group.context_port), port_ref_str2)
-        self.assertEqual(str(child.mode_group.target_mode_group), mode_group_ref_str2)
+        self.assertEqual(str(child.mode_group.context_port_ref), port_ref_str2)
+        self.assertEqual(str(child.mode_group.target_mode_group_ref), mode_group_ref_str2)
 
     def test_parameter_access_from_single_element(self):
         port_dest_str = "R-PORT-PROTOTYPE"
@@ -2464,8 +2470,8 @@ class TestRunnableEntity(unittest.TestCase):
         parameter_ref_str = "/PortInterfaces/MyInterfaceName/MyElementName"
         port_prototype_ref = ar_element.PortPrototypeRef(port_ref_str, ar_enum.IdentifiableSubTypes.R_PORT_PROTOTYPE)
         paramater_prototype_ref = ar_element.ParameterDataPrototypeRef(parameter_ref_str)
-        parameter_iref = ar_element.ParameterInAtomicSwcTypeInstanceRef(port_prototype_ref,
-                                                                        target_data_prototype=paramater_prototype_ref)
+        parameter_iref = ar_element.ParameterInAtomicSwcTypeInstanceRef(
+            port_prototype_ref, target_data_prototype_ref=paramater_prototype_ref)
         parameter_ref = ar_element.AutosarParameterRef(parameter_iref)
         parameter_access = ar_element.ParameterAccess("MyParameterAccess", parameter_ref)
         element = ar_element.RunnableEntity("MyName", parameter_access=parameter_access)
@@ -2490,8 +2496,8 @@ class TestRunnableEntity(unittest.TestCase):
         self.assertEqual(len(elem.parameter_access), 1)
         child: ar_element.ParameterAccess = elem.parameter_access[0]
         self.assertIsInstance(child, ar_element.ParameterAccess)
-        self.assertEqual(str(child.accessed_parameter.autosar_parameter.port_prototype), port_ref_str)
-        self.assertEqual(str(child.accessed_parameter.autosar_parameter.target_data_prototype), parameter_ref_str)
+        self.assertEqual(str(child.accessed_parameter.autosar_parameter.port_prototype_ref), port_ref_str)
+        self.assertEqual(str(child.accessed_parameter.autosar_parameter.target_data_prototype_ref), parameter_ref_str)
 
     def test_parameter_access_from_list(self):
         port_dest_str = "R-PORT-PROTOTYPE"
@@ -2504,10 +2510,10 @@ class TestRunnableEntity(unittest.TestCase):
         port_prototype_ref2 = ar_element.PortPrototypeRef(port_ref_str2, ar_enum.IdentifiableSubTypes.R_PORT_PROTOTYPE)
         paramater_prototype_ref1 = ar_element.ParameterDataPrototypeRef(parameter_ref_str1)
         paramater_prototype_ref2 = ar_element.ParameterDataPrototypeRef(parameter_ref_str2)
-        parameter_iref1 = ar_element.ParameterInAtomicSwcTypeInstanceRef(port_prototype_ref1,
-                                                                         target_data_prototype=paramater_prototype_ref1)
-        parameter_iref2 = ar_element.ParameterInAtomicSwcTypeInstanceRef(port_prototype_ref2,
-                                                                         target_data_prototype=paramater_prototype_ref2)
+        parameter_iref1 = ar_element.ParameterInAtomicSwcTypeInstanceRef(
+            port_prototype_ref1, target_data_prototype_ref=paramater_prototype_ref1)
+        parameter_iref2 = ar_element.ParameterInAtomicSwcTypeInstanceRef(
+            port_prototype_ref2, target_data_prototype_ref=paramater_prototype_ref2)
         parameter_ref1 = ar_element.AutosarParameterRef(parameter_iref1)
         parameter_ref2 = ar_element.AutosarParameterRef(parameter_iref2)
         parameter_access1 = ar_element.ParameterAccess("MyParameterAccess1", parameter_ref1)
@@ -2543,12 +2549,12 @@ class TestRunnableEntity(unittest.TestCase):
         self.assertEqual(len(elem.parameter_access), 2)
         child: ar_element.ParameterAccess = elem.parameter_access[0]
         self.assertIsInstance(child, ar_element.ParameterAccess)
-        self.assertEqual(str(child.accessed_parameter.autosar_parameter.port_prototype), port_ref_str1)
-        self.assertEqual(str(child.accessed_parameter.autosar_parameter.target_data_prototype), parameter_ref_str1)
+        self.assertEqual(str(child.accessed_parameter.autosar_parameter.port_prototype_ref), port_ref_str1)
+        self.assertEqual(str(child.accessed_parameter.autosar_parameter.target_data_prototype_ref), parameter_ref_str1)
         child = elem.parameter_access[1]
         self.assertIsInstance(child, ar_element.ParameterAccess)
-        self.assertEqual(str(child.accessed_parameter.autosar_parameter.port_prototype), port_ref_str2)
-        self.assertEqual(str(child.accessed_parameter.autosar_parameter.target_data_prototype), parameter_ref_str2)
+        self.assertEqual(str(child.accessed_parameter.autosar_parameter.port_prototype_ref), port_ref_str2)
+        self.assertEqual(str(child.accessed_parameter.autosar_parameter.target_data_prototype_ref), parameter_ref_str2)
 
     def test_read_local_variable_from_single_element(self):
         local_var_dest_str = "VARIABLE-DATA-PROTOTYPE"
@@ -2648,8 +2654,8 @@ class TestRunnableEntity(unittest.TestCase):
         self.assertEqual(len(elem.server_call_point), 1)
         child: ar_element.AsynchronousServerCallPoint = elem.server_call_point[0]
         self.assertIsInstance(child, ar_element.AsynchronousServerCallPoint)
-        self.assertEqual(str(child.operation.context_port), port_ref_str)
-        self.assertEqual(str(child.operation.target_required_operation), operation_ref_str)
+        self.assertEqual(str(child.operation.context_port_ref), port_ref_str)
+        self.assertEqual(str(child.operation.target_required_operation_ref), operation_ref_str)
         self.assertEqual(child.timeout, 0.0)
 
     def test_read_server_call_point_from_sync_element(self):
@@ -2680,8 +2686,8 @@ class TestRunnableEntity(unittest.TestCase):
         self.assertEqual(len(elem.server_call_point), 1)
         child: ar_element.SynchronousServerCallPoint = elem.server_call_point[0]
         self.assertIsInstance(child, ar_element.SynchronousServerCallPoint)
-        self.assertEqual(str(child.operation.context_port), port_ref_str)
-        self.assertEqual(str(child.operation.target_required_operation), operation_ref_str)
+        self.assertEqual(str(child.operation.context_port_ref), port_ref_str)
+        self.assertEqual(str(child.operation.target_required_operation_ref), operation_ref_str)
 
     def test_read_server_call_point_from_mixed_element_list(self):
         port_dest_str = "R-PORT-PROTOTYPE"
@@ -2726,12 +2732,12 @@ class TestRunnableEntity(unittest.TestCase):
         self.assertEqual(len(elem.server_call_point), 2)
         child: ar_element.ServerCallPoint = elem.server_call_point[0]
         self.assertIsInstance(child, ar_element.SynchronousServerCallPoint)
-        self.assertEqual(str(child.operation.context_port), port_ref_str1)
-        self.assertEqual(str(child.operation.target_required_operation), operation_ref_str1)
+        self.assertEqual(str(child.operation.context_port_ref), port_ref_str1)
+        self.assertEqual(str(child.operation.target_required_operation_ref), operation_ref_str1)
         child = elem.server_call_point[1]
         self.assertIsInstance(child, ar_element.AsynchronousServerCallPoint)
-        self.assertEqual(str(child.operation.context_port), port_ref_str2)
-        self.assertEqual(str(child.operation.target_required_operation), operation_ref_str2)
+        self.assertEqual(str(child.operation.context_port_ref), port_ref_str2)
+        self.assertEqual(str(child.operation.target_required_operation_ref), operation_ref_str2)
         self.assertAlmostEqual(child.timeout, 1.0)
 
     def test_symbol(self):
@@ -2768,8 +2774,8 @@ class TestRunnableEntity(unittest.TestCase):
         self.assertEqual(len(elem.wait_point), 1)
         child: ar_element.WaitPoint = elem.wait_point[0]
         self.assertIsInstance(child, ar_element.WaitPoint)
-        self.assertEqual(child.trigger.value, event_ref_str)
-        self.assertEqual(child.trigger.dest, ar_enum.IdentifiableSubTypes.DATA_WRITE_COMPLETED_EVENT)
+        self.assertEqual(child.trigger_ref.value, event_ref_str)
+        self.assertEqual(child.trigger_ref.dest, ar_enum.IdentifiableSubTypes.DATA_WRITE_COMPLETED_EVENT)
 
     def test_wait_point_from_list(self):
         event_dest_str1 = "DATA-RECEIVED-EVENT"
@@ -2801,12 +2807,12 @@ class TestRunnableEntity(unittest.TestCase):
         self.assertEqual(len(elem.wait_point), 2)
         child: ar_element.WaitPoint = elem.wait_point[0]
         self.assertIsInstance(child, ar_element.WaitPoint)
-        self.assertEqual(child.trigger.value, event_ref_str1)
-        self.assertEqual(child.trigger.dest, ar_enum.IdentifiableSubTypes.DATA_RECEIVED_EVENT)
+        self.assertEqual(child.trigger_ref.value, event_ref_str1)
+        self.assertEqual(child.trigger_ref.dest, ar_enum.IdentifiableSubTypes.DATA_RECEIVED_EVENT)
         child: ar_element.WaitPoint = elem.wait_point[1]
         self.assertIsInstance(child, ar_element.WaitPoint)
-        self.assertEqual(child.trigger.value, event_ref_str2)
-        self.assertEqual(child.trigger.dest, ar_enum.IdentifiableSubTypes.DATA_RECEIVE_ERROR_EVENT)
+        self.assertEqual(child.trigger_ref.value, event_ref_str2)
+        self.assertEqual(child.trigger_ref.dest, ar_enum.IdentifiableSubTypes.DATA_RECEIVE_ERROR_EVENT)
 
     def test_write_local_variable_from_single_element(self):
         local_var_dest_str = "VARIABLE-DATA-PROTOTYPE"
@@ -2904,9 +2910,9 @@ class TestInitEvent(unittest.TestCase):
         context_mode_decl_group = ar_element.ModeDeclarationGroupPrototypeRef(context_mode_decl_group_ref_str)
         target_mode_decl = ar_element.ModeDeclarationRef(target_mode_decl_ref_str)
         disabled_mode = ar_element.RModeInAtomicSwcInstanceRef(
-            context_port=context_port,
-            context_mode_declaration_group_prototype=context_mode_decl_group,
-            target_mode_declaration=target_mode_decl)
+            context_port_ref=context_port,
+            context_mode_declaration_group_prototype_ref=context_mode_decl_group,
+            target_mode_declaration_ref=target_mode_decl)
         element = ar_element.InitEvent('MyName',
                                        disabled_modes=disabled_mode)
         writer = autosar.xml.Writer()
@@ -2928,7 +2934,7 @@ class TestInitEvent(unittest.TestCase):
         self.assertEqual(len(elem.disabled_modes), 1)
         child = elem.disabled_modes[0]
         self.assertIsInstance(child, ar_element.RModeInAtomicSwcInstanceRef)
-        self.assertEqual(str(child.target_mode_declaration), target_mode_decl_ref_str)
+        self.assertEqual(str(child.target_mode_declaration_ref), target_mode_decl_ref_str)
 
     def test_disabled_modes_from_list(self):
         context_port_ref_str = "/ComponentTypes/MyComponent/BswM_Mode"
@@ -2944,9 +2950,9 @@ class TestInitEvent(unittest.TestCase):
             context_mode_decl_group = ar_element.ModeDeclarationGroupPrototypeRef(context_mode_decl_group_ref_str)
             target_mode_decl = ar_element.ModeDeclarationRef(target_mode_decl_ref)
             disabled_modes.append(ar_element.RModeInAtomicSwcInstanceRef(
-                context_port=context_port,
-                context_mode_declaration_group_prototype=context_mode_decl_group,
-                target_mode_declaration=target_mode_decl))
+                context_port_ref=context_port,
+                context_mode_declaration_group_prototype_ref=context_mode_decl_group,
+                target_mode_declaration_ref=target_mode_decl))
         element = ar_element.InitEvent('MyName',
                                        disabled_modes=disabled_modes)
         writer = autosar.xml.Writer()
@@ -2980,18 +2986,18 @@ class TestInitEvent(unittest.TestCase):
         self.assertEqual(len(elem.disabled_modes), 3)
         child = elem.disabled_modes[0]
         self.assertIsInstance(child, ar_element.RModeInAtomicSwcInstanceRef)
-        self.assertEqual(str(child.target_mode_declaration), target_mode_decl_refs[0])
+        self.assertEqual(str(child.target_mode_declaration_ref), target_mode_decl_refs[0])
         child = elem.disabled_modes[1]
         self.assertIsInstance(child, ar_element.RModeInAtomicSwcInstanceRef)
-        self.assertEqual(str(child.target_mode_declaration), target_mode_decl_refs[1])
+        self.assertEqual(str(child.target_mode_declaration_ref), target_mode_decl_refs[1])
         child = elem.disabled_modes[2]
         self.assertIsInstance(child, ar_element.RModeInAtomicSwcInstanceRef)
-        self.assertEqual(str(child.target_mode_declaration), target_mode_decl_refs[2])
+        self.assertEqual(str(child.target_mode_declaration_ref), target_mode_decl_refs[2])
 
     def test_start_on_event(self):
         ref_str = '/ComponentTypes/MyComponent/MyComponent_InternalBehavior/MyComponent_Init'
         element = ar_element.InitEvent('MyName',
-                                       start_on_event=ar_element.RunnableEntityRef(ref_str))
+                                       start_on_event_ref=ar_element.RunnableEntityRef(ref_str))
         writer = autosar.xml.Writer()
         xml = f'''<INIT-EVENT>
   <SHORT-NAME>MyName</SHORT-NAME>
@@ -3001,7 +3007,7 @@ class TestInitEvent(unittest.TestCase):
         reader = autosar.xml.Reader()
         elem: ar_element.InitEvent = reader.read_str_elem(xml)
         self.assertIsInstance(elem, ar_element.InitEvent)
-        self.assertEqual(str(elem.start_on_event), ref_str)
+        self.assertEqual(str(elem.start_on_event_ref), ref_str)
 
 
 class TestDataReceiveErrorEvent(unittest.TestCase):
@@ -3026,8 +3032,8 @@ class TestDataReceiveErrorEvent(unittest.TestCase):
         target_data_element_str = "/PortInterfaces/CurrentWorkload_I/CurrentWorkload"
         context_port = ar_element.PortPrototypeRef(context_port_ref_str, ar_enum.IdentifiableSubTypes.R_PORT_PROTOTYPE)
         target_data_element = ar_element.VariableDataPrototypeRef(target_data_element_str)
-        data = ar_element.RVariableInAtomicSwcInstanceRef(context_port=context_port,
-                                                          target_data_element=target_data_element)
+        data = ar_element.RVariableInAtomicSwcInstanceRef(context_port_ref=context_port,
+                                                          target_data_element_ref=target_data_element)
         element = ar_element.DataReceiveErrorEvent('MyName',
                                                    data=data)
         xml = f'''<DATA-RECEIVE-ERROR-EVENT>
@@ -3043,8 +3049,8 @@ class TestDataReceiveErrorEvent(unittest.TestCase):
         elem: ar_element.DataReceiveErrorEvent = reader.read_str_elem(xml)
         self.assertIsInstance(elem, ar_element.DataReceiveErrorEvent)
         inner: ar_element.RVariableInAtomicSwcInstanceRef = elem.data
-        self.assertEqual(str(inner.context_port), context_port_ref_str)
-        self.assertEqual(str(inner.target_data_element), target_data_element_str)
+        self.assertEqual(str(inner.context_port_ref), context_port_ref_str)
+        self.assertEqual(str(inner.target_data_element_ref), target_data_element_str)
 
     def test_create_using_conveneince_method(self):
         start_on_event_ref_str = "/ComponentTypes/MyComponent/InternalBehavior/MyRunnable"
@@ -3067,11 +3073,11 @@ class TestDataReceiveErrorEvent(unittest.TestCase):
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
         elem: ar_element.DataReceiveErrorEvent = reader.read_str_elem(xml)
-        self.assertEqual(str(elem.start_on_event), start_on_event_ref_str)
+        self.assertEqual(str(elem.start_on_event_ref), start_on_event_ref_str)
         self.assertIsInstance(elem, ar_element.DataReceiveErrorEvent)
         inner: ar_element.RVariableInAtomicSwcInstanceRef = elem.data
-        self.assertEqual(str(inner.context_port), context_port_ref_str)
-        self.assertEqual(str(inner.target_data_element), target_data_element_str)
+        self.assertEqual(str(inner.context_port_ref), context_port_ref_str)
+        self.assertEqual(str(inner.target_data_element_ref), target_data_element_str)
 
 
 class TestDataReceivedEvent(unittest.TestCase):
@@ -3093,8 +3099,8 @@ class TestDataReceivedEvent(unittest.TestCase):
         target_data_element_str = "/PortInterfaces/CurrentWorkload_I/CurrentWorkload"
         context_port = ar_element.PortPrototypeRef(context_port_ref_str, ar_enum.IdentifiableSubTypes.R_PORT_PROTOTYPE)
         target_data_element = ar_element.VariableDataPrototypeRef(target_data_element_str)
-        data = ar_element.RVariableInAtomicSwcInstanceRef(context_port=context_port,
-                                                          target_data_element=target_data_element)
+        data = ar_element.RVariableInAtomicSwcInstanceRef(context_port_ref=context_port,
+                                                          target_data_element_ref=target_data_element)
         element = ar_element.DataReceivedEvent('MyName',
                                                data=data)
         xml = f'''<DATA-RECEIVED-EVENT>
@@ -3110,8 +3116,8 @@ class TestDataReceivedEvent(unittest.TestCase):
         elem: ar_element.DataReceivedEvent = reader.read_str_elem(xml)
         self.assertIsInstance(elem, ar_element.DataReceivedEvent)
         inner: ar_element.RVariableInAtomicSwcInstanceRef = elem.data
-        self.assertEqual(str(inner.context_port), context_port_ref_str)
-        self.assertEqual(str(inner.target_data_element), target_data_element_str)
+        self.assertEqual(str(inner.context_port_ref), context_port_ref_str)
+        self.assertEqual(str(inner.target_data_element_ref), target_data_element_str)
 
     def test_create_using_conveneince_method(self):
         start_on_event_ref_str = "/ComponentTypes/MyComponent/InternalBehavior/MyRunnable"
@@ -3134,11 +3140,11 @@ class TestDataReceivedEvent(unittest.TestCase):
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
         elem: ar_element.DataReceivedEvent = reader.read_str_elem(xml)
-        self.assertEqual(str(elem.start_on_event), start_on_event_ref_str)
+        self.assertEqual(str(elem.start_on_event_ref), start_on_event_ref_str)
         self.assertIsInstance(elem, ar_element.DataReceivedEvent)
         inner: ar_element.RVariableInAtomicSwcInstanceRef = elem.data
-        self.assertEqual(str(inner.context_port), context_port_ref_str)
-        self.assertEqual(str(inner.target_data_element), target_data_element_str)
+        self.assertEqual(str(inner.context_port_ref), context_port_ref_str)
+        self.assertEqual(str(inner.target_data_element_ref), target_data_element_str)
 
 
 class TestDataSendCompletedEvent(unittest.TestCase):
@@ -3156,11 +3162,15 @@ class TestDataSendCompletedEvent(unittest.TestCase):
         self.assertEqual(elem.name, 'MyName')
 
     def test_event_source(self):
+        runnable_ref_str = "/ComponentTypes/MyComponent/MyComponent_InternalBehavior/run"
         variable_access_ref_str = "/ComponentTypes/MyComponent/MyComponent_InternalBehavior/run/SEND_ButtonPressed"
         variable_access_ref = ar_element.VariableAccessRef(variable_access_ref_str)
-        element = ar_element.DataSendCompletedEvent('MyName', event_source=variable_access_ref)
+        element = ar_element.DataSendCompletedEvent('MyName',
+                                                    start_on_event_ref=runnable_ref_str,
+                                                    event_source_ref=variable_access_ref)
         xml = f'''<DATA-SEND-COMPLETED-EVENT>
   <SHORT-NAME>MyName</SHORT-NAME>
+  <START-ON-EVENT-REF DEST="RUNNABLE-ENTITY">{runnable_ref_str}</START-ON-EVENT-REF>
   <EVENT-SOURCE-REF DEST="VARIABLE-ACCESS">{variable_access_ref_str}</EVENT-SOURCE-REF>
 </DATA-SEND-COMPLETED-EVENT>'''
         writer = autosar.xml.Writer()
@@ -3168,7 +3178,8 @@ class TestDataSendCompletedEvent(unittest.TestCase):
         reader = autosar.xml.Reader()
         elem: ar_element.DataSendCompletedEvent = reader.read_str_elem(xml)
         self.assertIsInstance(elem, ar_element.DataSendCompletedEvent)
-        self.assertEqual(str(elem.event_source), variable_access_ref_str)
+        self.assertEqual(str(elem.start_on_event_ref), runnable_ref_str)
+        self.assertEqual(str(elem.event_source_ref), variable_access_ref_str)
 
 
 class TestDataWriteCompletedEvent(unittest.TestCase):
@@ -3188,7 +3199,7 @@ class TestDataWriteCompletedEvent(unittest.TestCase):
     def test_event_source(self):
         variable_access_ref_str = "/ComponentTypes/MyComponent/MyComponent_InternalBehavior/run/SEND_ButtonPressed"
         variable_access_ref = ar_element.VariableAccessRef(variable_access_ref_str)
-        element = ar_element.DataWriteCompletedEvent('MyName', event_source=variable_access_ref)
+        element = ar_element.DataWriteCompletedEvent('MyName', event_source_ref=variable_access_ref)
         xml = f'''<DATA-WRITE-COMPLETED-EVENT>
   <SHORT-NAME>MyName</SHORT-NAME>
   <EVENT-SOURCE-REF DEST="VARIABLE-ACCESS">{variable_access_ref_str}</EVENT-SOURCE-REF>
@@ -3198,7 +3209,7 @@ class TestDataWriteCompletedEvent(unittest.TestCase):
         reader = autosar.xml.Reader()
         elem: ar_element.DataWriteCompletedEvent = reader.read_str_elem(xml)
         self.assertIsInstance(elem, ar_element.DataWriteCompletedEvent)
-        self.assertEqual(str(elem.event_source), variable_access_ref_str)
+        self.assertEqual(str(elem.event_source_ref), variable_access_ref_str)
 
 
 class TestModeSwitchedAckEvent(unittest.TestCase):
@@ -3219,7 +3230,7 @@ class TestModeSwitchedAckEvent(unittest.TestCase):
         mode_switch_point_ref_str = "/ComponentTypes/MyComponent/MyComponent_InternalBehavior" \
             "/ack/SWITCH_ModePortName_ModeGroupName"
         variable_access_ref = ar_element.ModeSwitchPointRef(mode_switch_point_ref_str)
-        element = ar_element.ModeSwitchedAckEvent('MyName', event_source=variable_access_ref)
+        element = ar_element.ModeSwitchedAckEvent('MyName', event_source_ref=variable_access_ref)
         xml = f'''<MODE-SWITCHED-ACK-EVENT>
   <SHORT-NAME>MyName</SHORT-NAME>
   <EVENT-SOURCE-REF DEST="MODE-SWITCH-POINT">{mode_switch_point_ref_str}</EVENT-SOURCE-REF>
@@ -3229,7 +3240,7 @@ class TestModeSwitchedAckEvent(unittest.TestCase):
         reader = autosar.xml.Reader()
         elem: ar_element.ModeSwitchedAckEvent = reader.read_str_elem(xml)
         self.assertIsInstance(elem, ar_element.ModeSwitchedAckEvent)
-        self.assertEqual(str(elem.event_source), mode_switch_point_ref_str)
+        self.assertEqual(str(elem.event_source_ref), mode_switch_point_ref_str)
 
 
 class TestOperationInvokedEvent(unittest.TestCase):
@@ -3251,8 +3262,8 @@ class TestOperationInvokedEvent(unittest.TestCase):
         target_operation_ref_str = "/PortInterfaces/StoredData_I/Read"
         context_port = ar_element.PortPrototypeRef(context_port_ref_str, ar_enum.IdentifiableSubTypes.P_PORT_PROTOTYPE)
         target_operation = ar_element.ClientServerOperationRef(target_operation_ref_str)
-        operation = ar_element.POperationInAtomicSwcInstanceRef(context_port=context_port,
-                                                                target_provided_operation=target_operation)
+        operation = ar_element.POperationInAtomicSwcInstanceRef(context_port_ref=context_port,
+                                                                target_provided_operation_ref=target_operation)
         element = ar_element.OperationInvokedEvent('MyName',
                                                    operation=operation)
         dest_str = "CLIENT-SERVER-OPERATION"
@@ -3269,8 +3280,8 @@ class TestOperationInvokedEvent(unittest.TestCase):
         elem: ar_element.OperationInvokedEvent = reader.read_str_elem(xml)
         self.assertIsInstance(elem, ar_element.OperationInvokedEvent)
         inner: ar_element.POperationInAtomicSwcInstanceRef = elem.operation
-        self.assertEqual(str(inner.context_port), context_port_ref_str)
-        self.assertEqual(str(inner.target_provided_operation), target_operation_ref_str)
+        self.assertEqual(str(inner.context_port_ref), context_port_ref_str)
+        self.assertEqual(str(inner.target_provided_operation_ref), target_operation_ref_str)
 
     def test_create_using_conveneince_method(self):
         start_on_event_ref_str = "/ComponentTypes/MyComponent/InternalBehavior/MyRunnable"
@@ -3294,11 +3305,11 @@ class TestOperationInvokedEvent(unittest.TestCase):
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
         elem: ar_element.OperationInvokedEvent = reader.read_str_elem(xml)
-        self.assertEqual(str(elem.start_on_event), start_on_event_ref_str)
+        self.assertEqual(str(elem.start_on_event_ref), start_on_event_ref_str)
         self.assertIsInstance(elem, ar_element.OperationInvokedEvent)
         inner: ar_element.POperationInAtomicSwcInstanceRef = elem.operation
-        self.assertEqual(str(inner.context_port), context_port_ref_str)
-        self.assertEqual(str(inner.target_provided_operation), target_operation_ref_str)
+        self.assertEqual(str(inner.context_port_ref), context_port_ref_str)
+        self.assertEqual(str(inner.target_provided_operation_ref), target_operation_ref_str)
 
 
 class TestSwcModeSwitchEvent(unittest.TestCase):
@@ -3337,9 +3348,9 @@ class TestSwcModeSwitchEvent(unittest.TestCase):
         context_mode_decl_group = ar_element.ModeDeclarationGroupPrototypeRef(context_mode_decl_group_ref_str)
         target_mode_decl = ar_element.ModeDeclarationRef(target_mode_decl_ref_str)
         mode_instance = ar_element.RModeInAtomicSwcInstanceRef(
-            context_port=context_port,
-            context_mode_declaration_group_prototype=context_mode_decl_group,
-            target_mode_declaration=target_mode_decl)
+            context_port_ref=context_port,
+            context_mode_declaration_group_prototype_ref=context_mode_decl_group,
+            target_mode_declaration_ref=target_mode_decl)
         element = ar_element.SwcModeSwitchEvent('MyName',
                                                 mode=mode_instance)
         xml = f'''<SWC-MODE-SWITCH-EVENT>
@@ -3359,9 +3370,9 @@ class TestSwcModeSwitchEvent(unittest.TestCase):
         elem: ar_element.SwcModeSwitchEvent = reader.read_str_elem(xml)
         self.assertIsInstance(elem, ar_element.SwcModeSwitchEvent)
         mode: ar_element.RModeInAtomicSwcInstanceRef = elem.mode
-        self.assertEqual(str(mode.context_port), context_port_ref_str)
-        self.assertEqual(str(mode.context_mode_declaration_group_prototype), context_mode_decl_group_ref_str)
-        self.assertEqual(str(mode.target_mode_declaration), target_mode_decl_ref_str)
+        self.assertEqual(str(mode.context_port_ref), context_port_ref_str)
+        self.assertEqual(str(mode.context_mode_declaration_group_prototype_ref), context_mode_decl_group_ref_str)
+        self.assertEqual(str(mode.target_mode_declaration_ref), target_mode_decl_ref_str)
 
     def test_mode_from_tuple_element(self):
         context_port_ref_str = "/ComponentTypes/MyComponent/BswM_Mode"
@@ -3373,13 +3384,13 @@ class TestSwcModeSwitchEvent(unittest.TestCase):
         target_mode_decl1 = ar_element.ModeDeclarationRef(target_mode_decl_ref_str1)
         target_mode_decl2 = ar_element.ModeDeclarationRef(target_mode_decl_ref_str2)
         mode_instance1 = ar_element.RModeInAtomicSwcInstanceRef(
-            context_port=context_port,
-            context_mode_declaration_group_prototype=context_mode_decl_group,
-            target_mode_declaration=target_mode_decl1)
+            context_port_ref=context_port,
+            context_mode_declaration_group_prototype_ref=context_mode_decl_group,
+            target_mode_declaration_ref=target_mode_decl1)
         mode_instance2 = ar_element.RModeInAtomicSwcInstanceRef(
-            context_port=context_port,
-            context_mode_declaration_group_prototype=context_mode_decl_group,
-            target_mode_declaration=target_mode_decl2)
+            context_port_ref=context_port,
+            context_mode_declaration_group_prototype_ref=context_mode_decl_group,
+            target_mode_declaration_ref=target_mode_decl2)
         element = ar_element.SwcModeSwitchEvent('MyName',
                                                 mode=(mode_instance1, mode_instance2))
         xml = f'''<SWC-MODE-SWITCH-EVENT>
@@ -3405,13 +3416,13 @@ class TestSwcModeSwitchEvent(unittest.TestCase):
         elem: ar_element.SwcModeSwitchEvent = reader.read_str_elem(xml)
         self.assertIsInstance(elem, ar_element.SwcModeSwitchEvent)
         mode: ar_element.RModeInAtomicSwcInstanceRef = elem.mode[0]
-        self.assertEqual(str(mode.context_port), context_port_ref_str)
-        self.assertEqual(str(mode.context_mode_declaration_group_prototype), context_mode_decl_group_ref_str)
-        self.assertEqual(str(mode.target_mode_declaration), target_mode_decl_ref_str1)
+        self.assertEqual(str(mode.context_port_ref), context_port_ref_str)
+        self.assertEqual(str(mode.context_mode_declaration_group_prototype_ref), context_mode_decl_group_ref_str)
+        self.assertEqual(str(mode.target_mode_declaration_ref), target_mode_decl_ref_str1)
         mode = elem.mode[1]
-        self.assertEqual(str(mode.context_port), context_port_ref_str)
-        self.assertEqual(str(mode.context_mode_declaration_group_prototype), context_mode_decl_group_ref_str)
-        self.assertEqual(str(mode.target_mode_declaration), target_mode_decl_ref_str2)
+        self.assertEqual(str(mode.context_port_ref), context_port_ref_str)
+        self.assertEqual(str(mode.context_mode_declaration_group_prototype_ref), context_mode_decl_group_ref_str)
+        self.assertEqual(str(mode.target_mode_declaration_ref), target_mode_decl_ref_str2)
 
     def test_create_using_conveneince_method(self):
         start_on_event_ref_str = "/ComponentTypes/MyComponent/InternalBehavior/MyRunnable"
@@ -3446,9 +3457,9 @@ class TestSwcModeSwitchEvent(unittest.TestCase):
         elem: ar_element.SwcModeSwitchEvent = reader.read_str_elem(xml)
         self.assertIsInstance(elem, ar_element.SwcModeSwitchEvent)
         mode: ar_element.RModeInAtomicSwcInstanceRef = elem.mode
-        self.assertEqual(str(mode.context_port), context_port_ref_str)
-        self.assertEqual(str(mode.context_mode_declaration_group_prototype), context_mode_decl_group_ref_str)
-        self.assertEqual(str(mode.target_mode_declaration), target_mode_decl_ref_str)
+        self.assertEqual(str(mode.context_port_ref), context_port_ref_str)
+        self.assertEqual(str(mode.context_mode_declaration_group_prototype_ref), context_mode_decl_group_ref_str)
+        self.assertEqual(str(mode.target_mode_declaration_ref), target_mode_decl_ref_str)
 
 
 class TestTimingEvent(unittest.TestCase):
@@ -3539,7 +3550,7 @@ class TestAsynchronousServerCallReturnsEvent(unittest.TestCase):
     def test_event_source(self):
         srv_call_result_point_ref_str = "/ComponentTypes/MyComponent/MyComponent_InternalBehavior/SRV_ResultPoint"
         srv_call_result_point_ref = ar_element.AsynchronousServerCallResultPointRef(srv_call_result_point_ref_str)
-        element = ar_element.AsynchronousServerCallReturnsEvent('MyName', event_source=srv_call_result_point_ref)
+        element = ar_element.AsynchronousServerCallReturnsEvent('MyName', event_source_ref=srv_call_result_point_ref)
         dest_str = "ASYNCHRONOUS-SERVER-CALL-RESULT-POINT"
         xml = f'''<ASYNCHRONOUS-SERVER-CALL-RETURNS-EVENT>
   <SHORT-NAME>MyName</SHORT-NAME>
@@ -3550,7 +3561,7 @@ class TestAsynchronousServerCallReturnsEvent(unittest.TestCase):
         reader = autosar.xml.Reader()
         elem: ar_element.AsynchronousServerCallReturnsEvent = reader.read_str_elem(xml)
         self.assertIsInstance(elem, ar_element.AsynchronousServerCallReturnsEvent)
-        self.assertEqual(str(elem.event_source), srv_call_result_point_ref_str)
+        self.assertEqual(str(elem.event_source_ref), srv_call_result_point_ref_str)
 
 
 class TestBackgroundEvent(unittest.TestCase):
@@ -3611,8 +3622,8 @@ class TestExternalTriggerOccurredEvent(unittest.TestCase):
         target_trigger_ref_str = "/Triggers/MyTrigger"
         context_port = ar_element.PortPrototypeRef(context_port_ref_str, ar_enum.IdentifiableSubTypes.R_PORT_PROTOTYPE)
         target_trigger = ar_element.TriggerRef(target_trigger_ref_str)
-        trigger = ar_element.RTriggerInAtomicSwcInstanceRef(context_port=context_port,
-                                                            target_trigger=target_trigger)
+        trigger = ar_element.RTriggerInAtomicSwcInstanceRef(context_port_ref=context_port,
+                                                            target_trigger_ref=target_trigger)
         element = ar_element.ExternalTriggerOccurredEvent('MyName',
                                                           trigger=trigger)
         xml = f'''<EXTERNAL-TRIGGER-OCCURRED-EVENT>
@@ -3628,8 +3639,8 @@ class TestExternalTriggerOccurredEvent(unittest.TestCase):
         elem: ar_element.ExternalTriggerOccurredEvent = reader.read_str_elem(xml)
         self.assertIsInstance(elem, ar_element.ExternalTriggerOccurredEvent)
         inner: ar_element.RTriggerInAtomicSwcInstanceRef = elem.trigger
-        self.assertEqual(str(inner.context_port), context_port_ref_str)
-        self.assertEqual(str(inner.target_trigger), target_trigger_ref_str)
+        self.assertEqual(str(inner.context_port_ref), context_port_ref_str)
+        self.assertEqual(str(inner.target_trigger_ref), target_trigger_ref_str)
 
     def test_create_using_conveneince_method(self):
         context_port_ref_str = "/ComponentTypes/MyComponent/MyPort"
@@ -3651,8 +3662,8 @@ class TestExternalTriggerOccurredEvent(unittest.TestCase):
         elem: ar_element.ExternalTriggerOccurredEvent = reader.read_str_elem(xml)
         self.assertIsInstance(elem, ar_element.ExternalTriggerOccurredEvent)
         inner: ar_element.RTriggerInAtomicSwcInstanceRef = elem.trigger
-        self.assertEqual(str(inner.context_port), context_port_ref_str)
-        self.assertEqual(str(inner.target_trigger), target_trigger_ref_str)
+        self.assertEqual(str(inner.context_port_ref), context_port_ref_str)
+        self.assertEqual(str(inner.target_trigger_ref), target_trigger_ref_str)
 
 
 class TestInternalTriggerOccurredEvent(unittest.TestCase):
@@ -3674,7 +3685,7 @@ class TestInternalTriggerOccurredEvent(unittest.TestCase):
         target_trigger_ref_str = "/Triggers/MyTrigger"
         writer = autosar.xml.Writer()
         element = ar_element.InternalTriggerOccurredEvent('MyName',
-                                                          event_source=target_trigger_ref_str)
+                                                          event_source_ref=target_trigger_ref_str)
         xml = f'''<INTERNAL-TRIGGER-OCCURRED-EVENT>
   <SHORT-NAME>MyName</SHORT-NAME>
   <EVENT-SOURCE-REF DEST="INTERNAL-TRIGGERING-POINT">{target_trigger_ref_str}</EVENT-SOURCE-REF>
@@ -3707,8 +3718,8 @@ class TestSwcModeManagerErrorEvent(unittest.TestCase):
         context_mode_decl_group_ref_str = "/PortInterfaces/BswM_ModeSwitchInterface/BswM_Mode"
         context_port = ar_element.PortPrototypeRef(context_port_ref_str, ar_enum.IdentifiableSubTypes.P_PORT_PROTOTYPE)
         mode_instance = ar_element.PModeGroupInAtomicSwcInstanceRef(
-            context_port=context_port,
-            target_mode_group=context_mode_decl_group_ref_str)
+            context_port_ref=context_port,
+            target_mode_group_ref=context_mode_decl_group_ref_str)
         element = ar_element.SwcModeManagerErrorEvent('MyName',
                                                       mode_group=mode_instance)
         long_tag = "TARGET-MODE-GROUP-REF"
@@ -3725,8 +3736,8 @@ class TestSwcModeManagerErrorEvent(unittest.TestCase):
         elem: ar_element.SwcModeManagerErrorEvent = reader.read_str_elem(xml)
         self.assertIsInstance(elem, ar_element.SwcModeManagerErrorEvent)
         mode_group: ar_element.PModeGroupInAtomicSwcInstanceRef = elem.mode_group
-        self.assertEqual(str(mode_group.context_port), context_port_ref_str)
-        self.assertEqual(str(mode_group.target_mode_group), context_mode_decl_group_ref_str)
+        self.assertEqual(str(mode_group.context_port_ref), context_port_ref_str)
+        self.assertEqual(str(mode_group.target_mode_group_ref), context_mode_decl_group_ref_str)
 
     def test_mode_group_using_convenience_method(self):
         start_on_event_ref_str = "/ComponentTypes/MyComponent/InternalBehavior/MyRunnable"
@@ -3751,10 +3762,10 @@ class TestSwcModeManagerErrorEvent(unittest.TestCase):
         reader = autosar.xml.Reader()
         elem: ar_element.SwcModeManagerErrorEvent = reader.read_str_elem(xml)
         self.assertIsInstance(elem, ar_element.SwcModeManagerErrorEvent)
-        self.assertEqual(str(elem.start_on_event), start_on_event_ref_str)
+        self.assertEqual(str(elem.start_on_event_ref), start_on_event_ref_str)
         mode_group: ar_element.PModeGroupInAtomicSwcInstanceRef = elem.mode_group
-        self.assertEqual(str(mode_group.context_port), context_port_ref_str)
-        self.assertEqual(str(mode_group.target_mode_group), context_mode_decl_group_ref_str)
+        self.assertEqual(str(mode_group.context_port_ref), context_port_ref_str)
+        self.assertEqual(str(mode_group.target_mode_group_ref), context_mode_decl_group_ref_str)
 
 
 class TestTransformerHardErrorEvent(unittest.TestCase):
@@ -3776,8 +3787,8 @@ class TestTransformerHardErrorEvent(unittest.TestCase):
         target_operation_ref_str = "/PortInterfaces/PortInterfaceName/OperationName"
         context_port = ar_element.PortPrototypeRef(context_port_ref_str, ar_enum.IdentifiableSubTypes.P_PORT_PROTOTYPE)
         target_operation = ar_element.ClientServerOperationRef(target_operation_ref_str)
-        operation = ar_element.POperationInAtomicSwcInstanceRef(context_port=context_port,
-                                                                target_provided_operation=target_operation)
+        operation = ar_element.POperationInAtomicSwcInstanceRef(context_port_ref=context_port,
+                                                                target_provided_operation_ref=target_operation)
         element = ar_element.TransformerHardErrorEvent('MyName',
                                                        operation=operation)
         dest_str = "CLIENT-SERVER-OPERATION"
@@ -3794,16 +3805,16 @@ class TestTransformerHardErrorEvent(unittest.TestCase):
         elem: ar_element.TransformerHardErrorEvent = reader.read_str_elem(xml)
         self.assertIsInstance(elem, ar_element.TransformerHardErrorEvent)
         inner: ar_element.POperationInAtomicSwcInstanceRef = elem.operation
-        self.assertEqual(str(inner.context_port), context_port_ref_str)
-        self.assertEqual(str(inner.target_provided_operation), target_operation_ref_str)
+        self.assertEqual(str(inner.context_port_ref), context_port_ref_str)
+        self.assertEqual(str(inner.target_provided_operation_ref), target_operation_ref_str)
 
     def test_required_trigger(self):
         context_port_ref_str = "/ComponentTypes/MyComponent/MyPort"
         target_trigger_ref_str = "/Triggers/MyTrigger"
         context_port = ar_element.PortPrototypeRef(context_port_ref_str, ar_enum.IdentifiableSubTypes.R_PORT_PROTOTYPE)
         target_trigger = ar_element.TriggerRef(target_trigger_ref_str)
-        trigger = ar_element.RTriggerInAtomicSwcInstanceRef(context_port=context_port,
-                                                            target_trigger=target_trigger)
+        trigger = ar_element.RTriggerInAtomicSwcInstanceRef(context_port_ref=context_port,
+                                                            target_trigger_ref=target_trigger)
         element = ar_element.TransformerHardErrorEvent('MyName',
                                                        required_trigger=trigger)
         xml = f'''<TRANSFORMER-HARD-ERROR-EVENT>
@@ -3819,8 +3830,8 @@ class TestTransformerHardErrorEvent(unittest.TestCase):
         elem: ar_element.TransformerHardErrorEvent = reader.read_str_elem(xml)
         self.assertIsInstance(elem, ar_element.TransformerHardErrorEvent)
         inner: ar_element.RTriggerInAtomicSwcInstanceRef = elem.required_trigger
-        self.assertEqual(str(inner.context_port), context_port_ref_str)
-        self.assertEqual(str(inner.target_trigger), target_trigger_ref_str)
+        self.assertEqual(str(inner.context_port_ref), context_port_ref_str)
+        self.assertEqual(str(inner.target_trigger_ref), target_trigger_ref_str)
 
     def test_trigger(self):
         context_port_ref_str = "/ComponentTypes/MyComponent/MyPort"
@@ -4018,7 +4029,7 @@ class TestPortApiOption(unittest.TestCase):
     def test_port(self):
         port_ref_str = "/ComponentTypes/ComponentName/PortName"
         port = ar_element.PortPrototypeRef(port_ref_str, ar_enum.IdentifiableSubTypes.R_PORT_PROTOTYPE)
-        element = ar_element.PortApiOption(port=port)
+        element = ar_element.PortApiOption(port_ref=port)
         writer = autosar.xml.Writer()
         xml = f'''<PORT-API-OPTION>
   <PORT-REF DEST="R-PORT-PROTOTYPE">{port_ref_str}</PORT-REF>
@@ -4026,7 +4037,7 @@ class TestPortApiOption(unittest.TestCase):
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
         elem: ar_element.PortApiOption = reader.read_str_elem(xml)
-        self.assertEqual(str(elem.port), port_ref_str)
+        self.assertEqual(str(elem.port_ref), port_ref_str)
 
     def test_supported_features_from_single_element(self):
         supported_feature = ar_element.CommunicationBufferLocking(
@@ -4251,7 +4262,7 @@ class TestInstantiationDataDefProps(unittest.TestCase):
 
     def test_parameter_instance(self):
         param_iref = ar_element.ParameterInAtomicSwcTypeInstanceRef(
-            port_prototype=ar_element.PortPrototypeRef("/Port1", ar_enum.IdentifiableSubTypes.R_PORT_PROTOTYPE))
+            port_prototype_ref=ar_element.PortPrototypeRef("/Port1", ar_enum.IdentifiableSubTypes.R_PORT_PROTOTYPE))
         param_ref = ar_element.AutosarParameterRef(autosar_parameter=param_iref)
         element = ar_element.InstantiationDataDefProps(parameter_instance=param_ref)
         xml = '''<INSTANTIATION-DATA-DEF-PROPS>
@@ -4268,7 +4279,7 @@ class TestInstantiationDataDefProps(unittest.TestCase):
         self.assertIsInstance(elem, ar_element.InstantiationDataDefProps)
         self.assertIsNotNone(elem.parameter_instance)
         self.assertIsNotNone(elem.parameter_instance.autosar_parameter)
-        self.assertEqual(str(elem.parameter_instance.autosar_parameter.port_prototype), "/Port1")
+        self.assertEqual(str(elem.parameter_instance.autosar_parameter.port_prototype_ref), "/Port1")
 
     def test_sw_data_def_props(self):
         sw_props = ar_element.SwDataDefProps(
@@ -4314,7 +4325,7 @@ class TestInstantiationDataDefProps(unittest.TestCase):
 
     def test_all_properties(self):
         param_ref = ar_element.AutosarParameterRef(
-            local_parameter=ar_element.DataPrototypeRef(
+            local_parameter_ref=ar_element.DataPrototypeRef(
                 "/Data1", ar_enum.IdentifiableSubTypes.PARAMETER_DATA_PROTOTYPE))
         sw_props = ar_element.SwDataDefPropsConditional(calibration_access=ar_enum.SwCalibrationAccess.READ_ONLY)
         var_ref = ar_element.AutosarVariableRef(
@@ -4343,7 +4354,7 @@ class TestInstantiationDataDefProps(unittest.TestCase):
         reader = autosar.xml.Reader()
         elem: ar_element.InstantiationDataDefProps = reader.read_str_elem(xml)
         self.assertIsInstance(elem, ar_element.InstantiationDataDefProps)
-        self.assertEqual(str(elem.parameter_instance.local_parameter), "/Data1")
+        self.assertEqual(str(elem.parameter_instance.local_parameter_ref), "/Data1")
         self.assertEqual(elem.sw_data_def_props.variants[0].calibration_access, ar_enum.SwCalibrationAccess.READ_ONLY)
         self.assertEqual(str(elem.variable_instance.local_variable_ref), "/Var1")
 
@@ -4684,7 +4695,7 @@ class TestInternalBehavior(unittest.TestCase):
             element.append_ar_typed_per_instance_memory("InvalidType")
 
     def test_exclusive_area_policy_from_element(self):
-        policy = ar_element.SwcExclusiveAreaPolicy(exclusive_area="/Swc/Area1",
+        policy = ar_element.SwcExclusiveAreaPolicy(exclusive_area_ref="/Swc/Area1",
                                                    api_principle=ar_enum.ApiPrinciple.COMMON)
         element = ar_element.SwcInternalBehavior("MyName", exclusive_area_policy=policy)
         xml = '''<SWC-INTERNAL-BEHAVIOR>
@@ -4705,12 +4716,12 @@ class TestInternalBehavior(unittest.TestCase):
         policy_elem = elem.exclusive_area_policy[0]
         self.assertIsInstance(policy_elem, ar_element.SwcExclusiveAreaPolicy)
         self.assertEqual(policy_elem.api_principle, ar_enum.ApiPrinciple.COMMON)
-        self.assertEqual(str(policy_elem.exclusive_area), "/Swc/Area1")
+        self.assertEqual(str(policy_elem.exclusive_area_ref), "/Swc/Area1")
 
     def test_exclusive_area_policy_from_list(self):
-        policy1 = ar_element.SwcExclusiveAreaPolicy(exclusive_area="/Swc/Area1",
+        policy1 = ar_element.SwcExclusiveAreaPolicy(exclusive_area_ref="/Swc/Area1",
                                                     api_principle=ar_enum.ApiPrinciple.COMMON)
-        policy2 = ar_element.SwcExclusiveAreaPolicy(exclusive_area="/Swc/Area2",
+        policy2 = ar_element.SwcExclusiveAreaPolicy(exclusive_area_ref="/Swc/Area2",
                                                     api_principle=ar_enum.ApiPrinciple.PER_EXECUTABLE)
         element = ar_element.SwcInternalBehavior("MyName", exclusive_area_policy=[policy1, policy2])
         xml = '''<SWC-INTERNAL-BEHAVIOR>
@@ -4741,7 +4752,7 @@ class TestInternalBehavior(unittest.TestCase):
                                                       api_principle=ar_enum.ApiPrinciple.COMMON)
         self.assertIsInstance(policy, ar_element.SwcExclusiveAreaPolicy)
         self.assertEqual(policy.api_principle, ar_enum.ApiPrinciple.COMMON)
-        self.assertEqual(str(policy.exclusive_area), "/Swc/Area1")
+        self.assertEqual(str(policy.exclusive_area_ref), "/Swc/Area1")
         self.assertEqual(len(element.exclusive_area_policy), 1)
         self.assertIs(element.exclusive_area_policy[0], policy)
 
@@ -5559,7 +5570,7 @@ class TestSwcInternalBehavior(unittest.TestCase):
         self.assertIsInstance(child, ar_element.PortApiOption)
         self.assertTrue(child.enable_take_address)
         self.assertFalse(child.indirect_api)
-        self.assertEqual(str(child.port), port_ref_str)
+        self.assertEqual(str(child.port_ref), port_ref_str)
 
     def test_port_api_option_from_list(self):
         port_ref_str1 = "/Components/MyComponent/MyPortName2"
@@ -5595,12 +5606,12 @@ class TestSwcInternalBehavior(unittest.TestCase):
         self.assertIsInstance(child, ar_element.PortApiOption)
         self.assertTrue(child.enable_take_address)
         self.assertFalse(child.indirect_api)
-        self.assertEqual(str(child.port), port_ref_str1)
+        self.assertEqual(str(child.port_ref), port_ref_str1)
         child = items[1]
         self.assertIsInstance(child, ar_element.PortApiOption)
         self.assertFalse(child.enable_take_address)
         self.assertTrue(child.indirect_api)
-        self.assertEqual(str(child.port), port_ref_str2)
+        self.assertEqual(str(child.port_ref), port_ref_str2)
     # RUNNABLES
 
     def test_runnables_from_element(self):
@@ -5692,7 +5703,7 @@ class TestSwcInternalBehavior(unittest.TestCase):
                 local_variable_ref=ar_element.VariableDataPrototypeRef("/Var1")))
         item2 = ar_element.InstantiationDataDefProps(
             parameter_instance=ar_element.AutosarParameterRef(
-                local_parameter=ar_element.DataPrototypeRef(
+                local_parameter_ref=ar_element.DataPrototypeRef(
                     "/Param1", ar_enum.IdentifiableSubTypes.PARAMETER_DATA_PROTOTYPE)))
         element = ar_element.SwcInternalBehavior('MyBehavior', instantiation_data_def_props=[item1, item2])
         xml = '''<SWC-INTERNAL-BEHAVIOR>
@@ -5717,7 +5728,7 @@ class TestSwcInternalBehavior(unittest.TestCase):
         self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.instantiation_data_def_props), 2)
         self.assertEqual(str(elem.instantiation_data_def_props[0].variable_instance.local_variable_ref), "/Var1")
-        self.assertEqual(str(elem.instantiation_data_def_props[1].parameter_instance.local_parameter), "/Param1")
+        self.assertEqual(str(elem.instantiation_data_def_props[1].parameter_instance.local_parameter_ref), "/Param1")
 
     def test_create_instantiation_data_def_props(self):
         element = ar_element.SwcInternalBehavior('MyBehavior')

@@ -127,11 +127,11 @@ class TestRoleBasedDataAssignment(unittest.TestCase):
 
     def test_with_used_parameter_element(self):
         param_iref = ar_element.ParameterInAtomicSwcTypeInstanceRef(
-            port_prototype=ar_element.PortPrototypeRef(
+            port_prototype_ref=ar_element.PortPrototypeRef(
                 "/Components/MySwc/Port1",
                 ar_enum.IdentifiableSubTypes.R_PORT_PROTOTYPE
             ),
-            target_data_prototype=ar_element.DataPrototypeRef(
+            target_data_prototype_ref=ar_element.DataPrototypeRef(
                 "/Interfaces/ParamIf/Param1",
                 ar_enum.IdentifiableSubTypes.PARAMETER_DATA_PROTOTYPE
             )
@@ -157,7 +157,8 @@ class TestRoleBasedDataAssignment(unittest.TestCase):
         self.assertIsInstance(elem, ar_element.RoleBasedDataAssignment)
         self.assertEqual(elem.role, "ParamRole")
         self.assertIsInstance(elem.used_parameter_element, ar_element.AutosarParameterRef)
-        self.assertEqual(elem.used_parameter_element.autosar_parameter.port_prototype.value, "/Components/MySwc/Port1")
+        self.assertEqual(elem.used_parameter_element.autosar_parameter.port_prototype_ref.value,
+                         "/Components/MySwc/Port1")
 
 
 class TestRoleBasedDataTypeAssignment(unittest.TestCase):
