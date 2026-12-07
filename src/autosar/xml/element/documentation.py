@@ -183,6 +183,10 @@ class LanguageSpecific(ARObject):
         self.language = language  # Attribute @L
 
 
+_LongNamePart = str | TechnicalTerm | EmphasisText | IndexEntry | Subscript | Superscript
+_ParagraphPart = _LongNamePart | Break
+
+
 class MixedContentForLongName(LanguageSpecific):
     """
     Group AR:MIXED-CONTENT-FOR-LONG-NAME
@@ -190,13 +194,13 @@ class MixedContentForLongName(LanguageSpecific):
 
     def __init__(self, language: ar_enum.Language) -> None:
         super().__init__(language)
-        self.parts = []  # Unbounded list of str | TT | E | SUP | SUB | IE
+        self.parts: list[_LongNamePart] = []
 
-    def append(self, part: str | TechnicalTerm | EmphasisText | Subscript | Subscript):
+    def append(self, part: _LongNamePart) -> None:
         """
         Checks type validity before adding element to elements
         """
-        if isinstance(part, (str, TechnicalTerm, EmphasisText, Subscript, Subscript, IndexEntry)):
+        if isinstance(part, _LongNamePart):
             self.parts.append(part)
         else:
             raise TypeError('Unsupported element type: ' + str(type(part)))
@@ -209,17 +213,17 @@ class MixedContentForOverviewParagraph(LanguageSpecific):
 
     def __init__(self, language: ar_enum.Language) -> None:
         super().__init__(language)
-        self.parts = []  # Unbounded list of str | TT | E | SUP | SUB | IE
+        self.parts: list[_ParagraphPart] = []
         # Unsupported elements:
         # FT : AR:SL-OVERVIEW-PARAGRAPH
         # TRACE-REF: Complex type
         # XREF: AR:-XREF-TARGET
 
-    def append(self, part: str | TechnicalTerm | EmphasisText | Subscript | Subscript):
+    def append(self, part: _ParagraphPart) -> None:
         """
         Checks type validity before adding element to elements
         """
-        if isinstance(part, (str, TechnicalTerm, EmphasisText, Subscript, Subscript, IndexEntry)):
+        if isinstance(part, _ParagraphPart):
             self.parts.append(part)
         else:
             raise TypeError('Unsupported element type: ' + str(type(part)))
@@ -238,8 +242,9 @@ class LanguageLongName(MixedContentForLongName):
     * strings
     * TechnicalTerm
     * EmphasisText
+    * IndexEntry
     * Subscript
-    * Subscript
+    * Superscript
     """
 
     def __init__(self, language: ar_enum.Language, parts: None | str | list[Any] = None) -> None:
@@ -291,10 +296,12 @@ class LanguageOverviewParagraph(MixedContentForOverviewParagraph):
 
     Accepted mixed types:
     * strings
+    * Break
     * TechnicalTerm
     * EmphasisText
+    * IndexEntry
     * Subscript
-    * Subscript
+    * Superscript
     """
 
     def __init__(self, language: ar_enum.Language, parts: None | str | list[Any] = None) -> None:
@@ -389,7 +396,7 @@ class MixedContentForParagraph(LanguageSpecific):
 
     def __init__(self, language: ar_enum.Language) -> None:
         super().__init__(language)
-        self.parts = []  # Unbounded list of str | BR | E | IE | SUB | SUP | TT
+        self.parts: list[_ParagraphPart] = []
         # Unsupported elements:
         # FT : AR:SL-OVERVIEW-PARAGRAPH
         # STD: AR:STD
@@ -399,12 +406,11 @@ class MixedContentForParagraph(LanguageSpecific):
         # XREF: AR:XREF
         # XREF-TARGET: AR:-XREF-TARGET
 
-    def append(self,
-               part: str | Break | EmphasisText | IndexEntry | Subscript | Subscript | TechnicalTerm):
+    def append(self, part: _ParagraphPart) -> None:
         """
         Checks type validity before adding element to elements
         """
-        if isinstance(part, (str, Break, EmphasisText, IndexEntry, Subscript, Subscript, TechnicalTerm)):
+        if isinstance(part, _ParagraphPart):
             self.parts.append(part)
         else:
             raise TypeError('Unsupported element type: ' + str(type(part)))
@@ -423,9 +429,10 @@ class LanguageParagraph(MixedContentForParagraph):
     * strings
     * Break
     * EmphasisText
+    * IndexEntry
     * TechnicalTerm
     * Subscript
-    * Subscript
+    * Superscript
     """
 
     def __init__(self, language: ar_enum.Language, parts: None | str | list[Any] = None) -> None:
@@ -474,9 +481,7 @@ class MixedContentForVerbatim(LanguageSpecific):
     """
     Group AR:MIXED-CONTENT-FOR-VERBATIM
 
-    This includes AR:WHITESPACE-CONTROLLED as it
-    does not have any attributes or elements of its
-    own.
+    Whitespace is preserved when reading and writing verbatim text.
     """
 
     def __init__(self, language: ar_enum.Language) -> None:
@@ -556,10 +561,9 @@ class MixedContentForUnitNames(ARObject):
     """
 
     def __init__(self) -> None:
-        self.parts = []  # Unbounded list of str | SUB | SUP
+        self.parts: list[str | Subscript | Superscript] = []
 
-    def append(self,
-               part: str | Break | EmphasisText | TechnicalTerm):
+    def append(self, part: str | Subscript | Superscript) -> None:
         """
         Checks type validity before adding element to elements
         """

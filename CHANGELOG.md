@@ -37,6 +37,9 @@ Non-collectable elements are various sub-elements to collectable elements.
 * Fixed pass-through connector port ordering when the require-port is specified first. Connector
   creation now validates incompatible pass-through port directions and unresolved component/port references.
 * Fixed `AdminData.used_languages` initialization from a single `Language` enum value.
+* Fixed mixed-content XML round trips for long names, overview paragraphs, paragraphs, verbatim
+  text, and unit display names. Supported inline elements and the text around them are preserved.
+  The writer now emits the required `xml:space="preserve"` attribute on verbatim text.
 
 ## [v0.5.7] - 2026-09-07
 

@@ -984,7 +984,7 @@ class Reader:
 
         Limitations: Doesn't support child-elements even though it's allowed in the scehema
         """
-        return ar_element.IndexEntry(elem.text)
+        return ar_element.IndexEntry(elem.text or '')
 
     def _read_technical_term(self,
                              elem: ElementTree.Element) -> ar_element.TechnicalTerm:
@@ -997,7 +997,7 @@ class Reader:
         if len(elem.findall('./*')) > 0:
             self._raise_parse_error(
                 elem, 'Child elements in "AR:TT" not allowed')
-        data['text'] = elem.text
+        data['text'] = elem.text or ''
         return ar_element.TechnicalTerm(**data)
 
     def _read_technical_term_attr(self, attrib: dict, data: dict) -> None:
@@ -1009,19 +1009,19 @@ class Reader:
         if 'TYPE' in attrib:
             data['type'] = str(attrib['TYPE'])
 
-    def _read_superscript(self, elem: ElementTree.Element) -> ar_element.TechnicalTerm:
+    def _read_superscript(self, elem: ElementTree.Element) -> ar_element.Superscript:
         """
         Reads complex type AR:SUPSCRIPT
         Multi-tagged: False
         """
-        return ar_element.Superscript(elem.text)
+        return ar_element.Superscript(elem.text or '')
 
-    def _read_subscript(self, elem: ElementTree.Element) -> ar_element.TechnicalTerm:
+    def _read_subscript(self, elem: ElementTree.Element) -> ar_element.Subscript:
         """
         Reads complex type AR:SUPSCRIPT
         Multi-tagged: False
         """
-        return ar_element.Subscript(elem.text)
+        return ar_element.Subscript(elem.text or '')
 
     def _read_multi_language_long_name(self, xml_elem: ElementTree.Element) -> ar_element.MultilanguageLongName:
         """
@@ -1073,13 +1073,13 @@ class Reader:
                 elem.append(self._read_subscript(xml_child_elem))
             elif xml_child_elem.tag == 'SUP':
                 elem.append(self._read_superscript(xml_child_elem))
-            if xml_child_elem.tag == 'TT':
+            elif xml_child_elem.tag == 'TT':
                 elem.append(self._read_technical_term(xml_child_elem))
             else:
                 self._raise_parse_error(
                     xml_child_elem, f"Invalid element: <{xml_child_elem.tag}>")
             if xml_child_elem.tail:
-                elem.append(xml_elem.text)
+                elem.append(xml_child_elem.tail)
 
     def _read_multi_language_overview_paragraph(self,
                                                 xml_elem: ElementTree.Element) -> MultiLanguageOverviewParagraph:
@@ -1126,7 +1126,7 @@ class Reader:
                 elem.append(self._read_subscript(xml_child_elem))
             elif xml_child_elem.tag == 'SUP':
                 elem.append(self._read_superscript(xml_child_elem))
-            if xml_child_elem.tag == 'TT':
+            elif xml_child_elem.tag == 'TT':
                 elem.append(self._read_technical_term(xml_child_elem))
             elif xml_child_elem.tag in {'FT', 'TRACE-REF', 'XREF'}:
                 # These elements are not yet supported
@@ -1135,7 +1135,7 @@ class Reader:
                 self._raise_parse_error(
                     xml_child_elem, f"Invalid element: <{xml_child_elem.tag}>")
             if xml_child_elem.tail:
-                elem.append(xml_elem.text)
+                elem.append(xml_child_elem.tail)
 
     def _read_language_paragraph(self, xml_elem: ElementTree.Element) -> ar_element.LanguageParagraph:
         """
@@ -1178,7 +1178,7 @@ class Reader:
                 elem.append(self._read_subscript(xml_child_elem))
             elif xml_child_elem.tag == 'SUP':
                 elem.append(self._read_superscript(xml_child_elem))
-            if xml_child_elem.tag == 'TT':
+            elif xml_child_elem.tag == 'TT':
                 elem.append(self._read_technical_term(xml_child_elem))
             elif xml_child_elem.tag in {'FT',
                                         'STD',
@@ -1193,7 +1193,7 @@ class Reader:
                 self._raise_parse_error(
                     xml_child_elem, f"Invalid element: <{xml_child_elem.tag}>")
             if xml_child_elem.tail:
-                elem.append(xml_elem.text)
+                elem.append(xml_child_elem.tail)
 
     def _read_mixed_content_for_verbatim(self,
                                          xml_elem: ElementTree.Element,
@@ -1208,7 +1208,7 @@ class Reader:
                 elem.append(self._read_break(xml_child_elem))
             elif xml_child_elem.tag == 'E':
                 elem.append(self._read_emphasis_text(xml_child_elem))
-            if xml_child_elem.tag == 'TT':
+            elif xml_child_elem.tag == 'TT':
                 elem.append(self._read_technical_term(xml_child_elem))
             elif xml_child_elem.tag in {'XREF'}:
                 # These elements are not yet supported
@@ -1217,7 +1217,7 @@ class Reader:
                 self._raise_parse_error(
                     xml_child_elem, f"Invalid element: <{xml_child_elem.tag}>")
             if xml_child_elem.tail:
-                elem.append(xml_elem.text)
+                elem.append(xml_child_elem.tail)
 
     def _read_multi_language_paragraph(self,
                                        xml_elem: ElementTree.Element) -> ar_element.MultiLanguageParagraph:
@@ -1318,7 +1318,7 @@ class Reader:
                 self._raise_parse_error(
                     xml_child_elem, f"Invalid element: <{xml_child_elem.tag}>")
             if xml_child_elem.tail:
-                elem.append(xml_element.text)
+                elem.append(xml_child_elem.tail)
 
     def _read_describable(self,
                           child_elements: ChildElementMap, data: dict) -> None:

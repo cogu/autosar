@@ -2,6 +2,7 @@
 ARXML writer module
 """
 # pylint: disable=consider-using-with, duplicate-code
+from html import escape
 from io import StringIO
 from typing import TextIO
 import sys
@@ -864,8 +865,10 @@ class Writer(_XMLWriter):
         """
         assert isinstance(elem, ar_element.EmphasisText)
         attr = self._collect_emphasis_text_attributes(elem)
-        if len(elem.elements) == 1 and isinstance(elem.elements[0], str):
-            self._add_content('E', elem.elements[0], attr, inline=inline)
+        if not elem.elements:
+            self._add_content('E', attr=attr, inline=inline)
+        elif len(elem.elements) == 1 and isinstance(elem.elements[0], str):
+            self._add_content('E', escape(elem.elements[0], quote=False), attr, inline=inline)
         else:
             raise NotImplementedError(
                 'EMPHASIS-TEXT currently supports single str element only')
@@ -873,7 +876,7 @@ class Writer(_XMLWriter):
     def _collect_emphasis_text_attributes(self, elem: ar_element.EmphasisText) -> None | TupleList:
         attr: TupleList = []
         if elem.color is not None:
-            attr.append(('COLOR', elem.color))
+            attr.append(('COLOR', escape(elem.color)))
         if elem.font is not None:
             attr.append(('FONT', ar_enum.enum_to_xml(elem.font)))
         if elem.type is not None:
@@ -887,7 +890,7 @@ class Writer(_XMLWriter):
         Writes IndexEntry (AR:INDEX-ENTRY)
         """
         assert isinstance(elem, ar_element.IndexEntry)
-        self._add_content('IE', elem.text, inline=inline)
+        self._add_content('IE', escape(elem.text, quote=False), inline=inline)
 
     def _write_technical_term(self, elem: ar_element.TechnicalTerm, inline=True):
         """
@@ -898,30 +901,30 @@ class Writer(_XMLWriter):
         assert isinstance(elem, ar_element.TechnicalTerm)
         attr: TupleList = []
         self._collect_technical_term_attributes(elem, attr)
-        self._add_content('TT', elem.text, attr, inline)
+        self._add_content('TT', escape(elem.text, quote=False), attr, inline)
 
     def _collect_technical_term_attributes(self, elem: ar_element.TechnicalTerm, attr: TupleList):
         """
         Writes group AR:TT
         """
         if elem.tex_render is not None:
-            attr.append(('TEX-RENDER', elem.tex_render))
+            attr.append(('TEX-RENDER', escape(elem.tex_render)))
         if elem.type is not None:
-            attr.append(('TYPE', elem.type))
+            attr.append(('TYPE', escape(elem.type)))
 
     def _write_superscript(self, elem: ar_element.Superscript, inline=True):
         """
         Writes Superscript (AR:SUPSCRIPT)
         """
         assert isinstance(elem, ar_element.Superscript)
-        self._add_content('SUP', elem.text, inline=inline)
+        self._add_content('SUP', escape(elem.text, quote=False), inline=inline)
 
     def _write_subscript(self, elem: ar_element.Subscript, inline=True):
         """
         Writes Subscript (AR:SUPSCRIPT)
         """
         assert isinstance(elem, ar_element.Subscript)
-        self._add_content('SUB', elem.text, inline=inline)
+        self._add_content('SUB', escape(elem.text, quote=False), inline=inline)
 
     def _write_multi_language_long_name(self, elem: ar_element.MultilanguageLongName, tag: str) -> None:
         """
@@ -946,7 +949,7 @@ class Writer(_XMLWriter):
         self._begin_line(tag, attr)
         for part in elem.parts:
             if isinstance(part, str):
-                self._add_inline_text(part)
+                self._add_inline_text(escape(part, quote=False))
             elif isinstance(part, ar_element.EmphasisText):
                 self._write_emphasis_text(part, inline=True)
             elif isinstance(part, ar_element.IndexEntry):
@@ -1023,7 +1026,7 @@ class Writer(_XMLWriter):
         self._begin_line(tag, attr)
         for part in elem.parts:
             if isinstance(part, str):
-                self._add_inline_text(part)
+                self._add_inline_text(escape(part, quote=False))
             elif isinstance(part, ar_element.Break):
                 self._write_break(part, inline=True)
             elif isinstance(part, ar_element.EmphasisText):
@@ -1052,7 +1055,7 @@ class Writer(_XMLWriter):
         self._begin_line(tag, attr)
         for part in elem.parts:
             if isinstance(part, str):
-                self._add_inline_text(part)
+                self._add_inline_text(escape(part, quote=False))
             elif isinstance(part, ar_element.Break):
                 self._write_break(part, inline=True)
             elif isinstance(part, ar_element.EmphasisText):
@@ -1077,11 +1080,12 @@ class Writer(_XMLWriter):
         assert isinstance(elem, ar_element.LanguageVerbatim)
         attr: TupleList = []
         self._collect_language_specific_attr(elem, attr)
+        attr.append(('xml:space', 'preserve'))
         tag = 'L-5'
         self._begin_line(tag, attr)
         for part in elem.parts:
             if isinstance(part, str):
-                self._add_inline_text(part)
+                self._add_inline_text(escape(part, quote=False))
             elif isinstance(part, ar_element.Break):
                 self._write_break(part, inline=True)
             elif isinstance(part, ar_element.EmphasisText):
@@ -1161,7 +1165,7 @@ class Writer(_XMLWriter):
         self._begin_line(tag)
         for part in elem.parts:
             if isinstance(part, str):
-                self._add_inline_text(part)
+                self._add_inline_text(escape(part, quote=False))
             elif isinstance(part, ar_element.Subscript):
                 self._write_subscript(part)
             elif isinstance(part, ar_element.Superscript):

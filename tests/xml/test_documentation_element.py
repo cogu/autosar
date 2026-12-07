@@ -8,7 +8,41 @@ import datetime
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../src')))
 import autosar.xml.enumeration as ar_enum # noqa E402
 import autosar.xml.element as ar_element # noqa E402
-import autosar # noqa E402
+import autosar.xml # noqa E402
+
+
+class TestMixedContent(unittest.TestCase):
+
+    def test_round_trip_preserves_inline_elements_and_text(self):
+        cases = (
+            ('LONG-NAME', '<LONG-NAME>\n'
+             '  <L-4 L="EN">Name <SUB>1</SUB> and <SUP/> end</L-4>\n'
+             '</LONG-NAME>'),
+            ('DESC', '<DESC>\n'
+             '  <L-2 L="EN">First<BR/> second <SUP>2</SUP> <IE>index</IE> end</L-2>\n'
+             '</DESC>'),
+            (None, '<L-1 L="EN">A <E TYPE="ITALIC">note</E> and <SUP>2</SUP> end</L-1>'),
+            (None, '<L-5 L="EN" xml:space="preserve"><BR/>  before <TT>word</TT>\n  after  </L-5>'),
+            ('DISPLAY-NAME', '<DISPLAY-NAME>m<SUP>2</SUP>/s<SUB>i</SUB> suffix</DISPLAY-NAME>'),
+        )
+        for tag, xml in cases:
+            with self.subTest(xml=xml):
+                elem = autosar.xml.Reader().read_str_elem(xml)
+                assert elem is not None
+                self.assertEqual(autosar.xml.Writer().write_str_elem(elem, tag), xml)
+
+    def test_round_trip_preserves_escaped_text(self):
+        xml = ('<L-1 L="EN">A &amp; B <E>x &lt; y</E> '
+               '<TT TEX-RENDER="x &amp; &quot;y&quot;">term</TT> &gt; z</L-1>')
+        elem = autosar.xml.Reader().read_str_elem(xml)
+        assert elem is not None
+        self.assertEqual(autosar.xml.Writer().write_str_elem(elem), xml)
+
+    def test_round_trip_preserves_empty_emphasis(self):
+        xml = '<L-5 L="EN" xml:space="preserve"><E TYPE="PLAIN"/> text</L-5>'
+        elem = autosar.xml.Reader().read_str_elem(xml)
+        assert elem is not None
+        self.assertEqual(autosar.xml.Writer().write_str_elem(elem), xml)
 
 
 class TestBreak(unittest.TestCase):
@@ -293,7 +327,7 @@ class TestLanguageVerbatim(unittest.TestCase):
         element = ar_element.LanguageVerbatim(
             ar_enum.Language.FOR_ALL, '  Text surrounded by spaces   ')
         self.assertEqual(writer.write_str_elem(
-            element), '<L-5 L="FOR-ALL">  Text surrounded by spaces   </L-5>')
+            element), '<L-5 L="FOR-ALL" xml:space="preserve">  Text surrounded by spaces   </L-5>')
 
     def test_read_element_for_all_simple(self):
         xml = '<L-5 L="FOR-ALL">  Text surrounded by spaces   </L-5>'
@@ -311,7 +345,7 @@ class TestMultiLanguageVerbatim(unittest.TestCase):
         element = ar_element.MultiLanguageVerbatim(
             (ar_enum.Language.FOR_ALL, 'Text'))
         self.assertEqual(writer.write_str_elem(element), '''<VERBATIM>
-  <L-5 L="FOR-ALL">Text</L-5>
+  <L-5 L="FOR-ALL" xml:space="preserve">Text</L-5>
 </VERBATIM>''')
 
     def test_read_element_for_all_simple(self):
@@ -353,7 +387,7 @@ class TestDocumentationBlock(unittest.TestCase):
             (ar_enum.Language.EN, 'Verbatim Text')))
         self.assertEqual(writer.write_str_elem(element, 'ANNOTATION-TEXT'), '''<ANNOTATION-TEXT>
   <VERBATIM>
-    <L-5 L="EN">Verbatim Text</L-5>
+    <L-5 L="EN" xml:space="preserve">Verbatim Text</L-5>
   </VERBATIM>
 </ANNOTATION-TEXT>''')
 
