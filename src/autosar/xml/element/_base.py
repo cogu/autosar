@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Any, NamedTuple, Union
 
 from autosar.xml.base import ARObject
 from autosar.xml.element.documentation import (
+    Annotation,
     Date,
     DocumentationBlock,
     LanguagePlainText,
@@ -19,6 +20,7 @@ from autosar.xml.element.documentation import (
     SingleLanguageText,
 )
 import autosar.xml.enumeration as ar_enum
+import autosar.xml.exception as ar_except
 
 if TYPE_CHECKING:
     # package.py depends on this module, see Referrable.root_collection()
@@ -177,12 +179,15 @@ class Identifiable(MultiLanguageReferrable):
                  category: str | None = None,
                  uuid: str | None = None,
                  admin_data: AdminData | SpecialDataGroup | list[SpecialDataGroup] | None = None,
+                 *,
+                 introduction: DocumentationBlock | None = None,
+                 annotations: list[Annotation] | None = None,
                  **kwargs) -> None:
         super().__init__(name, **kwargs)
         self.desc: MultiLanguageOverviewParagraph | None = None
         self.category: str | None = None
-        self.introduction = None
-        self.annotations = None
+        self.introduction: DocumentationBlock | None = None
+        self.annotations: list[Annotation] | None = None
         self.uuid: str | None = None
         self.admin_data: AdminData | None = None
         if desc is not None:
@@ -196,6 +201,14 @@ class Identifiable(MultiLanguageReferrable):
                 raise TypeError(f"Invalid type for argument 'desc': {str(type(desc))}")
         self._assign_optional('category', category, str)
         self._assign_optional('uuid', uuid, str)
+        self._assign_optional_strict('introduction', introduction, DocumentationBlock)
+        if annotations is not None:
+            if not isinstance(annotations, list):
+                raise ar_except.AssignmentTypeError("annotations", "list[Annotation]", annotations)
+            for annotation in annotations:
+                if not isinstance(annotation, Annotation):
+                    raise ar_except.ElementTypeError("annotations", Annotation, annotation)
+            self.annotations = annotations.copy()
         if admin_data is not None:
             if isinstance(admin_data, AdminData):
                 self.admin_data = admin_data

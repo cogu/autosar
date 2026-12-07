@@ -35,6 +35,34 @@ class TestSwBaseType(unittest.TestCase):
         elem = read_as(reader, xml, ar_element.SwBaseType)
         self.assertEqual(elem.name, 'Typename')
 
+    def test_read_write_introduction_and_annotations(self):
+        introduction = ar_element.DocumentationBlock(
+            ar_element.MultiLanguageParagraph((ar_enum.Language.EN, "Overview")))
+        annotations = [ar_element.Annotation(origin="First"), ar_element.Annotation(origin="Second")]
+        datatype = ar_element.SwBaseType("Typename", introduction=introduction, annotations=annotations)
+        xml = '''<SW-BASE-TYPE>
+  <SHORT-NAME>Typename</SHORT-NAME>
+  <INTRODUCTION>
+    <P>
+      <L-1 L="EN">Overview</L-1>
+    </P>
+  </INTRODUCTION>
+  <ANNOTATIONS>
+    <ANNOTATION>
+      <ANNOTATION-ORIGIN>First</ANNOTATION-ORIGIN>
+    </ANNOTATION>
+    <ANNOTATION>
+      <ANNOTATION-ORIGIN>Second</ANNOTATION-ORIGIN>
+    </ANNOTATION>
+  </ANNOTATIONS>
+</SW-BASE-TYPE>'''
+        writer = autosar.xml.Writer()
+        self.assertEqual(writer.write_str_elem(datatype), xml)
+        restored = read_as(autosar.xml.Reader(), xml, ar_element.SwBaseType)
+        assert restored.annotations is not None
+        self.assertEqual([annotation.origin for annotation in restored.annotations], ["First", "Second"])
+        self.assertEqual(writer.write_str_elem(restored), xml)
+
     def test_write_size(self):
         element = ar_element.SwBaseType('Typename', size=16)
         writer = autosar.xml.Writer()

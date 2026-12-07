@@ -44,6 +44,8 @@ Non-collectable elements are various sub-elements to collectable elements.
   arguments. Mode groups and operation arguments now get parent links when created or read from XML.
 * Fixed reference generation and lookup for application array and record elements and nested
   implementation data-type elements.
+* Fixed XML round trips for introductions and annotations on identifiable elements. Multiple
+  annotations are written under a single `ANNOTATIONS` element.
 
 ## [v0.5.7] - 2026-09-07
 
