@@ -44,6 +44,10 @@ class PortInterface(ARElement, ABC):
         """Return a reference using the concrete interface's destination type."""
         raise NotImplementedError("Concrete port interfaces must implement ref")
 
+    def find(self, ref: str) -> Identifiable | None:
+        """Find an element by relative short-name path; the base interface has no named children."""
+        del ref
+
 
 class DataInterface(PortInterface):
     """
@@ -111,6 +115,10 @@ class SenderReceiverInterface(DataInterface):
         if ref_str is None:
             return None
         return PortInterfaceRef(ref_str, ar_enum.IdentifiableSubTypes.SENDER_RECEIVER_INTERFACE)
+
+    def find(self, ref: str) -> VariableDataPrototype | None:
+        """Find a data element by short name."""
+        return self._find_by_name(self.data_elements, ref)
 
     def append_data_element(self, data_element: VariableDataPrototype):
         """
@@ -199,6 +207,10 @@ class NvDataInterface(DataInterface):
             return None
         return PortInterfaceRef(ref_str, ar_enum.IdentifiableSubTypes.NV_DATA_INTERFACE)
 
+    def find(self, ref: str) -> VariableDataPrototype | None:
+        """Find an NV data element by short name."""
+        return self._find_by_name(self.data_elements, ref)
+
     def append_data_element(self, nv_data: VariableDataPrototype):
         """
         Appends data element to internal list of data elements
@@ -255,6 +267,10 @@ class ParameterInterface(DataInterface):
         if ref_str is None:
             return None
         return PortInterfaceRef(ref_str, ar_enum.IdentifiableSubTypes.PARAMETER_INTERFACE)
+
+    def find(self, ref: str) -> ParameterDataPrototype | None:
+        """Find a parameter by short name."""
+        return self._find_by_name(self.parameters, ref)
 
     def append_parameter(self, parameter: ParameterDataPrototype):
         """
@@ -370,12 +386,17 @@ class ClientServerOperation(Identifiable):
             return None
         return ClientServerOperationRef(ref_str)
 
+    def find(self, ref: str) -> ArgumentDataPrototype | None:
+        """Find an argument by short name."""
+        return self._find_by_name(self.arguments, ref)
+
     def append_argument(self, argument: ArgumentDataPrototype) -> None:
         """
         Appends argument to internal list of arguments
         """
         if isinstance(argument, ArgumentDataPrototype):
             self.arguments.append(argument)
+            argument.parent = self
         else:
             msg = f"argument: Invalid type '{str(type(argument))}'"
             raise TypeError(msg + ". Expected 'ArgumentDataPrototype'")
@@ -499,6 +520,16 @@ class ClientServerInterface(PortInterface):
             return None
         return PortInterfaceRef(ref_str, ar_enum.IdentifiableSubTypes.CLIENT_SERVER_INTERFACE)
 
+    def find(self, ref: str) -> ClientServerOperation | ArgumentDataPrototype | ApplicationError | None:
+        """Find an operation, an application error, or an argument at ``operation/argument``."""
+        name, separator, remainder = ref.partition('/')
+        operation = self._find_by_name(self.operations, name)
+        if separator:
+            return operation.find(remainder) if operation is not None else None
+        if operation is not None:
+            return operation
+        return self._find_by_name(self.possible_errors, name)
+
     def append_operation(self, operation: ClientServerOperation) -> None:
         """
         Appends operation to internal list of operations
@@ -565,7 +596,8 @@ class ModeSwitchInterface(PortInterface):
         # .MODE-GROUP
         self.mode_group: ModeDeclarationGroupPrototype | None = None
 
-        self._assign_optional_strict("mode_group", mode_group, ModeDeclarationGroupPrototype)
+        if mode_group is not None:
+            self._set_mode_group(mode_group)
 
     def ref(self) -> PortInterfaceRef | None:
         """
@@ -576,6 +608,19 @@ class ModeSwitchInterface(PortInterface):
         if ref_str is None:
             return None
         return PortInterfaceRef(ref_str, ar_enum.IdentifiableSubTypes.MODE_SWITCH_INTERFACE)
+
+    def find(self, ref: str) -> ModeDeclarationGroupPrototype | None:
+        """Find the mode group by short name."""
+        if self.mode_group is not None and self.mode_group.name == ref:
+            return self.mode_group
+        return None
+
+    def _set_mode_group(self, mode_group: ModeDeclarationGroupPrototype) -> None:
+        previous = self.mode_group
+        self._set_attr_with_strict_type("mode_group", mode_group, ModeDeclarationGroupPrototype)
+        if previous is not None and previous.parent is self:
+            previous.parent = None
+        mode_group.parent = self
 
     @convenience_function
     def create_mode_group(self,
@@ -590,9 +635,9 @@ class ModeSwitchInterface(PortInterface):
         Note that this class only supports up to one mode group. Calling this method a second time
         will overwrite the previous value.
         """
-        self.mode_group = ModeDeclarationGroupPrototype(name, type_ref, calibration_access, **kwargs)
-        self.mode_group.parent = self
-        return self.mode_group
+        mode_group = ModeDeclarationGroupPrototype(name, type_ref, calibration_access, **kwargs)
+        self._set_mode_group(mode_group)
+        return mode_group
 
 
 class TriggerInterface(PortInterface):
@@ -633,6 +678,10 @@ class TriggerInterface(PortInterface):
         if ref_str is None:
             return None
         return PortInterfaceRef(ref_str, ar_enum.IdentifiableSubTypes.TRIGGER_INTERFACE)
+
+    def find(self, ref: str) -> Trigger | None:
+        """Find a trigger by short name."""
+        return self._find_by_name(self.triggers, ref)
 
 
 __all__ = [

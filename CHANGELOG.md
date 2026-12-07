@@ -40,6 +40,8 @@ Non-collectable elements are various sub-elements to collectable elements.
 * Fixed mixed-content XML round trips for long names, overview paragraphs, paragraphs, verbatim
   text, and unit display names. Supported inline elements and the text around them are preserved.
   The writer now emits the required `xml:space="preserve"` attribute on verbatim text.
+* Fixed reference lookup for named port interface children, including nested client-server
+  arguments. Mode groups and operation arguments now get parent links when created or read from XML.
 
 ## [v0.5.7] - 2026-09-07
 

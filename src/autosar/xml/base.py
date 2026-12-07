@@ -3,13 +3,18 @@ AUTOSAR XML base classes
 """
 
 import abc
+from collections.abc import Sequence
 import re
-from typing import Any, Type, TypeVar, Callable
+from typing import Any, Type, TypeVar, Callable, TYPE_CHECKING
 from enum import Enum
 import autosar.xml.enumeration as ar_enum
 import autosar.xml.exception as ar_except
 
+if TYPE_CHECKING:
+    from autosar.xml.element._base import Referrable
+
 F = TypeVar('F', bound=Callable[..., Any])
+_ReferrableT = TypeVar('_ReferrableT', bound='Referrable')
 
 
 def convenience_function(func: F) -> F:
@@ -171,7 +176,7 @@ class ARObject:
             raise ValueError(f"Positive integer expected: {value}")
         setattr(self, attr_name, value)
 
-    def _find_by_name(self, elements: list, name: str):
+    def _find_by_name(self, elements: Sequence[_ReferrableT], name: str) -> _ReferrableT | None:
         """
         Iterates through list of elements and return the first whose
         name matches the name argument

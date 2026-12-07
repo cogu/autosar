@@ -4,12 +4,90 @@
 import os
 import sys
 import unittest
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../src')))
+
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
+sys.path[:0] = [os.path.join(REPO_ROOT, 'src'), REPO_ROOT]
 import autosar.xml.enumeration as ar_enum # noqa E402
 import autosar.xml.element as ar_element # noqa E402
-import autosar # noqa E402
+import autosar.xml # noqa E402
+from tests.xml._utils import read_as # noqa E402
 
 IMPLEMENTATION_DATA_TYPE = ar_enum.IdentifiableSubTypes.IMPLEMENTATION_DATA_TYPE
+
+
+class TestInterfaceLookup(unittest.TestCase):
+
+    def test_data_and_trigger_references_resolve(self):
+        data = ar_element.VariableDataPrototype("Value")
+        nv_data = ar_element.VariableDataPrototype("StoredValue")
+        parameter = ar_element.ParameterDataPrototype("Limit")
+        trigger = ar_element.Trigger("Start")
+        cases = (
+            (ar_element.SenderReceiverInterface("Signals", data), data),
+            (ar_element.NvDataInterface("Storage", nv_data), nv_data),
+            (ar_element.ParameterInterface("Parameters", parameter), parameter),
+            (ar_element.TriggerInterface("Triggers", trigger), trigger),
+        )
+        workspace = autosar.xml.Workspace()
+        package = workspace.create_package("Interfaces")
+        for interface, child in cases:
+            with self.subTest(interface=interface.name):
+                package.append(interface)
+                ref = child.ref()
+                assert ref is not None
+                self.assertEqual(str(ref), f"/Interfaces/{interface.name}/{child.name}")
+                self.assertIs(interface.find(child.name), child)
+                self.assertIs(workspace.find(ref), child)
+                self.assertIsNone(workspace.find(f"{ref}/Missing"))
+
+    def test_operation_arguments_and_application_errors_resolve(self):
+        interface = ar_element.ClientServerInterface("Service")
+        operation = interface.create_operation("Run")
+        operation.create_in_argument("Value")
+        interface.create_possible_error("E_NOT_OK", error_code=1)
+        xml = autosar.xml.Writer().write_str_elem(interface)
+        restored = read_as(autosar.xml.Reader(), xml, ar_element.ClientServerInterface)
+        for candidate in (interface, restored):
+            with self.subTest(restored=candidate is restored):
+                workspace = autosar.xml.Workspace()
+                workspace.create_package("Interfaces").append(candidate)
+                operation = candidate.operations[0]
+                argument = operation.arguments[0]
+                error = candidate.possible_errors[0]
+                self.assertIs(argument.parent, operation)
+                self.assertIs(operation.find("Value"), argument)
+                self.assertIs(candidate.find("Run/Value"), argument)
+                self.assertIsNone(candidate.find("Run/Missing"))
+                self.assertIsNone(candidate.find("E_NOT_OK/Value"))
+                for element in (operation, argument, error):
+                    ref = element.ref()
+                    assert ref is not None
+                    self.assertIs(workspace.find(ref), element)
+                self.assertEqual(str(argument.ref()), "/Interfaces/Service/Run/Value")
+
+    def test_mode_group_reference_resolves_and_replacement_detaches_old_group(self):
+        mode_group = ar_element.ModeDeclarationGroupPrototype("Mode")
+        interface = ar_element.ModeSwitchInterface("Switch", mode_group=mode_group)
+        xml = autosar.xml.Writer().write_str_elem(interface)
+        restored = read_as(autosar.xml.Reader(), xml, ar_element.ModeSwitchInterface)
+        for candidate in (interface, restored):
+            with self.subTest(restored=candidate is restored):
+                workspace = autosar.xml.Workspace()
+                workspace.create_package("Interfaces").append(candidate)
+                group = candidate.mode_group
+                assert group is not None
+                self.assertIs(group.parent, candidate)
+                ref = group.ref()
+                assert ref is not None
+                self.assertEqual(str(ref), "/Interfaces/Switch/Mode")
+                self.assertIs(workspace.find(ref), group)
+
+                replacement = candidate.create_mode_group("NewMode")
+                self.assertIsNone(group.ref())
+                self.assertIsNone(workspace.find(ref))
+                replacement_ref = replacement.ref()
+                assert replacement_ref is not None
+                self.assertIs(workspace.find(replacement_ref), replacement)
 
 
 class TestInvalidationPolicy(unittest.TestCase):
