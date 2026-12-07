@@ -7,11 +7,26 @@ import unittest
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../src')))
 from autosar.xml import Workspace  # noqa E402
 import autosar.xml.element as ar_element  # noqa E402
+from autosar.xml.exception import InvalidReferenceError  # noqa E402
 import autosar.model.element as rte_element  # noqa E402
 from autosar.model import ImplementationModel # noqa E402
 
 
 class TestBaseType(unittest.TestCase):
+
+    def test_unattached_type_does_not_enter_the_model(self):
+        workspace = Workspace()
+        implementation = ImplementationModel(workspace)
+        base_type = ar_element.SwBaseType("MyBaseType")
+
+        with self.assertRaisesRegex(InvalidReferenceError, "MyBaseType.*attached to a package"):
+            implementation.create_from_element(base_type)
+
+        self.assertEqual(implementation.data_types, {})
+        self.assertEqual(implementation.gen_type_dependency_trees(), [])
+        workspace.make_packages("DataTypes/BaseTypes").append(base_type)
+        elem: rte_element.BaseType = implementation.create_from_element(base_type)
+        self.assertEqual(elem.ref, "/DataTypes/BaseTypes/MyBaseType")
 
     def test_create_from_uint8_platform_base_type(self):
         # Setup
@@ -84,7 +99,8 @@ class TestRefType(unittest.TestCase):
         sw_data_def_props = ar_element.SwDataDefPropsConditional(impl_data_type_ref=uint8_impl_type.ref())
         impl_type = ar_element.ImplementationDataType("InactiveActive_T",
                                                       category="TYPE_REFERENCE",
-                                                      sw_data_def_props=sw_data_def_props)
+                                                      sw_data_def_props=sw_data_def_props,
+                                                      type_emitter="Rte")
         packages[1].append(impl_type)
 
         # Test
@@ -92,6 +108,7 @@ class TestRefType(unittest.TestCase):
         elem: rte_element.RefType = implementation.create_from_element(impl_type)
         self.assertIsInstance(elem, rte_element.RefType)
         self.assertEqual(elem.name, "InactiveActive_T")
+        self.assertEqual(elem.type_emitter, "Rte")
         self.assertIsInstance(elem.impl_type, rte_element.ScalarType)
         self.assertEqual(elem.impl_type.name, "uint8")
         self.assertEqual(elem.impl_type.type_emitter, "Platform")

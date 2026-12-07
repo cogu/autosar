@@ -401,10 +401,17 @@ typedef MyUInt8Base MyUInt8;
                                                               category="TYPE_REFERENCE",
                                                               sw_data_def_props=sw_data_def_props)
         packages["ImplementationDataTypes"].append(inactive_active_t)
+        platform_alias = ar_element.ImplementationDataType(
+            "PlatformAlias_T",
+            category="TYPE_REFERENCE",
+            sw_data_def_props=sw_data_def_props,
+            type_emitter="Platform")
+        packages["ImplementationDataTypes"].append(platform_alias)
 
         # Test
         implementation = ImplementationModel(workspace)
         implementation.create_from_element(inactive_active_t)
+        implementation.create_from_element(platform_alias)
         type_generator = autosar.generator.TypeGenerator(implementation)
         expected = 'typedef uint8 InactiveActive_T;\n'
         self.assertEqual(type_generator.write_type_defs_str(), expected)

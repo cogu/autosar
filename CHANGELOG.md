@@ -46,6 +46,8 @@ Non-collectable elements are various sub-elements to collectable elements.
   implementation data-type elements.
 * Fixed XML round trips for introductions and annotations on identifiable elements. Multiple
   annotations are written under a single `ANNOTATIONS` element.
+* The implementation model now rejects unattached XML types instead of caching them under the
+  same key. It preserves the type emitter on aliases so the generator can omit non-RTE typedefs.
 
 ## [v0.5.7] - 2026-09-07
 

@@ -5,6 +5,7 @@ from typing import Any, Iterator
 from collections import deque
 from autosar.xml import Workspace
 import autosar.xml.element as ar_element
+from autosar.xml.exception import InvalidReferenceError
 import autosar.model.element as rte_element
 import autosar.model.enumeration as rte_enumeration
 
@@ -47,31 +48,33 @@ class ImplementationModel:
 
     def create_from_element(self, element: ar_element.ARElement, is_source: bool = True) -> Any:
         """
-        Creates new application element from xml-based element
+        Create a model type from an XML element attached to a package.
         """
+        if not isinstance(element, (ar_element.SwBaseType, ar_element.ImplementationDataType)):
+            raise NotImplementedError(str(type(element)))
         elem_ref = element.ref()
+        if elem_ref is None:
+            raise InvalidReferenceError(f"'{element.name}' must be attached to a package in a workspace or document")
+        ref = str(elem_ref)
 
-        if str(elem_ref) not in self.data_types:
+        if ref not in self.data_types:
             if is_source:
-                self.source_type_refs.add(str(elem_ref))
+                self.source_type_refs.add(ref)
             if isinstance(element, ar_element.SwBaseType):
                 return self._create_base_type(element)
-            elif isinstance(element, ar_element.ImplementationDataType):
-                assert isinstance(element.category, str)
-                if element.category == "VALUE":
-                    return self._create_scalar_type_from_element(element)
-                if element.category == "TYPE_REFERENCE":
-                    return self._create_ref_type_from_element(element)
-                if element.category == "ARRAY":
-                    return self._create_array_type_from_element(element)
-                if element.category == "STRUCTURE":
-                    return self._create_struct_type_from_element(element)
-                if element.category == "DATA_REFERENCE":
-                    return self._create_ptr_type_from_element(element)
-                raise NotImplementedError("ImplementationDataType::" + str(element.category))
-            else:
-                raise NotImplementedError(str(type(element)))
-        return self.data_types[str(elem_ref)]
+            assert isinstance(element.category, str)
+            if element.category == "VALUE":
+                return self._create_scalar_type_from_element(element)
+            if element.category == "TYPE_REFERENCE":
+                return self._create_ref_type_from_element(element)
+            if element.category == "ARRAY":
+                return self._create_array_type_from_element(element)
+            if element.category == "STRUCTURE":
+                return self._create_struct_type_from_element(element)
+            if element.category == "DATA_REFERENCE":
+                return self._create_ptr_type_from_element(element)
+            raise NotImplementedError("ImplementationDataType::" + str(element.category))
+        return self.data_types[ref]
 
     def gen_type_dependency_trees(self) -> list[Node]:
         """
@@ -127,7 +130,7 @@ class ImplementationModel:
         self.data_types[str(elem_ref)] = scalar_type
         return scalar_type
 
-    def _create_ref_type_from_element(self, element: ar_element.ImplementationDataType) -> rte_element.ScalarType:
+    def _create_ref_type_from_element(self, element: ar_element.ImplementationDataType) -> rte_element.RefType:
         """
         Creates new reference data type based on properties in the given XML element
         """
@@ -137,7 +140,8 @@ class ImplementationModel:
         symbol = None
         if element.symbol_props is not None:
             symbol = element.symbol_props.symbol
-        ref_type = rte_element.RefType(str(elem_ref), element.name, impl_type, symbol)
+        ref_type = rte_element.RefType(str(elem_ref), element.name, impl_type, symbol,
+                                       type_emitter=element.type_emitter)
         self.data_types[str(elem_ref)] = ref_type
         return ref_type
 
