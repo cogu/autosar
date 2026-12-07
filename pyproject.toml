@@ -10,6 +10,14 @@ dependencies = [
     "cfile >=0.4.0"
 ]
 
+[project.optional-dependencies]
+dev = [
+    "build",
+    "flake8",
+    "pylint",
+    "twine",
+]
+
 [build-system]
 requires = ["setuptools"]
 build-backend = "setuptools.build_meta"

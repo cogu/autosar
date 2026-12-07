@@ -7,6 +7,10 @@ Non-collectable elements are various sub-elements to collectable elements.
 
 ## [Unreleased]
 
+### Added
+
+* Added a `dev` extra for installing build, Flake8, Pylint, and Twine.
+
 ### Changed
 
 * Split `autosar.xml.element` into smaller modules while preserving existing public imports.

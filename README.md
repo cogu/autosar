@@ -128,14 +128,6 @@ python -m pip install --upgrade pip setuptools
 python -m pip install -r requirements.txt
 ```
 
-#### Developer dependencies (optional)
-
-If you are a package developer, you also need to install additional tools for linting, packaging, and building documentation:
-
-```bash
-python -m pip install --upgrade flake8 build twine sphinx
-```
-
 #### Installing the Python module
 
 Your current directory must be either where you unzipped the source package or where you cloned the git repo.
@@ -146,10 +138,10 @@ For standard install (users):
 pip install .
 ```
 
-For editable install (developers):
+For an editable install with linting and packaging tools:
 
 ```bash
-pip install --editable .
+python -m pip install --editable ".[dev]"
 ```
 
 ### XML Workspace API

@@ -1,11 +1,11 @@
 # Test and verification
 
-Use the virtual environment in .venv for running unit test and flake8 check.
+Use the virtual environment in .venv for running all commands.
 
 Running unit tests:
 
 ```bash
-python -m unittest discover -v tests test_*.py
+python -m unittest discover -v -s tests -p 'test_*.py'
 ```
 
 Checking changes with flake:
@@ -23,6 +23,22 @@ Running pylint:
 pylint src
 ```
 
-# Updating enumeration.py
+Validating examples:
+
+```bash
+./validate_examples.sh
+```
+
+Validating XML:
+
+```bash
+./validate_xml.sh
+```
+
+## Changelog
+
+Keep the `[Unreleased]` section in `CHANGELOG.md` updated whenever user-facing features, API changes, or bug fixes are implemented.
+
+## Updating enumeration.py
 
 The entries of the enum IdentifiableSubTypes should be kept sorted.
