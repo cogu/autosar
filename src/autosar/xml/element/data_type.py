@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 import re
 import sys
 from typing import Union
@@ -126,7 +126,7 @@ class SwTextProps(ARObject):
                  max_text_size: int | None = None,
                  base_type_ref: SwBaseTypeRef | str | None = None,
                  fill_char: int | None = None,
-                 ):
+                 ) -> None:
         self.array_size_semantics: ar_enum.ArraySizeSemantics | None = None   # .ARRAY-SIZE-SEMANTICS
         self.max_text_size: int | None = None                                 # .SW-MAX-TEXT-SIZE
         self.base_type_ref: SwBaseTypeRef | str | None = None                 # .BASE-TYPE-REF
@@ -221,7 +221,7 @@ class SwDataDefPropsConditional(ARObject):
         self.ptr_target_props: SwPointerTargetProps | None = None  # .SW-POINTER-TARGET-PROPS
         # .SW-RECORD-LAYOUT-REF not yet supported. Low on priority list.
         # .SW-REFRESH-TIMING not yet supported. Low on priority list.
-        self.unit_ref = None  # .UNIT-REF
+        self.unit_ref: UnitRef | None = None  # .UNIT-REF
         # .VALUE-AXIS-DATA-TYPE-REF not yet supported. Low on priority list.
 
         self._assign_optional('display_presentation', display_presentation, ar_enum.DisplayPresentation)
@@ -267,7 +267,7 @@ class SwDataDefPropsConditional(ARObject):
             else:
                 raise TypeError(f"Invalid type '{str(type(intended_resolution))}' for paramater 'intended_resolution'")
         self._assign_optional('interpolation_method', interpolation_method, str)
-        self._assign_optional('is_virtual', is_virtual, bool)
+        self._assign_optional_strict('is_virtual', is_virtual, bool)
         if ptr_target_props is not None:
             self._set_attr_with_strict_type('ptr_target_props', ptr_target_props, SwPointerTargetProps)
 
@@ -312,13 +312,13 @@ class SwDataDefProps(ARObject):
         """
         return len(self.variants)
 
-    def __iter__(self):
+    def __iter__(self) -> Iterator[SwDataDefPropsConditional]:
         """
         Iterator of variants list
         """
         return iter(self.variants)
 
-    def append(self, variant: SwDataDefPropsConditional):
+    def append(self, variant: SwDataDefPropsConditional) -> None:
         """
         Appends SW-DATA-DEF-PROPS-CONDITIONAL to variants list
         """
@@ -326,6 +326,12 @@ class SwDataDefProps(ARObject):
             self.variants.append(variant)
         else:
             raise TypeError("variant must be of type SwDataDefPropsConditional")
+
+
+class _AutosarDataTypeKwargs(_IdentifiableKwargs, total=False):
+    """Inherited keywords accepted by constructors derived from AutosarDataType."""
+
+    sw_data_def_props: SwDataDefProps | SwDataDefPropsConditional | None
 
 
 class AutosarDataType(ARElement):
@@ -336,7 +342,7 @@ class AutosarDataType(ARElement):
     def __init__(self,
                  name: str,
                  sw_data_def_props: SwDataDefProps | SwDataDefPropsConditional | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.sw_data_def_props: SwDataDefProps | None = None
         if sw_data_def_props is not None:
@@ -381,7 +387,7 @@ class ImplementationDataTypeElement(Identifiable):
                  array_size_semantics: ar_enum.ArraySizeSemantics | None = None,
                  sub_elements: list["ImplementationDataTypeElement"] | ImplementationDataTypeElement | None = None,
                  is_optional: bool | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.array_size: int | None = None                                      # .ARRAY-SIZE
         self.array_impl_policy: ar_enum.ArrayImplPolicy | None = None           # .ARRAY-IMPL-POLICY
@@ -394,7 +400,7 @@ class ImplementationDataTypeElement(Identifiable):
         self._assign_optional("array_impl_policy", array_impl_policy, ar_enum.ArrayImplPolicy)
         self._assign_optional("array_size_handling", array_size_handling, ar_enum.ArraySizeHandling)
         self._assign_optional("array_size_semantics", array_size_semantics, ar_enum.ArraySizeSemantics)
-        self._assign_optional("is_optional", is_optional, bool)
+        self._assign_optional_strict("is_optional", is_optional, bool)
         if sub_elements is not None:
             if isinstance(sub_elements, ImplementationDataTypeElement):
                 self.append(sub_elements)
@@ -449,7 +455,7 @@ class ImplementationDataType(AutosarDataType):
                  sub_elements: list[ImplementationDataTypeElement] | None = None,
                  symbol_props: SymbolProps | None = None,
                  type_emitter: str | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_AutosarDataTypeKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.dynamic_array_size_profile: str | None = None                  # .DYNAMIC-ARRAY-SIZE-PROFILE
         self.is_struct_with_optional_element: bool | None = None            # .IS-STRUCT-WITH-OPTIONAL-ELEMENT
@@ -457,7 +463,7 @@ class ImplementationDataType(AutosarDataType):
         self.symbol_props: SymbolProps | None = None                        # .SYMBOL-PROPS
         self.type_emitter: str | None = None                                # .TYPE-EMITTER
         self._assign_optional('dynamic_array_size_profile', dynamic_array_size_profile, str)
-        self._assign_optional('is_struct_with_optional_element', is_struct_with_optional_element, bool)
+        self._assign_optional_strict('is_struct_with_optional_element', is_struct_with_optional_element, bool)
         self._assign_optional('type_emitter', type_emitter, str)
         if sub_elements is not None:
             for elem in sub_elements:
@@ -497,7 +503,7 @@ class DataPrototype(Identifiable):
     def __init__(self,
                  name: str,
                  sw_data_def_props: SwDataDefProps | SwDataDefPropsConditional | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.sw_data_def_props: SwDataDefProps | None = None  # .SW-DATA-DEF-PROPS
         if sw_data_def_props is not None:
@@ -517,7 +523,7 @@ class AutosarDataPrototype(DataPrototype):
     def __init__(self,
                  name: str,
                  type_ref: AutosarDataTypeRef | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_AutosarDataTypeKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.type_ref: AutosarDataTypeRef | None = None  # .TYPE-TREF
         if type_ref is not None:
@@ -623,7 +629,7 @@ class ApplicationCompositeDataType(ApplicationDataType):
     """
 
     @property
-    def is_composite(self):
+    def is_composite(self) -> bool:
         """Returns true if this is a composite data type"""
         return True
 
@@ -635,7 +641,7 @@ class ApplicationPrimitiveDataType(ApplicationDataType):
     """
 
     @property
-    def is_composite(self):
+    def is_composite(self) -> bool:
         """Returns true if this is a composite data type"""
         return False
 
@@ -658,7 +664,7 @@ class ApplicationCompositeElementDataPrototype(DataPrototype):
     def __init__(self,
                  name: str,
                  type_ref: ApplicationDataTypeRef | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_AutosarDataTypeKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.type_ref: ApplicationDataTypeRef | None = None  # .TYPE-TREF
         self._assign_optional_strict('type_ref', type_ref, ApplicationDataTypeRef)
@@ -708,7 +714,7 @@ class ApplicationArrayDataType(ApplicationCompositeDataType):
                  name: str,
                  dynamic_array_size_profile: str | None = None,
                  element: ApplicationArrayElement | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_AutosarDataTypeKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.dynamic_array_size_profile: str | None = None                  # .DYNAMIC-ARRAY-SIZE-PROFILE
         self._element: ApplicationArrayElement | None = None                # .ELEMENT
@@ -759,7 +765,7 @@ class ApplicationRecordElement(ApplicationCompositeElementDataPrototype):
                  **kwargs) -> None:
         super().__init__(name, **kwargs)
         self.is_optional: bool | None = None  # .IS-OPTIONAL
-        self._assign_optional('is_optional', is_optional, bool)
+        self._assign_optional_strict('is_optional', is_optional, bool)
 
     def ref(self) -> ApplicationRecordElementRef | None:
         """
@@ -781,7 +787,7 @@ class ApplicationRecordDataType(ApplicationCompositeDataType):
     def __init__(self,
                  name: str,
                  elements: ApplicationRecordElement | list[ApplicationRecordElement] | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_AutosarDataTypeKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.elements: list[ApplicationRecordElement] = []
         if elements is not None:
@@ -847,12 +853,12 @@ class DataTypeMappingSet(ARElement):
                  name: str,
                  data_type_maps: DataTypeMap | list[DataTypeMap] | None = None,
                  mode_request_type_maps: ModeRequestTypeMap | list[ModeRequestTypeMap] | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .DATA-TYPE-MAPS
         self.data_type_maps: list[DataTypeMap] = []
         # .MODE-REQUEST-TYPE-MAPS
-        self.mode_request_type_maps = []
+        self.mode_request_type_maps: list[ModeRequestTypeMap] = []
 
         if data_type_maps is not None:
             if isinstance(data_type_maps, DataTypeMap):

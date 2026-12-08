@@ -26,6 +26,8 @@ Non-collectable elements are various sub-elements to collectable elements.
 
 ### Fixed
 
+* Optional Boolean constructor arguments reject strings and integers instead of coercing them with
+  Python truthiness.
 * Fixed `ModeTransition.parent` pointing to the transition itself instead of its containing
   `ModeDeclarationGroup`.
 * `LimitObject.check_value` now raises `ValueError` when either constraint limit is unset,

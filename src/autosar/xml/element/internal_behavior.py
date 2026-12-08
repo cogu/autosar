@@ -717,7 +717,7 @@ class RunnableEntity(ExecutableEntity):
         self.write_local_variable: list[VariableAccess] = []
 
         # Simple arguments
-        self._assign_optional("can_be_invoked_concurrently", can_be_invoked_concurrently, bool)
+        self._assign_optional_strict("can_be_invoked_concurrently", can_be_invoked_concurrently, bool)
         self._assign_optional_strict("symbol", symbol, str)
 
         # Complex arguments
@@ -2087,9 +2087,9 @@ class PortApiOption(ARObject):
         self.transformer_status_forwarding: ar_enum.DataTransformationStatusForwarding | None = None
         # .VARIATION-POINT not supported
 
-        self._assign_optional("enable_take_address", enable_take_address, bool)
+        self._assign_optional_strict("enable_take_address", enable_take_address, bool)
         self._assign_optional("error_handling", error_handling, ar_enum.DataTransformationErrorHandling)
-        self._assign_optional("indirect_api", indirect_api, bool)
+        self._assign_optional_strict("indirect_api", indirect_api, bool)
         self._assign_optional("port_ref", port_ref, PortPrototypeRef)
         self._assign_optional("transformer_status_forwarding",
                               transformer_status_forwarding,
@@ -2618,9 +2618,7 @@ class SwcInternalBehavior(InternalBehavior):
         self._assign_optional("handle_termination_and_restart",
                               handle_termination_and_restart,
                               ar_enum.HandleTerminationAndRestart)
-        self._assign_optional("supports_multiple_instantiation",
-                              supports_multiple_instantiation,
-                              bool)
+        self._assign_optional_strict("supports_multiple_instantiation", supports_multiple_instantiation, bool)
 
         if ar_typed_per_instance_memory is not None:
             if isinstance(ar_typed_per_instance_memory, Iterable):

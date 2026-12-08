@@ -155,9 +155,9 @@ class DiagEventDebounceCounterBased(DiagEventDebounceAlgorithm):
         self._assign_optional("counter_decrement_step_size", counter_decrement_step_size, int)
         self._assign_optional("counter_failed_threshold", counter_failed_threshold, int)
         self._assign_optional("counter_increment_step_size", counter_increment_step_size, int)
-        self._assign_optional("counter_jump_down", counter_jump_down, bool)
+        self._assign_optional_strict("counter_jump_down", counter_jump_down, bool)
         self._assign_optional("counter_jump_down_value", counter_jump_down_value, int)
-        self._assign_optional("counter_jump_up", counter_jump_up, bool)
+        self._assign_optional_strict("counter_jump_up", counter_jump_up, bool)
         self._assign_optional("counter_jump_up_value", counter_jump_up_value, int)
         self._assign_optional("counter_passed_threshold", counter_passed_threshold, int)
 
@@ -358,7 +358,7 @@ class DiagnosticEventNeeds(DiagnosticCapabilityElement):
         # .USES-MONITOR-DATA
         self.uses_monitor_data: bool | None = None
 
-        self._assign_optional("consider_pto_status", consider_pto_status, bool)
+        self._assign_optional_strict("consider_pto_status", consider_pto_status, bool)
         self._assign_optional_strict("diag_event_debounce_algorithm",
                                      diag_event_debounce_algorithm,
                                      (DiagEventDebounceCounterBased,
@@ -374,10 +374,10 @@ class DiagnosticEventNeeds(DiagnosticCapabilityElement):
             else:
                 self.append_inhibiting_secondary_fid_ref(inhibiting_secondary_fid_refs)
         self._assign_optional_positive_int("obd_dtc_number", obd_dtc_number)
-        self._assign_optional("prestored_freezeframe_stored_in_nvm", prestored_freezeframe_stored_in_nvm, bool)
+        self._assign_optional_strict("prestored_freezeframe_stored_in_nvm", prestored_freezeframe_stored_in_nvm, bool)
         self._assign_optional("report_behavior", report_behavior, ar_enum.ReportBehavior)
         self._assign_optional_positive_int("uds_dtc_number", uds_dtc_number)
-        self._assign_optional("uses_monitor_data", uses_monitor_data, bool)
+        self._assign_optional_strict("uses_monitor_data", uses_monitor_data, bool)
 
     def append_inhibiting_secondary_fid_ref(self, ref: InhibitingSecondaryFidRefType) -> None:
         """
@@ -465,9 +465,9 @@ class DiagnosticIoControlNeeds(DiagnosticCapabilityElement):
         self.short_term_adjustment_supported: bool | None = None
 
         self._assign_optional("current_value_ref", current_value_ref, DiagnosticValueNeedsRef)
-        self._assign_optional("freeze_current_state_supported", freeze_current_state_supported, bool)
-        self._assign_optional("reset_to_default_supported", reset_to_default_supported, bool)
-        self._assign_optional("short_term_adjustment_supported", short_term_adjustment_supported, bool)
+        self._assign_optional_strict("freeze_current_state_supported", freeze_current_state_supported, bool)
+        self._assign_optional_strict("reset_to_default_supported", reset_to_default_supported, bool)
+        self._assign_optional_strict("short_term_adjustment_supported", short_term_adjustment_supported, bool)
 
 
 class DiagnosticOperationCycleNeeds(DiagnosticCapabilityElement):
@@ -573,7 +573,7 @@ class DiagnosticValueNeeds(DiagnosticCapabilityElement):
 
         self._assign_optional("data_length", data_length, int)
         self._assign_optional("diagnostic_value_access", diagnostic_value_access, ar_enum.DiagnosticValueAccess)
-        self._assign_optional("fixed_length", fixed_length, bool)
+        self._assign_optional_strict("fixed_length", fixed_length, bool)
         self._assign_optional("processing_style", processing_style, ar_enum.DiagnosticProcessingStyle)
 
 
@@ -918,7 +918,7 @@ class IdsMgrNeeds(ServiceNeeds):
         # .USE-SMART-SENSOR-API
         self.use_smart_sensor_api: bool | None = None
 
-        self._assign_optional("use_smart_sensor_api", use_smart_sensor_api, bool)
+        self._assign_optional_strict("use_smart_sensor_api", use_smart_sensor_api, bool)
 
 
 class IndicatorStatusNeeds(ServiceNeeds):
@@ -1044,26 +1044,26 @@ class NvBlockNeeds(ServiceNeeds):
         # .WRITING-PRIORITY
         self.writing_priority: ar_enum.NvBlockNeedsWritingPriority | None = None
 
-        self._assign_optional("calc_ram_block_crc", calc_ram_block_crc, bool)
-        self._assign_optional("check_static_block_id", check_static_block_id, bool)
+        self._assign_optional_strict("calc_ram_block_crc", calc_ram_block_crc, bool)
+        self._assign_optional_strict("check_static_block_id", check_static_block_id, bool)
         self._assign_optional("cyclic_writing_period", cyclic_writing_period, float)
         self._assign_optional_positive_int("n_data_sets", n_data_sets)
         self._assign_optional_positive_int("n_rom_blocks", n_rom_blocks)
         self._assign_optional("ram_block_status_control", ram_block_status_control, ar_enum.RamBlockStatusControl)
-        self._assign_optional("readonly", readonly, bool)
+        self._assign_optional_strict("readonly", readonly, bool)
         self._assign_optional("reliability", reliability, ar_enum.NvBlockNeedsReliability)
-        self._assign_optional("resistant_to_changed_sw", resistant_to_changed_sw, bool)
-        self._assign_optional("restore_at_start", restore_at_start, bool)
-        self._assign_optional("select_block_for_first_init_all", select_block_for_first_init_all, bool)
-        self._assign_optional("store_at_shutdown", store_at_shutdown, bool)
-        self._assign_optional("store_cyclic", store_cyclic, bool)
-        self._assign_optional("store_emergency", store_emergency, bool)
-        self._assign_optional("store_immediate", store_immediate, bool)
-        self._assign_optional("store_on_change", store_on_change, bool)
-        self._assign_optional("use_auto_validation_at_shut_down", use_auto_validation_at_shut_down, bool)
-        self._assign_optional("use_crc_comp_mechanism", use_crc_comp_mechanism, bool)
-        self._assign_optional("write_only_once", write_only_once, bool)
-        self._assign_optional("write_verification", write_verification, bool)
+        self._assign_optional_strict("resistant_to_changed_sw", resistant_to_changed_sw, bool)
+        self._assign_optional_strict("restore_at_start", restore_at_start, bool)
+        self._assign_optional_strict("select_block_for_first_init_all", select_block_for_first_init_all, bool)
+        self._assign_optional_strict("store_at_shutdown", store_at_shutdown, bool)
+        self._assign_optional_strict("store_cyclic", store_cyclic, bool)
+        self._assign_optional_strict("store_emergency", store_emergency, bool)
+        self._assign_optional_strict("store_immediate", store_immediate, bool)
+        self._assign_optional_strict("store_on_change", store_on_change, bool)
+        self._assign_optional_strict("use_auto_validation_at_shut_down", use_auto_validation_at_shut_down, bool)
+        self._assign_optional_strict("use_crc_comp_mechanism", use_crc_comp_mechanism, bool)
+        self._assign_optional_strict("write_only_once", write_only_once, bool)
+        self._assign_optional_strict("write_verification", write_verification, bool)
         self._assign_optional_positive_int("writing_frequency", writing_frequency)
         self._assign_optional("writing_priority", writing_priority, ar_enum.NvBlockNeedsWritingPriority)
 
@@ -1256,14 +1256,14 @@ class SupervisedEntityNeeds(ServiceNeeds):
         # .TOLERATED-FAILED-CYCLES
         self.tolerated_failed_cycles: int | None = None
 
-        self._assign_optional("activate_at_start", activate_at_start, bool)
+        self._assign_optional_strict("activate_at_start", activate_at_start, bool)
         if checkpoints is not None:
             if isinstance(checkpoints, list):
                 for checkpoint in checkpoints:
                     self.append_checkpoint(checkpoint)
             else:
                 self.append_checkpoint(checkpoints)
-        self._assign_optional("enable_deactivation", enable_deactivation, bool)
+        self._assign_optional_strict("enable_deactivation", enable_deactivation, bool)
         self._assign_optional("expected_alive_cycle", expected_alive_cycle, float)
         self._assign_optional("max_alive_cycle", max_alive_cycle, float)
         self._assign_optional("min_alive_cycle", min_alive_cycle, float)

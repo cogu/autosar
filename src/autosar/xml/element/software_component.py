@@ -256,7 +256,7 @@ class SenderComSpec(ProvidePortComSpec):
         self._assign_optional("handle_out_of_range", handle_out_of_range, ar_enum.HandleOutOfRange)
         self._assign_optional_strict("network_representation", network_representation, SwDataDefProps)
         self._assign_optional_strict("tranmsission_props", tranmsission_props, TransmissionComSpecProps)
-        self._assign_optional("uses_end_to_end_protection", uses_end_to_end_protection, bool)
+        self._assign_optional_strict("uses_end_to_end_protection", uses_end_to_end_protection, bool)
         if transmission_acknowledge is not None:
             if isinstance(transmission_acknowledge, (int, float)):
                 self.transmission_acknowledge = TransmissionAcknowledgementRequest(transmission_acknowledge)
@@ -290,7 +290,7 @@ class ModeSwitchSenderComSpec(ProvidePortComSpec):
         # .QUEUE-LENGTH
         self.queue_length: int | None = None
         self._assign_optional("mode_group_ref", mode_group_ref, ModeDeclarationGroupPrototypeRef)
-        self._assign_optional("enhanced_mode_api", enhanced_mode_api, bool)
+        self._assign_optional_strict("enhanced_mode_api", enhanced_mode_api, bool)
         if mode_switched_ack is not None:
             if isinstance(mode_switched_ack, (int, float)):
                 self.mode_switched_ack = ModeSwitchedAckRequest(mode_switched_ack)
@@ -600,7 +600,7 @@ class ReceiverComSpec(RequirePortComSpec):
             from autosar.xml.element.internal_behavior import VariableAccess  # pylint: disable=import-outside-toplevel
             self._assign_optional_strict("replace_with", replace_with, VariableAccess)
         self._assign_optional_positive_int("sync_counter_init", sync_counter_init)
-        self._assign_optional("uses_end_to_end_protection", uses_end_to_end_protection, bool)
+        self._assign_optional_strict("uses_end_to_end_protection", uses_end_to_end_protection, bool)
         if transformation_com_spec_props is not None:
             if isinstance(transformation_com_spec_props, EndToEndTransformationComSpecProps):
                 self.append_transformation_com_spec_props(transformation_com_spec_props)
@@ -665,10 +665,10 @@ class NonqueuedReceiverComSpec(ReceiverComSpec):
         self.init_value: ValueSpecificationElement | None = None  # .INIT-VALUE
         self.timeout_substitution_value: ValueSpecificationElement | None = None  # .TIMEOUT-SUBSTITUTION-VALUE
         self._assign_optional("alive_timeout", alive_timeout, float)
-        self._assign_optional("enable_update", enable_update, bool)
+        self._assign_optional_strict("enable_update", enable_update, bool)
         self._assign_optional_strict("data_filter", data_filter, DataFilter)
-        self._assign_optional("handle_data_status", handle_data_status, bool)
-        self._assign_optional("handle_never_received", handle_never_received, bool)
+        self._assign_optional_strict("handle_data_status", handle_data_status, bool)
+        self._assign_optional_strict("handle_never_received", handle_never_received, bool)
         self._assign_optional("handle_timeout_type", handle_timeout_type, ar_enum.HandleTimeout)
         self._assign_optional_strict("init_value", init_value, ValueSpecification)
         self._assign_optional_strict("timeout_substitution_value", timeout_substitution_value, ValueSpecification)
@@ -724,8 +724,8 @@ class ModeSwitchReceiverComSpec(RequirePortComSpec):
         self.enhanced_mode_api: bool | None = None  # .MODE-GROUP-REF
         self.supports_async: bool | None = None  # .SUPPORTS-ASYNCHRONOUS-MODE-SWITCH
         self._assign_optional("mode_group_ref", mode_group_ref, ModeDeclarationGroupPrototypeRef)
-        self._assign_optional("enhanced_mode_api", enhanced_mode_api, bool)
-        self._assign_optional("supports_async", supports_async, bool)
+        self._assign_optional_strict("enhanced_mode_api", enhanced_mode_api, bool)
+        self._assign_optional_strict("supports_async", supports_async, bool)
 
 
 class ClientComSpec(RequirePortComSpec):
@@ -855,7 +855,7 @@ class RequirePortPrototype(PortPrototype):
         self.allow_unconnected: bool | None = None  # .MAY-BE-UNCONNECTED
         self.port_interface_ref: PortInterfaceRef | None = None  # .REQUIRED-INTERFACE-TREF
         self._assign_optional_strict("port_interface_ref", port_interface_ref, PortInterfaceRef)
-        self._assign_optional("allow_unconnected", allow_unconnected, bool)
+        self._assign_optional_strict("allow_unconnected", allow_unconnected, bool)
         if com_spec is not None:
             if isinstance(com_spec, RequirePortComSpec):
                 self.append_com_spec(com_spec)

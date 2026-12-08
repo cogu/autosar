@@ -160,7 +160,7 @@ class ARObject:
         """
         Sets object attribute only if it can be converted to given type.
         """
-        if type_class in {bool, int, str, float}:
+        if type_class in {int, str, float}:
             new_value = type_class(value)
         else:
             raise NotImplementedError(type_class)
