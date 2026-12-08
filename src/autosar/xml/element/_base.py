@@ -5,7 +5,7 @@ from __future__ import annotations
 import datetime
 import re
 from collections.abc import Iterable
-from typing import TYPE_CHECKING, Any, NamedTuple, Union
+from typing import TYPE_CHECKING, Any, NamedTuple, TypedDict, Union
 
 from autosar.xml.base import ARObject
 from autosar.xml.element.documentation import (
@@ -168,6 +168,18 @@ class MultiLanguageReferrable(Referrable):
             else:
                 raise TypeError(
                     f'long_name: Expected type "MultilanguageLongName", got "{str(type(long_name))}"')
+
+
+class _IdentifiableKwargs(TypedDict, total=False):
+    """Inherited keywords accepted by Identifiable constructors that forward kwargs."""
+
+    long_name: MultilanguageLongName | None
+    desc: MultiLanguageOverviewParagraph | tuple[ar_enum.Language, str] | str | None
+    category: str | None
+    uuid: str | None
+    admin_data: AdminData | SpecialDataGroup | list[SpecialDataGroup] | None
+    introduction: DocumentationBlock | None
+    annotations: list[Annotation] | None
 
 
 class Identifiable(MultiLanguageReferrable):

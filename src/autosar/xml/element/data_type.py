@@ -4,10 +4,16 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 import re
+import sys
 from typing import Union
 
+if sys.version_info >= (3, 11):
+    from typing import Unpack
+else:
+    from typing_extensions import Unpack
+
 from autosar.xml.base import ARObject
-from autosar.xml.element._base import ARElement, Identifiable
+from autosar.xml.element._base import ARElement, Identifiable, _IdentifiableKwargs
 from autosar.xml.element.common import ImplementationProps
 from autosar.xml.element.constant import ValueSpecification, ValueSpecificationElement
 from autosar.xml.element.documentation import Annotation
@@ -48,7 +54,7 @@ class BaseType(ARElement):
     Merge of Groups AR:BASE-TYPE, AR:BASE-TYPE-DEFINITION, and AR:BASE-TYPE-DIRECT-DEFINITION
     """
 
-    def __init__(self, name: str, **kwargs) -> None:
+    def __init__(self, name: str, **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .BASE-TYPE-SIZE
         self.size: int | None = None
@@ -76,7 +82,7 @@ class SwBaseType(BaseType):
                  alignment: int | None = None,
                  byte_order: ar_enum.ByteOrder | None = None,
                  native_declaration: str | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.size = size
         self.encoding = encoding
