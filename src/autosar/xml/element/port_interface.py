@@ -502,10 +502,10 @@ class ClientServerInterface(PortInterface):
 
         if possible_errors is not None:
             if isinstance(possible_errors, ApplicationError):
-                self.append_possible_errors(possible_errors)
+                self.append_possible_error(possible_errors)
             elif isinstance(possible_errors, list):
                 for possible_error in possible_errors:
-                    self.append_possible_errors(possible_error)
+                    self.append_possible_error(possible_error)
             else:
                 msg = f"possible_errors: Invalid type '{str(type(possible_errors))}'"
                 raise TypeError(msg + ". Expected 'ApplicationError' or list[ApplicationError]")
@@ -541,7 +541,7 @@ class ClientServerInterface(PortInterface):
             msg = f"operation: Invalid type '{str(type(operation))}'"
             raise TypeError(msg + ". Expected 'ClientServerOperation'")
 
-    def append_possible_errors(self, possible_error: ApplicationError) -> None:
+    def append_possible_error(self, possible_error: ApplicationError) -> None:
         """
         Appends possible error to internal list of possible errors
         """
@@ -578,7 +578,7 @@ class ClientServerInterface(PortInterface):
         Adds a new possible error in this port interface
         """
         possible_error = ApplicationError(name, error_code, **kwargs)
-        self.append_possible_errors(possible_error)
+        self.append_possible_error(possible_error)
         return possible_error
 
 

@@ -883,7 +883,7 @@ class TestClientServerInterface(unittest.TestCase):
 
     def test_operation_with_possible_error(self):
         element = ar_element.ClientServerInterface("InterfaceName")
-        element.create_possible_error("E_NOT_OK")
+        element.append_possible_error(ar_element.ApplicationError("E_NOT_OK"))
         operation = element.create_operation("Operation1")
         operation.create_in_argument("Arg1",
                                      type_ref=ar_element.AutosarDataTypeRef("/DataTypes/uint8",

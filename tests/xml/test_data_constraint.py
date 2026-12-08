@@ -133,7 +133,7 @@ class TestInternalConstraint(unittest.TestCase): # noqa D101
         scale_constrs = []
         scale_constrs.append(ar_element.ScaleConstraint(lower_limit=0, upper_limit=99))
         scale_constrs.append(ar_element.ScaleConstraint(lower_limit=0, upper_limit=199))
-        element = ar_element.InternalConstraint(scale_constr=scale_constrs)
+        element = ar_element.InternalConstraint(scale_constrs=scale_constrs)
         writer = autosar.xml.Writer()
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '''<INTERNAL-CONSTRS>
@@ -273,6 +273,23 @@ class TestDataConstraintRule(unittest.TestCase): # noqa D101
         self.assertIsInstance(elem, ar_element.DataConstraintRule)
 
 class TestDataConstraint(unittest.TestCase): # noqa D101
+
+    def test_scale_constrs_from_factories(self):
+        scale = ar_element.ScaleConstraint(lower_limit=0, upper_limit=9)
+        cases = (
+            (ar_element.DataConstraint.make_internal, "internal"),
+            (ar_element.DataConstraint.make_physical, "physical"),
+        )
+        for factory, kind in cases:
+            with self.subTest(kind=kind):
+                element = factory("Test_Constr", scale_constrs=[scale])
+                xml = autosar.xml.Writer().write_str_elem(element)
+                restored = autosar.xml.Reader().read_str_elem(xml)
+                assert isinstance(restored, ar_element.DataConstraint)
+                rule = restored.rules[0]
+                constraint = rule.internal if kind == "internal" else rule.physical
+                assert constraint is not None
+                self.assertEqual([(item.lower_limit, item.upper_limit) for item in constraint.scale_constrs], [(0, 9)])
 
     def test_write_read_name_only(self): # noqa D102
         element = ar_element.DataConstraint("Test_Constr")

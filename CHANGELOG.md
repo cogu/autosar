@@ -19,6 +19,9 @@ Non-collectable elements are various sub-elements to collectable elements.
 * Constructor keywords and attributes for plain XML `-REF` elements now consistently end in `_ref`.
   For example, use `reference_value_ref` instead of `reference_value` on `ReferenceValueSpecification`.
   XML tags and the names for other reference kinds are unchanged.
+* Use `scale_constrs=` instead of `scale_constr=` in constraint constructors and factories.
+  Use `ClientServerInterface.append_possible_error()` instead of `append_possible_errors()`
+  to append a single application error.
 
 ### Fixed
 

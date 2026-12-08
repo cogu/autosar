@@ -1610,7 +1610,7 @@ class Reader:
             data["upper_limit_type"] = interval_type
         xml_child = child_elements.get("SCALE-CONSTRS")
         if xml_child is not None:
-            data["scale_constr"] = self._read_scale_constraints(xml_child)
+            data["scale_constrs"] = self._read_scale_constraints(xml_child)
         xml_child = child_elements.get("MAX-GRADIENT")
         if xml_child is not None:
             data["max_gradient"] = self._read_number(xml_child.text)
