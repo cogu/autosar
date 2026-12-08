@@ -74,14 +74,17 @@ class ConstraintBase(LimitObject):
     def __init__(self,
                  lower_limit: int | float | None = None,
                  upper_limit: int | float | None = None,
-                 scale_constrs: list[ScaleConstraint] | None = None,
+                 scale_constrs: ScaleConstraint | list[ScaleConstraint] | None = None,
                  max_gradient: int | float | None = None,
                  max_diff: int | float | None = None,
                  monotony: ar_enum.Monotony | None = None,
                  lower_limit_type: ar_enum.IntervalType = ar_enum.IntervalType.CLOSED,
                  upper_limit_type: ar_enum.IntervalType = ar_enum.IntervalType.CLOSED) -> None:
         super().__init__(lower_limit, upper_limit, lower_limit_type, upper_limit_type)
-        self.scale_constrs = list(scale_constrs) if scale_constrs else []
+        if isinstance(scale_constrs, ScaleConstraint):
+            self.scale_constrs = [scale_constrs]
+        else:
+            self.scale_constrs = list(scale_constrs) if scale_constrs is not None else []
         self.max_gradient = max_gradient
         self.max_diff = max_diff
         self.monotony = monotony
@@ -96,7 +99,7 @@ class InternalConstraint(ConstraintBase):
     def __init__(self,
                  lower_limit: int | float | None = None,
                  upper_limit: int | float | None = None,
-                 scale_constrs: list[ScaleConstraint] | None = None,
+                 scale_constrs: ScaleConstraint | list[ScaleConstraint] | None = None,
                  max_gradient: int | float | None = None,
                  max_diff: int | float | None = None,
                  monotony: ar_enum.Monotony | None = None,
@@ -121,7 +124,7 @@ class PhysicalConstraint(ConstraintBase):
     def __init__(self,
                  lower_limit: int | float | None = None,
                  upper_limit: int | float | None = None,
-                 scale_constrs: list[ScaleConstraint] | None = None,
+                 scale_constrs: ScaleConstraint | list[ScaleConstraint] | None = None,
                  max_gradient: int | float | None = None,
                  max_diff: int | float | None = None,
                  monotony: ar_enum.Monotony | None = None,
@@ -182,7 +185,7 @@ class DataConstraint(ARElement):
                       name: str,
                       lower_limit: int | float | None = None,
                       upper_limit: int | float | None = None,
-                      scale_constrs: list[ScaleConstraint] | None = None,
+                      scale_constrs: ScaleConstraint | list[ScaleConstraint] | None = None,
                       max_gradient: int | float | None = None,
                       max_diff: int | float | None = None,
                       monotony: ar_enum.Monotony | None = None,
@@ -208,7 +211,7 @@ class DataConstraint(ARElement):
                       name: str,
                       lower_limit: int | float | None = None,
                       upper_limit: int | float | None = None,
-                      scale_constrs: list[ScaleConstraint] | None = None,
+                      scale_constrs: ScaleConstraint | list[ScaleConstraint] | None = None,
                       max_gradient: int | float | None = None,
                       max_diff: int | float | None = None,
                       monotony: ar_enum.Monotony | None = None,

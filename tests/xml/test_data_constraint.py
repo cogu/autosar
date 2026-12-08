@@ -282,8 +282,10 @@ class TestDataConstraint(unittest.TestCase): # noqa D101
         )
         for factory, kind in cases:
             with self.subTest(kind=kind):
-                element = factory("Test_Constr", scale_constrs=[scale])
-                xml = autosar.xml.Writer().write_str_elem(element)
+                element = factory("Test_Constr", scale_constrs=scale)
+                writer = autosar.xml.Writer()
+                xml = writer.write_str_elem(element)
+                self.assertEqual(xml, writer.write_str_elem(factory("Test_Constr", scale_constrs=[scale])))
                 restored = autosar.xml.Reader().read_str_elem(xml)
                 assert isinstance(restored, ar_element.DataConstraint)
                 rule = restored.rules[0]
