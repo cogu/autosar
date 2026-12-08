@@ -7,9 +7,16 @@ import unittest
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../src')))
 import autosar.xml.enumeration as ar_enum # noqa E402
 import autosar.xml.element as ar_element # noqa E402
-import autosar # noqa E402
+from autosar.xml.exception import ElementTypeError # noqa E402
+import autosar.xml # noqa E402
 
 class TestSwValues(unittest.TestCase): # noqa D101
+
+    def test_rejects_invalid_value_types(self):
+        with self.assertRaisesRegex(ElementTypeError, "'values'"):
+            ar_element.SwValues(values=object())  # pyright: ignore[reportArgumentType]
+        with self.assertRaisesRegex(ElementTypeError, "'value'"):
+            ar_element.SwValues(values=[1, object()])  # pyright: ignore[reportArgumentType]
 
     def test_read_write_empty(self):
         element = ar_element.SwValues()

@@ -10,6 +10,7 @@ REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
 sys.path[:0] = [os.path.join(REPO_ROOT, 'src'), REPO_ROOT]
 import autosar.xml.enumeration as ar_enum # noqa E402
 import autosar.xml.element as ar_element # noqa E402
+from autosar.xml.exception import ElementTypeError # noqa E402
 import autosar.xml # noqa E402
 from tests.xml._utils import read_as # noqa E402
 
@@ -1705,6 +1706,12 @@ class TestApplicationArrayDataType(unittest.TestCase):
 
 
 class TestApplicationRecordDataType(unittest.TestCase):
+
+    def test_rejects_invalid_element_types(self):
+        with self.assertRaisesRegex(ElementTypeError, "'elements'"):
+            ar_element.ApplicationRecordDataType("Record", elements=object())  # pyright: ignore[reportArgumentType]
+        with self.assertRaisesRegex(ElementTypeError, "'element'"):
+            ar_element.ApplicationRecordDataType("Record", elements=[object()])  # pyright: ignore[reportArgumentType]
 
     def test_record_element_references_resolve(self):
         datatype = ar_element.ApplicationRecordDataType(

@@ -8,6 +8,7 @@ from autosar.xml.base import ARObject, convenience_function
 from autosar.xml.element._base import ARElement
 from autosar.xml.element.documentation import MultiLanguageOverviewParagraph
 import autosar.xml.enumeration as ar_enum
+import autosar.xml.exception as ar_except
 from autosar.xml.reference import CompuMethodRef, UnitRef
 
 
@@ -109,11 +110,13 @@ class Computation(ARObject):
                  default_value: CompuConst | int | float | str | None = None) -> None:
         super().__init__()
         self.compu_scales = compu_scales
-        self.default_value: CompuConst | int | float | str | None = None  # .COMPU-DEFAULT-VALUE
+        self.default_value: CompuConst | None = None  # .COMPU-DEFAULT-VALUE
         if isinstance(default_value, CompuConst):
             self.default_value = default_value
         elif isinstance(default_value, (int, float, str)):
             self.default_value = CompuConst(default_value)
+        elif default_value is not None:
+            raise ar_except.ElementTypeError("default_value", (CompuConst, int, float, str), default_value)
 
     @convenience_function
     @classmethod

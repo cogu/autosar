@@ -8,7 +8,8 @@ import unittest
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../src')))
 import autosar.xml.enumeration as ar_enum # noqa E402
 import autosar.xml.element as ar_element # noqa E402
-import autosar # noqa E402
+from autosar.xml.exception import ElementTypeError # noqa E402
+import autosar.xml # noqa E402
 
 class TestCompuRational(unittest.TestCase): # noqa D101
 
@@ -192,6 +193,10 @@ class TestCompuScale(unittest.TestCase): # noqa D101
 
 
 class TestComputation(unittest.TestCase): # noqa D101
+
+    def test_rejects_invalid_default_value(self):
+        with self.assertRaisesRegex(ElementTypeError, "'default_value'"):
+            ar_element.Computation(default_value=object())  # pyright: ignore[reportArgumentType]
 
     def test_make_simple_value_table(self): # noqa D102
         element = ar_element.Computation.make_value_table(["FALSE", "TRUE"], auto_label=False)

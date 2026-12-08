@@ -783,6 +783,9 @@ class ApplicationRecordDataType(ApplicationCompositeDataType):
                 self.append(elements)
             elif isinstance(elements, list):
                 self.extend(elements)
+            else:
+                raise ar_except.ElementTypeError(
+                    "elements", (ApplicationRecordElement, "list[ApplicationRecordElement]"), elements)
 
     def append(self, element: ApplicationRecordElement) -> None:
         """Append a record element and set its parent."""
@@ -790,7 +793,7 @@ class ApplicationRecordDataType(ApplicationCompositeDataType):
             element.parent = self
             self.elements.append(element)
         else:
-            raise TypeError("'element' must be of type ApplicationRecordElement")
+            raise ar_except.ElementTypeError("element", ApplicationRecordElement, element)
 
     def extend(self, elements: list[ApplicationRecordElement]) -> None:
         """

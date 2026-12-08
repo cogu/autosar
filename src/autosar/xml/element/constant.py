@@ -239,13 +239,15 @@ class ArrayValueSpecification(ValueSpecification):
             elif isinstance(elements, list):
                 for element in elements:
                     self.append(element)
+            else:
+                raise ar_except.ElementTypeError("elements", (ValueSpecification, "list[ValueSpecification]"), elements)
 
-    def append(self, element: ValueSpecificationElement):
+    def append(self, element: ValueSpecificationElement) -> None:
         """
         Appends element to array specification
         """
         if not isinstance(element, ValueSpecification):
-            raise TypeError(f"Invalid type for 'element': {str(type(element))}")
+            raise ar_except.ElementTypeError("element", ValueSpecification, element)
         self.elements.append(element)
 
 
@@ -267,13 +269,15 @@ class RecordValueSpecification(ValueSpecification):
             elif isinstance(fields, list):
                 for field in fields:
                     self.append(field)
+            else:
+                raise ar_except.ElementTypeError("fields", (ValueSpecification, "list[ValueSpecification]"), fields)
 
-    def append(self, field: ValueSpecificationElement):
+    def append(self, field: ValueSpecificationElement) -> None:
         """
         Appends field to record specification
         """
         if not isinstance(field, ValueSpecification):
-            raise TypeError(f"Invalid type for 'field': {str(type(field))}")
+            raise ar_except.ElementTypeError("field", ValueSpecification, field)
         self.fields.append(field)
 
 

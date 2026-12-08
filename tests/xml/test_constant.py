@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../.
 import autosar.xml.element as ar_element # noqa E402
 import autosar.xml.enumeration as ar_enum # noqa E402
 import autosar.xml.exception as ar_exception # noqa E402
-import autosar # noqa E402
+import autosar.xml # noqa E402
 
 
 class TestTextValueSpecification(unittest.TestCase):
@@ -109,6 +109,12 @@ class TestNotAvailableValueSpecification(unittest.TestCase):
 
 class TestArrayValueSpecification(unittest.TestCase):
 
+    def test_rejects_invalid_element_types(self):
+        with self.assertRaisesRegex(ar_exception.ElementTypeError, "'elements'"):
+            ar_element.ArrayValueSpecification(elements=object())  # pyright: ignore[reportArgumentType]
+        with self.assertRaisesRegex(ar_exception.ElementTypeError, "'element'"):
+            ar_element.ArrayValueSpecification().append(object())  # pyright: ignore[reportArgumentType]
+
     def test_read_write_empty(self):
         element = ar_element.ArrayValueSpecification()
         writer = autosar.xml.Writer()
@@ -193,6 +199,12 @@ class TestArrayValueSpecification(unittest.TestCase):
 
 
 class TestRecordValueSpecification(unittest.TestCase):
+
+    def test_rejects_invalid_field_types(self):
+        with self.assertRaisesRegex(ar_exception.ElementTypeError, "'fields'"):
+            ar_element.RecordValueSpecification(fields=object())  # pyright: ignore[reportArgumentType]
+        with self.assertRaisesRegex(ar_exception.ElementTypeError, "'field'"):
+            ar_element.RecordValueSpecification().append(object())  # pyright: ignore[reportArgumentType]
 
     def test_read_write_empty(self):
         element = ar_element.RecordValueSpecification()

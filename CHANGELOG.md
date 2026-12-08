@@ -48,6 +48,9 @@ Non-collectable elements are various sub-elements to collectable elements.
   annotations are written under a single `ANNOTATIONS` element.
 * The implementation model now rejects unattached XML types instead of caching them under the
   same key. It preserves the type emitter on aliases so the generator can omit non-RTE typedefs.
+* `SwValues`, `ArrayValueSpecification`, `RecordValueSpecification`, `ApplicationRecordDataType`,
+  and `Computation` now raise `ElementTypeError` rather than silently ignoring invalid constructor
+  input. Their relevant append methods also use `ElementTypeError`.
 
 ## [v0.5.7] - 2026-09-07
 

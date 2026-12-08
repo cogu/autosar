@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Union
+from typing import get_args
 
 from autosar.xml.base import ARObject
 from autosar.xml.element._base import NumericalValue
@@ -12,6 +12,7 @@ from autosar.xml.element.documentation import (
     SingleLanguageUnitNames,
 )
 import autosar.xml.enumeration as ar_enum
+import autosar.xml.exception as ar_except
 from autosar.xml.reference import UnitRef
 
 
@@ -61,9 +62,6 @@ class NumericalOrText(ARObject):
         self._assign_optional_strict("vt", vt, str)
 
 
-SwValueElement = Union[int, float, str, NumericalValue, "ValueGroup", NumericalOrText]  # Type alias
-
-
 class SwValues(ARObject):
     """
     Complex type AR:SW-VALUES
@@ -71,23 +69,25 @@ class SwValues(ARObject):
     """
 
     def __init__(self,
-                 values: list[SwValueElement] | SwValueElement | None = None) -> None:
-        self.values = []
+                 values: list[_SwValueElement] | _SwValueElement | None = None) -> None:
+        self.values: list[_SwValueElement] = []
         if values is not None:
-            if isinstance(values, (int, float, str, NumericalValue, ValueGroup, NumericalOrText)):
+            if isinstance(values, _SwValueElement):
                 self.append(values)
             elif isinstance(values, list):
                 for value in values:
                     self.append(value)
+            else:
+                raise ar_except.ElementTypeError("values", (*get_args(_SwValueElement), list), values)
 
-    def append(self, value: SwValueElement) -> None:
+    def append(self, value: _SwValueElement) -> None:
         """
         Appends value to list of values
         """
-        if isinstance(value, (int, float, str, NumericalValue, ValueGroup, NumericalOrText)):
+        if isinstance(value, _SwValueElement):
             self.values.append(value)
         else:
-            raise TypeError(f"Invalid value type: {str(type(value))}")
+            raise ar_except.ElementTypeError("value", get_args(_SwValueElement), value)
 
 
 class ValueGroup(SwValues):
@@ -98,7 +98,7 @@ class ValueGroup(SwValues):
 
     def __init__(self,
                  label: str | MultilanguageLongName | tuple[ar_enum.Language, str] | LanguageLongName | None = None,
-                 values: list[SwValueElement] | SwValueElement | None = None) -> None:
+                 values: list[_SwValueElement] | _SwValueElement | None = None) -> None:
         self.label: MultilanguageLongName | None = None
         super().__init__(values)
         if label is not None:
@@ -108,6 +108,9 @@ class ValueGroup(SwValues):
                 self.label = MultilanguageLongName(label)
             else:
                 raise TypeError(f"Invalid type for 'label': {str(type(label))}")
+
+
+_SwValueElement = int | float | str | NumericalValue | ValueGroup | NumericalOrText
 
 
 class SwAxisCont(ARObject):
@@ -166,7 +169,6 @@ class SwValueCont(ARObject):
 __all__ = [
     "ValueList",
     "NumericalOrText",
-    "SwValueElement",
     "SwValues",
     "ValueGroup",
     "SwAxisCont",
