@@ -5,16 +5,23 @@ from __future__ import annotations
 from collections.abc import Iterable
 import datetime
 import re
-from typing import Any
+from typing import Any, TypeGuard
 
 from autosar.xml.base import ARObject, convenience_function
 import autosar.xml.enumeration as ar_enum
+import autosar.xml.exception as ar_except
 
 SingleLanguageText = tuple[ar_enum.Language, str]
+_SINGLE_LANGUAGE_TEXT_TYPE = "tuple[Language, str]"
 
 date_re = re.compile(r"([0-9]{4}-[0-9]{2}-[0-9]{2})(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|([+\-][0-9]{2}:[0-9]{2})))?")
 
 revision_label_string_re = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+([\._;].*)?")
+
+
+def _is_single_language_text(value: object) -> TypeGuard[SingleLanguageText]:
+    return (isinstance(value, tuple) and len(value) == 2
+            and isinstance(value[0], ar_enum.Language) and isinstance(value[1], str))
 
 
 class Break(ARObject):
@@ -91,15 +98,15 @@ class EmphasisText(ARObject):
 
     Emphasized text
 
-    Limitations: No support for child-elements. Type for argument elements must be string.
+    Accepts plain text only. Child elements are not supported.
     """
 
     def __init__(self,
-                 elements: None | list | str = None,
+                 elements: str | None = None,
                  color: str | None = None,
                  font: ar_enum.EmphasisFont | None = None,
                  type: ar_enum.EmphasisType | None = None) -> None:  # pylint: disable=redefined-builtin
-        self.elements = []
+        self.elements: list[str] = []
         self.color = color  # Attribute @COLOR
         self.font = font  # Attribute @FONT
         self.type = type  # Attribute @TYPE
@@ -107,7 +114,7 @@ class EmphasisText(ARObject):
             if isinstance(elements, str):
                 self.elements.append(elements)
             else:
-                raise NotImplementedError("List of elements not yet supported")
+                raise ar_except.ElementTypeError("elements", str, elements)
 
 
 class IndexEntry(ARObject):
@@ -264,18 +271,15 @@ class MultilanguageLongName(ARObject):
     """
 
     def __init__(self,
-                 long_name: None | tuple[ar_enum.Language,
-                                         str] | LanguageLongName = None) -> None:
+                 long_name: SingleLanguageText | LanguageLongName | None = None) -> None:
         self.elements: list[LanguageLongName] = []
         if long_name is not None:
             if isinstance(long_name, LanguageLongName):
                 self.append(long_name)
-            elif isinstance(long_name, tuple):
-                self.append(LanguageLongName(long_name[0], long_name[1]))
+            elif _is_single_language_text(long_name):
+                self.append(LanguageLongName(*long_name))
             else:
-                raise TypeError('Invalid type for long_name. '
-                                f'Expected tuple[ar_enum.Language,str] or LanguageLongName,'
-                                f' got "{str(type(long_name))}"')
+                raise ar_except.ElementTypeError("long_name", (_SINGLE_LANGUAGE_TEXT_TYPE, LanguageLongName), long_name)
 
     def append(self, long_name: LanguageLongName) -> None:
         """
@@ -321,18 +325,17 @@ class MultiLanguageOverviewParagraph(ARObject):
     """
 
     def __init__(self,
-                 paragraph: None | tuple[ar_enum.Language,
-                                         str] | LanguageOverviewParagraph = None) -> None:
+                 paragraph: SingleLanguageText | LanguageOverviewParagraph | None = None) -> None:
         self.elements: list[LanguageOverviewParagraph] = []
         if paragraph is not None:
             if isinstance(paragraph, LanguageOverviewParagraph):
                 self.append(paragraph)
-            elif isinstance(paragraph, tuple) and len(paragraph) == 2:
+            elif _is_single_language_text(paragraph):
                 self.append(LanguageOverviewParagraph(*paragraph))
             else:
-                raise TypeError('Invalid type for paragraph. '
-                                f'Expected tuple[ar_enum.Language,str] or LanguageOverviewParagraph,'
-                                f' got "{str(type(paragraph))}"')
+                raise ar_except.ElementTypeError("paragraph",
+                                                 (_SINGLE_LANGUAGE_TEXT_TYPE, LanguageOverviewParagraph),
+                                                 paragraph)
 
     def append(self, paragraph: LanguageOverviewParagraph) -> None:
         """
@@ -452,8 +455,7 @@ class MultiLanguageParagraph(Paginateable):
     """
 
     def __init__(self,
-                 paragraph: None | tuple[ar_enum.Language,
-                                         str] | LanguageParagraph = None,
+                 paragraph: SingleLanguageText | LanguageParagraph | None = None,
                  help_entry: None | str = None,
                  **kwargs) -> None:
         super().__init__(**kwargs)
@@ -462,12 +464,11 @@ class MultiLanguageParagraph(Paginateable):
         if paragraph is not None:
             if isinstance(paragraph, LanguageParagraph):
                 self.append(paragraph)
-            elif isinstance(paragraph, tuple):
-                self.append(LanguageParagraph(paragraph[0], paragraph[1]))
+            elif _is_single_language_text(paragraph):
+                self.append(LanguageParagraph(*paragraph))
             else:
-                raise TypeError('Invalid type for paragraph. '
-                                f'Expected tuple[ar_enum.Language,str] or LanguageParagraph,'
-                                f' got "{str(type(paragraph))}"')
+                raise ar_except.ElementTypeError("paragraph", (_SINGLE_LANGUAGE_TEXT_TYPE, LanguageParagraph),
+                                                 paragraph)
 
     def append(self, paragraph: LanguageParagraph) -> None:
         """
@@ -524,8 +525,7 @@ class MultiLanguageVerbatim(Paginateable):
     """
 
     def __init__(self,
-                 element: None | tuple[ar_enum.Language,
-                                       str] | LanguageVerbatim = None,
+                 element: SingleLanguageText | LanguageVerbatim | None = None,
                  allow_break: None | str = None,
                  float: None | ar_enum.Float = None,  # pylint: disable=redefined-builtin
                  page_wide: None | ar_enum.PageWide = None,
@@ -540,12 +540,10 @@ class MultiLanguageVerbatim(Paginateable):
         if element is not None:
             if isinstance(element, LanguageVerbatim):
                 self.append(element)
-            elif isinstance(element, tuple):
-                self.append(LanguageVerbatim(element[0], element[1]))
+            elif _is_single_language_text(element):
+                self.append(LanguageVerbatim(*element))
             else:
-                raise TypeError('Invalid type for element. '
-                                f'Expected tuple[ar_enum.Language,str] or LanguageVerbatim,'
-                                f' got "{str(type(element))}"')
+                raise ar_except.ElementTypeError("element", (_SINGLE_LANGUAGE_TEXT_TYPE, LanguageVerbatim), element)
 
     def append(self, paragraph: LanguageVerbatim) -> None:
         """
@@ -555,19 +553,22 @@ class MultiLanguageVerbatim(Paginateable):
         self.elements.append(paragraph)
 
 
+_UnitNamePart = str | Subscript | Superscript
+
+
 class MixedContentForUnitNames(ARObject):
     """
     Group AR:MIXED-CONTENT-FOR-UNIT-NAMES
     """
 
     def __init__(self) -> None:
-        self.parts: list[str | Subscript | Superscript] = []
+        self.parts: list[_UnitNamePart] = []
 
-    def append(self, part: str | Subscript | Superscript) -> None:
+    def append(self, part: _UnitNamePart) -> None:
         """
         Checks type validity before adding element to elements
         """
-        if isinstance(part, (str, Subscript, Superscript)):
+        if isinstance(part, _UnitNamePart):
             self.parts.append(part)
         else:
             raise TypeError('Unsupported element type: ' + str(type(part)))
@@ -579,10 +580,13 @@ class SingleLanguageUnitNames(MixedContentForUnitNames):
     Tag variants: 'DISPLAY-NAME' | 'PRM-UNIT' | 'UNIT-DISPLAY-NAME'
     """
 
-    def __init__(self, parts: str | list | None = None) -> None:
+    def __init__(self, parts: _UnitNamePart | Iterable[_UnitNamePart] | None = None) -> None:
         super().__init__()
         if parts is not None:
-            if isinstance(parts, Iterable):
+            if isinstance(parts, str):
+                if parts:
+                    self.append(parts)
+            elif isinstance(parts, Iterable):
                 for part in parts:
                     self.append(part)
             else:
@@ -686,7 +690,7 @@ class MultiLanguagePlainText(ARObject):
                  elements: LanguagePlainTextArgType | None = None) -> None:
         super().__init__()
         self.elements: list[LanguagePlainText] = []
-        if elements:
+        if elements is not None:
             if isinstance(elements, (tuple, LanguagePlainText)):
                 self.append(elements)
             elif isinstance(elements, Iterable):
@@ -701,14 +705,12 @@ class MultiLanguagePlainText(ARObject):
         """
         Append element to internal list of elements
         """
-        if isinstance(element, tuple):
+        if _is_single_language_text(element):
             self.elements.append(LanguagePlainText(*element))
         elif isinstance(element, LanguagePlainText):
             self.elements.append(element)
         else:
-            expected_type = "tuple[enum Language, str] or LanguagePlainText"
-            actual_type = str(type(element))
-            raise TypeError(f"element: Expected type {expected_type}, got {actual_type}")
+            raise ar_except.ElementTypeError("element", (_SINGLE_LANGUAGE_TEXT_TYPE, LanguagePlainText), element)
 
 
 __all__ = [

@@ -53,6 +53,9 @@ Non-collectable elements are various sub-elements to collectable elements.
   input. Their relevant append methods also use `ElementTypeError`.
 * Corrected the type hints for `ValueGroup` labels, `CompuRational` coefficients, and
   `CompuScale` inverse values to match the inputs those constructors already accept.
+* Unit display names keep a plain string as one text part. Multilingual documentation constructors
+  consistently reject malformed `(Language, str)` tuples, and `EmphasisText` no longer advertises
+  list input.
 
 ## [v0.5.7] - 2026-09-07
 

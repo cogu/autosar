@@ -11,6 +11,7 @@ sys.path[:0] = [os.path.join(REPO_ROOT, 'src'), REPO_ROOT]
 import autosar.xml.enumeration as ar_enum # noqa E402
 import autosar.xml.element as ar_element # noqa E402
 import autosar.xml # noqa E402
+from autosar.xml.exception import ElementTypeError # noqa E402
 from tests.xml._utils import read_as # noqa E402
 
 
@@ -62,6 +63,10 @@ class TestBreak(unittest.TestCase):
 
 
 class TestEmphasisText(unittest.TestCase):
+
+    def test_rejects_non_string_elements(self):
+        with self.assertRaisesRegex(ElementTypeError, "'elements'"):
+            ar_element.EmphasisText(['Services'])  # pyright: ignore[reportArgumentType]
 
     def test_write_element_default(self):
         writer = autosar.xml.Writer()
@@ -477,7 +482,8 @@ class TestSingleLanguageUnitNames(unittest.TestCase):
         xml = '<DISPLAY-NAME></DISPLAY-NAME>'
         self.assertEqual(writer.write_str_elem(element, "DISPLAY-NAME"), xml)
         reader = autosar.xml.Reader()
-        read_as(reader, xml, ar_element.SingleLanguageUnitNames)
+        restored = read_as(reader, xml, ar_element.SingleLanguageUnitNames)
+        self.assertEqual(ar_element.SingleLanguageUnitNames("").parts, restored.parts)
 
     def test_write_read_simple(self):
         writer = autosar.xml.Writer()
@@ -486,6 +492,8 @@ class TestSingleLanguageUnitNames(unittest.TestCase):
         self.assertEqual(writer.write_str_elem(element, "DISPLAY-NAME"), xml)
         reader = autosar.xml.Reader()
         elem = read_as(reader, xml, ar_element.SingleLanguageUnitNames)
+        self.assertEqual(element.parts, ["KmPerHour"])
+        self.assertEqual(elem.parts, element.parts)
         self.assertEqual(str(elem), "KmPerHour")
 
     def test_write_read_superscript(self):
@@ -501,6 +509,25 @@ class TestSingleLanguageUnitNames(unittest.TestCase):
         assert isinstance(child_elem, ar_element.Superscript)
         self.assertEqual(child_elem.text, "2")
         self.assertEqual(str(elem), "m^2")
+
+
+class TestTranslationTuples(unittest.TestCase):
+
+    def test_rejects_malformed_tuples_consistently(self):
+        constructors = (
+            ar_element.MultilanguageLongName,
+            ar_element.MultiLanguageOverviewParagraph,
+            ar_element.MultiLanguageParagraph,
+            ar_element.MultiLanguageVerbatim,
+            ar_element.MultiLanguagePlainText,
+        )
+        malformed = ((), (ar_enum.Language.EN,), (ar_enum.Language.EN, "text", "extra"),
+                     ("EN", "text"), (ar_enum.Language.EN, ["text"]))
+        for constructor in constructors:
+            for value in malformed:
+                with self.subTest(constructor=constructor.__name__, value=value):
+                    with self.assertRaisesRegex(ElementTypeError, r"tuple\[Language, str\]"):
+                        constructor(value)  # pyright: ignore[reportArgumentType]
 
 
 class TestMultiLanguagePlainText(unittest.TestCase):
