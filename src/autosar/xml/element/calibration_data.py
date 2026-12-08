@@ -97,7 +97,7 @@ class ValueGroup(SwValues):
     """
 
     def __init__(self,
-                 label: str | MultilanguageLongName | tuple[ar_enum.Language, str] | LanguageLongName | None = None,
+                 label: MultilanguageLongName | tuple[ar_enum.Language, str] | LanguageLongName | None = None,
                  values: list[_SwValueElement] | _SwValueElement | None = None) -> None:
         self.label: MultilanguageLongName | None = None
         super().__init__(values)

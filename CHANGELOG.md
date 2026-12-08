@@ -51,6 +51,8 @@ Non-collectable elements are various sub-elements to collectable elements.
 * `SwValues`, `ArrayValueSpecification`, `RecordValueSpecification`, `ApplicationRecordDataType`,
   and `Computation` now raise `ElementTypeError` rather than silently ignoring invalid constructor
   input. Their relevant append methods also use `ElementTypeError`.
+* Corrected the type hints for `ValueGroup` labels, `CompuRational` coefficients, and
+  `CompuScale` inverse values to match the inputs those constructors already accept.
 
 ## [v0.5.7] - 2026-09-07
 

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Sequence
+from typing import Any
 
 from autosar.xml.base import ARObject, convenience_function
 from autosar.xml.element._base import ARElement
@@ -12,6 +12,9 @@ import autosar.xml.exception as ar_except
 from autosar.xml.reference import CompuMethodRef, UnitRef
 
 
+_Coefficients = list[int] | list[float] | list[int | float] | tuple[int | float, ...]
+
+
 class CompuRational(ARObject):
     """Complex type AR:COMPU-RATIONAL-COEFFS.
 
@@ -19,8 +22,8 @@ class CompuRational(ARObject):
     """
 
     def __init__(self,
-                 numerator: tuple[int | float] | Sequence[int | float] | None,
-                 denominator: tuple[int | float] | Sequence[int | float] | None = None) -> None:
+                 numerator: _Coefficients | None,
+                 denominator: _Coefficients | None = None) -> None:
         super().__init__()
         if numerator is not None:
             if not isinstance(numerator, (tuple, list)):
@@ -64,7 +67,7 @@ class CompuScale(ARObject):
                  symbol: str | None = None,
                  desc: MultiLanguageOverviewParagraph | None = None,
                  mask: int | None = None,
-                 inverse_value: CompuConst | None = None,
+                 inverse_value: CompuConst | int | float | str | None = None,
                  lower_limit_type: ar_enum.IntervalType = ar_enum.IntervalType.CLOSED,
                  upper_limit_type: ar_enum.IntervalType = ar_enum.IntervalType.CLOSED) -> None:
         super().__init__()
