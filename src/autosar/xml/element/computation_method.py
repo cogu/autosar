@@ -2,10 +2,16 @@
 
 from __future__ import annotations
 
-from typing import Any
+from collections.abc import Iterable
+import sys
+
+if sys.version_info >= (3, 11):
+    from typing import Unpack
+else:
+    from typing_extensions import Unpack
 
 from autosar.xml.base import ARObject, convenience_function
-from autosar.xml.element._base import ARElement
+from autosar.xml.element._base import ARElement, _IdentifiableKwargs
 from autosar.xml.element.documentation import MultiLanguageOverviewParagraph
 import autosar.xml.enumeration as ar_enum
 import autosar.xml.exception as ar_except
@@ -48,7 +54,7 @@ class CompuConst(ARObject):
     dynamically.
     """
 
-    def __init__(self, value: int | float | str):
+    def __init__(self, value: int | float | str) -> None:
         super().__init__()
         self.value = value
 
@@ -123,21 +129,23 @@ class Computation(ARObject):
 
     @convenience_function
     @classmethod
-    def make_value_table(cls: type[Computation],
-                         elements: list[Any],
-                         default_value: CompuConst | int | float | str | None = None,
-                         auto_label: bool = True) -> Computation:
-        """Create new CompuConst-based computation using values from a list.
+    def make_value_table(
+        cls: type[Computation],
+        elements: Iterable[
+            str
+            | tuple[int | float | str | None, int | float | str]
+            | tuple[int | float | str | None, int | float | str | None, int | float | str]
+        ],
+        default_value: CompuConst | int | float | str | None = None,
+        auto_label: bool = True,
+    ) -> Computation:
+        """Create a CompuConst-based computation from an iterable of entries.
 
-        When elements is a list of strings:
-            Creates one CompuScale per list item and automatically calculates lower and upper limits.
-            Enumeration starts counting from zero and increments by one until the end of the list.
+        A string entry uses its zero-based position as both limits. A 2-tuple
+        supplies a shared limit and a value; a 3-tuple supplies separate lower and
+        upper limits followed by the value. Tuple values can be numbers or strings.
 
-        When elements is a list of tuples:
-            If 2-tuple: First element is both lower_limit and upper_limit, second element is text value.
-            If 3-tuple: First element is lower_limit, second element is upper_limit, third element is text value.
-
-        auto_label: automatically creates a <SHORT-LABEL> based on the text value.
+        If auto_label is enabled, string values also become short labels.
         """
         compu_scales = []
         for i, elem in enumerate(elements):
@@ -190,7 +198,7 @@ class CompuMethod(ARElement):
                  phys_to_int: Computation | None = None,
                  unit_ref: UnitRef | None = None,
                  display_format: str | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.int_to_phys = int_to_phys        # .COMPU-INTERNAL-TO-PHYS
         self.phys_to_int = phys_to_int        # .COMPU-PHYS-TO-INTERNAL
