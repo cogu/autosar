@@ -515,6 +515,9 @@ class DataPrototype(Identifiable):
                 raise TypeError("'sw_data_def_props' must be one of (SwDataDefProps, SwDataDefPropsConditional)")
 
 
+_AutosarDataTypeRefArg = AutosarDataTypeRef | ApplicationDataTypeRef | ImplementationDataTypeRef | IndexDataTypeRef
+
+
 class AutosarDataPrototype(DataPrototype):
     """
     Group AR:AUTOSAR-DATA-PROTOTYPE
@@ -522,12 +525,18 @@ class AutosarDataPrototype(DataPrototype):
 
     def __init__(self,
                  name: str,
-                 type_ref: AutosarDataTypeRef | None = None,
+                 type_ref: _AutosarDataTypeRefArg | None = None,
                  **kwargs: Unpack[_AutosarDataTypeKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.type_ref: AutosarDataTypeRef | None = None  # .TYPE-TREF
         if type_ref is not None:
             self._assign_optional("type_ref", type_ref, AutosarDataTypeRef)
+
+
+class _AutosarDataPrototypeKwargs(_AutosarDataTypeKwargs, total=False):
+    """Inherited keywords accepted by constructors derived from AutosarDataPrototype."""
+
+    type_ref: _AutosarDataTypeRefArg | None
 
 
 class VariableDataPrototype(AutosarDataPrototype):
@@ -539,7 +548,7 @@ class VariableDataPrototype(AutosarDataPrototype):
     def __init__(self,
                  name: str,
                  init_value: ValueSpecificationElement | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_AutosarDataPrototypeKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.init_value: ValueSpecificationElement | None = None  # .INIT-VALUE
         # .VARIATION-POINT not supported
@@ -573,7 +582,7 @@ class ParameterDataPrototype(AutosarDataPrototype):
     def __init__(self,
                  name: str,
                  init_value: ValueSpecificationElement | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_AutosarDataPrototypeKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.init_value: ValueSpecificationElement | None = None  # .INIT-VALUE
         # .VARIATION-POINT not supported
@@ -599,7 +608,7 @@ class ArgumentDataPrototype(AutosarDataPrototype):
                  name: str,
                  direction: ar_enum.ArgumentDirection | None = None,
                  server_arg_impl_policy: ar_enum.ServerArgImplPolicy | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_AutosarDataPrototypeKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.direction: ar_enum.ArgumentDirection | None = None  # .DIRECTION
         self.server_arg_impl_policy: ar_enum.ServerArgImplPolicy | None = None  # .SERVER-ARGUMENT-IMPL-POLICY

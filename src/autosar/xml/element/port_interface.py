@@ -1,15 +1,24 @@
 """Port interface elements"""
 
 from __future__ import annotations
+
 from abc import ABC, abstractmethod
+import sys
+
+if sys.version_info >= (3, 11):
+    from typing import Unpack
+else:
+    from typing_extensions import Unpack
+
 from autosar.xml.base import ARObject, convenience_function
-from autosar.xml.element._base import ARElement, Identifiable
+from autosar.xml.element._base import ARElement, Identifiable, _IdentifiableKwargs
 from autosar.xml.element.common import Trigger
 from autosar.xml.element.constant import ValueSpecificationElement
 from autosar.xml.element.data_type import (
     ArgumentDataPrototype,
     ParameterDataPrototype,
     VariableDataPrototype,
+    _AutosarDataPrototypeKwargs,
 )
 from autosar.xml.element.mode_declaration import ModeDeclarationGroupPrototype
 import autosar.xml.enumeration as ar_enum
@@ -22,6 +31,13 @@ from autosar.xml.reference import (
 )
 
 
+class _PortInterfaceKwargs(_IdentifiableKwargs, total=False):
+    """Inherited keywords accepted by concrete port interface constructors."""
+
+    is_service: bool | None
+    service_kind: ar_enum.ServiceKind | None
+
+
 class PortInterface(ARElement, ABC):
     """
     Group AR:PORT-INTERFACE
@@ -31,7 +47,7 @@ class PortInterface(ARElement, ABC):
                  name: str,
                  is_service: bool | None = None,
                  service_kind: ar_enum.ServiceKind | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.is_service: bool | None = None  # .IS-SERVICE
         # .NAMESPACES not supported
@@ -82,7 +98,7 @@ class SenderReceiverInterface(DataInterface):
                  name: str,
                  data_elements: VariableDataPrototype | list[VariableDataPrototype] | None = None,
                  invalidation_policies: InvalidationPolicy | list[InvalidationPolicy] | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_PortInterfaceKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.data_elements: list[VariableDataPrototype] = []  # .DATA-ELEMENTS
         self.invalidation_policies: list[InvalidationPolicy] = []  # .INVALIDATION-POLICYS
@@ -120,7 +136,7 @@ class SenderReceiverInterface(DataInterface):
         """Find a data element by short name."""
         return self._find_by_name(self.data_elements, ref)
 
-    def append_data_element(self, data_element: VariableDataPrototype):
+    def append_data_element(self, data_element: VariableDataPrototype) -> None:
         """
         Appends data element to internal list of elements
         """
@@ -131,7 +147,7 @@ class SenderReceiverInterface(DataInterface):
             msg = f"data_element: Invalid type '{str(type(data_element))}'"
             raise TypeError(msg + ". Expected 'VariableDataPrototype'")
 
-    def append_invalidation_policy(self, invalidation_policy: InvalidationPolicy):
+    def append_invalidation_policy(self, invalidation_policy: InvalidationPolicy) -> None:
         """
         Appends invalidation policy to internal list of policies
         """
@@ -145,7 +161,7 @@ class SenderReceiverInterface(DataInterface):
     def create_data_element(self,
                             name: str,
                             init_value: ValueSpecificationElement | None = None,
-                            **kwargs) -> VariableDataPrototype:
+                            **kwargs: Unpack[_AutosarDataPrototypeKwargs]) -> VariableDataPrototype:
         """
 
         Adds a new data element to this port interface
@@ -184,7 +200,7 @@ class NvDataInterface(DataInterface):
     def __init__(self,
                  name: str,
                  data_elements: VariableDataPrototype | list[VariableDataPrototype] | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_PortInterfaceKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.data_elements: list[VariableDataPrototype] = []  # .NV-DATAS
         if data_elements is not None:
@@ -211,7 +227,7 @@ class NvDataInterface(DataInterface):
         """Find an NV data element by short name."""
         return self._find_by_name(self.data_elements, ref)
 
-    def append_data_element(self, nv_data: VariableDataPrototype):
+    def append_data_element(self, nv_data: VariableDataPrototype) -> None:
         """
         Appends data element to internal list of data elements
         """
@@ -226,7 +242,7 @@ class NvDataInterface(DataInterface):
     def create_data_element(self,
                             name: str,
                             init_value: ValueSpecificationElement | None = None,
-                            **kwargs) -> VariableDataPrototype:
+                            **kwargs: Unpack[_AutosarDataPrototypeKwargs]) -> VariableDataPrototype:
         """
 
         Adds a new data element to this port interface
@@ -245,7 +261,7 @@ class ParameterInterface(DataInterface):
     def __init__(self,
                  name: str,
                  parameters: ParameterDataPrototype | list[ParameterDataPrototype] | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_PortInterfaceKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.parameters: list[ParameterDataPrototype] = []  # .PARAMETERS
         if parameters is not None:
@@ -272,7 +288,7 @@ class ParameterInterface(DataInterface):
         """Find a parameter by short name."""
         return self._find_by_name(self.parameters, ref)
 
-    def append_parameter(self, parameter: ParameterDataPrototype):
+    def append_parameter(self, parameter: ParameterDataPrototype) -> None:
         """
         Appends parameter to internal list of parameters
         """
@@ -287,7 +303,7 @@ class ParameterInterface(DataInterface):
     def create_parameter(self,
                          name: str,
                          init_value: ValueSpecificationElement | None = None,
-                         **kwargs) -> ParameterDataPrototype:
+                         **kwargs: Unpack[_AutosarDataPrototypeKwargs]) -> ParameterDataPrototype:
         """
 
         Adds a new parameter to this port interface
@@ -306,7 +322,7 @@ class ApplicationError(Identifiable):
     def __init__(self,
                  name: str,
                  error_code: int | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.error_code: int | None = None
         self._assign_optional_strict("error_code", error_code, int)
@@ -336,7 +352,7 @@ class ClientServerOperation(Identifiable):
                  arguments: ArgumentDataPrototype | list[ArgumentDataPrototype] | None = None,
                  diag_arg_integrity: bool | None = None,
                  possible_error_refs: PossibleErrorRefsTypes | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .ARGUMENTS
         self.arguments: list[ArgumentDataPrototype] = []
@@ -406,7 +422,7 @@ class ClientServerOperation(Identifiable):
                         name: str,
                         direction: ar_enum.ArgumentDirection | None = None,
                         server_arg_impl_policy: ar_enum.ServerArgImplPolicy | None = None,
-                        **kwargs) -> ArgumentDataPrototype:
+                        **kwargs: Unpack[_AutosarDataPrototypeKwargs]) -> ArgumentDataPrototype:
         """
 
         Adds a new argument to this operation
@@ -419,7 +435,7 @@ class ClientServerOperation(Identifiable):
     def create_in_argument(self,
                            name: str,
                            server_arg_impl_policy: ar_enum.ServerArgImplPolicy | None = None,
-                           **kwargs) -> ArgumentDataPrototype:
+                           **kwargs: Unpack[_AutosarDataPrototypeKwargs]) -> ArgumentDataPrototype:
         """
 
         Adds a new in-argument to this operation
@@ -432,7 +448,7 @@ class ClientServerOperation(Identifiable):
     def create_inout_argument(self,
                               name: str,
                               server_arg_impl_policy: ar_enum.ServerArgImplPolicy | None = None,
-                              **kwargs) -> ArgumentDataPrototype:
+                              **kwargs: Unpack[_AutosarDataPrototypeKwargs]) -> ArgumentDataPrototype:
         """
 
         Adds a new inout-argument to this operation
@@ -445,7 +461,7 @@ class ClientServerOperation(Identifiable):
     def create_out_argument(self,
                             name: str,
                             server_arg_impl_policy: ar_enum.ServerArgImplPolicy | None = None,
-                            **kwargs) -> ArgumentDataPrototype:
+                            **kwargs: Unpack[_AutosarDataPrototypeKwargs]) -> ArgumentDataPrototype:
         """
 
         Adds a new out-argument to this operation
@@ -485,7 +501,7 @@ class ClientServerInterface(PortInterface):
                  name: str,
                  operations: ClientServerOperation | list[ClientServerOperation] | None = None,
                  possible_errors: ApplicationError | list[ApplicationError] | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_PortInterfaceKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.operations: list[ClientServerOperation] = []
         self.possible_errors: list[ApplicationError] = []
@@ -557,8 +573,8 @@ class ClientServerInterface(PortInterface):
                          name: str,
                          arguments: ArgumentDataPrototype | list[ArgumentDataPrototype] | None = None,
                          diag_arg_integrity: bool | None = None,
-                         possible_error_refs: ApplicationErrorRef | list[ApplicationErrorRef] | None = None,
-                         **kwargs) -> ClientServerOperation:
+                         possible_error_refs: PossibleErrorRefsTypes | None = None,
+                         **kwargs: Unpack[_IdentifiableKwargs]) -> ClientServerOperation:
         """
 
         Adds a new operation to this port interface
@@ -572,7 +588,7 @@ class ClientServerInterface(PortInterface):
     def create_possible_error(self,
                               name: str,
                               error_code: int | None = None,
-                              **kwargs) -> ApplicationError:
+                              **kwargs: Unpack[_IdentifiableKwargs]) -> ApplicationError:
         """
 
         Adds a new possible error in this port interface
@@ -591,7 +607,7 @@ class ModeSwitchInterface(PortInterface):
     def __init__(self,
                  name: str,
                  mode_group: ModeDeclarationGroupPrototype | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_PortInterfaceKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .MODE-GROUP
         self.mode_group: ModeDeclarationGroupPrototype | None = None
@@ -627,7 +643,7 @@ class ModeSwitchInterface(PortInterface):
                           name: str,
                           type_ref: ModeDeclarationGroupRef | None = None,
                           calibration_access: ar_enum.SwCalibrationAccess | None = None,
-                          **kwargs) -> ModeDeclarationGroupPrototype:
+                          **kwargs: Unpack[_IdentifiableKwargs]) -> ModeDeclarationGroupPrototype:
         """
 
         Adds a new mode declaration group to this port interface
@@ -649,7 +665,7 @@ class TriggerInterface(PortInterface):
     def __init__(self,
                  name: str,
                  triggers: Trigger | list[Trigger] | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_PortInterfaceKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .TRIGGERS
         self.triggers: list[Trigger] = []

@@ -2,8 +2,15 @@
 
 from __future__ import annotations
 
+import sys
+
+if sys.version_info >= (3, 11):
+    from typing import Unpack
+else:
+    from typing_extensions import Unpack
+
 from autosar.xml.base import ARObject, convenience_function
-from autosar.xml.element._base import ARElement, Identifiable
+from autosar.xml.element._base import ARElement, Identifiable, _IdentifiableKwargs
 import autosar.xml.enumeration as ar_enum
 from autosar.xml.reference import (
     ImplementationDataTypeRef,
@@ -22,7 +29,7 @@ class ModeDeclaration(Identifiable):
     def __init__(self,
                  name: str,
                  value: int | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.value: int | None = None  # .VALUE
         # .VARIATION-POINT not supported
@@ -63,7 +70,7 @@ class ModeTransition(Identifiable):
                  name: str,
                  entered_mode_ref: ModeDeclarationRef | None = None,
                  exited_mode_ref: ModeDeclarationRef | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.entered_mode_ref: ModeDeclarationRef | None = None
         self.exited_mode_ref: ModeDeclarationRef | None = None
@@ -88,7 +95,7 @@ class ModeDeclarationGroup(ARElement):
                  mode_transitions: ModeTransition | list[ModeTransition] | None = None,
                  mode_user_error_behavior: ModeErrorBehavior | None = None,
                  on_transition_value: int | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.initial_mode_ref: ModeDeclarationRef | None = None  # .INITIAL-MODE-REF
         self.mode_declarations: list[ModeDeclaration] = []  # .MODE-DECLARATIONS
@@ -157,7 +164,7 @@ class ModeDeclarationGroup(ARElement):
     def create_mode_declaration(self,
                                 name: str,
                                 value: int | None = None,
-                                **kwargs) -> ModeDeclaration:
+                                **kwargs: Unpack[_IdentifiableKwargs]) -> ModeDeclaration:
         """
 
         Adds a new mode declaration to this group
@@ -194,7 +201,7 @@ class ModeDeclarationGroupPrototype(Identifiable):
                  name: str,
                  type_ref: ModeDeclarationGroupRef | None = None,
                  calibration_access: ar_enum.SwCalibrationAccess | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.calibration_access: ar_enum.SwCalibrationAccess | None = None  # .SW-CALIBRATION-ACCESS
         self.type_ref: ModeDeclarationGroupRef | None = None  # .TYPE-TREF
