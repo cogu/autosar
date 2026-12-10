@@ -2,8 +2,15 @@
 
 from __future__ import annotations
 
+import sys
+
+if sys.version_info >= (3, 11):
+    from typing import Unpack
+else:
+    from typing_extensions import Unpack
+
 from autosar.xml.base import ARObject, convenience_function
-from autosar.xml.element._base import ARElement
+from autosar.xml.element._base import ARElement, _IdentifiableKwargs
 from autosar.xml.element.documentation import MultiLanguageOverviewParagraph
 import autosar.xml.enumeration as ar_enum
 from autosar.xml.reference import DataConstraintRef, UnitRef
@@ -166,9 +173,9 @@ class DataConstraint(ARElement):
 
     def __init__(self, name: str,
                  rules: list[DataConstraintRule] | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
-        self.rules = []
+        self.rules: list[DataConstraintRule] = []
         if rules is not None:
             for rule in rules:
                 assert isinstance(rule, DataConstraintRule)
@@ -192,7 +199,7 @@ class DataConstraint(ARElement):
                       unit_ref: UnitRef | None = None,
                       lower_limit_type: ar_enum.IntervalType = ar_enum.IntervalType.CLOSED,
                       upper_limit_type: ar_enum.IntervalType = ar_enum.IntervalType.CLOSED,
-                      **kwargs) -> DataConstraint:
+                      **kwargs: Unpack[_IdentifiableKwargs]) -> DataConstraint:
         """Create a DataConstraint which contains a single physical constraint."""
         rule = DataConstraintRule(physical=PhysicalConstraint(lower_limit,
                                                               upper_limit,
@@ -217,7 +224,7 @@ class DataConstraint(ARElement):
                       monotony: ar_enum.Monotony | None = None,
                       lower_limit_type: ar_enum.IntervalType = ar_enum.IntervalType.CLOSED,
                       upper_limit_type: ar_enum.IntervalType = ar_enum.IntervalType.CLOSED,
-                      **kwargs) -> DataConstraint:
+                      **kwargs: Unpack[_IdentifiableKwargs]) -> DataConstraint:
         """Create a DataConstraint that contains a single internal constraint."""
         rule = DataConstraintRule(internal=InternalConstraint(lower_limit,
                                                               upper_limit,
