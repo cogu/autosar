@@ -3,10 +3,16 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
+import sys
 from typing import Any, Union
 
+if sys.version_info >= (3, 11):
+    from typing import Unpack
+else:
+    from typing_extensions import Unpack
+
 from autosar.xml.base import ARObject, convenience_function
-from autosar.xml.element._base import ARElement, NumericalValue
+from autosar.xml.element._base import ARElement, NumericalValue, _IdentifiableKwargs
 from autosar.xml.element.calibration_data import (
     NumericalOrText,
     SwAxisCont,
@@ -36,15 +42,16 @@ ValueSpecificationElement = Union[
     "CompositeRuleBasedValueSpecification",
 ]
 
+# Marked lists are checked at runtime; list[Any] also accepts lists with narrower element types.
+_UnlabeledValueInput = int | float | str | list[Any] | None
+_ValueSpecificationInput = _UnlabeledValueInput | tuple[str, _UnlabeledValueInput] | tuple[str, None, int | None]
+
 InitValueArgType = Union[
-    int,
-    float,
-    str,
-    list,
-    tuple,
+    _ValueSpecificationInput,
     ValueSpecificationElement,
     ConstantRef,
     DataPrototypeRef,
+    "RuleBasedValueSpecification",
 ]
 
 
@@ -61,7 +68,7 @@ class ValueSpecification(ARObject):
     @convenience_function
     @classmethod
     def make_value_with_check(cls,
-                              value: InitValueArgType | None = None,
+                              value: InitValueArgType = None,
                               ) -> ValueSpecificationElement | None:
         """
 
@@ -69,7 +76,8 @@ class ValueSpecification(ARObject):
 
         The main differences compared to make_value are:
         * Returns None if input value is None.
-        * Can create ConstantReference objects if given ConstantRef input.
+        * Passes through existing value specifications.
+        * Wraps constant references, data prototype references, and rule-based values.
         """
         if value is not None:
             if isinstance(value, ValueSpecification):
@@ -88,7 +96,7 @@ class ValueSpecification(ARObject):
 
     @convenience_function
     @classmethod
-    def make_value(cls, data: Any) -> ValueSpecificationElement:
+    def make_value(cls, data: _ValueSpecificationInput) -> ValueSpecificationElement:
         """
 
         Builds value specification based on Python data
@@ -130,7 +138,7 @@ class ValueSpecification(ARObject):
 
     @classmethod
     def _make_from_args(cls, label: str | None,
-                        value: Any,
+                        value: _UnlabeledValueInput,
                         default_pattern: int | None = None) -> ValueSpecificationElement:
         if isinstance(value, (int, float)):
             return NumericalValueSpecification(label, value)
@@ -151,14 +159,18 @@ class ValueSpecification(ARObject):
             raise TypeError(f"Invalid value type: {str(type(value))}")
 
     @classmethod
-    def _make_array_value_specification(cls, label: str | None, values: list) -> "ArrayValueSpecification":
+    def _make_array_value_specification(cls,
+                                        label: str | None,
+                                        values: list[_ValueSpecificationInput]) -> ArrayValueSpecification:
         elements = []
         for value in values:
             elements.append(ValueSpecification.make_value(value))
         return ArrayValueSpecification(label, elements)
 
     @classmethod
-    def _make_record_value_specification(cls, label: str | None, values: list) -> "RecordValueSpecification":
+    def _make_record_value_specification(cls,
+                                         label: str | None,
+                                         values: list[_ValueSpecificationInput]) -> RecordValueSpecification:
         fields = []
         for value in values:
             fields.append(ValueSpecification.make_value(value))
@@ -320,7 +332,10 @@ class ConstantSpecification(ARElement):
     Tag variants: 'CONSTANT-SPECIFICATION'
     """
 
-    def __init__(self, name: str, value: ValueSpecificationElement | None = None, **kwargs) -> None:
+    def __init__(self,
+                 name: str,
+                 value: ValueSpecificationElement | None = None,
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.value: ValueSpecificationElement | None = None  # .VALUE-SPEC
         if value is not None:
@@ -342,13 +357,13 @@ class ConstantSpecification(ARElement):
     @classmethod
     def make_constant(cls,
                       name: str,
-                      value: tuple[str, Any] | Any,
-                      **kwargs) -> "ConstantSpecification":
+                      value: _ValueSpecificationInput,
+                      **kwargs: Unpack[_IdentifiableKwargs]) -> "ConstantSpecification":
         """
         Creates a new constant object and populates it from Python data.
         """
-        value = ValueSpecification.make_value(value)
-        return cls(name, value, **kwargs)
+        value_specification = ValueSpecification.make_value(value)
+        return cls(name, value_specification, **kwargs)
 
 
 class ConstantReference(ValueSpecification):
@@ -643,7 +658,7 @@ class ConstantSpecificationMappingSet(ARElement):
     def __init__(self,
                  name: str,
                  mappings: ConstantSpecificationMapping | list[ConstantSpecificationMapping] | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .MAPPINGS
         self.mappings: list[ConstantSpecificationMapping] = []
