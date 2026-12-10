@@ -1383,6 +1383,14 @@ class TestComSpecCreation(unittest.TestCase):
         self.assertEqual(len(multiple.provided_com_spec), 2)
         self.assertEqual(len(multiple.required_com_spec), 2)
 
+    def test_pr_port_provided_com_specs_without_required_specs(self):
+        spec = ar_element.NonqueuedSenderComSpec()
+        for name, specs in (("List", [spec]), ("Tuple", (spec,))):
+            with self.subTest(name=name):
+                port = self.component.create_pr_port(name, self.interface, provided_com_spec=specs)
+                self.assertEqual(port.provided_com_spec, [spec])
+                self.assertEqual(port.required_com_spec, [])
+
     def test_missing_port_interface_references(self):
         port = ar_element.PRPortPrototype("Unbound")
         self.component.append_port(port)

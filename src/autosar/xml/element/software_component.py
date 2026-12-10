@@ -3,11 +3,17 @@
 from __future__ import annotations
 
 from collections.abc import Iterable, Iterator
-from typing import Any, TYPE_CHECKING, Union
+import sys
+from typing import Any, TYPE_CHECKING, TypedDict, TypeVar, Union
+
+if sys.version_info >= (3, 11):
+    from typing import Unpack
+else:
+    from typing_extensions import Unpack
 
 from autosar.base import Searchable, split_ref
 from autosar.xml.base import ARObject, convenience_function
-from autosar.xml.element._base import ARElement, Identifiable
+from autosar.xml.element._base import ARElement, Identifiable, _IdentifiableKwargs
 from autosar.xml.element.common import DataFilter, Trigger
 from autosar.xml.element.constant import (
     InitValueArgType,
@@ -112,6 +118,47 @@ class TransmissionComSpecProps(ARObject):
         self._assign_optional("transmission_mode", transmission_mode, ar_enum.TransmissionMode)
 
 
+EndToEndTransformationComSpecPropsArgTypes = Union[EndToEndTransformationComSpecProps,
+                                                   list[EndToEndTransformationComSpecProps]]
+
+
+class _SenderComSpecKwargs(TypedDict, total=False):
+    data_element_ref: AutosarDataPrototypeRef | VariableDataPrototypeRef | None
+    handle_out_of_range: ar_enum.HandleOutOfRange | None
+    network_representation: SwDataDefProps | None
+    transmission_acknowledge: TransmissionAcknowledgementRequest | float | None
+    tranmsission_props: TransmissionComSpecProps | None
+    uses_end_to_end_protection: bool | None
+
+
+class _NonqueuedSenderComSpecKwargs(_SenderComSpecKwargs, total=False):
+    data_filter: DataFilter | None
+
+
+class _ReceiverComSpecKwargs(TypedDict, total=False):
+    data_element_ref: AutosarDataPrototypeRef | VariableDataPrototypeRef | None
+    handle_out_of_range: ar_enum.HandleOutOfRange | None
+    handle_out_of_range_status: ar_enum.HandleOutOfRangeStatus | None
+    max_delta_counter_init: int | None
+    max_no_new_repeated_data: int | None
+    network_representation: SwDataDefProps | None
+    reception_props: ReceptionComSpecProps | None
+    replace_with: VariableAccess | None
+    sync_counter_init: int | None
+    transformation_com_spec_props: EndToEndTransformationComSpecPropsArgTypes | None
+    uses_end_to_end_protection: bool | None
+
+
+class _NonqueuedReceiverComSpecKwargs(_ReceiverComSpecKwargs, total=False):
+    alive_timeout: int | float | None
+    enable_update: bool | None
+    data_filter: DataFilter | None
+    handle_data_status: bool | None
+    handle_never_received: bool | None
+    handle_timeout_type: ar_enum.HandleTimeout | None
+    timeout_substitution_value: ValueSpecificationElement | None
+
+
 class ProvidePortComSpec(ARObject):
     """
     Group AR:P-PORT-COM-SPEC
@@ -209,8 +256,8 @@ class ProvidePortComSpec(ARObject):
     @convenience_function
     @classmethod
     def make_non_queued_sender_com_spec(cls,
-                                        init_value: InitValueArgType | None = None,
-                                        **kwargs
+                                        init_value: InitValueArgType = None,
+                                        **kwargs: Unpack[_NonqueuedSenderComSpecKwargs]
                                         ) -> "NonqueuedSenderComSpec":
         """
 
@@ -320,7 +367,7 @@ class NonqueuedSenderComSpec(SenderComSpec):
     def __init__(self,
                  init_value: ValueSpecificationElement | None = None,
                  data_filter: DataFilter | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_SenderComSpecKwargs]) -> None:
         super().__init__(**kwargs)
         self.data_filter: DataFilter | None = None  # .DATA-FILTER
         self.init_value: ValueSpecificationElement | None = None  # .INIT-VALUE
@@ -363,10 +410,6 @@ class ParameterProvideComSpec(ProvidePortComSpec):
         self.parameter_ref: VariableDataPrototypeRef | None = None  # .PARAMETER-REF
         self._assign_optional_strict("init_value", init_value, ValueSpecification)
         self._assign_optional("parameter_ref", parameter_ref, ParameterDataPrototypeRef)
-
-
-EndToEndTransformationComSpecPropsArgTypes = Union[EndToEndTransformationComSpecProps,
-                                                   list[EndToEndTransformationComSpecProps]]
 
 
 class ServerComSpec(ProvidePortComSpec):
@@ -534,8 +577,8 @@ class RequirePortComSpec(ARObject):
     @convenience_function
     @classmethod
     def make_non_queued_receiver_com_spec(cls,
-                                          init_value: InitValueArgType | None = None,
-                                          **kwargs
+                                          init_value: InitValueArgType = None,
+                                          **kwargs: Unpack[_NonqueuedReceiverComSpecKwargs]
                                           ) -> "NonqueuedReceiverComSpec":
         """
 
@@ -633,7 +676,7 @@ class QueuedReceiverComSpec(ReceiverComSpec):
 
     def __init__(self,
                  queue_length: int | None = None,
-                 **kwargs):
+                 **kwargs: Unpack[_ReceiverComSpecKwargs]) -> None:
         super().__init__(**kwargs)
         self.queue_length: int | None = None  # .QUEUE-LENGTH
         self._assign_optional_positive_int("queue_length", queue_length)
@@ -654,7 +697,7 @@ class NonqueuedReceiverComSpec(ReceiverComSpec):
                  handle_timeout_type: ar_enum.HandleTimeout | None = None,
                  init_value: ValueSpecificationElement | None = None,
                  timeout_substitution_value: ValueSpecificationElement | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_ReceiverComSpecKwargs]) -> None:
         super().__init__(**kwargs)
         self.alive_timeout: int | float | None = None  # .ALIVE-TIMEOUT
         self.enable_update: bool | None = None  # .ENABLE-UPDATE
@@ -774,6 +817,17 @@ class ClientComSpec(RequirePortComSpec):
             raise TypeError("props must be of type EndToEndTransformationComSpecProps")
 
 
+# Option names and values depend on the interface and the com-spec constructor selected at runtime.
+_ComSpecOptions = dict[str, Any]
+_NamedComSpecOptions = dict[str, _ComSpecOptions]
+_ComSpecT = TypeVar("_ComSpecT", bound=ProvidePortComSpec | RequirePortComSpec)
+_ProvideComSpecT = TypeVar("_ProvideComSpecT", bound=ProvidePortComSpec)
+_RequireComSpecT = TypeVar("_RequireComSpecT", bound=RequirePortComSpec)
+_ComSpecSequence = list[_ComSpecT] | tuple[_ComSpecT, ...]
+_PortComSpecInput = _ComSpecOptions | _ComSpecT | Iterable[_ComSpecT | tuple[str, _ComSpecOptions]]
+_PRPortComSpecInput = _ComSpecOptions | _ComSpecT | _ComSpecSequence[_ComSpecT]
+
+
 class PortPrototype(Identifiable):
     """
     Group AR:PORT-PROTOTYPE
@@ -801,8 +855,8 @@ class ProvidePortPrototype(PortPrototype):
     def __init__(self,
                  name: str,
                  port_interface_ref: PortInterfaceRef | None = None,
-                 com_spec: ProvidePortComSpec | list[ProvidePortComSpec] | None = None,
-                 **kwargs) -> None:
+                 com_spec: ProvidePortComSpec | _ComSpecSequence[_ProvideComSpecT] | None = None,
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.com_spec: list[ProvidePortComSpec] = []  # .PROVIDED-COM-SPECS
         self.port_interface_ref: PortInterfaceRef | None = None  # .PROVIDED-INTERFACE-TREF
@@ -847,9 +901,9 @@ class RequirePortPrototype(PortPrototype):
     def __init__(self,
                  name: str,
                  port_interface_ref: PortInterfaceRef | None = None,
-                 com_spec: RequirePortComSpec | list[RequirePortComSpec] | None = None,
+                 com_spec: RequirePortComSpec | _ComSpecSequence[_RequireComSpecT] | None = None,
                  allow_unconnected: bool | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.com_spec: list[RequirePortComSpec] = []  # .REQUIRED-COM-SPECS
         self.allow_unconnected: bool | None = None  # .MAY-BE-UNCONNECTED
@@ -897,9 +951,13 @@ class PRPortPrototype(PortPrototype):
     def __init__(self,
                  name: str,
                  port_interface_ref: PortInterfaceRef | None = None,
-                 provided_com_spec: ProvidePortComSpec | list[ProvidePortComSpec] | None = None,
-                 required_com_spec: RequirePortComSpec | list[RequirePortComSpec] | None = None,
-                 **kwargs) -> None:
+                 provided_com_spec: (
+                     ProvidePortComSpec | list[_ProvideComSpecT] | tuple[ProvidePortComSpec, ...] | None
+                 ) = None,
+                 required_com_spec: (
+                     RequirePortComSpec | list[_RequireComSpecT] | tuple[RequirePortComSpec, ...] | None
+                 ) = None,
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.port_interface_ref: PortInterfaceRef | None = None
         self.provided_com_spec: list[ProvidePortComSpec] = []
@@ -908,7 +966,7 @@ class PRPortPrototype(PortPrototype):
         if provided_com_spec is not None:
             if isinstance(provided_com_spec, ProvidePortComSpec):
                 self.append_com_spec(provided_com_spec)
-            elif isinstance(required_com_spec, (list, tuple)):
+            elif isinstance(provided_com_spec, (list, tuple)):
                 for com_spec_elem in provided_com_spec:
                     self.append_com_spec(com_spec_elem)
             else:
@@ -944,6 +1002,10 @@ class PRPortPrototype(PortPrototype):
             raise TypeError("com_spec must be of either type ProvidePortComSpec, RequirePortComSpec")
 
 
+class _SwComponentTypeKwargs(_IdentifiableKwargs, total=False):
+    ports: PortPrototypeElement | list[PortPrototypeElement] | None
+
+
 class SwComponentType(ARElement, Searchable):
     """
     Group AR:SW-COMPONENT-TYPE
@@ -952,7 +1014,7 @@ class SwComponentType(ARElement, Searchable):
     def __init__(self,
                  name: str,
                  ports: PortPrototypeElement | list[PortPrototypeElement] | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .SW-COMPONENT-DOCUMENTATIONS not supported
         # .CONSISTENCY-NEEDSS not supported
@@ -975,7 +1037,7 @@ class SwComponentType(ARElement, Searchable):
         """Return a reference using the concrete component's destination type."""
         raise NotImplementedError("Concrete software component types must implement ref")
 
-    def append_port(self, port: PortPrototypeElement):
+    def append_port(self, port: PortPrototypeElement) -> None:
         """
         Adds port to internal list of ports
         """
@@ -1027,11 +1089,13 @@ class SwComponentType(ARElement, Searchable):
     def create_p_port(self,
                       name: str,
                       port_interface: PortInterface | None = None,
-                      com_spec: dict[str, Any] | Iterable[tuple[str, dict[str, Any]] | ProvidePortComSpec] | ProvidePortComSpec | None = None,  # noqa E501 pylint: disable=C0301
-                      **kwargs) -> ProvidePortPrototype:
-        """
+                      com_spec: _PortComSpecInput[ProvidePortComSpec] | None = None,
+                      **kwargs: Unpack[_IdentifiableKwargs]) -> ProvidePortPrototype:
+        """Create a provide-port with optional communication specifications.
 
-        Creates a new provide-port and adds it to the internal list of ports
+        Pass a com-spec instance, an iterable of instances and (name, options)
+        pairs, or a dictionary of options. Dictionary options are flat for
+        single-member interfaces and keyed by member name for multi-member interfaces.
         """
         if port_interface is None:
             raise ValueError("port_interface: A port interface is required")
@@ -1040,7 +1104,7 @@ class SwComponentType(ARElement, Searchable):
             if isinstance(com_spec, ProvidePortComSpec):
                 port_com_spec = com_spec
             elif isinstance(com_spec, dict):
-                args = self._check_com_spec_args(com_spec)
+                args = self._check_com_spec_args(com_spec.items())
                 port_com_spec = ProvidePortComSpec.make_from_port_interface(port_interface, **args)
             elif isinstance(com_spec, Iterable):
                 processed: list[ProvidePortComSpec] = []
@@ -1073,8 +1137,8 @@ class SwComponentType(ARElement, Searchable):
     def create_provide_port(self,
                             name: str,
                             port_interface: PortInterface | None = None,
-                            com_spec: dict[str, Any] | Iterable[tuple[str, dict[str, Any]] | ProvidePortComSpec] | ProvidePortComSpec | None = None,  # noqa E501 pylint: disable=C0301
-                            **kwargs) -> ProvidePortPrototype:
+                            com_spec: _PortComSpecInput[ProvidePortComSpec] | None = None,
+                            **kwargs: Unpack[_IdentifiableKwargs]) -> ProvidePortPrototype:
         """
 
         Alias for create_p_port
@@ -1085,19 +1149,21 @@ class SwComponentType(ARElement, Searchable):
     def create_r_port(self,
                       name: str,
                       port_interface: PortInterface,
-                      com_spec: dict[str, Any] | Iterable[tuple[str, dict[str, Any]] | RequirePortComSpec] | RequirePortComSpec | None = None,  # noqa E501 pylint: disable=C0301
+                      com_spec: _PortComSpecInput[RequirePortComSpec] | None = None,
                       allow_unconnected: bool | None = None,
-                      **kwargs) -> RequirePortPrototype:
-        """
+                      **kwargs: Unpack[_IdentifiableKwargs]) -> RequirePortPrototype:
+        """Create a require-port with optional communication specifications.
 
-        Creates a new require-port and adds it to the internal list of ports
+        Pass a com-spec instance, an iterable of instances and (name, options)
+        pairs, or a dictionary of options. Dictionary options are flat for
+        single-member interfaces and keyed by member name for multi-member interfaces.
         """
         port_com_spec: RequirePortComSpec | list[RequirePortComSpec] | None = None
         if com_spec is not None:
             if isinstance(com_spec, RequirePortComSpec):
                 port_com_spec = com_spec
             elif isinstance(com_spec, dict):
-                args = self._check_com_spec_args(com_spec)
+                args = self._check_com_spec_args(com_spec.items())
                 port_com_spec = RequirePortComSpec.make_from_port_interface(port_interface, **args)
             elif isinstance(com_spec, Iterable):
                 processed: list[RequirePortComSpec] = []
@@ -1130,9 +1196,9 @@ class SwComponentType(ARElement, Searchable):
     def create_require_port(self,
                             name: str,
                             port_interface: PortInterface,
-                            com_spec: dict[str, Any] | Iterable[tuple[str, dict[str, Any]] | RequirePortComSpec] | RequirePortComSpec | None = None,  # noqa E501 pylint: disable=C0301
+                            com_spec: _PortComSpecInput[RequirePortComSpec] | None = None,
                             allow_unconnected: bool | None = None,
-                            **kwargs) -> RequirePortPrototype:
+                            **kwargs: Unpack[_IdentifiableKwargs]) -> RequirePortPrototype:
         """
 
         Alias for create_r_port
@@ -1140,10 +1206,10 @@ class SwComponentType(ARElement, Searchable):
         return self.create_r_port(name, port_interface, com_spec, allow_unconnected, **kwargs)
 
     @staticmethod
-    def _check_com_spec_args(com_spec: dict) -> dict[str, Any]:
+    def _check_com_spec_args(options: Iterable[tuple[object, object]]) -> _ComSpecOptions:
         """Validate keyword names before forwarding dynamic com-spec arguments."""
-        args: dict[str, Any] = {}
-        for name, value in com_spec.items():
+        args: _ComSpecOptions = {}
+        for name, value in options:
             if not isinstance(name, str):
                 raise TypeError("com_spec: Keyword argument names must be strings")
             args[name] = value
@@ -1151,7 +1217,7 @@ class SwComponentType(ARElement, Searchable):
 
     @staticmethod
     def _com_spec_args_from_names(port_interface: PortInterface,
-                                  named_args: dict[str, dict[str, Any]]) -> dict[str, Any]:
+                                  named_args: _NamedComSpecOptions) -> _ComSpecOptions | _NamedComSpecOptions:
         """Convert named com-spec arguments to the factory's single-element format."""
         if isinstance(port_interface, SenderReceiverInterface):
             names = [element.name for element in port_interface.data_elements]
@@ -1171,24 +1237,30 @@ class SwComponentType(ARElement, Searchable):
     def create_pr_port(self,
                        name: str,
                        port_interface: PortInterface | None = None,
-                       provided_com_spec: dict[str, Any] | ProvidePortComSpec | list[ProvidePortComSpec] | None = None,
-                       required_com_spec: dict[str, Any] | RequirePortComSpec | list[RequirePortComSpec] | None = None,
-                       **kwargs) -> PRPortPrototype:
-        """
+                       provided_com_spec: _PRPortComSpecInput[_ProvideComSpecT] | None = None,
+                       required_com_spec: _PRPortComSpecInput[_RequireComSpecT] | None = None,
+                       **kwargs: Unpack[_IdentifiableKwargs]) -> PRPortPrototype:
+        """Create a PR port with optional provided and required com-specs.
 
-        Creates a new pr-port and adds it to the internal list of ports
+        Each side accepts a com-spec instance, a list or tuple of instances, or a
+        dictionary of options. Dictionary options are flat for single-member
+        interfaces and keyed by member name for multi-member interfaces.
         """
         if port_interface is None:
             raise ValueError("port_interface: A port interface is required")
-        if provided_com_spec is not None:
-            if isinstance(provided_com_spec, dict):
-                provided_com_spec = ProvidePortComSpec.make_from_port_interface(port_interface, **provided_com_spec)
-                assert provided_com_spec is not None
-        if required_com_spec is not None:
-            if isinstance(required_com_spec, dict):
-                required_com_spec = RequirePortComSpec.make_from_port_interface(port_interface, **required_com_spec)
-                assert required_com_spec is not None
-        port = PRPortPrototype(name, port_interface.ref(), provided_com_spec, required_com_spec, **kwargs)
+        if isinstance(provided_com_spec, dict):
+            created_provided = ProvidePortComSpec.make_from_port_interface(port_interface, **provided_com_spec)
+            assert created_provided is not None
+            provided = tuple(created_provided) if isinstance(created_provided, list) else created_provided
+        else:
+            provided = provided_com_spec
+        if isinstance(required_com_spec, dict):
+            created_required = RequirePortComSpec.make_from_port_interface(port_interface, **required_com_spec)
+            assert created_required is not None
+            required = tuple(created_required) if isinstance(created_required, list) else created_required
+        else:
+            required = required_com_spec
+        port = PRPortPrototype(name, port_interface.ref(), provided, required, **kwargs)
         self.append_port(port)
         return port
 
@@ -1325,7 +1397,7 @@ class AtomicSoftwareComponentType(SwComponentType):
                  name: str,
                  internal_behavior: SwcInternalBehavior | None = None,
                  symbol_props: SymbolProps | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_SwComponentTypeKwargs]) -> None:
         super().__init__(name, **kwargs)
         self._internal_behavior: SwcInternalBehavior | None = None
         self.symbol_props: SymbolProps | None = None  # AR:SYMBOL-PROPS
@@ -1342,7 +1414,7 @@ class AtomicSoftwareComponentType(SwComponentType):
         return self._internal_behavior
 
     @internal_behavior.setter
-    def internal_behavior(self, value: SwcInternalBehavior | None):
+    def internal_behavior(self, value: SwcInternalBehavior | None) -> None:
         """
         Internal behavior setter
         """
@@ -1507,7 +1579,7 @@ class SwComponentPrototype(Identifiable):
     def __init__(self,
                  name: str,
                  type_ref: SwComponentTypeRef | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.type_ref: SwComponentTypeRef | None = None
         self._assign_optional_strict("type_ref", type_ref, SwComponentTypeRef)
@@ -1547,7 +1619,7 @@ class SwConnector(Identifiable):
 
     def __init__(self,
                  name: str,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .MAPPING-REF not yet supported
         # .VARIATION-POINT not supported
@@ -1563,7 +1635,7 @@ class AssemblySwConnector(SwConnector):
                  name: str,
                  provide_port: PortInCompositionTypeInstanceRef | None = None,
                  require_port: PortInCompositionTypeInstanceRef | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.provide_port: PortInCompositionTypeInstanceRef | None = None  # .PROVIDER-IREF
         self.require_port: PortInCompositionTypeInstanceRef | None = None  # .REQUESTER-IREF
@@ -1581,7 +1653,7 @@ class DelegationSwConnector(SwConnector):
                  name: str,
                  inner_port: PortInCompositionTypeInstanceRef | None = None,
                  outer_port_ref: PortPrototypeRef | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.inner_port: PortInCompositionTypeInstanceRef | None = None  # .INNER-PORT-IREF
         self.outer_port_ref: PortPrototypeRef | None = None  # .OUTER-PORT-REF"
@@ -1612,7 +1684,7 @@ class PassThroughSwConnector(SwConnector):
                  name: str,
                  provide_port_ref: PortPrototypeRef | None = None,
                  require_port_ref: PortPrototypeRef | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.provide_port_ref: PortPrototypeRef | None = None  # .PROVIDED-OUTER-PORT-REF
         self.require_port_ref: PortPrototypeRef | None = None  # .REQUIRED-OUTER-PORT-REF
@@ -1631,7 +1703,7 @@ class CompositionSwComponentType(SwComponentType, Searchable):
                  name: str,
                  components: SwComponentPrototype | list[SwComponentPrototype] | None = None,
                  connectors: SwConnectorElement | list[SwConnectorElement] | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_SwComponentTypeKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.components: list[SwComponentPrototype] = []  # .COMPONENTS
         self.connectors: list[SwConnectorElement] = []  # .CONNECTORS
@@ -1702,7 +1774,7 @@ class CompositionSwComponentType(SwComponentType, Searchable):
     def create_component_prototype(self,
                                    component_type: SwComponentType,
                                    name: str | None = None,
-                                   **kwargs) -> SwComponentPrototype:
+                                   **kwargs: Unpack[_IdentifiableKwargs]) -> SwComponentPrototype:
         """
 
         Creates a new SwComponentPrototype object from the source SwComponentType and adds it
