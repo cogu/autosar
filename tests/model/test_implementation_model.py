@@ -109,7 +109,7 @@ class TestRefType(unittest.TestCase):
         self.assertIsInstance(elem, rte_element.RefType)
         self.assertEqual(elem.name, "InactiveActive_T")
         self.assertEqual(elem.type_emitter, "Rte")
-        self.assertIsInstance(elem.impl_type, rte_element.ScalarType)
+        assert isinstance(elem.impl_type, rte_element.ScalarType)
         self.assertEqual(elem.impl_type.name, "uint8")
         self.assertEqual(elem.impl_type.type_emitter, "Platform")
         self.assertIsInstance(elem.impl_type.base_type, rte_element.BaseType)
@@ -225,8 +225,11 @@ class TestRefType(unittest.TestCase):
         depency_trees = implementation.gen_type_dependency_trees()
         creation_order = list(implementation.get_type_creation_order(depency_trees[0]))
         self.assertEqual(len(creation_order), 3)
+        assert isinstance(creation_order[0].data, rte_element.BaseType)
         self.assertEqual(creation_order[0].data.name, "uint8")
+        assert isinstance(creation_order[1].data, rte_element.ScalarType)
         self.assertEqual(creation_order[1].data.name, "InactiveActive_T")
+        assert isinstance(creation_order[2].data, rte_element.RefType)
         self.assertEqual(creation_order[2].data.name, "PowerSwitch_T")
 
     def test_get_type_creation_order_with_more_depth(self):
@@ -263,14 +266,14 @@ class TestRefType(unittest.TestCase):
         depency_trees = implementation.gen_type_dependency_trees()
         creation_order = list(implementation.get_type_creation_order(depency_trees[0]))
         self.assertEqual(len(creation_order), 4)
+        assert isinstance(creation_order[0].data, rte_element.BaseType)
         self.assertEqual(creation_order[0].data.name, "uint8")
-        self.assertIsInstance(creation_order[0].data, rte_element.BaseType)
+        assert isinstance(creation_order[1].data, rte_element.ScalarType)
         self.assertEqual(creation_order[1].data.name, "uint8")
-        self.assertIsInstance(creation_order[1].data, rte_element.ScalarType)
+        assert isinstance(creation_order[2].data, rte_element.RefType)
         self.assertEqual(creation_order[2].data.name, "InactiveActive_T")
-        self.assertIsInstance(creation_order[2].data, rte_element.RefType)
+        assert isinstance(creation_order[3].data, rte_element.RefType)
         self.assertEqual(creation_order[3].data.name, "PowerSwitch_T")
-        self.assertIsInstance(creation_order[3].data, rte_element.RefType)
 
 
 class TestArrayDataType(unittest.TestCase):
@@ -302,8 +305,8 @@ class TestArrayDataType(unittest.TestCase):
         sub_element = elem.sub_elements[0]
         self.assertIsInstance(sub_element, rte_element.ArrayTypeElement)
         self.assertEqual(sub_element.array_size, 4)
-        data_type: rte_element.ScalarType = sub_element.data_type
-        self.assertIsInstance(data_type, rte_element.ScalarType)
+        data_type = sub_element.data_type
+        assert isinstance(data_type, rte_element.ScalarType)
         self.assertEqual(data_type.base_type.ref, "/DataTypes/BaseTypes/uint8")
 
     def test_create_array_from_ref_type(self):
@@ -347,10 +350,10 @@ class TestArrayDataType(unittest.TestCase):
         sub_element = elem.sub_elements[0]
         self.assertIsInstance(sub_element, rte_element.ArrayTypeElement)
         self.assertEqual(sub_element.array_size, 2)
-        data_type: rte_element.RefType = sub_element.data_type
-        self.assertIsInstance(data_type, rte_element.RefType)
+        data_type = sub_element.data_type
+        assert isinstance(data_type, rte_element.RefType)
         impl_type = data_type.impl_type
-        self.assertIsInstance(impl_type, rte_element.ScalarType)
+        assert isinstance(impl_type, rte_element.ScalarType)
         self.assertEqual(impl_type.name, "InactiveActive_T")
         self.assertIsInstance(impl_type.base_type, rte_element.BaseType)
         self.assertEqual(impl_type.base_type.name, "uint8")
@@ -392,14 +395,14 @@ class TestStructDataType(unittest.TestCase):
         sub_element = elem.sub_elements[0]
         self.assertEqual(sub_element.name, "Elem1")
         self.assertIsInstance(sub_element, rte_element.RecordTypeElement)
-        data_type: rte_element.ScalarType = sub_element.data_type
-        self.assertIsInstance(data_type, rte_element.ScalarType)
+        data_type = sub_element.data_type
+        assert isinstance(data_type, rte_element.ScalarType)
         self.assertEqual(data_type.base_type.ref, "/DataTypes/BaseTypes/uint8")
         sub_element = elem.sub_elements[1]
         self.assertEqual(sub_element.name, "Elem2")
         self.assertIsInstance(sub_element, rte_element.RecordTypeElement)
-        data_type: rte_element.ScalarType = sub_element.data_type
-        self.assertIsInstance(data_type, rte_element.ScalarType)
+        data_type = sub_element.data_type
+        assert isinstance(data_type, rte_element.ScalarType)
         self.assertEqual(data_type.base_type.ref, "/DataTypes/BaseTypes/uint32")
 
     def test_create_struct_from_ref_types(self):
@@ -444,14 +447,14 @@ class TestStructDataType(unittest.TestCase):
         sub_element = elem.sub_elements[0]
         self.assertEqual(sub_element.name, "Elem1")
         self.assertIsInstance(sub_element, rte_element.RecordTypeElement)
-        data_type: rte_element.RefType = sub_element.data_type
-        self.assertIsInstance(data_type, rte_element.RefType)
+        data_type = sub_element.data_type
+        assert isinstance(data_type, rte_element.RefType)
         self.assertEqual(data_type.impl_type.ref, "/DataTypes/ImplementationDataTypes/uint8")
         sub_element = elem.sub_elements[1]
         self.assertEqual(sub_element.name, "Elem2")
         self.assertIsInstance(sub_element, rte_element.RecordTypeElement)
-        data_type: rte_element.RefType = sub_element.data_type
-        self.assertIsInstance(data_type, rte_element.RefType)
+        data_type = sub_element.data_type
+        assert isinstance(data_type, rte_element.RefType)
         self.assertEqual(data_type.impl_type.ref, "/DataTypes/ImplementationDataTypes/uint32")
 
 
@@ -484,7 +487,7 @@ class TestPointerType(unittest.TestCase):
         elem: rte_element.PointerType = implementation.create_from_element(ptr_type)
         self.assertIsInstance(elem, rte_element.PointerType)
         self.assertEqual(elem.name, "U8Ptr_T")
-        self.assertIsInstance(elem.target_type, rte_element.ScalarType)
+        assert isinstance(elem.target_type, rte_element.ScalarType)
         self.assertEqual(elem.target_type.name, "uint8")
 
     def test_pointer_type_to_ref_type(self):
@@ -509,7 +512,7 @@ class TestPointerType(unittest.TestCase):
         elem: rte_element.PointerType = implementation.create_from_element(ptr_type)
         self.assertIsInstance(elem, rte_element.PointerType)
         self.assertEqual(elem.name, "dataPtr_T")
-        self.assertIsInstance(elem.target_type, rte_element.BaseType)
+        assert isinstance(elem.target_type, rte_element.BaseType)
         self.assertEqual(elem.target_type.name, "uint8")
 
 
