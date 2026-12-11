@@ -5,10 +5,12 @@ import datetime
 import os
 import sys
 import unittest
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../src')))
-import autosar.xml.enumeration as ar_enum # noqa E402
-import autosar.xml.element as ar_element # noqa E402
-import autosar # noqa E402
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
+sys.path[:0] = [os.path.join(REPO_ROOT, 'src'), REPO_ROOT]
+import autosar.xml.enumeration as ar_enum  # noqa E402
+import autosar.xml.element as ar_element  # noqa E402
+import autosar.xml  # noqa E402
+from tests.xml.utils import read_as  # noqa E402
 
 
 class TestSpecialDataGroup(unittest.TestCase):
@@ -19,8 +21,7 @@ class TestSpecialDataGroup(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SpecialDataGroup = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SpecialDataGroup)
+        read_as(reader, xml, ar_element.SpecialDataGroup)
 
     def test_gid(self):
         element = ar_element.SpecialDataGroup(gid="MyGID")
@@ -28,8 +29,7 @@ class TestSpecialDataGroup(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SpecialDataGroup = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SpecialDataGroup)
+        elem = read_as(reader, xml, ar_element.SpecialDataGroup)
         self.assertEqual(elem.gid, "MyGID")
 
     def test_caption(self):
@@ -40,8 +40,7 @@ class TestSpecialDataGroup(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SpecialDataGroup = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SpecialDataGroup)
+        elem = read_as(reader, xml, ar_element.SpecialDataGroup)
         self.assertEqual(elem.caption, "MyCaption")
 
     def test_content_from_string(self):
@@ -52,10 +51,10 @@ class TestSpecialDataGroup(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SpecialDataGroup = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SpecialDataGroup)
+        elem = read_as(reader, xml, ar_element.SpecialDataGroup)
         self.assertEqual(len(elem.content), 1)
-        child: ar_element.SpecialDataElement = elem.content[0]
+        child = elem.content[0]
+        assert isinstance(child, ar_element.SpecialDataElement)
         self.assertEqual(child.text, "MyContent")
         self.assertIsNone(child.gid)
 
@@ -67,10 +66,9 @@ class TestSpecialDataGroup(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SpecialDataGroup = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SpecialDataGroup)
+        elem = read_as(reader, xml, ar_element.SpecialDataGroup)
         self.assertEqual(len(elem.content), 1)
-        child: ar_element.SpecialDataElement = elem.content[0]
+        child = elem.content[0]
         self.assertEqual(child, ar_element.SpecialDataElement("MyContent", "MyGID"))
 
     def test_content_from_named_tuple(self):
@@ -81,10 +79,9 @@ class TestSpecialDataGroup(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SpecialDataGroup = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SpecialDataGroup)
+        elem = read_as(reader, xml, ar_element.SpecialDataGroup)
         self.assertEqual(len(elem.content), 1)
-        child: ar_element.SpecialDataElement = elem.content[0]
+        child = elem.content[0]
         self.assertEqual(child, ar_element.SpecialDataElement("MyContent", "MyGID"))
 
     def test_content_from_int(self):
@@ -95,10 +92,9 @@ class TestSpecialDataGroup(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SpecialDataGroup = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SpecialDataGroup)
+        elem = read_as(reader, xml, ar_element.SpecialDataGroup)
         self.assertEqual(len(elem.content), 1)
-        child: ar_element.SpecialDataValue = elem.content[0]
+        child = elem.content[0]
         self.assertEqual(child, ar_element.SpecialDataValue(100))
 
     def test_content_from_float(self):
@@ -109,10 +105,9 @@ class TestSpecialDataGroup(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SpecialDataGroup = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SpecialDataGroup)
+        elem = read_as(reader, xml, ar_element.SpecialDataGroup)
         self.assertEqual(len(elem.content), 1)
-        child: ar_element.SpecialDataValue = elem.content[0]
+        child = elem.content[0]
         self.assertEqual(child, ar_element.SpecialDataValue(0.5))
 
     def test_content_from_list(self):
@@ -136,10 +131,9 @@ class TestSpecialDataGroup(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SpecialDataGroup = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SpecialDataGroup)
+        elem = read_as(reader, xml, ar_element.SpecialDataGroup)
         self.assertEqual(len(elem.content), 7)
-        child: ar_element.SpecialDataElement = elem.content[0]
+        child = elem.content[0]
         self.assertEqual(child, ar_element.SpecialDataElement("MyContent1"))
         child = elem.content[1]
         self.assertEqual(child, ar_element.SpecialDataElement("MyContent2", "MyGID2"))
@@ -149,7 +143,7 @@ class TestSpecialDataGroup(unittest.TestCase):
         self.assertEqual(child, ar_element.SpecialDataElement("MyContent4", "MyGID4"))
         child = elem.content[4]
         self.assertEqual(child, ar_element.SpecialDataElement("true"))
-        child2: ar_element.SpecialDataValue = elem.content[5]
+        child2 = elem.content[5]
         self.assertEqual(child2, ar_element.SpecialDataValue(50))
         child2 = elem.content[6]
         self.assertEqual(child2, ar_element.SpecialDataValue(0.125, "MyGID6"))
@@ -164,14 +158,14 @@ class TestSpecialDataGroup(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SpecialDataGroup = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SpecialDataGroup)
+        elem = read_as(reader, xml, ar_element.SpecialDataGroup)
         self.assertEqual(elem.gid, "OuterGID")
         self.assertEqual(len(elem.content), 1)
-        child: ar_element.SpecialDataGroup = elem.content[0]
+        child = elem.content[0]
+        assert isinstance(child, ar_element.SpecialDataGroup)
         self.assertEqual(child.gid, "InnerGID")
         self.assertEqual(len(child.content), 1)
-        grand_child: ar_element.SpecialDataElement = child.content[0]
+        grand_child = child.content[0]
         self.assertEqual(grand_child, ar_element.SpecialDataElement("InnerContent"))
 
 
@@ -183,8 +177,7 @@ class TestModification(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.Modification = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.Modification)
+        read_as(reader, xml, ar_element.Modification)
 
     def test_change(self):
         change = ar_element.MultiLanguageOverviewParagraph((ar_enum.Language.FOR_ALL, 'MyChange'))
@@ -197,9 +190,8 @@ class TestModification(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.Modification = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.Modification)
-        self.assertIsInstance(elem.change, ar_element.MultiLanguageOverviewParagraph)
+        elem = read_as(reader, xml, ar_element.Modification)
+        assert isinstance(elem.change, ar_element.MultiLanguageOverviewParagraph)
         self.assertEqual(str(elem.change.elements[0].parts[0]), "MyChange")
 
     def test_reason(self):
@@ -213,9 +205,8 @@ class TestModification(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.Modification = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.Modification)
-        self.assertIsInstance(elem.reason, ar_element.MultiLanguageOverviewParagraph)
+        elem = read_as(reader, xml, ar_element.Modification)
+        assert isinstance(elem.reason, ar_element.MultiLanguageOverviewParagraph)
         self.assertEqual(str(elem.reason.elements[0].parts[0]), "MyReason")
 
 
@@ -227,8 +218,7 @@ class TestDocRevision(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DocRevision = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DocRevision)
+        read_as(reader, xml, ar_element.DocRevision)
 
     def test_revision_label(self):
         revision = "1.2.3"
@@ -239,7 +229,8 @@ class TestDocRevision(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DocRevision = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.DocRevision)
+        assert elem.revision_label is not None
         self.assertEqual(elem.revision_label.value, revision)
 
     def test_revision_label_p1(self):
@@ -251,7 +242,8 @@ class TestDocRevision(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DocRevision = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.DocRevision)
+        assert elem.revision_label_p1 is not None
         self.assertEqual(elem.revision_label_p1.value, revision)
 
     def test_revision_label_p2(self):
@@ -263,7 +255,8 @@ class TestDocRevision(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DocRevision = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.DocRevision)
+        assert elem.revision_label_p2 is not None
         self.assertEqual(elem.revision_label_p2.value, revision)
 
     def test_state(self):
@@ -275,7 +268,7 @@ class TestDocRevision(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DocRevision = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.DocRevision)
         self.assertEqual(elem.state, state)
 
     def test_issued_by(self):
@@ -287,7 +280,7 @@ class TestDocRevision(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DocRevision = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.DocRevision)
         self.assertEqual(elem.issued_by, issuer)
 
     def test_date_from_str(self):
@@ -299,7 +292,8 @@ class TestDocRevision(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DocRevision = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.DocRevision)
+        assert elem.date is not None
         self.assertEqual(elem.date.value.year, 2025)
         self.assertEqual(elem.date.value.month, 1)
         self.assertEqual(elem.date.value.day, 1)
@@ -314,7 +308,9 @@ class TestDocRevision(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DocRevision = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.DocRevision)
+        assert elem.date is not None
+        assert isinstance(elem.date.value, datetime.datetime)
         self.assertEqual(elem.date.value.year, 2025)
         self.assertEqual(elem.date.value.month, 1)
         self.assertEqual(elem.date.value.day, 2)
@@ -332,7 +328,8 @@ class TestDocRevision(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DocRevision = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.DocRevision)
+        assert elem.date is not None
         self.assertEqual(elem.date.value.year, 2025)
         self.assertEqual(elem.date.value.month, 1)
         self.assertEqual(elem.date.value.day, 2)
@@ -350,7 +347,9 @@ class TestDocRevision(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DocRevision = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.DocRevision)
+        assert elem.date is not None
+        assert isinstance(elem.date.value, datetime.datetime)
         self.assertEqual(elem.date.value.year, 2025)
         self.assertEqual(elem.date.value.month, 1)
         self.assertEqual(elem.date.value.day, 2)
@@ -374,17 +373,18 @@ class TestDocRevision(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DocRevision = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.DocRevision)
         self.assertEqual(len(elem.modifications), 1)
-        modification: ar_element.Modification = elem.modifications[0]
+        modification = elem.modifications[0]
+        assert modification.change is not None
         self.assertEqual(modification.change.elements[0].language, change[0])
         self.assertEqual(modification.change.elements[0].parts[0], change[1])
 
     def test_modifications_from_list_of_elements(self):
-        changes = [(ar_enum.Language.FOR_ALL, "First Change"),
-                   ar_element.Modification(change=(ar_enum.Language.FOR_ALL, "Second Change"),
-                                           reason=(ar_enum.Language.FOR_ALL, "Reason for second change"))]
-        element = ar_element.DocRevision(modifications=changes)
+        first_change = (ar_enum.Language.FOR_ALL, "First Change")
+        second_change = ar_element.Modification(change=(ar_enum.Language.FOR_ALL, "Second Change"),
+                                                reason=(ar_enum.Language.FOR_ALL, "Reason for second change"))
+        element = ar_element.DocRevision(modifications=[first_change, second_change])
         xml = '''<DOC-REVISION>
   <MODIFICATIONS>
     <MODIFICATION>
@@ -405,16 +405,21 @@ class TestDocRevision(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DocRevision = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.DocRevision)
         self.assertEqual(len(elem.modifications), 2)
-        modification: ar_element.Modification = elem.modifications[0]
-        self.assertEqual(modification.change.elements[0].language, changes[0][0])
-        self.assertEqual(modification.change.elements[0].parts[0], changes[0][1])
+        modification = elem.modifications[0]
+        assert modification.change is not None
+        self.assertEqual(modification.change.elements[0].language, first_change[0])
+        self.assertEqual(modification.change.elements[0].parts[0], first_change[1])
         modification = elem.modifications[1]
-        self.assertEqual(modification.change.elements[0].language, changes[1].change.elements[0].language)
-        self.assertEqual(modification.change.elements[0].parts[0], changes[1].change.elements[0].parts[0])
-        self.assertEqual(modification.reason.elements[0].language, changes[1].reason.elements[0].language)
-        self.assertEqual(modification.reason.elements[0].parts[0], changes[1].reason.elements[0].parts[0])
+        assert modification.change is not None
+        assert modification.reason is not None
+        assert second_change.change is not None
+        assert second_change.reason is not None
+        self.assertEqual(modification.change.elements[0].language, second_change.change.elements[0].language)
+        self.assertEqual(modification.change.elements[0].parts[0], second_change.change.elements[0].parts[0])
+        self.assertEqual(modification.reason.elements[0].language, second_change.reason.elements[0].language)
+        self.assertEqual(modification.reason.elements[0].parts[0], second_change.reason.elements[0].parts[0])
 
 
 class TestAdminData(unittest.TestCase):
@@ -425,8 +430,7 @@ class TestAdminData(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.AdminData = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.AdminData)
+        read_as(reader, xml, ar_element.AdminData)
 
     def test_language(self):
         language = ar_enum.Language.EN
@@ -437,7 +441,7 @@ class TestAdminData(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.AdminData = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.AdminData)
         self.assertEqual(elem.language, language)
 
     def test_used_language_from_multi_language_plain_text(self):
@@ -454,7 +458,8 @@ class TestAdminData(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.AdminData = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.AdminData)
+        assert elem.used_languages is not None
         self.assertEqual(len(elem.used_languages.elements), 2)
         child = elem.used_languages.elements[0]
         self.assertEqual(child.language, ar_enum.Language.FR)
@@ -474,7 +479,8 @@ class TestAdminData(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.AdminData = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.AdminData)
+        assert elem.used_languages is not None
         self.assertEqual(len(elem.used_languages.elements), 2)
         child = elem.used_languages.elements[0]
         self.assertEqual(child.language, ar_enum.Language.FR)
@@ -496,7 +502,8 @@ class TestAdminData(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.AdminData = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.AdminData)
+        assert elem.used_languages is not None
         self.assertEqual(len(elem.used_languages.elements), 3)
         child = elem.used_languages.elements[0]
         self.assertEqual(child.language, ar_enum.Language.FR)
@@ -525,9 +532,10 @@ class TestAdminData(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.AdminData = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.AdminData)
         self.assertEqual(len(elem.doc_revisions), 1)
         child = elem.doc_revisions[0]
+        assert child.modifications[0].change is not None
         self.assertEqual(child.modifications[0].change.elements[0].parts[0], "My Change 1")
 
     def test_doc_revisions_from_list(self):
@@ -551,13 +559,16 @@ class TestAdminData(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.AdminData = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.AdminData)
         self.assertEqual(len(elem.doc_revisions), 3)
         child = elem.doc_revisions[0]
+        assert child.date is not None
         self.assertEqual(child.date.value.isoformat(), "2019-12-22")
         child = elem.doc_revisions[1]
+        assert child.date is not None
         self.assertEqual(child.date.value.isoformat(), "2020-02-16")
         child = elem.doc_revisions[2]
+        assert child.date is not None
         self.assertEqual(child.date.value.isoformat(), "2020-04-06")
 
     def test_sdgs_from_single_element(self):
@@ -573,7 +584,7 @@ class TestAdminData(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.AdminData = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.AdminData)
         self.assertEqual(len(elem.sdgs), 1)
         child = elem.sdgs[0]
         self.assertEqual(child.gid, "Outer")
@@ -596,7 +607,7 @@ class TestAdminData(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.AdminData = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.AdminData)
         self.assertEqual(len(elem.sdgs), 2)
         child = elem.sdgs[0]
         self.assertEqual(child.gid, "Outer1")
@@ -617,7 +628,7 @@ class TestAdminData(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.AdminData = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.AdminData)
         self.assertEqual(len(elem.sdgs), 1)
         child = elem.sdgs[0]
         self.assertEqual(child.gid, "VENDOR:DEV")
@@ -636,7 +647,7 @@ class TestAdminData(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.AdminData = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.AdminData)
         self.assertEqual(len(elem.sdgs), 1)
         child = elem.sdgs[0]
         self.assertEqual(child.gid, "SDG")

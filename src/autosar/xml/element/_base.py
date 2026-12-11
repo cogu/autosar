@@ -317,7 +317,7 @@ SpecialDataGroupContent = Union[str,
                                 int,
                                 float,
                                 tuple[str, str],
-                                tuple[int | float, str],
+                                tuple[str, int | float],
                                 SpecialDataElement,
                                 "SpecialDataGroup",
                                 dict]
@@ -439,7 +439,8 @@ class Modification(ARObject):
 ModificationsArgumentType = Union[tuple[ar_enum.Language, str],
                                   list[tuple[ar_enum.Language, str]],
                                   Modification,
-                                  list[Modification]]
+                                  list[Modification],
+                                  list[tuple[ar_enum.Language, str] | Modification]]
 
 
 class DocRevision(ARObject):
@@ -459,11 +460,11 @@ class DocRevision(ARObject):
                  ) -> None:
         super().__init__()
         # .REVISION-LABEL
-        self.revision_label: str | RevisionLabelString | None = None
+        self.revision_label: RevisionLabelString | None = None
         # .REVISION-LABEL-P-1
-        self.revision_label_p1: str | RevisionLabelString | None = None
+        self.revision_label_p1: RevisionLabelString | None = None
         # .REVISION-LABEL-P-2
-        self.revision_label_p2: str | RevisionLabelString | None = None
+        self.revision_label_p2: RevisionLabelString | None = None
         # .STATE
         self.state: str | None = None
         # .ISSUED-BY
@@ -545,7 +546,7 @@ class AdminData(ARObject):
                  used_languages: UsedLanguageArgtype | None = None,
                  doc_revisions: DocRevision | list[DocRevision] | None = None,
                  gid: str | None = None,
-                 content: SpecialDataGroupContent | None = None,
+                 content: list[SpecialDataGroupContent] | SpecialDataGroupContent | None = None,
                  ) -> None:
         """Initialize AdminData.
 
