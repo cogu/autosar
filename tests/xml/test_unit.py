@@ -4,9 +4,11 @@
 import os
 import sys
 import unittest
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../src')))
-import autosar.xml.element as ar_element # noqa E402
-import autosar # noqa E402
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
+sys.path[:0] = [os.path.join(REPO_ROOT, 'src'), REPO_ROOT]
+import autosar.xml.element as ar_element  # noqa E402
+import autosar.xml  # noqa E402
+from tests.xml.utils import read_as  # noqa E402
 
 
 class TestPhysicalDimensionRef(unittest.TestCase):
@@ -16,8 +18,7 @@ class TestPhysicalDimensionRef(unittest.TestCase):
         xml = '<PHYSICAL-DIMENSION-REF DEST="PHYSICAL-DIMENSION">/PhysDimensions/Dimension</PHYSICAL-DIMENSION-REF>'
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.PhysicalDimensionRef = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.PhysicalDimensionRef)
+        elem = read_as(reader, xml, ar_element.PhysicalDimensionRef)
         self.assertEqual(str(elem), "/PhysDimensions/Dimension")
 
 class TestUnit(unittest.TestCase): # noqa D101
@@ -30,8 +31,7 @@ class TestUnit(unittest.TestCase): # noqa D101
 </UNIT>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.Unit = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.Unit)
+        elem = read_as(reader, xml, ar_element.Unit)
         self.assertEqual(elem.name, "MyUnit")
 
     def test_write_read_display_name(self): # noqa D102
@@ -43,8 +43,7 @@ class TestUnit(unittest.TestCase): # noqa D101
 </UNIT>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.Unit = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.Unit)
+        elem = read_as(reader, xml, ar_element.Unit)
         self.assertIsInstance(elem.display_name, ar_element.SingleLanguageUnitNames)
         self.assertEqual(str(elem.display_name), "MyUnit")
 
@@ -57,8 +56,7 @@ class TestUnit(unittest.TestCase): # noqa D101
 </UNIT>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.Unit = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.Unit)
+        elem = read_as(reader, xml, ar_element.Unit)
         self.assertEqual(elem.factor, 0.1)
 
     def test_write_read_offset(self): # noqa D102
@@ -70,8 +68,7 @@ class TestUnit(unittest.TestCase): # noqa D101
 </UNIT>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.Unit = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.Unit)
+        elem = read_as(reader, xml, ar_element.Unit)
         self.assertEqual(elem.offset, -140.0)
 
     def test_write_read_physical_dimension_ref(self): # noqa D102
@@ -84,8 +81,7 @@ class TestUnit(unittest.TestCase): # noqa D101
 </UNIT>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.Unit = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.Unit)
+        elem = read_as(reader, xml, ar_element.Unit)
         self.assertEqual(str(elem.physical_dimension_ref), "/Dimensions/Dim1")
 
 
