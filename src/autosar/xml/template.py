@@ -1,13 +1,16 @@
 """
 Template classes
 """
+from __future__ import annotations
+
 from abc import ABC, abstractmethod
-from typing import Any, TypeVar
+from collections.abc import Sequence
+from typing import Any, TYPE_CHECKING
 import autosar.xml.enumeration as ar_enum
 import autosar.xml.element as ar_element
 
-Workspace = TypeVar("Workspace")
-Package = TypeVar("Package")
+if TYPE_CHECKING:
+    from autosar.xml.workspace import Workspace
 
 
 class TemplateBase(ABC):
@@ -44,7 +47,7 @@ class ElementTemplate(TemplateBase):
                  element_name: str,
                  namespace_name: str,
                  package_role: ar_enum.PackageRole,
-                 depends: list[TemplateBase] | None = None,
+                 depends: Sequence[TemplateBase] | None = None,
                  append_to_package: bool = True) -> None:
         self.element_name = element_name
         self.namespace_name = namespace_name

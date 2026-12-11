@@ -19,9 +19,9 @@ class MyBaseTypeTemplate(ar_template.ElementTemplate):
     def __init__(self,
                  element_name: str,
                  namespace_name: str,
-                 bit_size: int = None,
-                 encoding: str = None,
-                 native_declaration: str = None) -> None:
+                 bit_size: int | None = None,
+                 encoding: str | None = None,
+                 native_declaration: str | None = None) -> None:
         super().__init__(element_name, namespace_name, ar_enum.PackageRole.BASE_TYPE)
         self.category = "FIXED_LENGTH"
         self.bit_size = bit_size
@@ -29,9 +29,9 @@ class MyBaseTypeTemplate(ar_template.ElementTemplate):
         self.native_declaration = native_declaration
 
     def create(self,
-               _1: str,
-               _2: ar_workspace.Workspace,
-               _3: dict[str, ar_element.ARElement] | None,
+               package: ar_element.Package,
+               workspace: ar_workspace.Workspace,
+               dependencies: dict[str, ar_element.ARElement] | None,
                **kwargs) -> ar_element.SwBaseType:
         """
         Template method
@@ -59,9 +59,9 @@ class MyInternalDataConstraintTemplate(ar_template.ElementTemplate):
         self.upper_limit = upper_limit
 
     def create(self,
-               _1: str,
-               _2: ar_workspace.Workspace,
-               _3: dict[str, ar_element.ARElement] | None,
+               package: ar_element.Package,
+               workspace: ar_workspace.Workspace,
+               dependencies: dict[str, ar_element.ARElement] | None,
                **kwargs) -> ar_element.DataConstraint:
         """
         Create new internal data constraint
@@ -79,11 +79,13 @@ class MyImplementationValueDataTypeTemplate(ar_template.ElementTemplate):
                  element_name: str,
                  namespace_name: str,
                  base_type: ar_template.ElementTemplate,
-                 data_constraint: ar_template.ElementTemplate = None,
+                 data_constraint: ar_template.ElementTemplate | None = None,
                  desc: str | None = None,
-                 calibration_access: str = ar_enum.SwCalibrationAccess.NOT_ACCESSIBLE,
+                 calibration_access: ar_enum.SwCalibrationAccess = ar_enum.SwCalibrationAccess.NOT_ACCESSIBLE,
                  ) -> None:
-        depends = [base_type, data_constraint]
+        depends: list[ar_template.ElementTemplate] = [base_type]
+        if data_constraint is not None:
+            depends.append(data_constraint)
         super().__init__(element_name, namespace_name, ar_enum.PackageRole.IMPLEMENTATION_DATA_TYPE, depends)
         self.category = "VALUE"
         self.desc = desc
@@ -92,15 +94,15 @@ class MyImplementationValueDataTypeTemplate(ar_template.ElementTemplate):
         self.calibration_access = calibration_access
 
     def create(self,
-               _1: str,
+               package: ar_element.Package,
                workspace: ar_workspace.Workspace,
-               _2: dict[str, ar_element.ARElement] | None,
-               **kwargs) -> ar_element.SwBaseType:
+               dependencies: dict[str, ar_element.ARElement] | None,
+               **kwargs) -> ar_element.ImplementationDataType:
         """
         Template method
         """
         base_type_ref = self.base_type.ref(workspace)
-        data_constraint_ref = self.data_constraint.ref(workspace)
+        data_constraint_ref = self.data_constraint.ref(workspace) if self.data_constraint is not None else None
         sw_data_def_props = ar_element.SwDataDefPropsConditional(base_type_ref=base_type_ref,
                                                                  calibration_access=self.calibration_access,
                                                                  data_constraint_ref=data_constraint_ref)
@@ -129,8 +131,8 @@ class BaseTypeTemplateTests(unittest.TestCase):
         self.assertIsNone(workspace.find("/AUTOSAR_Platform/BaseTypes"))
         workspace.apply(uint8_template)
         self.assertIsNotNone(workspace.find("/AUTOSAR_Platform/BaseTypes"))
-        base_type: ar_element.SwBaseType = workspace.find("/AUTOSAR_Platform/BaseTypes/uint8")
-        self.assertIsInstance(base_type, ar_element.SwBaseType)
+        base_type = workspace.find("/AUTOSAR_Platform/BaseTypes/uint8")
+        assert isinstance(base_type, ar_element.SwBaseType)
         self.assertEqual(base_type.name, "uint8")
         self.assertEqual(base_type.category, "FIXED_LENGTH")
         self.assertEqual(base_type.size, 8)
@@ -142,8 +144,8 @@ class BaseTypeTemplateTests(unittest.TestCase):
         workspace = ar_workspace.Workspace()
         self.create_autosar_namespace(workspace)
         workspace.apply(sint8_template)
-        base_type: ar_element.SwBaseType = workspace.find("/AUTOSAR_Platform/BaseTypes/sint8")
-        self.assertIsInstance(base_type, ar_element.SwBaseType)
+        base_type = workspace.find("/AUTOSAR_Platform/BaseTypes/sint8")
+        assert isinstance(base_type, ar_element.SwBaseType)
         self.assertEqual(base_type.name, "sint8")
         self.assertEqual(base_type.category, "FIXED_LENGTH")
         self.assertEqual(base_type.size, 8)
@@ -170,13 +172,14 @@ class ImplementationDataTypeTemplateTests(unittest.TestCase):
         workspace = ar_workspace.Workspace()
         self.create_autosar_namespace(workspace)
         workspace.apply(uint8_impl_template)
-        impl_type: ar_element.ImplementationDataType = workspace.find("/AUTOSAR_Platform/ImplementationDataTypes/uint8")
-        self.assertIsInstance(impl_type, ar_element.ImplementationDataType)
+        impl_type = workspace.find("/AUTOSAR_Platform/ImplementationDataTypes/uint8")
+        assert isinstance(impl_type, ar_element.ImplementationDataType)
         self.assertEqual(impl_type.name, "uint8")
         self.assertEqual(impl_type.category, "VALUE")
-        data_constraint: ar_element.DataConstraint = workspace.find("/AUTOSAR_Platform/DataConstrs/uint8_DataConstr")
-        self.assertIsInstance(data_constraint, ar_element.DataConstraint)
-        rule: ar_element.DataConstraintRule = data_constraint.rules[0]
+        data_constraint = workspace.find("/AUTOSAR_Platform/DataConstrs/uint8_DataConstr")
+        assert isinstance(data_constraint, ar_element.DataConstraint)
+        rule = data_constraint.rules[0]
+        assert rule.internal is not None
         self.assertEqual(rule.internal.lower_limit, 0)
         self.assertEqual(rule.internal.upper_limit, 255)
 

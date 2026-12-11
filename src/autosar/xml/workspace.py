@@ -1,6 +1,7 @@
 """
 AUTOSAR XML Workspace
 """
+from collections.abc import Sequence
 import posixpath
 import os
 from typing import Any
@@ -375,7 +376,7 @@ class Workspace(ar_element.PackageCollection):
         else:
             raise TypeError(f"Expected Package, got {str(type(package))}")
 
-    def _create_dependencies(self, dependencies: list[ar_template.TemplateBase]
+    def _create_dependencies(self, dependencies: Sequence[ar_template.TemplateBase]
                              ) -> dict[str, ar_element.ARElement]:
         item_map = {}
         for dependency in dependencies:
