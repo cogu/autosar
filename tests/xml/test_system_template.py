@@ -4,10 +4,12 @@
 import os
 import sys
 import unittest
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../src')))
-import autosar.xml.enumeration as ar_enum # noqa E402
-import autosar.xml.element as ar_element # noqa E402
-import autosar # noqa E402
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
+sys.path[:0] = [os.path.join(REPO_ROOT, 'src'), REPO_ROOT]
+import autosar.xml.enumeration as ar_enum  # noqa E402
+import autosar.xml.element as ar_element  # noqa E402
+import autosar.xml  # noqa E402
+from tests.xml.utils import read_as  # noqa E402
 
 
 class TestEndToEndTransformationComSpecProps(unittest.TestCase):
@@ -21,8 +23,7 @@ class TestEndToEndTransformationComSpecProps(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<END-TO-END-TRANSFORMATION-COM-SPEC-PROPS/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.EndToEndTransformationComSpecProps = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.EndToEndTransformationComSpecProps)
+        read_as(reader, xml, ar_element.EndToEndTransformationComSpecProps)
 
     # Start Describable tests
 
@@ -36,9 +37,8 @@ class TestEndToEndTransformationComSpecProps(unittest.TestCase):
 </END-TO-END-TRANSFORMATION-COM-SPEC-PROPS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.EndToEndTransformationComSpecProps = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.EndToEndTransformationComSpecProps)
-        self.assertIsInstance(elem.desc, ar_element.MultiLanguageOverviewParagraph)
+        elem = read_as(reader, xml, ar_element.EndToEndTransformationComSpecProps)
+        assert isinstance(elem.desc, ar_element.MultiLanguageOverviewParagraph)
         self.assertEqual(elem.desc.elements[0].parts[0], 'Description')
         self.assertEqual(elem.desc.elements[0].language, ar_enum.Language.FOR_ALL)
 
@@ -53,9 +53,8 @@ class TestEndToEndTransformationComSpecProps(unittest.TestCase):
 </END-TO-END-TRANSFORMATION-COM-SPEC-PROPS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.EndToEndTransformationComSpecProps = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.EndToEndTransformationComSpecProps)
-        self.assertIsInstance(elem.desc, ar_element.MultiLanguageOverviewParagraph)
+        elem = read_as(reader, xml, ar_element.EndToEndTransformationComSpecProps)
+        assert isinstance(elem.desc, ar_element.MultiLanguageOverviewParagraph)
         self.assertEqual(elem.desc.elements[0].parts[0], 'Description')
         self.assertEqual(elem.desc.elements[0].language, ar_enum.Language.EN)
 
@@ -67,8 +66,7 @@ class TestEndToEndTransformationComSpecProps(unittest.TestCase):
 </END-TO-END-TRANSFORMATION-COM-SPEC-PROPS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.EndToEndTransformationComSpecProps = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.EndToEndTransformationComSpecProps)
+        elem = read_as(reader, xml, ar_element.EndToEndTransformationComSpecProps)
         self.assertEqual(elem.category, "MyCategory")
 
     def test_introduction(self):
@@ -86,11 +84,11 @@ class TestEndToEndTransformationComSpecProps(unittest.TestCase):
 </END-TO-END-TRANSFORMATION-COM-SPEC-PROPS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.EndToEndTransformationComSpecProps = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.EndToEndTransformationComSpecProps)
-        self.assertIsInstance(elem.introduction, ar_element.DocumentationBlock)
-        self.assertEqual(
-            elem.introduction.elements[0].elements[0].parts[0], "Paragraph Text")
+        elem = read_as(reader, xml, ar_element.EndToEndTransformationComSpecProps)
+        assert isinstance(elem.introduction, ar_element.DocumentationBlock)
+        block_elem = elem.introduction.elements[0]
+        assert isinstance(block_elem, ar_element.MultiLanguageParagraph)
+        self.assertEqual(block_elem.elements[0].parts[0], "Paragraph Text")
 
     def test_admin_data(self):
         admin_data = ar_element.AdminData(
@@ -117,9 +115,9 @@ class TestEndToEndTransformationComSpecProps(unittest.TestCase):
 </END-TO-END-TRANSFORMATION-COM-SPEC-PROPS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.EndToEndTransformationComSpecProps = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.EndToEndTransformationComSpecProps)
         admin_data2 = elem.admin_data
-        self.assertIsNotNone(admin_data2)
+        assert admin_data2 is not None
         self.assertEqual(str(admin_data2.doc_revisions[0].revision_label),
                          str(admin_data.doc_revisions[0].revision_label))
         self.assertEqual(admin_data2.doc_revisions[0].issued_by,
@@ -138,8 +136,7 @@ class TestEndToEndTransformationComSpecProps(unittest.TestCase):
 </END-TO-END-TRANSFORMATION-COM-SPEC-PROPS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.EndToEndTransformationComSpecProps = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.EndToEndTransformationComSpecProps)
+        elem = read_as(reader, xml, ar_element.EndToEndTransformationComSpecProps)
         self.assertFalse(elem.clear_from_valid_to_invalid)
 
     def test_disable_disable_e2e_check(self):
@@ -150,8 +147,7 @@ class TestEndToEndTransformationComSpecProps(unittest.TestCase):
 </END-TO-END-TRANSFORMATION-COM-SPEC-PROPS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.EndToEndTransformationComSpecProps = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.EndToEndTransformationComSpecProps)
+        elem = read_as(reader, xml, ar_element.EndToEndTransformationComSpecProps)
         self.assertTrue(elem.disable_e2e_check)
 
     def test_disable_e2e_state_machine(self):
@@ -162,8 +158,7 @@ class TestEndToEndTransformationComSpecProps(unittest.TestCase):
 </END-TO-END-TRANSFORMATION-COM-SPEC-PROPS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.EndToEndTransformationComSpecProps = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.EndToEndTransformationComSpecProps)
+        elem = read_as(reader, xml, ar_element.EndToEndTransformationComSpecProps)
         self.assertFalse(elem.disable_e2e_state_machine)
 
     def test_e2e_profile_compatibility_props_ref(self):
@@ -177,8 +172,7 @@ class TestEndToEndTransformationComSpecProps(unittest.TestCase):
 </END-TO-END-TRANSFORMATION-COM-SPEC-PROPS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.EndToEndTransformationComSpecProps = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.EndToEndTransformationComSpecProps)
+        elem = read_as(reader, xml, ar_element.EndToEndTransformationComSpecProps)
         self.assertEqual(str(elem.e2e_profile_compatibility_props_ref), ref_str)
 
     def test_max_delta_counter(self):
@@ -189,8 +183,7 @@ class TestEndToEndTransformationComSpecProps(unittest.TestCase):
 </END-TO-END-TRANSFORMATION-COM-SPEC-PROPS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.EndToEndTransformationComSpecProps = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.EndToEndTransformationComSpecProps)
+        elem = read_as(reader, xml, ar_element.EndToEndTransformationComSpecProps)
         self.assertEqual(elem.max_delta_counter, 1)
 
     def test_max_error_state_init(self):
@@ -201,8 +194,7 @@ class TestEndToEndTransformationComSpecProps(unittest.TestCase):
 </END-TO-END-TRANSFORMATION-COM-SPEC-PROPS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.EndToEndTransformationComSpecProps = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.EndToEndTransformationComSpecProps)
+        elem = read_as(reader, xml, ar_element.EndToEndTransformationComSpecProps)
         self.assertEqual(elem.max_error_state_init, 1)
 
     def test_max_error_state_invalid(self):
@@ -213,8 +205,7 @@ class TestEndToEndTransformationComSpecProps(unittest.TestCase):
 </END-TO-END-TRANSFORMATION-COM-SPEC-PROPS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.EndToEndTransformationComSpecProps = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.EndToEndTransformationComSpecProps)
+        elem = read_as(reader, xml, ar_element.EndToEndTransformationComSpecProps)
         self.assertEqual(elem.max_error_state_invalid, 1)
 
     def test_max_error_state_valid(self):
@@ -225,8 +216,7 @@ class TestEndToEndTransformationComSpecProps(unittest.TestCase):
 </END-TO-END-TRANSFORMATION-COM-SPEC-PROPS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.EndToEndTransformationComSpecProps = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.EndToEndTransformationComSpecProps)
+        elem = read_as(reader, xml, ar_element.EndToEndTransformationComSpecProps)
         self.assertEqual(elem.max_error_state_valid, 1)
 
     def test_max_no_new_or_repeated_data(self):
@@ -237,8 +227,7 @@ class TestEndToEndTransformationComSpecProps(unittest.TestCase):
 </END-TO-END-TRANSFORMATION-COM-SPEC-PROPS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.EndToEndTransformationComSpecProps = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.EndToEndTransformationComSpecProps)
+        elem = read_as(reader, xml, ar_element.EndToEndTransformationComSpecProps)
         self.assertEqual(elem.max_no_new_repeated_data, 1)
 
     def test_min_ok_state_init(self):
@@ -249,8 +238,7 @@ class TestEndToEndTransformationComSpecProps(unittest.TestCase):
 </END-TO-END-TRANSFORMATION-COM-SPEC-PROPS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.EndToEndTransformationComSpecProps = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.EndToEndTransformationComSpecProps)
+        elem = read_as(reader, xml, ar_element.EndToEndTransformationComSpecProps)
         self.assertEqual(elem.min_ok_state_init, 1)
 
     def test_min_ok_state_invalid(self):
@@ -261,8 +249,7 @@ class TestEndToEndTransformationComSpecProps(unittest.TestCase):
 </END-TO-END-TRANSFORMATION-COM-SPEC-PROPS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.EndToEndTransformationComSpecProps = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.EndToEndTransformationComSpecProps)
+        elem = read_as(reader, xml, ar_element.EndToEndTransformationComSpecProps)
         self.assertEqual(elem.min_ok_state_invalid, 1)
 
     def test_min_ok_state_valid(self):
@@ -273,8 +260,7 @@ class TestEndToEndTransformationComSpecProps(unittest.TestCase):
 </END-TO-END-TRANSFORMATION-COM-SPEC-PROPS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.EndToEndTransformationComSpecProps = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.EndToEndTransformationComSpecProps)
+        elem = read_as(reader, xml, ar_element.EndToEndTransformationComSpecProps)
         self.assertEqual(elem.min_ok_state_valid, 1)
 
     def test_sync_counter_init(self):
@@ -285,8 +271,7 @@ class TestEndToEndTransformationComSpecProps(unittest.TestCase):
 </END-TO-END-TRANSFORMATION-COM-SPEC-PROPS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.EndToEndTransformationComSpecProps = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.EndToEndTransformationComSpecProps)
+        elem = read_as(reader, xml, ar_element.EndToEndTransformationComSpecProps)
         self.assertEqual(elem.sync_counter_init, 1)
 
     def test_window_size(self):
@@ -294,8 +279,7 @@ class TestEndToEndTransformationComSpecProps(unittest.TestCase):
   <WINDOW-SIZE>1</WINDOW-SIZE>
 </END-TO-END-TRANSFORMATION-COM-SPEC-PROPS>'''
         reader = autosar.xml.Reader()
-        elem: ar_element.EndToEndTransformationComSpecProps = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.EndToEndTransformationComSpecProps)
+        read_as(reader, xml, ar_element.EndToEndTransformationComSpecProps)
 
     def test_window_size_init(self):
         element = ar_element.EndToEndTransformationComSpecProps(window_size_init=1)
@@ -305,8 +289,7 @@ class TestEndToEndTransformationComSpecProps(unittest.TestCase):
 </END-TO-END-TRANSFORMATION-COM-SPEC-PROPS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.EndToEndTransformationComSpecProps = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.EndToEndTransformationComSpecProps)
+        elem = read_as(reader, xml, ar_element.EndToEndTransformationComSpecProps)
         self.assertEqual(elem.window_size_init, 1)
 
     def test_window_size_invalid(self):
@@ -317,8 +300,7 @@ class TestEndToEndTransformationComSpecProps(unittest.TestCase):
 </END-TO-END-TRANSFORMATION-COM-SPEC-PROPS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.EndToEndTransformationComSpecProps = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.EndToEndTransformationComSpecProps)
+        elem = read_as(reader, xml, ar_element.EndToEndTransformationComSpecProps)
         self.assertEqual(elem.window_size_invalid, 1)
 
     def test_window_size_valid(self):
@@ -329,8 +311,7 @@ class TestEndToEndTransformationComSpecProps(unittest.TestCase):
 </END-TO-END-TRANSFORMATION-COM-SPEC-PROPS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.EndToEndTransformationComSpecProps = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.EndToEndTransformationComSpecProps)
+        elem = read_as(reader, xml, ar_element.EndToEndTransformationComSpecProps)
         self.assertEqual(elem.window_size_valid, 1)
 
     # End EndToEndTransformationComSpecProps tests
@@ -346,8 +327,7 @@ class TestE2EProfileCompatibilityProps(unittest.TestCase):
 </E-2-E-PROFILE-COMPATIBILITY-PROPS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.E2EProfileCompatibilityProps = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.E2EProfileCompatibilityProps)
+        elem = read_as(reader, xml, ar_element.E2EProfileCompatibilityProps)
         self.assertEqual(elem.name, "ShortName")
 
     def test_transit_to_invalid_extended(self):
@@ -360,8 +340,7 @@ class TestE2EProfileCompatibilityProps(unittest.TestCase):
 </E-2-E-PROFILE-COMPATIBILITY-PROPS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.E2EProfileCompatibilityProps = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.E2EProfileCompatibilityProps)
+        elem = read_as(reader, xml, ar_element.E2EProfileCompatibilityProps)
         self.assertEqual(elem.name, "ShortName")
         self.assertTrue(elem.transit_to_invalid_extended)
 
