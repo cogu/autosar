@@ -4,11 +4,13 @@
 import os
 import sys
 import unittest
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../src')))
-import autosar.xml.enumeration as ar_enum # noqa E402
-import autosar.xml.element as ar_element # noqa E402
-from autosar.xml.exception import ElementTypeError # noqa E402
-import autosar.xml # noqa E402
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
+sys.path[:0] = [os.path.join(REPO_ROOT, 'src'), REPO_ROOT]
+import autosar.xml.enumeration as ar_enum  # noqa E402
+import autosar.xml.element as ar_element  # noqa E402
+from autosar.xml.exception import ElementTypeError  # noqa E402
+import autosar.xml  # noqa E402
+from tests.xml.utils import read_as  # noqa E402
 
 class TestSwValues(unittest.TestCase): # noqa D101
 
@@ -24,8 +26,7 @@ class TestSwValues(unittest.TestCase): # noqa D101
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<SW-VALUES-PHYS/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.SwValues = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwValues)
+        read_as(reader, xml, ar_element.SwValues)
 
     def test_read_write_text(self):
         element = ar_element.SwValues(values=["Value1", "Value2"])
@@ -37,8 +38,7 @@ class TestSwValues(unittest.TestCase): # noqa D101
 
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwValues = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwValues)
+        elem = read_as(reader, xml, ar_element.SwValues)
         self.assertEqual(elem.values, ["Value1", "Value2"])
 
     def test_read_write_int(self):
@@ -52,8 +52,7 @@ class TestSwValues(unittest.TestCase): # noqa D101
 
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwValues = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwValues)
+        elem = read_as(reader, xml, ar_element.SwValues)
         self.assertEqual(elem.values, [1, 2, 3])
 
     def test_read_write_float(self):
@@ -66,8 +65,9 @@ class TestSwValues(unittest.TestCase): # noqa D101
 
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwValues = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwValues)
+        elem = read_as(reader, xml, ar_element.SwValues)
+        assert isinstance(elem.values[0], float)
+        assert isinstance(elem.values[1], float)
         self.assertAlmostEqual(elem.values[0], 1.5)
         self.assertAlmostEqual(elem.values[1], 2.4)
 
@@ -84,13 +84,14 @@ class TestSwValues(unittest.TestCase): # noqa D101
 
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwValues = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwValues)
-        value: ar_element.NumericalValue = elem.values[0]
+        elem = read_as(reader, xml, ar_element.SwValues)
+        value = elem.values[0]
+        assert isinstance(value, ar_element.NumericalValue)
         self.assertEqual(value.value_format, ar_enum.ValueFormat.BINARY)
         self.assertEqual(value.value, 123)
-        value: ar_element.NumericalValue = elem.values[1]
-        self.assertAlmostEqual(value.value_format, ar_enum.ValueFormat.BINARY)
+        value = elem.values[1]
+        assert isinstance(value, ar_element.NumericalValue)
+        self.assertEqual(value.value_format, ar_enum.ValueFormat.BINARY)
         self.assertEqual(value.value, 12)
 
     def test_read_write_empty_value_group(self):
@@ -102,8 +103,7 @@ class TestSwValues(unittest.TestCase): # noqa D101
 
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwValues = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwValues)
+        elem = read_as(reader, xml, ar_element.SwValues)
         child = elem.values[0]
         self.assertIsInstance(child, ar_element.ValueGroup)
 
@@ -121,10 +121,10 @@ class TestSwValues(unittest.TestCase): # noqa D101
 
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwValues = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwValues)
-        child: ar_element.ValueGroup = elem.values[0]
-        self.assertIsInstance(child, ar_element.ValueGroup)
+        elem = read_as(reader, xml, ar_element.SwValues)
+        child = elem.values[0]
+        assert isinstance(child, ar_element.ValueGroup)
+        assert child.label is not None
         self.assertEqual(child.label.elements[0].parts[0], 'MyLabel')
         self.assertEqual(child.label.elements[0].language, ar_enum.Language.FOR_ALL)
 
@@ -142,10 +142,9 @@ class TestSwValues(unittest.TestCase): # noqa D101
 
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwValues = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwValues)
-        child: ar_element.ValueGroup = elem.values[0]
-        self.assertIsInstance(child, ar_element.ValueGroup)
+        elem = read_as(reader, xml, ar_element.SwValues)
+        child = elem.values[0]
+        assert isinstance(child, ar_element.ValueGroup)
         self.assertEqual(child.values, [1, 2, "Value"])
 
     def test_read_write_value_group_with_label(self):
@@ -165,9 +164,9 @@ class TestSwValues(unittest.TestCase): # noqa D101
 
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwValues = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwValues)
-        child: ar_element.ValueGroup = elem.values[0]
+        elem = read_as(reader, xml, ar_element.SwValues)
+        child = elem.values[0]
+        assert isinstance(child, ar_element.ValueGroup)
         self.assertEqual(child.values, [1, 2, "Value"])
 
     def test_read_write_vtf(self):
@@ -190,20 +189,19 @@ class TestSwValues(unittest.TestCase): # noqa D101
 </SW-VALUES-PHYS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwValues = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwValues)
+        elem = read_as(reader, xml, ar_element.SwValues)
         self.assertEqual(len(elem.values), 3)
 
-        self.assertIsInstance(elem.values[0], ar_element.NumericalOrText)
+        assert isinstance(elem.values[0], ar_element.NumericalOrText)
         self.assertEqual(elem.values[0].vf, 10)
         self.assertIsNone(elem.values[0].vt)
 
-        self.assertIsInstance(elem.values[1], ar_element.NumericalOrText)
+        assert isinstance(elem.values[1], ar_element.NumericalOrText)
         self.assertIsNone(elem.values[1].vf)
         self.assertEqual(elem.values[1].vt, "TextVal")
 
-        self.assertIsInstance(elem.values[2], ar_element.NumericalOrText)
-        self.assertIsInstance(elem.values[2].vf, ar_element.NumericalValue)
+        assert isinstance(elem.values[2], ar_element.NumericalOrText)
+        assert isinstance(elem.values[2].vf, ar_element.NumericalValue)
         self.assertEqual(elem.values[2].vf.value, 32)
         self.assertEqual(elem.values[2].vf.value_format, ar_enum.ValueFormat.HEXADECIMAL)
 
@@ -220,18 +218,17 @@ class TestSwValues(unittest.TestCase): # noqa D101
 </SW-VALUES-PHYS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwValues = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwValues)
-        child: ar_element.ValueGroup = elem.values[0]
-        self.assertIsInstance(child, ar_element.ValueGroup)
-        self.assertIsInstance(child.values[0], ar_element.NumericalOrText)
+        elem = read_as(reader, xml, ar_element.SwValues)
+        child = elem.values[0]
+        assert isinstance(child, ar_element.ValueGroup)
+        assert isinstance(child.values[0], ar_element.NumericalOrText)
         self.assertEqual(child.values[0].vf, 20)
 
     def test_init_single_vtf(self):
         vtf = ar_element.NumericalOrText(vf=5)
         element = ar_element.SwValues(values=vtf)
         self.assertEqual(len(element.values), 1)
-        self.assertIsInstance(element.values[0], ar_element.NumericalOrText)
+        assert isinstance(element.values[0], ar_element.NumericalOrText)
         self.assertEqual(element.values[0].vf, 5)
 
     def test_read_vf(self):
@@ -241,12 +238,12 @@ class TestSwValues(unittest.TestCase): # noqa D101
   <VF>0x10</VF>
 </SW-VALUES-PHYS>'''
         reader = autosar.xml.Reader()
-        elem: ar_element.SwValues = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwValues)
+        elem = read_as(reader, xml, ar_element.SwValues)
         self.assertEqual(len(elem.values), 3)
         self.assertEqual(elem.values[0], 10)
+        assert isinstance(elem.values[1], float)
         self.assertAlmostEqual(elem.values[1], 3.14)
-        self.assertIsInstance(elem.values[2], ar_element.NumericalValue)
+        assert isinstance(elem.values[2], ar_element.NumericalValue)
         self.assertEqual(elem.values[2].value, 16)
         self.assertEqual(elem.values[2].value_format, ar_enum.ValueFormat.HEXADECIMAL)
 
@@ -259,8 +256,7 @@ class TestSwAxisCont(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<SW-AXIS-CONT/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.SwAxisCont = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwAxisCont)
+        read_as(reader, xml, ar_element.SwAxisCont)
 
     def test_read_write_category(self):
         element = ar_element.SwAxisCont(category=ar_enum.CalibrationAxisCategory.STD_AXIS)
@@ -271,15 +267,14 @@ class TestSwAxisCont(unittest.TestCase):
 
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwAxisCont = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwAxisCont)
+        elem = read_as(reader, xml, ar_element.SwAxisCont)
         self.assertEqual(elem.category, ar_enum.CalibrationAxisCategory.STD_AXIS)
 
         # Verify backward compatibility with legacy hyphenated enum values
         legacy_xml = '''<SW-AXIS-CONT>
   <CATEGORY>STD-AXIS</CATEGORY>
 </SW-AXIS-CONT>'''
-        elem_legacy: ar_element.SwAxisCont = reader.read_str_elem(legacy_xml)
+        elem_legacy = read_as(reader, legacy_xml, ar_element.SwAxisCont)
         self.assertEqual(elem_legacy.category, ar_enum.CalibrationAxisCategory.STD_AXIS)
 
     def test_read_write_unit_ref(self):
@@ -291,8 +286,7 @@ class TestSwAxisCont(unittest.TestCase):
 
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwAxisCont = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwAxisCont)
+        elem = read_as(reader, xml, ar_element.SwAxisCont)
         self.assertEqual(str(elem.unit_ref), "/Units/MyUnit")
 
     def test_read_write_unit_display_name(self):
@@ -305,8 +299,7 @@ class TestSwAxisCont(unittest.TestCase):
 
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwAxisCont = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwAxisCont)
+        elem = read_as(reader, xml, ar_element.SwAxisCont)
         self.assertEqual(str(elem.unit_display_name), "Km/h")
 
     def test_read_write_sw_axis_index(self):
@@ -318,8 +311,7 @@ class TestSwAxisCont(unittest.TestCase):
 
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwAxisCont = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwAxisCont)
+        elem = read_as(reader, xml, ar_element.SwAxisCont)
         self.assertEqual(elem.sw_axis_index, 1)
 
     def test_read_write_sw_array_size(self):
@@ -334,8 +326,8 @@ class TestSwAxisCont(unittest.TestCase):
 
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwAxisCont = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwAxisCont)
+        elem = read_as(reader, xml, ar_element.SwAxisCont)
+        assert elem.sw_array_size is not None
         self.assertEqual(elem.sw_array_size.values, [1, 2])
 
     def test_read_write_sw_values_phys(self):
@@ -349,8 +341,8 @@ class TestSwAxisCont(unittest.TestCase):
 
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwAxisCont = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwAxisCont)
+        elem = read_as(reader, xml, ar_element.SwAxisCont)
+        assert elem.sw_values_phys is not None
         self.assertEqual(elem.sw_values_phys.values, [1])
 
 
@@ -362,8 +354,7 @@ class TestSwValueCont(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<SW-VALUE-CONT/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.SwValueCont = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwValueCont)
+        read_as(reader, xml, ar_element.SwValueCont)
 
     def test_read_write_unit_ref(self):
         element = ar_element.SwValueCont(unit_ref=ar_element.UnitRef("/Units/MyUnit"))
@@ -374,8 +365,7 @@ class TestSwValueCont(unittest.TestCase):
 
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwValueCont = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwValueCont)
+        elem = read_as(reader, xml, ar_element.SwValueCont)
         self.assertEqual(str(elem.unit_ref), "/Units/MyUnit")
 
     def test_read_write_unit_display_name(self):
@@ -388,8 +378,7 @@ class TestSwValueCont(unittest.TestCase):
 
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwValueCont = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwValueCont)
+        elem = read_as(reader, xml, ar_element.SwValueCont)
         self.assertEqual(str(elem.unit_display_name), "Km/h")
 
     def test_read_write_sw_array_size(self):
@@ -404,8 +393,8 @@ class TestSwValueCont(unittest.TestCase):
 
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwValueCont = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwValueCont)
+        elem = read_as(reader, xml, ar_element.SwValueCont)
+        assert elem.sw_array_size is not None
         self.assertEqual(elem.sw_array_size.values, [1, 2])
 
     def test_read_write_sw_values_phys(self):
@@ -419,8 +408,8 @@ class TestSwValueCont(unittest.TestCase):
 
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwValueCont = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwValueCont)
+        elem = read_as(reader, xml, ar_element.SwValueCont)
+        assert elem.sw_values_phys is not None
         self.assertEqual(elem.sw_values_phys.values, [1])
 
 
@@ -432,8 +421,7 @@ class TestRuleBasedAxisCont(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<RULE-BASED-AXIS-CONT/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.RuleBasedAxisCont = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RuleBasedAxisCont)
+        read_as(reader, xml, ar_element.RuleBasedAxisCont)
 
     def test_read_write_category(self):
         element = ar_element.RuleBasedAxisCont(category=ar_enum.CalibrationAxisCategory.STD_AXIS)
@@ -443,8 +431,7 @@ class TestRuleBasedAxisCont(unittest.TestCase):
 </RULE-BASED-AXIS-CONT>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RuleBasedAxisCont = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RuleBasedAxisCont)
+        elem = read_as(reader, xml, ar_element.RuleBasedAxisCont)
         self.assertEqual(elem.category, ar_enum.CalibrationAxisCategory.STD_AXIS)
 
     def test_read_write_full(self):
@@ -481,22 +468,22 @@ class TestRuleBasedAxisCont(unittest.TestCase):
 </RULE-BASED-AXIS-CONT>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RuleBasedAxisCont = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RuleBasedAxisCont)
+        elem = read_as(reader, xml, ar_element.RuleBasedAxisCont)
         self.assertEqual(elem.category, ar_enum.CalibrationAxisCategory.STD_AXIS)
         self.assertEqual(str(elem.unit_ref), "/Units/Kph")
         self.assertEqual(elem.sw_axis_index, 1)
+        assert elem.sw_array_size is not None
         self.assertEqual(elem.sw_array_size.values, [11])
-        self.assertIsNotNone(elem.rule_based_values)
+        assert elem.rule_based_values is not None
         self.assertEqual(elem.rule_based_values.rule, "RAMP")
 
     def test_type_errors(self):
         with self.assertRaises(TypeError):
-            ar_element.RuleBasedAxisCont(unit_ref="not_a_unit_ref")
+            ar_element.RuleBasedAxisCont(unit_ref="not_a_unit_ref")  # pyright: ignore[reportArgumentType]
         with self.assertRaises(TypeError):
-            ar_element.RuleBasedAxisCont(sw_axis_index=[1])
+            ar_element.RuleBasedAxisCont(sw_axis_index=[1])  # pyright: ignore[reportArgumentType]
         with self.assertRaises(TypeError):
-            ar_element.RuleBasedAxisCont(rule_based_values=object())
+            ar_element.RuleBasedAxisCont(rule_based_values=object())  # pyright: ignore[reportArgumentType]
 
 
 class TestRuleBasedValueCont(unittest.TestCase):
@@ -507,8 +494,7 @@ class TestRuleBasedValueCont(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<RULE-BASED-VALUE-CONT/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.RuleBasedValueCont = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RuleBasedValueCont)
+        read_as(reader, xml, ar_element.RuleBasedValueCont)
 
     def test_read_write_full(self):
         rbv = ar_element.RuleBasedValueSpecification(
@@ -540,18 +526,18 @@ class TestRuleBasedValueCont(unittest.TestCase):
 </RULE-BASED-VALUE-CONT>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RuleBasedValueCont = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RuleBasedValueCont)
+        elem = read_as(reader, xml, ar_element.RuleBasedValueCont)
         self.assertEqual(str(elem.unit_ref), "/Units/Nm")
+        assert elem.sw_array_size is not None
         self.assertEqual(elem.sw_array_size.values, [10, 10])
-        self.assertIsNotNone(elem.rule_based_values)
+        assert elem.rule_based_values is not None
         self.assertEqual(elem.rule_based_values.rule, "FILL")
 
     def test_type_errors(self):
         with self.assertRaises(TypeError):
-            ar_element.RuleBasedValueCont(unit_ref="not_a_unit_ref")
+            ar_element.RuleBasedValueCont(unit_ref="not_a_unit_ref")  # pyright: ignore[reportArgumentType]
         with self.assertRaises(TypeError):
-            ar_element.RuleBasedValueCont(rule_based_values=object())
+            ar_element.RuleBasedValueCont(rule_based_values=object())  # pyright: ignore[reportArgumentType]
 
 
 if __name__ == '__main__':
