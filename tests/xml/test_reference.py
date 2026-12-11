@@ -4,10 +4,12 @@
 import os
 import sys
 import unittest
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../src')))
-import autosar.xml.element as ar_element # noqa E402
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
+sys.path[:0] = [os.path.join(REPO_ROOT, 'src'), REPO_ROOT]
+import autosar.xml.element as ar_element  # noqa E402
 import autosar.xml.enumeration as ar_enum  # noqa E402
-import autosar # noqa E402
+import autosar.xml  # noqa E402
+from tests.xml.utils import read_as  # noqa E402
 
 
 class TestPortReferences(unittest.TestCase):
@@ -36,8 +38,8 @@ class TestPortInterfaceRef(unittest.TestCase):
 </P-PORT-PROTOTYPE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ProvidePortPrototype = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ProvidePortPrototype)
+        elem = read_as(reader, xml, ar_element.ProvidePortPrototype)
+        assert elem.port_interface_ref is not None
         self.assertEqual(str(elem.port_interface_ref), reference)
         self.assertEqual(elem.port_interface_ref.dest,
                          ar_enum.IdentifiableSubTypes.CLIENT_SERVER_INTERFACE)
@@ -54,8 +56,8 @@ class TestPortInterfaceRef(unittest.TestCase):
 </P-PORT-PROTOTYPE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ProvidePortPrototype = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ProvidePortPrototype)
+        elem = read_as(reader, xml, ar_element.ProvidePortPrototype)
+        assert elem.port_interface_ref is not None
         self.assertEqual(str(elem.port_interface_ref), reference)
         self.assertEqual(elem.port_interface_ref.dest,
                          ar_enum.IdentifiableSubTypes.MODE_SWITCH_INTERFACE)
@@ -72,8 +74,8 @@ class TestPortInterfaceRef(unittest.TestCase):
 </P-PORT-PROTOTYPE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ProvidePortPrototype = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ProvidePortPrototype)
+        elem = read_as(reader, xml, ar_element.ProvidePortPrototype)
+        assert elem.port_interface_ref is not None
         self.assertEqual(str(elem.port_interface_ref), reference)
         self.assertEqual(elem.port_interface_ref.dest,
                          ar_enum.IdentifiableSubTypes.NV_DATA_INTERFACE)
@@ -90,8 +92,8 @@ class TestPortInterfaceRef(unittest.TestCase):
 </P-PORT-PROTOTYPE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ProvidePortPrototype = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ProvidePortPrototype)
+        elem = read_as(reader, xml, ar_element.ProvidePortPrototype)
+        assert elem.port_interface_ref is not None
         self.assertEqual(str(elem.port_interface_ref), reference)
         self.assertEqual(elem.port_interface_ref.dest, ar_enum.IdentifiableSubTypes.PARAMETER_INTERFACE)
 
@@ -107,8 +109,8 @@ class TestPortInterfaceRef(unittest.TestCase):
 </P-PORT-PROTOTYPE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ProvidePortPrototype = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ProvidePortPrototype)
+        elem = read_as(reader, xml, ar_element.ProvidePortPrototype)
+        assert elem.port_interface_ref is not None
         self.assertEqual(str(elem.port_interface_ref), reference)
         self.assertEqual(elem.port_interface_ref.dest,
                          ar_enum.IdentifiableSubTypes.SENDER_RECEIVER_INTERFACE)
@@ -124,8 +126,8 @@ class TestPortInterfaceRef(unittest.TestCase):
 </P-PORT-PROTOTYPE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ProvidePortPrototype = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ProvidePortPrototype)
+        elem = read_as(reader, xml, ar_element.ProvidePortPrototype)
+        assert elem.port_interface_ref is not None
         self.assertEqual(str(elem.port_interface_ref), reference)
         self.assertEqual(elem.port_interface_ref.dest, ar_enum.IdentifiableSubTypes.TRIGGER_INTERFACE)
 
