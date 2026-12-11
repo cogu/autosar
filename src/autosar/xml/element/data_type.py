@@ -129,7 +129,7 @@ class SwTextProps(ARObject):
                  ) -> None:
         self.array_size_semantics: ar_enum.ArraySizeSemantics | None = None   # .ARRAY-SIZE-SEMANTICS
         self.max_text_size: int | None = None                                 # .SW-MAX-TEXT-SIZE
-        self.base_type_ref: SwBaseTypeRef | str | None = None                 # .BASE-TYPE-REF
+        self.base_type_ref: SwBaseTypeRef | None = None                       # .BASE-TYPE-REF
         self.fill_char: int | None = None                                     # .FILL-CHAR
         self._assign_optional('array_size_semantics', array_size_semantics, ar_enum.ArraySizeSemantics)
         self._assign_optional('max_text_size', max_text_size, int)
@@ -146,7 +146,7 @@ class SwPointerTargetProps(ARObject):
     def __init__(self,
                  target_category: str | None = None,
                  sw_data_def_props: Union["SwDataDefProps", "SwDataDefPropsConditional", None] = None,
-                 function_ptr_signature_ref: FunctionPtrSignatureRef | None = None
+                 function_ptr_signature_ref: FunctionPtrSignatureRef | str | None = None
                  ) -> None:
         self.target_category: str | None = None  # .TARGET-CATEGORY
         self.sw_data_def_props: Union["SwDataDefProps", None] = None  # .SW-DATA-DEF-PROPS
@@ -174,7 +174,7 @@ class SwDataDefPropsConditional(ARObject):
                  step_size: float | None = None,
                  annotations: Annotation | list[Annotation] | None = None,
                  sw_addr_method_ref: str | SwAddrMethodRef | None = None,
-                 base_type_ref: SwBaseTypeRef | None = None,
+                 base_type_ref: SwBaseTypeRef | str | None = None,
                  compu_method_ref: str | CompuMethodRef | None = None,
                  data_constraint_ref: str | DataConstraintRef | None = None,
                  impl_data_type_ref: str | ImplementationDataTypeRef | None = None,
@@ -694,7 +694,7 @@ class ApplicationArrayElement(ApplicationCompositeElementDataPrototype):
                  max_number_of_elements: int | None = None,
                  array_size_handling: ar_enum.ArraySizeHandling | None = None,
                  array_size_semantics: ar_enum.ArraySizeSemantics | None = None,
-                 index_data_type_ref: IndexDataTypeRef | None = None,
+                 index_data_type_ref: IndexDataTypeRef | str | None = None,
                  **kwargs: Unpack[_ApplicationCompositeElementKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.array_size_handling: ar_enum.ArraySizeHandling | None = None     # .ARRAY-SIZE-HANDLING

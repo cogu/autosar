@@ -354,6 +354,7 @@ class TestSwPointerTargetProps(unittest.TestCase):
         reader = autosar.xml.Reader()
         elem = read_as(reader, xml, ar_element.SwPointerTargetProps)
         ref = elem.function_ptr_signature_ref
+        assert isinstance(ref, ar_element.FunctionPtrSignatureRef)
         self.assertEqual(ref.value, '/BSW/FunctionName')
         self.assertEqual(ref.dest, ar_enum.IdentifiableSubTypes.BSW_MODULE_ENTRY)
 
@@ -426,7 +427,8 @@ class TestDataDefPropsConditional(unittest.TestCase):
         elem = read_as(reader, xml, ar_element.SwDataDefPropsConditional)
         annotation = elem.annotations[0]
         self.assertIsInstance(annotation, ar_element.Annotation)
-        annotation_text: ar_element.DocumentationBlock = annotation.text
+        annotation_text = annotation.text
+        assert isinstance(annotation_text, ar_element.DocumentationBlock)
         self.assertIsInstance(annotation_text, ar_element.DocumentationBlock)
         self.assertEqual(
             annotation_text.elements[0].elements[0].parts[0], "Some Annotation")
@@ -444,6 +446,7 @@ class TestDataDefPropsConditional(unittest.TestCase):
         reader = autosar.xml.Reader()
         elem = read_as(reader, xml, ar_element.SwDataDefPropsConditional)
         ref = elem.sw_addr_method_ref
+        assert isinstance(ref, ar_element.SwAddrMethodRef)
         self.assertEqual(ref.value, '/SwAddrMethods/DEFAULT')
         self.assertEqual(ref.dest, ar_enum.IdentifiableSubTypes.SW_ADDR_METHOD)
 
@@ -505,6 +508,7 @@ class TestDataDefPropsConditional(unittest.TestCase):
         reader = autosar.xml.Reader()
         elem = read_as(reader, xml, ar_element.SwDataDefPropsConditional)
         ref = elem.base_type_ref
+        assert isinstance(ref, ar_element.SwBaseTypeRef)
         self.assertEqual(ref.value, '/BaseTypes/TypeName')
         self.assertEqual(ref.dest, ar_enum.IdentifiableSubTypes.SW_BASE_TYPE)
 
@@ -521,7 +525,8 @@ class TestDataDefPropsConditional(unittest.TestCase):
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
         elem = read_as(reader, xml, ar_element.SwDataDefPropsConditional)
-        child_elem: ar_element.SwBitRepresentation = elem.bit_representation
+        child_elem = elem.bit_representation
+        assert isinstance(child_elem, ar_element.SwBitRepresentation)
         self.assertEqual(child_elem.position, 1)
         self.assertEqual(child_elem.num_bits, 2)
 
@@ -554,7 +559,8 @@ class TestDataDefPropsConditional(unittest.TestCase):
 
         reader = autosar.xml.Reader()
         elem = read_as(reader, xml, ar_element.SwDataDefPropsConditional)
-        props: ar_element.SwTextProps = elem.text_props
+        props = elem.text_props
+        assert isinstance(props, ar_element.SwTextProps)
         self.assertEqual(props.array_size_semantics, ar_enum.ArraySizeSemantics.VARIABLE_SIZE)
         self.assertEqual(props.max_text_size, 128)
         self.assertEqual(props.fill_char, 0x30)
@@ -569,7 +575,7 @@ class TestDataDefPropsConditional(unittest.TestCase):
         reader = autosar.xml.Reader()
         elem = read_as(reader, xml, ar_element.SwDataDefPropsConditional)
         ref = elem.compu_method_ref
-        self.assertIsInstance(ref, ar_element.CompuMethodRef)
+        assert isinstance(ref, ar_element.CompuMethodRef)
         self.assertEqual(ref.value, '/CompuMethods/CompuName')
         self.assertEqual(ref.dest, ar_enum.IdentifiableSubTypes.COMPU_METHOD)
 
@@ -583,7 +589,7 @@ class TestDataDefPropsConditional(unittest.TestCase):
         reader = autosar.xml.Reader()
         elem = read_as(reader, xml, ar_element.SwDataDefPropsConditional)
         ref = elem.data_constraint_ref
-        self.assertIsInstance(ref, ar_element.DataConstraintRef)
+        assert isinstance(ref, ar_element.DataConstraintRef)
         self.assertEqual(ref.value, '/DataConstraints/ConstraintName')
         self.assertEqual(ref.dest, ar_enum.IdentifiableSubTypes.DATA_CONSTR)
 
@@ -597,7 +603,7 @@ class TestDataDefPropsConditional(unittest.TestCase):
         reader = autosar.xml.Reader()
         elem = read_as(reader, xml, ar_element.SwDataDefPropsConditional)
         ref = elem.impl_data_type_ref
-        self.assertIsInstance(ref, ar_element.ImplementationDataTypeRef)
+        assert isinstance(ref, ar_element.ImplementationDataTypeRef)
         self.assertEqual(ref.value, '/DataTypes/TypeName')
         self.assertEqual(ref.dest, ar_enum.IdentifiableSubTypes.IMPLEMENTATION_DATA_TYPE)
 
@@ -611,7 +617,7 @@ class TestDataDefPropsConditional(unittest.TestCase):
         reader = autosar.xml.Reader()
         elem = read_as(reader, xml, ar_element.SwDataDefPropsConditional)
         ref = elem.unit_ref
-        self.assertIsInstance(ref, ar_element.UnitRef)
+        assert isinstance(ref, ar_element.UnitRef)
         self.assertEqual(ref.value, '/Units/Kelvin')
         self.assertEqual(ref.dest, ar_enum.IdentifiableSubTypes.UNIT)
 
@@ -704,6 +710,7 @@ class TestDataDefPropsConditional(unittest.TestCase):
         reader = autosar.xml.Reader()
         elem = read_as(reader, xml, ar_element.SwDataDefPropsConditional)
         props = elem.ptr_target_props
+        assert isinstance(props, ar_element.SwPointerTargetProps)
         self.assertEqual(props.target_category, "MY-CATEGORY")
 
 
@@ -873,6 +880,7 @@ class TestImplementationDataTypeElement(unittest.TestCase):
         reader = autosar.xml.Reader()
         elem = read_as(reader, xml, ar_element.ImplementationDataTypeElement)
         self.assertEqual(elem.name, 'ElementName')
+        assert isinstance(elem.sw_data_def_props, ar_element.SwDataDefProps)
         self.assertEqual(len(elem.sw_data_def_props), 1)
         self.assertEqual(str(elem.sw_data_def_props[0].base_type_ref), uint8_ref)
 
@@ -992,6 +1000,7 @@ class TestImplementationDataType(unittest.TestCase):
         reader = autosar.xml.Reader()
         elem = read_as(reader, xml, ar_element.ImplementationDataType)
         self.assertEqual(elem.name, "TypeName")
+        assert isinstance(elem.symbol_props, ar_element.SymbolProps)
         self.assertEqual(elem.symbol_props.name, "TypeName")
         self.assertEqual(elem.symbol_props.symbol, "Symbol")
 
@@ -1029,6 +1038,7 @@ class TestImplementationDataType(unittest.TestCase):
         reader = autosar.xml.Reader()
         elem = read_as(reader, xml, ar_element.ImplementationDataType)
         self.assertEqual(elem.name, 'TypeName')
+        assert isinstance(elem.sw_data_def_props, ar_element.SwDataDefProps)
         self.assertEqual(len(elem.sw_data_def_props), 1)
         self.assertEqual(str(elem.sw_data_def_props[0].base_type_ref), uint8_ref)
 
@@ -1068,7 +1078,7 @@ class TestCompleteImplementationDataType(unittest.TestCase):
         elem = read_as(reader, xml, ar_element.ImplementationDataType)
         self.assertEqual(elem.name, 'U8Buf4_T')
         sub_elem = elem.find("Element")
-        self.assertIsInstance(sub_elem, ar_element.ImplementationDataTypeElement)
+        assert isinstance(sub_elem, ar_element.ImplementationDataTypeElement)
         self.assertEqual(sub_elem.name, "Element")
 
     def test_array_data_type_with_ref_type_element(self):
@@ -1105,7 +1115,7 @@ DEST="IMPLEMENTATION-DATA-TYPE">/DataTypes/InactiveActive_T</IMPLEMENTATION-DATA
         elem = read_as(reader, xml, ar_element.ImplementationDataType)
         self.assertEqual(elem.name, 'InactiveActiveArray2_T')
         sub_elem = elem.find("Element")
-        self.assertIsInstance(sub_elem, ar_element.ImplementationDataTypeElement)
+        assert isinstance(sub_elem, ar_element.ImplementationDataTypeElement)
         self.assertEqual(sub_elem.name, "Element")
 
     def test_struct_data_type_with_value_elements(self):
@@ -1154,10 +1164,10 @@ DEST="IMPLEMENTATION-DATA-TYPE">/DataTypes/InactiveActive_T</IMPLEMENTATION-DATA
         elem = read_as(reader, xml, ar_element.ImplementationDataType)
         self.assertEqual(elem.name, 'RecordType_T')
         sub_elem = elem.find("Elem1")
-        self.assertIsInstance(sub_elem, ar_element.ImplementationDataTypeElement)
+        assert isinstance(sub_elem, ar_element.ImplementationDataTypeElement)
         self.assertEqual(sub_elem.name, "Elem1")
         sub_elem = elem.find("Elem2")
-        self.assertIsInstance(sub_elem, ar_element.ImplementationDataTypeElement)
+        assert isinstance(sub_elem, ar_element.ImplementationDataTypeElement)
         self.assertEqual(sub_elem.name, "Elem2")
 
     def test_struct_data_type_with_ref_type_elements(self):
@@ -1209,14 +1219,17 @@ DEST="IMPLEMENTATION-DATA-TYPE">/AUTOSAR_Platform/ImplementationTypes/uint32</IM
         reader = autosar.xml.Reader()
         elem = read_as(reader, xml, ar_element.ImplementationDataType)
         self.assertEqual(elem.name, 'RecordType_T')
-        sub_elem: ar_element.ImplementationDataTypeElement = elem.find("Elem1")
+        sub_elem = elem.find("Elem1")
+        assert isinstance(sub_elem, ar_element.ImplementationDataTypeElement)
         self.assertIsInstance(sub_elem, ar_element.ImplementationDataTypeElement)
         self.assertEqual(sub_elem.name, "Elem1")
+        assert isinstance(sub_elem.sw_data_def_props, ar_element.SwDataDefProps)
         self.assertEqual(str(sub_elem.sw_data_def_props[0].impl_data_type_ref),
                          "/AUTOSAR_Platform/ImplementationTypes/uint8")
-        sub_elem: ar_element.ImplementationDataTypeElement = elem.find("Elem2")
-        self.assertIsInstance(sub_elem, ar_element.ImplementationDataTypeElement)
+        sub_elem = elem.find("Elem2")
+        assert isinstance(sub_elem, ar_element.ImplementationDataTypeElement)
         self.assertEqual(sub_elem.name, "Elem2")
+        assert isinstance(sub_elem.sw_data_def_props, ar_element.SwDataDefProps)
         self.assertEqual(str(sub_elem.sw_data_def_props[0].impl_data_type_ref),
                          "/AUTOSAR_Platform/ImplementationTypes/uint32")
 
@@ -1253,9 +1266,12 @@ DEST="IMPLEMENTATION-DATA-TYPE">/AUTOSAR_Platform/ImplementationTypes/uint32</IM
         reader = autosar.xml.Reader()
         elem = read_as(reader, xml, ar_element.ImplementationDataType)
         self.assertEqual(elem.name, 'dataPtr_T')
+        assert elem.sw_data_def_props is not None
         ptr_target_props = elem.sw_data_def_props[0].ptr_target_props
+        assert ptr_target_props is not None
         self.assertEqual(ptr_target_props.target_category, "VALUE")
         sw_data_def_props = ptr_target_props.sw_data_def_props
+        assert sw_data_def_props is not None
         self.assertEqual(str(sw_data_def_props[0].base_type_ref), "/DataTypes/BaseTypes/uint8")
 
     def test_pointer_data_type_to_ref_type(self):
@@ -1293,9 +1309,12 @@ DEST="IMPLEMENTATION-DATA-TYPE">/AUTOSAR_Platform/ImplementationTypes/uint32</IM
         reader = autosar.xml.Reader()
         elem = read_as(reader, xml, ar_element.ImplementationDataType)
         self.assertEqual(elem.name, 'dataPtr_T')
+        assert elem.sw_data_def_props is not None
         ptr_target_props = elem.sw_data_def_props[0].ptr_target_props
+        assert ptr_target_props is not None
         self.assertEqual(ptr_target_props.target_category, "TYPE_REFERENCE")
         sw_data_def_props = ptr_target_props.sw_data_def_props
+        assert sw_data_def_props is not None
         self.assertEqual(str(sw_data_def_props[0].impl_data_type_ref),
                          "/DataTypes/ImplementationTypes/InactiveActive_T")
 
@@ -1335,6 +1354,7 @@ class TestApplicationPrimitiveDataType(unittest.TestCase):
         elem = read_as(reader, xml, ar_element.ApplicationPrimitiveDataType)
         self.assertEqual(elem.name, "TypeName")
         self.assertEqual(elem.category, "VALUE")
+        assert elem.sw_data_def_props is not None
         props: ar_element.SwDataDefPropsConditional = elem.sw_data_def_props[0]
         self.assertEqual(str(props.compu_method_ref), "/CompuMethod/CompuName")
 
@@ -1449,6 +1469,7 @@ class TestApplicationArrayElement(unittest.TestCase):
         elem = read_as(reader, xml, ar_element.ApplicationArrayElement, type_name="ApplicationArrayElement")
         self.assertEqual(elem.name, "ElementName")
         self.assertEqual(elem.category, "VALUE")
+        assert elem.sw_data_def_props is not None
         props: ar_element.SwDataDefPropsConditional = elem.sw_data_def_props[0]
         self.assertEqual(str(props.compu_method_ref), "/CompuMethod/CompuName")
 
@@ -1466,6 +1487,7 @@ class TestApplicationArrayElement(unittest.TestCase):
         reader = autosar.xml.Reader()
         elem = read_as(reader, xml, ar_element.ApplicationArrayElement, type_name="ApplicationArrayElement")
         self.assertEqual(elem.name, "ElementName")
+        assert elem.type_ref is not None
         self.assertEqual(elem.type_ref.value, "/ApplicationTypes/TypeName")
         self.assertEqual(elem.type_ref.dest, ar_enum.IdentifiableSubTypes.APPLICATION_PRIMITIVE_DATA_TYPE)
 
@@ -1565,6 +1587,7 @@ class TestApplicationRecordElement(unittest.TestCase):
         elem = read_as(reader, xml, ar_element.ApplicationRecordElement)
         self.assertEqual(elem.name, "ElementName")
         self.assertEqual(elem.category, "VALUE")
+        assert elem.sw_data_def_props is not None
         props: ar_element.SwDataDefPropsConditional = elem.sw_data_def_props[0]
         self.assertEqual(str(props.compu_method_ref), "/CompuMethod/CompuName")
 
@@ -1582,6 +1605,7 @@ class TestApplicationRecordElement(unittest.TestCase):
         reader = autosar.xml.Reader()
         elem = read_as(reader, xml, ar_element.ApplicationRecordElement)
         self.assertEqual(elem.name, "ElementName")
+        assert elem.type_ref is not None
         self.assertEqual(elem.type_ref.value, "/ApplicationTypes/TypeName")
         self.assertEqual(elem.type_ref.dest, ar_enum.IdentifiableSubTypes.APPLICATION_PRIMITIVE_DATA_TYPE)
 
@@ -1682,7 +1706,9 @@ class TestApplicationArrayDataType(unittest.TestCase):
         datatype2 = read_as(reader, xml, ar_element.ApplicationArrayDataType)
         self.assertEqual(datatype2.name, "TypeName")
         element = datatype2.element
+        assert element is not None
         self.assertEqual(element.name, "ElementName")
+        assert element.type_ref is not None
         self.assertEqual(element.type_ref.value, "/ApplicationTypes/TypeName")
         self.assertEqual(element.type_ref.dest, ar_enum.IdentifiableSubTypes.APPLICATION_PRIMITIVE_DATA_TYPE)
         self.assertEqual(element.max_number_of_elements, 8)
@@ -1709,6 +1735,7 @@ class TestApplicationArrayDataType(unittest.TestCase):
         elem = read_as(reader, xml, ar_element.ApplicationArrayDataType)
         self.assertEqual(elem.name, "TypeName")
         self.assertEqual(elem.category, "ARRAY")
+        assert elem.sw_data_def_props is not None
         props: ar_element.SwDataDefPropsConditional = elem.sw_data_def_props[0]
         self.assertEqual(str(props.compu_method_ref), "/CompuMethod/CompuName")
 
@@ -1867,6 +1894,7 @@ class TestDataTypeMap(unittest.TestCase):
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
         elem = read_as(reader, xml, ar_element.DataTypeMap)
+        assert elem.appl_data_type_ref is not None
         self.assertEqual(str(elem.appl_data_type_ref), "/ApplicationTypes/ShortName")
         self.assertEqual(elem.appl_data_type_ref.dest, ar_enum.IdentifiableSubTypes.APPLICATION_ARRAY_DATA_TYPE)
 
@@ -1882,6 +1910,7 @@ class TestDataTypeMap(unittest.TestCase):
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
         elem = read_as(reader, xml, ar_element.DataTypeMap)
+        assert elem.appl_data_type_ref is not None
         self.assertEqual(str(elem.appl_data_type_ref), "/ApplicationTypes/ShortName")
         self.assertEqual(elem.appl_data_type_ref.dest, ar_enum.IdentifiableSubTypes.APPLICATION_PRIMITIVE_DATA_TYPE)
 
@@ -1896,6 +1925,7 @@ class TestDataTypeMap(unittest.TestCase):
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
         elem = read_as(reader, xml, ar_element.DataTypeMap)
+        assert elem.impl_data_type_ref is not None
         self.assertEqual(str(elem.impl_data_type_ref), "/ImplementationTypes/ShortName")
         self.assertEqual(elem.impl_data_type_ref.dest, ar_enum.IdentifiableSubTypes.IMPLEMENTATION_DATA_TYPE)
 
@@ -1935,10 +1965,12 @@ class TestDataTypeMappingSet(unittest.TestCase):
         elem = read_as(reader, xml, ar_element.DataTypeMappingSet)
         self.assertEqual(len(elem.data_type_maps), 1)
         data_type_map = elem.data_type_maps[0]
+        assert data_type_map.appl_data_type_ref is not None
         self.assertEqual(str(data_type_map.appl_data_type_ref),
                          "/ApplicationTypes/ShortName")
         self.assertEqual(data_type_map.appl_data_type_ref.dest,
                          ar_enum.IdentifiableSubTypes.APPLICATION_PRIMITIVE_DATA_TYPE)
+        assert data_type_map.impl_data_type_ref is not None
         self.assertEqual(str(data_type_map.impl_data_type_ref),
                          "/ImplementationTypes/ShortName")
         self.assertEqual(data_type_map.impl_data_type_ref.dest,
@@ -1966,9 +1998,11 @@ class TestDataTypeMappingSet(unittest.TestCase):
         elem = read_as(reader, xml, ar_element.DataTypeMappingSet)
         self.assertEqual(len(elem.mode_request_type_maps), 1)
         mode_request_type_map: ar_element.ModeRequestTypeMap = elem.mode_request_type_maps[0]
+        assert mode_request_type_map.implementation_data_type_ref is not None
         self.assertEqual(str(mode_request_type_map.implementation_data_type_ref), impl_ref)
         self.assertEqual(mode_request_type_map.implementation_data_type_ref.dest,
                          ar_enum.IdentifiableSubTypes.IMPLEMENTATION_DATA_TYPE)
+        assert mode_request_type_map.mode_group_ref is not None
         self.assertEqual(str(mode_request_type_map.mode_group_ref), mode_ref)
         self.assertEqual(mode_request_type_map.mode_group_ref.dest,
                          ar_enum.IdentifiableSubTypes.MODE_DECLARATION_GROUP)
@@ -2074,9 +2108,9 @@ class TestVariableDataPrototype(unittest.TestCase):
         self.assertEqual(writer.write_str_elem(element, tag), xml)
         reader = autosar.xml.Reader()
         elem = read_as(reader, xml, ar_element.VariableDataPrototype, type_name="VariableDataPrototype")
-        sw_data_def_props: ar_element.SwDataDefProps = elem.sw_data_def_props
-        self.assertIsInstance(sw_data_def_props, ar_element.SwDataDefProps)
-        self.assertEqual(str(sw_data_def_props.variants[0].base_type_ref), "/DataTypes/BaseTypes/uint8")
+        restored_props = elem.sw_data_def_props
+        assert isinstance(restored_props, ar_element.SwDataDefProps)
+        self.assertEqual(str(restored_props.variants[0].base_type_ref), "/DataTypes/BaseTypes/uint8")
 
     def test_read_write_type_ref(self):
         type_ref = ar_element.AutosarDataTypeRef("DataTypes/uint16",
@@ -2109,6 +2143,7 @@ class TestVariableDataPrototype(unittest.TestCase):
         self.assertEqual(writer.write_str_elem(element, tag), xml)
         reader = autosar.xml.Reader()
         elem = read_as(reader, xml, ar_element.VariableDataPrototype, type_name="VariableDataPrototype")
+        assert isinstance(elem.init_value, ar_element.NumericalValueSpecification)
         self.assertEqual(elem.init_value.value, 4)
 
 
@@ -2144,6 +2179,7 @@ class TestArgumentDataPrototype(unittest.TestCase):
         reader = autosar.xml.Reader()
         elem = read_as(reader, xml, ar_element.ArgumentDataPrototype)
         self.assertEqual(elem.name, "ShortName")
+        assert elem.sw_data_def_props is not None
         props: ar_element.SwDataDefPropsConditional = elem.sw_data_def_props[0]
         self.assertEqual(props.calibration_access, ar_enum.SwCalibrationAccess.NOT_ACCESSIBLE)
 
