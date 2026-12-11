@@ -2,7 +2,14 @@
 
 from __future__ import annotations
 
-from autosar.xml.element._base import ARElement, Describable
+import sys
+
+if sys.version_info >= (3, 11):
+    from typing import Unpack
+else:
+    from typing_extensions import Unpack
+
+from autosar.xml.element._base import ARElement, Describable, _DescribableKwargs, _IdentifiableKwargs
 from autosar.xml.reference import E2EProfileCompatibilityPropsRef
 
 
@@ -15,7 +22,7 @@ class E2EProfileCompatibilityProps(ARElement):
     def __init__(self,
                  name: str,
                  transit_to_invalid_extended: bool | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.transit_to_invalid_extended: bool | None = None  # .TRANSIT-TO-INVALID-EXTENDED
         self._assign_optional_strict("transit_to_invalid_extended", transit_to_invalid_extended, bool)
@@ -54,7 +61,7 @@ class EndToEndTransformationComSpecProps(Describable):
                  window_size_init: int | None = None,
                  window_size_invalid: int | None = None,
                  window_size_valid: int | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_DescribableKwargs]) -> None:
         super().__init__(**kwargs)
         # .CLEAR-FROM-VALID-TO-INVALID
         self.clear_from_valid_to_invalid: bool | None = None

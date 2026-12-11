@@ -54,7 +54,8 @@ class ArVariableInImplementationDataInstanceRef(ARObject):
                 for context_data_prototype_ref in context_data_prototype_refs:
                     self.append_context_data_protype_ref(context_data_prototype_ref)
 
-    def append_context_data_protype_ref(self, context_data_prototype_ref: AbstractImplementationDataTypeElementRef):
+    def append_context_data_protype_ref(self,
+                                        context_data_prototype_ref: AbstractImplementationDataTypeElementRef) -> None:
         """
         Appends datatype reference to internal list of context data type references
         """
@@ -100,7 +101,9 @@ class VariableInAtomicSWCTypeInstanceRef(ARObject):
                 for context_data_prototype_ref in context_data_prototype_refs:
                     self.append_context_data_protype_ref(context_data_prototype_ref)
 
-    def append_context_data_protype_ref(self, context_data_prototype_ref: ApplicationCompositeElementDataPrototypeRef):
+    def append_context_data_protype_ref(
+        self, context_data_prototype_ref: ApplicationCompositeElementDataPrototypeRef
+    ) -> None:
         """
         Appends datatype reference to internal list of context data type references
         """

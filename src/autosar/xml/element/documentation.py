@@ -5,7 +5,13 @@ from __future__ import annotations
 from collections.abc import Iterable
 import datetime
 import re
-from typing import Any, TypeGuard
+import sys
+from typing import TypeGuard, TypedDict
+
+if sys.version_info >= (3, 11):
+    from typing import Self, Unpack
+else:
+    from typing_extensions import Self, Unpack
 
 from autosar.xml.base import ARObject, convenience_function
 import autosar.xml.enumeration as ar_enum
@@ -80,7 +86,7 @@ class RevisionLabelString(ARObject):
                   'REVISION-LABEL-P-2' | 'SW-VERSION' | 'SYSTEM-VERSION'
     """
 
-    def __init__(self, value: str):
+    def __init__(self, value: str) -> None:
         match = revision_label_string_re.match(value)
         if match is None or len(match.group(0)) != len(value):
             raise ValueError(f"RevisionLabelString string '{value}' doesn't pass regular expression check")
@@ -243,7 +249,7 @@ class LanguageLongName(MixedContentForLongName):
 
     Longname for a specific language.
 
-    The parts parameter can be a single string or a list of mixed types.
+    The parts parameter can be a single string or an iterable of mixed types.
 
     Accepted mixed types:
     * strings
@@ -254,7 +260,7 @@ class LanguageLongName(MixedContentForLongName):
     * Superscript
     """
 
-    def __init__(self, language: ar_enum.Language, parts: None | str | list[Any] = None) -> None:
+    def __init__(self, language: ar_enum.Language, parts: str | Iterable[_LongNamePart] | None = None) -> None:
         super().__init__(language)
         if parts is not None:
             if isinstance(parts, str):
@@ -296,7 +302,7 @@ class LanguageOverviewParagraph(MixedContentForOverviewParagraph):
 
     Overview paragraph for specific language
 
-    The parts parameter can be a single string or a list of mixed types.
+    The parts parameter can be a single string or an iterable of mixed types.
 
     Accepted mixed types:
     * strings
@@ -308,7 +314,7 @@ class LanguageOverviewParagraph(MixedContentForOverviewParagraph):
     * Superscript
     """
 
-    def __init__(self, language: ar_enum.Language, parts: None | str | list[Any] = None) -> None:
+    def __init__(self, language: ar_enum.Language, parts: str | Iterable[_ParagraphPart] | None = None) -> None:
         super().__init__(language)
         if parts is not None:
             if isinstance(parts, str):
@@ -346,7 +352,7 @@ class MultiLanguageOverviewParagraph(ARObject):
 
     @convenience_function
     @classmethod
-    def make(cls, language: ar_enum.Language, paragraph: str):
+    def make(cls, language: ar_enum.Language, paragraph: str) -> Self:
         """
 
         Simplified creation method that uses a simple string as paragraph text
@@ -372,6 +378,16 @@ class DocumentViewSelectable(ARObject):
                 f"view: Expected type 'str', got '{str(type(view))}'")
 
 
+class _DocumentViewKwargs(TypedDict, total=False):
+    semantic_information: str | None
+    view: str | None
+
+
+class _PaginateableKwargs(_DocumentViewKwargs, total=False):
+    page_break: ar_enum.PageBreak | None
+    keep_with_previous: ar_enum.KeepWithPrevious | None
+
+
 class Paginateable(DocumentViewSelectable):
     """
     Group AR:PAGINATEABLE
@@ -380,7 +396,7 @@ class Paginateable(DocumentViewSelectable):
     def __init__(self,
                  page_break: None | ar_enum.PageBreak = None,
                  keep_with_previous: None | ar_enum.KeepWithPrevious = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_DocumentViewKwargs]) -> None:
         super().__init__(**kwargs)
         self.page_break = page_break  # Attribute 'BREAK'
         self.keep_with_previous = keep_with_previous  # Attribute 'KEEP-WITH-PREVIOUS'
@@ -426,7 +442,7 @@ class LanguageParagraph(MixedContentForParagraph):
 
     Paragraph for specific language
 
-    The parts parameter can be a single string or a list of mixed types.
+    The parts parameter can be a single string or an iterable of mixed types.
 
     Accepted mixed types:
     * strings
@@ -438,7 +454,7 @@ class LanguageParagraph(MixedContentForParagraph):
     * Superscript
     """
 
-    def __init__(self, language: ar_enum.Language, parts: None | str | list[Any] = None) -> None:
+    def __init__(self, language: ar_enum.Language, parts: str | Iterable[_ParagraphPart] | None = None) -> None:
         super().__init__(language)
         if parts is not None:
             if isinstance(parts, str):
@@ -457,7 +473,7 @@ class MultiLanguageParagraph(Paginateable):
     def __init__(self,
                  paragraph: SingleLanguageText | LanguageParagraph | None = None,
                  help_entry: None | str = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_PaginateableKwargs]) -> None:
         super().__init__(**kwargs)
         self.help_entry = help_entry  # Attribute 'HELP-ENTRY'
         self.elements: list[LanguageParagraph] = []
@@ -478,6 +494,9 @@ class MultiLanguageParagraph(Paginateable):
         self.elements.append(paragraph)
 
 
+_VerbatimPart = str | Break | EmphasisText | TechnicalTerm
+
+
 class MixedContentForVerbatim(LanguageSpecific):
     """
     Group AR:MIXED-CONTENT-FOR-VERBATIM
@@ -487,12 +506,11 @@ class MixedContentForVerbatim(LanguageSpecific):
 
     def __init__(self, language: ar_enum.Language) -> None:
         super().__init__(language)
-        self.parts = []  # Unbounded list of str | BR | E | TT
+        self.parts: list[_VerbatimPart] = []
         # Unsupported elements:
         # XREF: AR:XREF
 
-    def append(self,
-               part: str | Break | EmphasisText | TechnicalTerm):
+    def append(self, part: _VerbatimPart) -> None:
         """
         Checks type validity before adding element to elements
         """
@@ -508,7 +526,7 @@ class LanguageVerbatim(MixedContentForVerbatim):
     Tag variants: 'L-5'
     """
 
-    def __init__(self, language: ar_enum.Language, parts: None | str | list[Any] = None) -> None:
+    def __init__(self, language: ar_enum.Language, parts: str | Iterable[_VerbatimPart] | None = None) -> None:
         super().__init__(language)
         if parts is not None:
             if isinstance(parts, str):
@@ -530,7 +548,7 @@ class MultiLanguageVerbatim(Paginateable):
                  float: None | ar_enum.Float = None,  # pylint: disable=redefined-builtin
                  page_wide: None | ar_enum.PageWide = None,
                  help_entry: None | str = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_PaginateableKwargs]) -> None:
         super().__init__(**kwargs)
         self.allow_break = allow_break  # Attribute 'ALLOW-BREAK'
         self.float = float  # Attribte 'FLOAT'
@@ -608,6 +626,9 @@ class SingleLanguageUnitNames(MixedContentForUnitNames):
         return "".join(result)
 
 
+_DocumentationBlockElement = MultiLanguageParagraph | MultiLanguageVerbatim
+
+
 class DocumentationBlock(ARObject):
     """
     Complex type AR:DOCUMENTATION-BLOCK
@@ -619,8 +640,8 @@ class DocumentationBlock(ARObject):
     """
 
     def __init__(self,
-                 element: MultiLanguageParagraph | MultiLanguageVerbatim | list[Any] | None = None) -> None:
-        self.elements: list[MultiLanguageParagraph | MultiLanguageVerbatim] = []
+                 element: _DocumentationBlockElement | Iterable[_DocumentationBlockElement] | None = None) -> None:
+        self.elements: list[_DocumentationBlockElement] = []
         if element is not None:
             if isinstance(element, Iterable):
                 for elem in element:
@@ -628,7 +649,7 @@ class DocumentationBlock(ARObject):
             else:
                 self.append(element)
 
-    def append(self, element: MultiLanguageParagraph | MultiLanguageVerbatim) -> None:
+    def append(self, element: _DocumentationBlockElement) -> None:
         """
         Appends new element with type check
         """

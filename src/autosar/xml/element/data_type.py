@@ -665,6 +665,10 @@ class ApplicationPrimitiveDataType(ApplicationDataType):
         return ApplicationDataTypeRef(ref_str, ar_enum.IdentifiableSubTypes.APPLICATION_PRIMITIVE_DATA_TYPE)
 
 
+class _ApplicationCompositeElementKwargs(_AutosarDataTypeKwargs, total=False):
+    type_ref: ApplicationDataTypeRef | None
+
+
 class ApplicationCompositeElementDataPrototype(DataPrototype):
     """
     Group AR:APPLICATION-COMPOSITE-ELEMENT-DATA-PROTOTYPE
@@ -691,7 +695,7 @@ class ApplicationArrayElement(ApplicationCompositeElementDataPrototype):
                  array_size_handling: ar_enum.ArraySizeHandling | None = None,
                  array_size_semantics: ar_enum.ArraySizeSemantics | None = None,
                  index_data_type_ref: IndexDataTypeRef | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_ApplicationCompositeElementKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.array_size_handling: ar_enum.ArraySizeHandling | None = None     # .ARRAY-SIZE-HANDLING
         self.array_size_semantics: ar_enum.ArraySizeSemantics | None = None   # .ARRAY-SIZE-SEMANTICS
@@ -771,7 +775,7 @@ class ApplicationRecordElement(ApplicationCompositeElementDataPrototype):
     def __init__(self,
                  name: str,
                  is_optional: bool | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_ApplicationCompositeElementKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.is_optional: bool | None = None  # .IS-OPTIONAL
         self._assign_optional_strict('is_optional', is_optional, bool)

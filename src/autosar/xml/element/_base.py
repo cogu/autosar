@@ -616,13 +616,20 @@ class AdminData(ARObject):
             raise TypeError(f"sdg: Expected type SpecialDataGroup. Got {str(type(sdg))}")
 
 
+class _DescribableKwargs(TypedDict, total=False):
+    desc: MultiLanguageOverviewParagraph | SingleLanguageText | str | None
+    category: str | None
+    introduction: DocumentationBlock | None
+    admin_data: AdminData | None
+
+
 class Describable(ARObject):
     """
     Group AR:DESCRIBABLE
     """
 
     def __init__(self,
-                 desc: Union[MultiLanguageOverviewParagraph, tuple[ar_enum.Language, str], str, None] = None,
+                 desc: MultiLanguageOverviewParagraph | SingleLanguageText | str | None = None,
                  category: str | None = None,
                  introduction: DocumentationBlock | None = None,
                  admin_data: AdminData | None = None

@@ -2,7 +2,14 @@
 
 from __future__ import annotations
 
-from autosar.xml.element._base import ARElement
+import sys
+
+if sys.version_info >= (3, 11):
+    from typing import Unpack
+else:
+    from typing_extensions import Unpack
+
+from autosar.xml.element._base import ARElement, _IdentifiableKwargs
 from autosar.xml.reference import SwAddrMethodRef
 
 
@@ -12,7 +19,7 @@ class SwAddrMethod(ARElement):
     Tag variants: 'SW-ADDR-METHOD'
     """
 
-    def __init__(self, name: str, **kwargs) -> None:
+    def __init__(self, name: str, **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.memory_allocation_keyword_policy = None  # .MEMORY-ALLOCATION-KEYWORD-POLICY
         self.options = []  # .OPTIONS
