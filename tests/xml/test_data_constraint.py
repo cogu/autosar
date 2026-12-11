@@ -4,10 +4,12 @@
 import os
 import sys
 import unittest
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../src')))
-import autosar.xml.enumeration as ar_enum # noqa E402
-import autosar.xml.element as ar_element # noqa E402
-import autosar # noqa E402
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
+sys.path[:0] = [os.path.join(REPO_ROOT, 'src'), REPO_ROOT]
+import autosar.xml.enumeration as ar_enum  # noqa E402
+import autosar.xml.element as ar_element  # noqa E402
+import autosar.xml  # noqa E402
+from tests.xml.utils import read_as  # noqa E402
 
 
 class TestLimitObject(unittest.TestCase):
@@ -54,8 +56,7 @@ class TestScaleConstraint(unittest.TestCase): # noqa D101
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<SCALE-CONSTR/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.ScaleConstraint = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ScaleConstraint)
+        read_as(reader, xml, ar_element.ScaleConstraint)
 
     def test_write_read_label(self): # noqa D102
         element = ar_element.ScaleConstraint(label="MyLabel")
@@ -65,8 +66,7 @@ class TestScaleConstraint(unittest.TestCase): # noqa D101
   <SHORT-LABEL>MyLabel</SHORT-LABEL>
 </SCALE-CONSTR>''')
         reader = autosar.xml.Reader()
-        elem: ar_element.ScaleConstraint = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ScaleConstraint)
+        elem = read_as(reader, xml, ar_element.ScaleConstraint)
         self.assertEqual(elem.label, "MyLabel")
 
     def test_write_read_desc(self): # noqa D102
@@ -80,9 +80,9 @@ class TestScaleConstraint(unittest.TestCase): # noqa D101
   </DESC>
 </SCALE-CONSTR>''')
         reader = autosar.xml.Reader()
-        elem: ar_element.ScaleConstraint = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ScaleConstraint)
+        elem = read_as(reader, xml, ar_element.ScaleConstraint)
         desc = elem.desc
+        assert desc is not None
         self.assertEqual(desc.elements[0].language, ar_enum.Language.FOR_ALL)
         self.assertEqual(desc.elements[0].parts[0], "Description")
 
@@ -95,8 +95,7 @@ class TestScaleConstraint(unittest.TestCase): # noqa D101
   <UPPER-LIMIT INTERVAL-TYPE="CLOSED">255</UPPER-LIMIT>
 </SCALE-CONSTR>''')
         reader = autosar.xml.Reader()
-        elem: ar_element.ScaleConstraint = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ScaleConstraint)
+        elem = read_as(reader, xml, ar_element.ScaleConstraint)
         self.assertEqual(elem.lower_limit, 0)
         self.assertEqual(elem.upper_limit, 255)
         self.assertEqual(elem.lower_limit_type, ar_enum.IntervalType.CLOSED)
@@ -110,8 +109,7 @@ class TestInternalConstraint(unittest.TestCase): # noqa D101
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<INTERNAL-CONSTRS/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.InternalConstraint = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.InternalConstraint)
+        read_as(reader, xml, ar_element.InternalConstraint)
 
     def test_write_read_limits(self): # noqa D102
         element = ar_element.InternalConstraint(lower_limit=0, upper_limit=7)
@@ -122,8 +120,7 @@ class TestInternalConstraint(unittest.TestCase): # noqa D101
   <UPPER-LIMIT INTERVAL-TYPE="CLOSED">7</UPPER-LIMIT>
 </INTERNAL-CONSTRS>''')
         reader = autosar.xml.Reader()
-        elem: ar_element.InternalConstraint = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.InternalConstraint)
+        elem = read_as(reader, xml, ar_element.InternalConstraint)
         self.assertEqual(elem.lower_limit, 0)
         self.assertEqual(elem.upper_limit, 7)
         self.assertEqual(elem.lower_limit_type, ar_enum.IntervalType.CLOSED)
@@ -149,8 +146,7 @@ class TestInternalConstraint(unittest.TestCase): # noqa D101
   </SCALE-CONSTRS>
 </INTERNAL-CONSTRS>''')
         reader = autosar.xml.Reader()
-        elem: ar_element.InternalConstraint = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.InternalConstraint)
+        elem = read_as(reader, xml, ar_element.InternalConstraint)
         constrs = elem.scale_constrs
         self.assertEqual(constrs[0].lower_limit, 0)
         self.assertEqual(constrs[0].upper_limit, 99)
@@ -165,8 +161,7 @@ class TestInternalConstraint(unittest.TestCase): # noqa D101
   <MAX-GRADIENT>1.2</MAX-GRADIENT>
 </INTERNAL-CONSTRS>''')
         reader = autosar.xml.Reader()
-        elem: ar_element.InternalConstraint = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.InternalConstraint)
+        elem = read_as(reader, xml, ar_element.InternalConstraint)
         self.assertEqual(elem.max_gradient, 1.2)
 
     def test_write_read_max_diff(self): # noqa D102
@@ -177,8 +172,7 @@ class TestInternalConstraint(unittest.TestCase): # noqa D101
   <MAX-DIFF>14</MAX-DIFF>
 </INTERNAL-CONSTRS>''')
         reader = autosar.xml.Reader()
-        elem: ar_element.InternalConstraint = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.InternalConstraint)
+        elem = read_as(reader, xml, ar_element.InternalConstraint)
         self.assertEqual(elem.max_diff, 14)
 
     def test_write_monotonoy(self): # noqa D102
@@ -189,8 +183,7 @@ class TestInternalConstraint(unittest.TestCase): # noqa D101
   <MONOTONY>STRICTLY-DECREASING</MONOTONY>
 </INTERNAL-CONSTRS>''')
         reader = autosar.xml.Reader()
-        elem: ar_element.InternalConstraint = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.InternalConstraint)
+        elem = read_as(reader, xml, ar_element.InternalConstraint)
         self.assertEqual(elem.monotony, ar_enum.Monotony.STRICTLY_DECREASING)
 
 class TestPhysicalConstraint(unittest.TestCase): # noqa D101
@@ -201,8 +194,7 @@ class TestPhysicalConstraint(unittest.TestCase): # noqa D101
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<PHYS-CONSTRS/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.PhysicalConstraint = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.PhysicalConstraint)
+        read_as(reader, xml, ar_element.PhysicalConstraint)
 
     # PhysicalConstraint shares implementantion with InternalConstraint
     # and there's no need to test all common elements again.
@@ -216,8 +208,7 @@ class TestPhysicalConstraint(unittest.TestCase): # noqa D101
   <UNIT-REF DEST="UNIT">/Units/KmPerHour</UNIT-REF>
 </PHYS-CONSTRS>''')
         reader = autosar.xml.Reader()
-        elem: ar_element.PhysicalConstraint = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.PhysicalConstraint)
+        elem = read_as(reader, xml, ar_element.PhysicalConstraint)
         self.assertEqual(str(elem.unit_ref), "/Units/KmPerHour")
 
 class TestDataConstraintRule(unittest.TestCase): # noqa D101
@@ -228,8 +219,7 @@ class TestDataConstraintRule(unittest.TestCase): # noqa D101
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<DATA-CONSTR-RULE/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.DataConstraintRule = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DataConstraintRule)
+        read_as(reader, xml, ar_element.DataConstraintRule)
 
     def test_write_read_constr_level(self): # noqa D102
         element = ar_element.DataConstraintRule(level=-1)
@@ -239,8 +229,7 @@ class TestDataConstraintRule(unittest.TestCase): # noqa D101
   <CONSTR-LEVEL>-1</CONSTR-LEVEL>
 </DATA-CONSTR-RULE>''')
         reader = autosar.xml.Reader()
-        elem: ar_element.DataConstraintRule = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DataConstraintRule)
+        read_as(reader, xml, ar_element.DataConstraintRule)
 
     def test_write_read_physical_constraing(self): # noqa D102
         constr = ar_element.PhysicalConstraint(lower_limit=0, upper_limit=15)
@@ -254,8 +243,7 @@ class TestDataConstraintRule(unittest.TestCase): # noqa D101
   </PHYS-CONSTRS>
 </DATA-CONSTR-RULE>''')
         reader = autosar.xml.Reader()
-        elem: ar_element.DataConstraintRule = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DataConstraintRule)
+        read_as(reader, xml, ar_element.DataConstraintRule)
 
     def test_write_read_internal_constraint(self): # noqa D102
         constr = ar_element.InternalConstraint(lower_limit=0, upper_limit=15)
@@ -269,8 +257,7 @@ class TestDataConstraintRule(unittest.TestCase): # noqa D101
   </INTERNAL-CONSTRS>
 </DATA-CONSTR-RULE>''')
         reader = autosar.xml.Reader()
-        elem: ar_element.DataConstraintRule = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DataConstraintRule)
+        read_as(reader, xml, ar_element.DataConstraintRule)
 
 class TestDataConstraint(unittest.TestCase): # noqa D101
 
@@ -301,8 +288,7 @@ class TestDataConstraint(unittest.TestCase): # noqa D101
   <SHORT-NAME>Test_Constr</SHORT-NAME>
 </DATA-CONSTR>''')
         reader = autosar.xml.Reader()
-        elem: ar_element.DataConstraint = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DataConstraint)
+        elem = read_as(reader, xml, ar_element.DataConstraint)
         self.assertEqual(elem.name, "Test_Constr")
 
     def test_write_read_physical(self): # noqa D102
@@ -321,10 +307,10 @@ class TestDataConstraint(unittest.TestCase): # noqa D101
   </DATA-CONSTR-RULES>
 </DATA-CONSTR>''')
         reader = autosar.xml.Reader()
-        elem: ar_element.DataConstraint = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DataConstraint)
+        elem = read_as(reader, xml, ar_element.DataConstraint)
         self.assertEqual(elem.name, "Test_Constr")
-        rule: ar_element.DataConstraintRule = elem.rules[0]
+        rule = elem.rules[0]
+        assert rule.physical is not None
         self.assertEqual(rule.physical.lower_limit, 0)
         self.assertEqual(rule.physical.upper_limit, 1)
 
@@ -344,10 +330,10 @@ class TestDataConstraint(unittest.TestCase): # noqa D101
   </DATA-CONSTR-RULES>
 </DATA-CONSTR>''')
         reader = autosar.xml.Reader()
-        elem: ar_element.DataConstraint = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DataConstraint)
+        elem = read_as(reader, xml, ar_element.DataConstraint)
         self.assertEqual(elem.name, "Test_Constr")
-        rule: ar_element.DataConstraintRule = elem.rules[0]
+        rule = elem.rules[0]
+        assert rule.internal is not None
         self.assertEqual(rule.internal.lower_limit, 0)
         self.assertEqual(rule.internal.upper_limit, 10)
 
