@@ -5,10 +5,12 @@ import os
 import sys
 import unittest
 
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../src')))
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
+sys.path[:0] = [os.path.join(REPO_ROOT, 'src'), REPO_ROOT]
 import autosar.xml.element as ar_element  # noqa: E402
 import autosar.xml.enumeration as ar_enum  # noqa: E402
-import autosar  # noqa: E402
+import autosar.xml  # noqa: E402
+from tests.xml.utils import read_as  # noqa: E402
 
 
 class TestPortGroupRef(unittest.TestCase):
@@ -35,8 +37,7 @@ class TestSymbolicNameProps(unittest.TestCase):
 </SYMBOLIC-NAME-PROPS>"""
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SymbolicNameProps = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SymbolicNameProps)
+        elem = read_as(reader, xml, ar_element.SymbolicNameProps)
         self.assertEqual(elem.name, "MySymbolicProps")
         self.assertIsNone(elem.symbol)
 
@@ -49,8 +50,7 @@ class TestSymbolicNameProps(unittest.TestCase):
 </SYMBOLIC-NAME-PROPS>"""
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SymbolicNameProps = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SymbolicNameProps)
+        elem = read_as(reader, xml, ar_element.SymbolicNameProps)
         self.assertEqual(elem.name, "MySymbolicProps")
         self.assertEqual(elem.symbol, "SYM_PORT_1")
 
@@ -65,8 +65,7 @@ class TestRoleBasedDataAssignment(unittest.TestCase):
 </ROLE-BASED-DATA-ASSIGNMENT>"""
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RoleBasedDataAssignment = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RoleBasedDataAssignment)
+        elem = read_as(reader, xml, ar_element.RoleBasedDataAssignment)
         self.assertEqual(elem.role, "DataRole1")
         self.assertIsNone(elem.used_data_element)
         self.assertIsNone(elem.used_parameter_element)
@@ -84,10 +83,9 @@ class TestRoleBasedDataAssignment(unittest.TestCase):
 </ROLE-BASED-DATA-ASSIGNMENT>"""
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RoleBasedDataAssignment = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RoleBasedDataAssignment)
+        elem = read_as(reader, xml, ar_element.RoleBasedDataAssignment)
         self.assertEqual(elem.role, "PimRole")
-        self.assertIsInstance(elem.used_pim_ref, ar_element.PerInstanceMemoryRef)
+        assert isinstance(elem.used_pim_ref, ar_element.PerInstanceMemoryRef)
         self.assertEqual(elem.used_pim_ref.value, "/Components/MySwc/InternalBehavior/Pim1")
         self.assertEqual(elem.used_pim_ref.dest, ar_enum.IdentifiableSubTypes.PER_INSTANCE_MEMORY)
 
@@ -119,10 +117,11 @@ class TestRoleBasedDataAssignment(unittest.TestCase):
 </ROLE-BASED-DATA-ASSIGNMENT>"""
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RoleBasedDataAssignment = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RoleBasedDataAssignment)
+        elem = read_as(reader, xml, ar_element.RoleBasedDataAssignment)
         self.assertEqual(elem.role, "DataRole")
-        self.assertIsInstance(elem.used_data_element, ar_element.AutosarVariableRef)
+        assert isinstance(elem.used_data_element, ar_element.AutosarVariableRef)
+        assert elem.used_data_element.ar_variable_iref is not None
+        assert elem.used_data_element.ar_variable_iref.port_prototype_ref is not None
         self.assertEqual(elem.used_data_element.ar_variable_iref.port_prototype_ref.value, "/Components/MySwc/Port1")
 
     def test_with_used_parameter_element(self):
@@ -153,10 +152,11 @@ class TestRoleBasedDataAssignment(unittest.TestCase):
 </ROLE-BASED-DATA-ASSIGNMENT>"""
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RoleBasedDataAssignment = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RoleBasedDataAssignment)
+        elem = read_as(reader, xml, ar_element.RoleBasedDataAssignment)
         self.assertEqual(elem.role, "ParamRole")
-        self.assertIsInstance(elem.used_parameter_element, ar_element.AutosarParameterRef)
+        assert isinstance(elem.used_parameter_element, ar_element.AutosarParameterRef)
+        assert elem.used_parameter_element.autosar_parameter is not None
+        assert elem.used_parameter_element.autosar_parameter.port_prototype_ref is not None
         self.assertEqual(elem.used_parameter_element.autosar_parameter.port_prototype_ref.value,
                          "/Components/MySwc/Port1")
 
@@ -171,8 +171,7 @@ class TestRoleBasedDataTypeAssignment(unittest.TestCase):
 </ROLE-BASED-DATA-TYPE-ASSIGNMENT>"""
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RoleBasedDataTypeAssignment = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RoleBasedDataTypeAssignment)
+        elem = read_as(reader, xml, ar_element.RoleBasedDataTypeAssignment)
         self.assertEqual(elem.role, "TypeRole1")
         self.assertIsNone(elem.used_implementation_data_type_ref)
 
@@ -188,10 +187,9 @@ class TestRoleBasedDataTypeAssignment(unittest.TestCase):
 </ROLE-BASED-DATA-TYPE-ASSIGNMENT>"""
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RoleBasedDataTypeAssignment = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RoleBasedDataTypeAssignment)
+        elem = read_as(reader, xml, ar_element.RoleBasedDataTypeAssignment)
         self.assertEqual(elem.role, "TypeRole2")
-        self.assertIsInstance(elem.used_implementation_data_type_ref, ar_element.ImplementationDataTypeRef)
+        assert isinstance(elem.used_implementation_data_type_ref, ar_element.ImplementationDataTypeRef)
         self.assertEqual(elem.used_implementation_data_type_ref.value, "/DataTypes/u8")
 
 
@@ -205,8 +203,7 @@ class TestRoleBasedPortAssignment(unittest.TestCase):
 </ROLE-BASED-PORT-ASSIGNMENT>"""
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RoleBasedPortAssignment = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RoleBasedPortAssignment)
+        elem = read_as(reader, xml, ar_element.RoleBasedPortAssignment)
         self.assertEqual(elem.role, "PortRole1")
         self.assertIsNone(elem.port_prototype_ref)
 
@@ -225,10 +222,9 @@ class TestRoleBasedPortAssignment(unittest.TestCase):
 </ROLE-BASED-PORT-ASSIGNMENT>"""
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RoleBasedPortAssignment = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RoleBasedPortAssignment)
+        elem = read_as(reader, xml, ar_element.RoleBasedPortAssignment)
         self.assertEqual(elem.role, "PortRole2")
-        self.assertIsInstance(elem.port_prototype_ref, ar_element.PortPrototypeRef)
+        assert isinstance(elem.port_prototype_ref, ar_element.PortPrototypeRef)
         self.assertEqual(elem.port_prototype_ref.value, "/Components/MySwc/Port1")
 
 
@@ -242,8 +238,7 @@ class TestSwcServiceDependency(unittest.TestCase):
 </SWC-SERVICE-DEPENDENCY>"""
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcServiceDependency = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcServiceDependency)
+        elem = read_as(reader, xml, ar_element.SwcServiceDependency)
         self.assertIsInstance(elem, ar_element.ServiceDependency)
         self.assertEqual(elem.name, "MyServiceDep")
 
@@ -318,21 +313,20 @@ class TestSwcServiceDependency(unittest.TestCase):
 </SWC-SERVICE-DEPENDENCY>"""
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcServiceDependency = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcServiceDependency)
+        elem = read_as(reader, xml, ar_element.SwcServiceDependency)
         self.assertEqual(elem.name, "MyNvBlockDep")
         self.assertEqual(len(elem.assigned_data_types), 1)
         self.assertEqual(elem.assigned_data_types[0].role, "NvDataType")
         self.assertEqual(elem.diagnostic_relevance, ar_enum.ServiceDiagnosticRelevance.IS_RELEVANT)
-        self.assertIsInstance(elem.symbolic_name_props, ar_element.SymbolicNameProps)
+        assert isinstance(elem.symbolic_name_props, ar_element.SymbolicNameProps)
         self.assertEqual(elem.symbolic_name_props.symbol, "NVM_BLOCK_1")
         self.assertEqual(len(elem.assigned_datas), 1)
         self.assertEqual(elem.assigned_datas[0].role, "PimData")
         self.assertEqual(len(elem.assigned_ports), 1)
         self.assertEqual(elem.assigned_ports[0].role, "JobFinishedNotification")
-        self.assertIsInstance(elem.represented_port_group_ref, ar_element.PortGroupRef)
+        assert isinstance(elem.represented_port_group_ref, ar_element.PortGroupRef)
         self.assertEqual(elem.represented_port_group_ref.value, "/PortGroups/MyPortGroup")
-        self.assertIsInstance(elem.service_needs, ar_element.NvBlockNeeds)
+        assert isinstance(elem.service_needs, ar_element.NvBlockNeeds)
         self.assertEqual(elem.service_needs.name, "NvNeeds1")
         self.assertEqual(elem.service_needs.n_data_sets, 1)
         self.assertEqual(elem.service_needs.ram_block_status_control, ar_enum.RamBlockStatusControl.API)
@@ -351,9 +345,8 @@ class TestSwcServiceDependency(unittest.TestCase):
 </SWC-SERVICE-DEPENDENCY>"""
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcServiceDependency = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcServiceDependency)
-        self.assertIsInstance(elem.service_needs, ar_element.DiagnosticEventNeeds)
+        elem = read_as(reader, xml, ar_element.SwcServiceDependency)
+        assert isinstance(elem.service_needs, ar_element.DiagnosticEventNeeds)
         self.assertEqual(elem.service_needs.name, "DTC_Needs_1")
 
 
@@ -385,11 +378,10 @@ class TestSwcInternalBehaviorServiceDependency(unittest.TestCase):
 </SWC-INTERNAL-BEHAVIOR>"""
         self.assertEqual(writer.write_str_elem(behavior), xml)
         reader = autosar.xml.Reader()
-        read_behavior: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(read_behavior, ar_element.SwcInternalBehavior)
+        read_behavior = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(read_behavior.service_dependency), 1)
         self.assertEqual(read_behavior.service_dependency[0].name, "NvM_Block1")
-        self.assertIsInstance(read_behavior.service_dependency[0].service_needs, ar_element.NvBlockNeeds)
+        assert isinstance(read_behavior.service_dependency[0].service_needs, ar_element.NvBlockNeeds)
         self.assertEqual(read_behavior.service_dependency[0].service_needs.name, "Block1_Needs")
 
     def test_service_dependency_init_list(self):
