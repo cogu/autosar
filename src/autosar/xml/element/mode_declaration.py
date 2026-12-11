@@ -51,7 +51,7 @@ class ModeErrorBehavior(ARObject):
     """
 
     def __init__(self,
-                 default_mode_ref: ModeDeclarationRef | None = None,
+                 default_mode_ref: ModeDeclarationRef | str | None = None,
                  error_reaction_policy: ar_enum.ModeErrorReactionPolicy | None = None
                  ) -> None:
         self.default_mode_ref: ModeDeclarationRef | None = None
@@ -68,8 +68,8 @@ class ModeTransition(Identifiable):
 
     def __init__(self,
                  name: str,
-                 entered_mode_ref: ModeDeclarationRef | None = None,
-                 exited_mode_ref: ModeDeclarationRef | None = None,
+                 entered_mode_ref: ModeDeclarationRef | str | None = None,
+                 exited_mode_ref: ModeDeclarationRef | str | None = None,
                  **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.entered_mode_ref: ModeDeclarationRef | None = None
@@ -90,7 +90,7 @@ class ModeDeclarationGroup(ARElement):
     def __init__(self,
                  name: str,
                  mode_declarations: ModeDeclarationType | None = None,
-                 initial_mode_ref: ModeDeclarationRef | None = None,
+                 initial_mode_ref: ModeDeclarationRef | str | None = None,
                  mode_manager_error_behavior: ModeErrorBehavior | None = None,
                  mode_transitions: ModeTransition | list[ModeTransition] | None = None,
                  mode_user_error_behavior: ModeErrorBehavior | None = None,
@@ -224,8 +224,8 @@ class ModeRequestTypeMap(ARObject):
     """
 
     def __init__(self,
-                 implementation_data_type_ref: ImplementationDataTypeRef | None = None,
-                 mode_group_ref: ModeDeclarationGroupRef | None = None) -> None:
+                 implementation_data_type_ref: ImplementationDataTypeRef | str | None = None,
+                 mode_group_ref: ModeDeclarationGroupRef | str | None = None) -> None:
         # .IMPLEMENTATION-DATA-TYPE-REF
         self.implementation_data_type_ref: ImplementationDataTypeRef | None = None
         # .MODE-GROUP-REF

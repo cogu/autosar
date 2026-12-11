@@ -4,10 +4,12 @@
 import os
 import sys
 import unittest
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../src')))
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
+sys.path[:0] = [os.path.join(REPO_ROOT, 'src'), REPO_ROOT]
 import autosar.xml.element as ar_element  # noqa E402
 import autosar.xml.enumeration as ar_enum  # noqa E402
-import autosar  # noqa E402
+import autosar.xml  # noqa E402
+from tests.xml.utils import read_as  # noqa E402
 
 
 class TestModeDeclaration(unittest.TestCase):
@@ -20,8 +22,7 @@ class TestModeDeclaration(unittest.TestCase):
 </MODE-DECLARATION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeDeclaration = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ModeDeclaration)
+        elem = read_as(reader, xml, ar_element.ModeDeclaration)
         self.assertEqual(elem.name, "ModeName")
 
     def test_value(self):
@@ -33,8 +34,7 @@ class TestModeDeclaration(unittest.TestCase):
 </MODE-DECLARATION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeDeclaration = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ModeDeclaration)
+        elem = read_as(reader, xml, ar_element.ModeDeclaration)
         self.assertEqual(elem.value, 0)
 
 
@@ -46,8 +46,7 @@ class TestModeErrorBehavior(unittest.TestCase):
         xml = writer.write_str_elem(element, "MODE-MANAGER-ERROR-BEHAVIOR")
         self.assertEqual(xml, '<MODE-MANAGER-ERROR-BEHAVIOR/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.InvalidationPolicy = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ModeErrorBehavior)
+        read_as(reader, xml, ar_element.ModeErrorBehavior)
 
     def test_default_mode_ref(self):
         element = ar_element.ModeErrorBehavior(default_mode_ref="/ModeDeclarations/DeclarationGroupName/ModeName")
@@ -57,8 +56,7 @@ class TestModeErrorBehavior(unittest.TestCase):
 </MODE-MANAGER-ERROR-BEHAVIOR>'''
         self.assertEqual(writer.write_str_elem(element, "MODE-MANAGER-ERROR-BEHAVIOR"), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeErrorBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ModeErrorBehavior)
+        elem = read_as(reader, xml, ar_element.ModeErrorBehavior)
         self.assertEqual(str(elem.default_mode_ref), "/ModeDeclarations/DeclarationGroupName/ModeName")
 
     def test_error_reaction_policy(self):
@@ -69,8 +67,7 @@ class TestModeErrorBehavior(unittest.TestCase):
 </MODE-MANAGER-ERROR-BEHAVIOR>'''
         self.assertEqual(writer.write_str_elem(element, "MODE-MANAGER-ERROR-BEHAVIOR"), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeErrorBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ModeErrorBehavior)
+        elem = read_as(reader, xml, ar_element.ModeErrorBehavior)
         self.assertEqual(elem.error_reaction_policy, ar_enum.ModeErrorReactionPolicy.LAST_MODE)
 
 
@@ -84,8 +81,7 @@ class TestModeTransition(unittest.TestCase):
 </MODE-TRANSITION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeDeclaration = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ModeTransition)
+        elem = read_as(reader, xml, ar_element.ModeTransition)
         self.assertEqual(elem.name, "TransitionName")
 
     def test_entered_mode_ref(self):
@@ -98,8 +94,7 @@ class TestModeTransition(unittest.TestCase):
 </MODE-TRANSITION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeDeclaration = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ModeTransition)
+        elem = read_as(reader, xml, ar_element.ModeTransition)
         self.assertEqual(str(elem.entered_mode_ref), "/ModeDeclarations/DeclarationGroupName/ModeName")
 
     def test_exited_mode_ref(self):
@@ -112,8 +107,7 @@ class TestModeTransition(unittest.TestCase):
 </MODE-TRANSITION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeDeclaration = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ModeTransition)
+        elem = read_as(reader, xml, ar_element.ModeTransition)
         self.assertEqual(str(elem.exited_mode_ref), "/ModeDeclarations/DeclarationGroupName/ModeName")
 
 
@@ -142,8 +136,7 @@ class TestModeDeclarationGroup(unittest.TestCase):
 </MODE-DECLARATION-GROUP>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeDeclarationGroup = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ModeDeclarationGroup)
+        elem = read_as(reader, xml, ar_element.ModeDeclarationGroup)
         self.assertEqual(elem.name, "DeclarationGroupName")
 
     def test_initial_mode_ref(self):
@@ -157,8 +150,7 @@ class TestModeDeclarationGroup(unittest.TestCase):
 </MODE-DECLARATION-GROUP>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeDeclarationGroup = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ModeDeclarationGroup)
+        elem = read_as(reader, xml, ar_element.ModeDeclarationGroup)
         self.assertEqual(str(elem.initial_mode_ref), mode_declaration_ref)
 
     def test_mode_declarations_by_object(self):
@@ -181,8 +173,7 @@ class TestModeDeclarationGroup(unittest.TestCase):
 </MODE-DECLARATION-GROUP>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeDeclarationGroup = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ModeDeclarationGroup)
+        elem = read_as(reader, xml, ar_element.ModeDeclarationGroup)
         self.assertEqual(len(elem.mode_declarations), 2)
         mode_declaration = elem.mode_declarations[0]
         self.assertEqual(mode_declaration.name, "OFF")
@@ -208,8 +199,7 @@ class TestModeDeclarationGroup(unittest.TestCase):
 </MODE-DECLARATION-GROUP>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeDeclarationGroup = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ModeDeclarationGroup)
+        elem = read_as(reader, xml, ar_element.ModeDeclarationGroup)
         self.assertEqual(len(elem.mode_declarations), 2)
         mode_declaration = elem.mode_declarations[0]
         self.assertEqual(mode_declaration.name, "OFF")
@@ -235,8 +225,7 @@ class TestModeDeclarationGroup(unittest.TestCase):
 </MODE-DECLARATION-GROUP>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeDeclarationGroup = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ModeDeclarationGroup)
+        elem = read_as(reader, xml, ar_element.ModeDeclarationGroup)
         self.assertEqual(len(elem.mode_declarations), 2)
         mode_declaration = elem.mode_declarations[0]
         self.assertEqual(mode_declaration.name, "OFF")
@@ -259,9 +248,8 @@ class TestModeDeclarationGroup(unittest.TestCase):
 </MODE-DECLARATION-GROUP>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeDeclarationGroup = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ModeDeclarationGroup)
-        self.assertIsInstance(elem.mode_manager_error_behavior, ar_element.ModeErrorBehavior)
+        elem = read_as(reader, xml, ar_element.ModeDeclarationGroup)
+        assert isinstance(elem.mode_manager_error_behavior, ar_element.ModeErrorBehavior)
         self.assertEqual(str(elem.mode_manager_error_behavior.default_mode_ref), mode_declaration_ref)
 
     def test_mode_user_error_behavior(self):
@@ -278,9 +266,8 @@ class TestModeDeclarationGroup(unittest.TestCase):
 </MODE-DECLARATION-GROUP>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeDeclarationGroup = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ModeDeclarationGroup)
-        self.assertIsInstance(elem.mode_user_error_behavior, ar_element.ModeErrorBehavior)
+        elem = read_as(reader, xml, ar_element.ModeDeclarationGroup)
+        assert isinstance(elem.mode_user_error_behavior, ar_element.ModeErrorBehavior)
         self.assertEqual(str(elem.mode_user_error_behavior.default_mode_ref), mode_declaration_ref)
 
     def test_mode_transitions(self):
@@ -304,8 +291,7 @@ class TestModeDeclarationGroup(unittest.TestCase):
 </MODE-DECLARATION-GROUP>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeDeclarationGroup = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ModeDeclarationGroup)
+        elem = read_as(reader, xml, ar_element.ModeDeclarationGroup)
         self.assertEqual(len(elem.mode_transitions), 1)
         mode_transition = elem.mode_transitions[0]
         self.assertEqual(str(mode_transition.entered_mode_ref), entered_mode_ref)
@@ -322,8 +308,7 @@ class TestModeDeclarationGroup(unittest.TestCase):
 </MODE-DECLARATION-GROUP>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeDeclarationGroup = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ModeDeclarationGroup)
+        elem = read_as(reader, xml, ar_element.ModeDeclarationGroup)
         self.assertEqual(elem.on_transition_value, 4)
 
 
@@ -337,8 +322,7 @@ class TestModeDeclarationGroupPrototype(unittest.TestCase):
 </MODE-DECLARATION-GROUP-PROTOTYPE>'''
         self.assertEqual(writer.write_str_elem(element, "MODE-DECLARATION-GROUP-PROTOTYPE"), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeDeclarationGroupPrototype = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ModeDeclarationGroupPrototype)
+        elem = read_as(reader, xml, ar_element.ModeDeclarationGroupPrototype)
         self.assertEqual(elem.name, "ModeGroup")
 
     def test_calibration_access(self):
@@ -351,8 +335,7 @@ class TestModeDeclarationGroupPrototype(unittest.TestCase):
 </MODE-DECLARATION-GROUP-PROTOTYPE>'''
         self.assertEqual(writer.write_str_elem(element, "MODE-DECLARATION-GROUP-PROTOTYPE"), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeDeclarationGroupPrototype = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ModeDeclarationGroupPrototype)
+        elem = read_as(reader, xml, ar_element.ModeDeclarationGroupPrototype)
         self.assertEqual(elem.calibration_access, ar_enum.SwCalibrationAccess.READ_ONLY)
 
     def test_type_ref(self):
@@ -366,8 +349,7 @@ class TestModeDeclarationGroupPrototype(unittest.TestCase):
 </MODE-DECLARATION-GROUP-PROTOTYPE>'''
         self.assertEqual(writer.write_str_elem(element, "MODE-DECLARATION-GROUP-PROTOTYPE"), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeDeclarationGroupPrototype = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ModeDeclarationGroupPrototype)
+        elem = read_as(reader, xml, ar_element.ModeDeclarationGroupPrototype)
         self.assertEqual(str(elem.type_ref), mode_group_ref)
 
 
