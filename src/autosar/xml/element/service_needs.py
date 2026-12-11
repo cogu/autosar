@@ -2,8 +2,15 @@
 
 from __future__ import annotations
 
+import sys
+
+if sys.version_info >= (3, 11):
+    from typing import Unpack
+else:
+    from typing_extensions import Unpack
+
 from autosar.xml.base import ARObject
-from autosar.xml.element._base import Identifiable
+from autosar.xml.element._base import Identifiable, _IdentifiableKwargs
 import autosar.xml.enumeration as ar_enum
 import autosar.xml.exception as ar_except
 from autosar.xml.reference import (
@@ -20,7 +27,7 @@ class ServiceNeeds(Identifiable):
     Group AR:SERVICE-NEEDS
     """
 
-    def __init__(self, name: str, **kwargs) -> None:
+    def __init__(self, name: str, **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
 
 
@@ -42,7 +49,7 @@ class ComMgrUserNeeds(ServiceNeeds):
     def __init__(self,
                  name: str,
                  max_comm_mode: ar_enum.MaxCommMode | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .MAX-COMM-MODE
         self.max_comm_mode: ar_enum.MaxCommMode | None = None
@@ -89,7 +96,7 @@ class CryptoServiceNeeds(ServiceNeeds):
                  algorithm_mode: str | None = None,
                  crypto_key_description: str | None = None,
                  maximum_key_length: int | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .ALGORITHM-FAMILY
         self.algorithm_family: str | None = None
@@ -129,7 +136,7 @@ class DiagEventDebounceCounterBased(DiagEventDebounceAlgorithm):
                  counter_jump_up: bool | None = None,
                  counter_jump_up_value: int | None = None,
                  counter_passed_threshold: int | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .COUNTER-BASED-FDC-THRESHOLD-STORAGE-VALUE
         self.counter_based_fdc_threshold_storage_value: int | None = None
@@ -182,7 +189,7 @@ class DiagEventDebounceTimeBased(DiagEventDebounceAlgorithm):
                  time_based_fdc_threshold_storage_value: float | int | None = None,
                  time_failed_threshold: float | int | None = None,
                  time_passed_threshold: float | int | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .TIME-BASED-FDC-THRESHOLD-STORAGE-VALUE
         self.time_based_fdc_threshold_storage_value: float | int | None = None
@@ -197,6 +204,12 @@ class DiagEventDebounceTimeBased(DiagEventDebounceAlgorithm):
         self._assign_optional("time_passed_threshold", time_passed_threshold, float)
 
 
+class _DiagnosticCapabilityKwargs(_IdentifiableKwargs, total=False):
+    audience: ar_enum.DiagnosticAudience | str | list[ar_enum.DiagnosticAudience | str] | None
+    diag_requirement: str | None
+    security_access_level: int | None
+
+
 class DiagnosticCapabilityElement(ServiceNeeds):
     """
     Group AR:DIAGNOSTIC-CAPABILITY-ELEMENT
@@ -207,7 +220,7 @@ class DiagnosticCapabilityElement(ServiceNeeds):
                  audience: ar_enum.DiagnosticAudience | str | list[ar_enum.DiagnosticAudience | str] | None = None,
                  diag_requirement: str | None = None,
                  security_access_level: int | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .AUDIENCES
         self.audience: list[ar_enum.DiagnosticAudience] = []
@@ -261,7 +274,7 @@ class DiagnosticCommunicationManagerNeeds(DiagnosticCapabilityElement):
                  service_request_callback_type: (ar_enum.DiagnosticServiceRequestCallbackType
                                                  | str
                                                  | None) = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_DiagnosticCapabilityKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .SERVICE-REQUEST-CALLBACK-TYPE
         self.service_request_callback_type: ar_enum.DiagnosticServiceRequestCallbackType | None = None
@@ -298,7 +311,7 @@ class DiagnosticEnableConditionNeeds(DiagnosticCapabilityElement):
     def __init__(self,
                  name: str,
                  initial_status: ar_enum.EventAcceptanceStatus | str | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_DiagnosticCapabilityKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .INITIAL-STATUS
         self.initial_status: ar_enum.EventAcceptanceStatus | None = None
@@ -333,7 +346,7 @@ class DiagnosticEventNeeds(DiagnosticCapabilityElement):
                  report_behavior: ar_enum.ReportBehavior | str | None = None,
                  uds_dtc_number: int | None = None,
                  uses_monitor_data: bool | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_DiagnosticCapabilityKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .CONSIDER-PTO-STATUS
         self.consider_pto_status: bool | None = None
@@ -403,7 +416,7 @@ class DiagnosticEventInfoNeeds(DiagnosticCapabilityElement):
                  name: str,
                  obd_dtc_number: int | None = None,
                  uds_dtc_number: int | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_DiagnosticCapabilityKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .OBD-DTC-NUMBER
         self.obd_dtc_number: int | None = None
@@ -453,7 +466,7 @@ class DiagnosticIoControlNeeds(DiagnosticCapabilityElement):
                  freeze_current_state_supported: bool | None = None,
                  reset_to_default_supported: bool | None = None,
                  short_term_adjustment_supported: bool | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_DiagnosticCapabilityKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .CURRENT-VALUE-REF
         self.current_value_ref: DiagnosticValueNeedsRef | None = None
@@ -479,7 +492,7 @@ class DiagnosticOperationCycleNeeds(DiagnosticCapabilityElement):
     def __init__(self,
                  name: str,
                  operation_cycle: ar_enum.OperationCycleType | str | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_DiagnosticCapabilityKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .OPERATION-CYCLE
         self.operation_cycle: ar_enum.OperationCycleType | None = None
@@ -514,7 +527,7 @@ class DiagnosticRoutineNeeds(DiagnosticCapabilityElement):
     def __init__(self,
                  name: str,
                  diag_routine_type: ar_enum.DiagnosticRoutineType | str | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_DiagnosticCapabilityKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .DIAG-ROUTINE-TYPE
         self.diag_routine_type: ar_enum.DiagnosticRoutineType | None = None
@@ -531,7 +544,7 @@ class DiagnosticStorageConditionNeeds(DiagnosticCapabilityElement):
     def __init__(self,
                  name: str,
                  initial_status: ar_enum.StorageConditionStatus | str | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_DiagnosticCapabilityKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .INITIAL-STATUS
         self.initial_status: ar_enum.StorageConditionStatus | None = None
@@ -560,7 +573,7 @@ class DiagnosticValueNeeds(DiagnosticCapabilityElement):
                  diagnostic_value_access: ar_enum.DiagnosticValueAccess | str | None = None,
                  fixed_length: bool | None = None,
                  processing_style: ar_enum.DiagnosticProcessingStyle | str | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_DiagnosticCapabilityKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .DATA-LENGTH
         self.data_length: int | None = None
@@ -648,7 +661,7 @@ class DoIpRoutingActivationAuthenticationNeeds(DoIpServiceNeeds):
                  data_length_request: int | None = None,
                  data_length_response: int | None = None,
                  routing_activation_type: str | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .DATA-LENGTH-REQUEST
         self.data_length_request: int | None = None
@@ -673,7 +686,7 @@ class DoIpRoutingActivationConfirmationNeeds(DoIpServiceNeeds):
                  data_length_request: int | None = None,
                  data_length_response: int | None = None,
                  routing_activation_type: str | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .DATA-LENGTH-REQUEST
         self.data_length_request: int | None = None
@@ -696,7 +709,7 @@ class DtcStatusChangeNotificationNeeds(DiagnosticCapabilityElement):
     def __init__(self,
                  name: str,
                  notification_time: ar_enum.DiagnosticClearDtcNotification | str | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_DiagnosticCapabilityKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .NOTIFICATION-TIME
         self.notification_time: ar_enum.DiagnosticClearDtcNotification | None = None
@@ -723,7 +736,7 @@ class TracedFailure(Identifiable):
     def __init__(self,
                  name: str,
                  id: int | None = None,  # pylint: disable=redefined-builtin
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .ID
         self.id: int | None = None
@@ -758,7 +771,7 @@ class PossibleErrorReaction(Identifiable):
     def __init__(self,
                  name: str,
                  reaction_code: int | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .REACTION-CODE
         self.reaction_code: int | None = None
@@ -776,7 +789,7 @@ class TransientFault(TracedFailure):
                  name: str,
                  id: int | None = None,  # pylint: disable=redefined-builtin
                  possible_error_reactions: PossibleErrorReaction | list[PossibleErrorReaction] | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, id=id, **kwargs)
         # .POSSIBLE-ERROR-REACTIONS
         self.possible_error_reactions: list[PossibleErrorReaction] = []
@@ -814,7 +827,7 @@ class ErrorTracerNeeds(ServiceNeeds):
     def __init__(self,
                  name: str,
                  traced_failures: TracedFailureType | list[TracedFailureType] | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .TRACED-FAILURES
         self.traced_failures: list[TracedFailure] = []
@@ -849,7 +862,7 @@ class FunctionInhibitionAvailabilityNeeds(ServiceNeeds):
     def __init__(self,
                  name: str,
                  controlled_fid_ref: FunctionInhibitionNeedsRef | str | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .CONTROLLED-FID-REF
         self.controlled_fid_ref: FunctionInhibitionNeedsRef | None = None
@@ -913,7 +926,7 @@ class IdsMgrNeeds(ServiceNeeds):
     def __init__(self,
                  name: str,
                  use_smart_sensor_api: bool | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .USE-SMART-SENSOR-API
         self.use_smart_sensor_api: bool | None = None
@@ -930,7 +943,7 @@ class IndicatorStatusNeeds(ServiceNeeds):
     def __init__(self,
                  name: str,
                  type: ar_enum.DiagnosticIndicatorType | str | None = None,  # pylint: disable=redefined-builtin
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .TYPE
         self.type: ar_enum.DiagnosticIndicatorType | None = None
@@ -997,7 +1010,7 @@ class NvBlockNeeds(ServiceNeeds):
                  write_verification: bool | None = None,
                  writing_frequency: int | None = None,
                  writing_priority: ar_enum.NvBlockNeedsWritingPriority | str | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .CALC-RAM-BLOCK-CRC
         self.calc_ram_block_crc: bool | None = None
@@ -1097,7 +1110,7 @@ class ObdMonitorServiceNeeds(DiagnosticCapabilityElement):
                  appl_data_type_ref: ApplicationDataTypeRef | str | None = None,
                  event_needs_ref: DiagnosticEventNeedsRef | str | None = None,
                  unit_and_scaling_id: int | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_DiagnosticCapabilityKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .APPLICATION-DATA-TYPE-REF
         self.appl_data_type_ref: ApplicationDataTypeRef | None = None
@@ -1133,7 +1146,7 @@ class ObdRatioDenominatorNeeds(DiagnosticCapabilityElement):
     def __init__(self,
                  name: str,
                  denominator_condition: ar_enum.DiagnosticDenominatorCondition | str | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_DiagnosticCapabilityKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .DENOMINATOR-CONDITION
         self.denominator_condition: ar_enum.DiagnosticDenominatorCondition | None = None
@@ -1154,7 +1167,7 @@ class ObdRatioServiceNeeds(DiagnosticCapabilityElement):
                  connection_type: ar_enum.ObdRatioConnectionKind | str | None = None,
                  rate_based_monitored_event_ref: DiagnosticEventNeedsRef | str | None = None,
                  used_fid_ref: FunctionInhibitionNeedsRef | str | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_DiagnosticCapabilityKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .CONNECTION-TYPE
         self.connection_type: ar_enum.ObdRatioConnectionKind | None = None
@@ -1183,7 +1196,7 @@ class SecureOnBoardCommunicationNeeds(ServiceNeeds):
     def __init__(self,
                  name: str,
                  verification_status_indication_mode: ar_enum.VerificationStatusIndicationMode | str | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .VERIFICATION-STATUS-INDICATION-MODE
         self.verification_status_indication_mode: ar_enum.VerificationStatusIndicationMode | None = None
@@ -1239,7 +1252,7 @@ class SupervisedEntityNeeds(ServiceNeeds):
                  max_alive_cycle: float | int | None = None,
                  min_alive_cycle: float | int | None = None,
                  tolerated_failed_cycles: int | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .ACTIVATE-AT-START
         self.activate_at_start: bool | None = None

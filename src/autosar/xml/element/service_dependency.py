@@ -99,9 +99,8 @@ class SymbolicNameProps(Referrable):
 
     def __init__(self,
                  name: str,
-                 symbol: str | None = None,
-                 **kwargs) -> None:
-        super().__init__(name, **kwargs)
+                 symbol: str | None = None) -> None:
+        super().__init__(name)
         # .SYMBOL
         self.symbol: str | None = None
         self._assign_optional_strict("symbol", symbol, str)
