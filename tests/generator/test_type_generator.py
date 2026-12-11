@@ -5,7 +5,7 @@ import os
 import sys
 import unittest
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../src')))
-import autosar # noqa E402
+import autosar.xml  # noqa E402
 import autosar.xml.element as ar_element  # noqa E402
 import autosar.model.element as rte_element  # noqa E402
 from autosar.model import ImplementationModel # noqa E402
@@ -82,6 +82,7 @@ class TestDataTypeDependencyTrees(unittest.TestCase):
         uint8_base_type = ar_element.SwBaseType("uint8")
         packages["BaseTypes"].append(uint8_base_type)
         package = workspace.find("DataTypes/ImplementationDataTypes")
+        assert isinstance(package, ar_element.Package)
         workspace.append(package)
         sw_data_def_props = ar_element.SwDataDefPropsConditional(base_type_ref=uint8_base_type.ref())
         uint8_impl_type = ar_element.ImplementationDataType("uint8",
@@ -172,6 +173,7 @@ class TestDataTypeDependencyTrees(unittest.TestCase):
         uint8_base_type = ar_element.SwBaseType("uint8")
         packages["BaseTypes"].append(uint8_base_type)
         package = workspace.find("DataTypes/ImplementationDataTypes")
+        assert isinstance(package, ar_element.Package)
         workspace.append(package)
         sw_data_def_props = ar_element.SwDataDefPropsConditional(base_type_ref=uint8_base_type.ref())
         value_type = ar_element.ImplementationDataType("InactiveActive_T",
@@ -389,6 +391,7 @@ typedef MyUInt8Base MyUInt8;
         uint8_base_type = ar_element.SwBaseType("uint8")
         packages["BaseTypes"].append(uint8_base_type)
         package = workspace.find("DataTypes/ImplementationDataTypes")
+        assert isinstance(package, ar_element.Package)
         workspace.append(package)
         sw_data_def_props = ar_element.SwDataDefPropsConditional(base_type_ref=uint8_base_type.ref())
         uint8_impl_type = ar_element.ImplementationDataType("uint8",
@@ -476,6 +479,7 @@ typedef MyUInt8Base MyUInt8;
         uint8_base_type = ar_element.SwBaseType('uint8')
         packages["BaseTypes"].append(uint8_base_type)
         package = workspace.find("DataTypes/ImplementationDataTypes")
+        assert isinstance(package, ar_element.Package)
         workspace.append(package)
         sw_data_def_props = ar_element.SwDataDefPropsConditional(base_type_ref=uint8_base_type.ref())
         value_type = ar_element.ImplementationDataType("InactiveActive_T",
