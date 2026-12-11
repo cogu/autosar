@@ -48,7 +48,7 @@ class ComMgrUserNeeds(ServiceNeeds):
 
     def __init__(self,
                  name: str,
-                 max_comm_mode: ar_enum.MaxCommMode | None = None,
+                 max_comm_mode: ar_enum.MaxCommMode | str | None = None,
                  **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .MAX-COMM-MODE
@@ -462,7 +462,7 @@ class DiagnosticIoControlNeeds(DiagnosticCapabilityElement):
 
     def __init__(self,
                  name: str,
-                 current_value_ref: DiagnosticValueNeedsRef | None = None,
+                 current_value_ref: DiagnosticValueNeedsRef | str | None = None,
                  freeze_current_state_supported: bool | None = None,
                  reset_to_default_supported: bool | None = None,
                  short_term_adjustment_supported: bool | None = None,

@@ -5,10 +5,13 @@ import os
 import sys
 import unittest
 
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../src')))
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
+sys.path[:0] = [os.path.join(REPO_ROOT, 'src'), REPO_ROOT]
 import autosar.xml.element as ar_element  # noqa: E402
 import autosar.xml.enumeration as ar_enum  # noqa: E402
-import autosar  # noqa: E402
+import autosar.xml.exception  # noqa: E402
+import autosar.xml  # noqa: E402
+from tests.xml.utils import read_as  # noqa: E402
 
 
 class TestBswMgrNeeds(unittest.TestCase):
@@ -21,8 +24,7 @@ class TestBswMgrNeeds(unittest.TestCase):
 </BSW-MGR-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.BswMgrNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.BswMgrNeeds)
+        elem = read_as(reader, xml, ar_element.BswMgrNeeds)
         self.assertIsInstance(elem, ar_element.ServiceNeeds)
         self.assertEqual(elem.name, "BswMgrNeeds")
 
@@ -44,8 +46,8 @@ class TestBswMgrNeeds(unittest.TestCase):
 </BSW-MGR-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.BswMgrNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.BswMgrNeeds)
+        elem = read_as(reader, xml, ar_element.BswMgrNeeds)
+        assert elem.admin_data is not None
         self.assertEqual(str(elem.admin_data.doc_revisions[0].revision_label), "1.0.0")
 
     def test_with_desc_and_category(self):
@@ -64,8 +66,8 @@ class TestBswMgrNeeds(unittest.TestCase):
 </BSW-MGR-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.BswMgrNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.BswMgrNeeds)
+        elem = read_as(reader, xml, ar_element.BswMgrNeeds)
+        assert elem.desc is not None
         self.assertEqual(elem.desc.elements[0].parts[0], "Needs for BswM")
         self.assertEqual(elem.category, "SERVICE_NEEDS")
 
@@ -80,8 +82,7 @@ class TestComMgrUserNeeds(unittest.TestCase):
 </COM-MGR-USER-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ComMgrUserNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ComMgrUserNeeds)
+        elem = read_as(reader, xml, ar_element.ComMgrUserNeeds)
         self.assertIsInstance(elem, ar_element.ServiceNeeds)
         self.assertEqual(elem.name, "ComMgrUserNeeds")
         self.assertIsNone(elem.max_comm_mode)
@@ -89,7 +90,7 @@ class TestComMgrUserNeeds(unittest.TestCase):
     def test_with_max_comm_mode(self):
         element = ar_element.ComMgrUserNeeds(
             "ComMgrUserNeeds",
-            max_comm_mode=autosar.xml.enumeration.MaxCommMode.FULL
+            max_comm_mode=ar_enum.MaxCommMode.FULL
         )
         writer = autosar.xml.Writer()
         xml = '''<COM-MGR-USER-NEEDS>
@@ -98,9 +99,8 @@ class TestComMgrUserNeeds(unittest.TestCase):
 </COM-MGR-USER-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ComMgrUserNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ComMgrUserNeeds)
-        self.assertEqual(elem.max_comm_mode, autosar.xml.enumeration.MaxCommMode.FULL)
+        elem = read_as(reader, xml, ar_element.ComMgrUserNeeds)
+        self.assertEqual(elem.max_comm_mode, ar_enum.MaxCommMode.FULL)
 
     def test_with_max_comm_mode_str(self):
         element = ar_element.ComMgrUserNeeds(
@@ -114,9 +114,8 @@ class TestComMgrUserNeeds(unittest.TestCase):
 </COM-MGR-USER-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ComMgrUserNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ComMgrUserNeeds)
-        self.assertEqual(elem.max_comm_mode, autosar.xml.enumeration.MaxCommMode.SILENT)
+        elem = read_as(reader, xml, ar_element.ComMgrUserNeeds)
+        self.assertEqual(elem.max_comm_mode, ar_enum.MaxCommMode.SILENT)
 
     def test_with_invalid_max_comm_mode(self):
         with self.assertRaises(autosar.xml.exception.ConversionError):
@@ -129,7 +128,7 @@ class TestComMgrUserNeeds(unittest.TestCase):
         with self.assertRaises(autosar.xml.exception.AssignmentTypeError):
             ar_element.ComMgrUserNeeds(
                 "ComMgrUserNeeds",
-                max_comm_mode=123
+                max_comm_mode=123  # pyright: ignore[reportArgumentType]
             )
 
 
@@ -143,8 +142,7 @@ class TestCryptoCertificateKeySlotNeeds(unittest.TestCase):
 </CRYPTO-CERTIFICATE-KEY-SLOT-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.CryptoCertificateKeySlotNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.CryptoCertificateKeySlotNeeds)
+        elem = read_as(reader, xml, ar_element.CryptoCertificateKeySlotNeeds)
         self.assertIsInstance(elem, ar_element.ServiceNeeds)
         self.assertEqual(elem.name, "CryptoCertificateKeySlotNeeds")
 
@@ -169,8 +167,8 @@ class TestCryptoCertificateKeySlotNeeds(unittest.TestCase):
 </CRYPTO-CERTIFICATE-KEY-SLOT-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.CryptoCertificateKeySlotNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.CryptoCertificateKeySlotNeeds)
+        elem = read_as(reader, xml, ar_element.CryptoCertificateKeySlotNeeds)
+        assert elem.admin_data is not None
         self.assertEqual(str(elem.admin_data.doc_revisions[0].revision_label), "1.0.0")
 
     def test_with_desc_and_category(self):
@@ -189,8 +187,8 @@ class TestCryptoCertificateKeySlotNeeds(unittest.TestCase):
 </CRYPTO-CERTIFICATE-KEY-SLOT-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.CryptoCertificateKeySlotNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.CryptoCertificateKeySlotNeeds)
+        elem = read_as(reader, xml, ar_element.CryptoCertificateKeySlotNeeds)
+        assert elem.desc is not None
         self.assertEqual(elem.desc.elements[0].parts[0], "Crypto certificate key slot needs")
         self.assertEqual(elem.category, "SERVICE_NEEDS")
 
@@ -205,8 +203,7 @@ class TestCryptoKeyManagementNeeds(unittest.TestCase):
 </CRYPTO-KEY-MANAGEMENT-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.CryptoKeyManagementNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.CryptoKeyManagementNeeds)
+        elem = read_as(reader, xml, ar_element.CryptoKeyManagementNeeds)
         self.assertIsInstance(elem, ar_element.ServiceNeeds)
         self.assertEqual(elem.name, "CryptoKeyManagementNeeds")
 
@@ -221,8 +218,7 @@ class TestCryptoServiceJobNeeds(unittest.TestCase):
 </CRYPTO-SERVICE-JOB-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.CryptoServiceJobNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.CryptoServiceJobNeeds)
+        elem = read_as(reader, xml, ar_element.CryptoServiceJobNeeds)
         self.assertIsInstance(elem, ar_element.ServiceNeeds)
         self.assertEqual(elem.name, "CryptoServiceJobNeeds")
 
@@ -237,8 +233,7 @@ class TestCryptoServiceNeeds(unittest.TestCase):
 </CRYPTO-SERVICE-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.CryptoServiceNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.CryptoServiceNeeds)
+        elem = read_as(reader, xml, ar_element.CryptoServiceNeeds)
         self.assertIsInstance(elem, ar_element.ServiceNeeds)
         self.assertEqual(elem.name, "CryptoServiceNeeds")
         self.assertIsNone(elem.algorithm_family)
@@ -264,8 +259,7 @@ class TestCryptoServiceNeeds(unittest.TestCase):
 </CRYPTO-SERVICE-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.CryptoServiceNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.CryptoServiceNeeds)
+        elem = read_as(reader, xml, ar_element.CryptoServiceNeeds)
         self.assertEqual(elem.algorithm_family, "AES")
         self.assertEqual(elem.algorithm_mode, "CBC")
         self.assertEqual(elem.crypto_key_description, "Key for AES-128")
@@ -289,8 +283,7 @@ class TestDiagnosticClearConditionNeeds(unittest.TestCase):
 </DIAGNOSTIC-CLEAR-CONDITION-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticClearConditionNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticClearConditionNeeds)
+        elem = read_as(reader, xml, ar_element.DiagnosticClearConditionNeeds)
         self.assertIsInstance(elem, ar_element.DiagnosticCapabilityElement)
         self.assertIsInstance(elem, ar_element.ServiceNeeds)
         self.assertEqual(elem.name, "DiagnosticClearConditionNeeds")
@@ -301,7 +294,7 @@ class TestDiagnosticClearConditionNeeds(unittest.TestCase):
     def test_with_fields(self):
         element = ar_element.DiagnosticClearConditionNeeds(
             "DiagnosticClearConditionNeeds",
-            audience=autosar.xml.enumeration.DiagnosticAudience.AFTERMARKET,
+            audience=ar_enum.DiagnosticAudience.AFTERMARKET,
             diag_requirement="REQ-CLEAR-01",
             security_access_level=1
         )
@@ -316,9 +309,8 @@ class TestDiagnosticClearConditionNeeds(unittest.TestCase):
 </DIAGNOSTIC-CLEAR-CONDITION-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticClearConditionNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticClearConditionNeeds)
-        self.assertEqual(elem.audience, [autosar.xml.enumeration.DiagnosticAudience.AFTERMARKET])
+        elem = read_as(reader, xml, ar_element.DiagnosticClearConditionNeeds)
+        self.assertEqual(elem.audience, [ar_enum.DiagnosticAudience.AFTERMARKET])
         self.assertEqual(elem.diag_requirement, "REQ-CLEAR-01")
         self.assertEqual(elem.security_access_level, 1)
 
@@ -349,10 +341,11 @@ class TestDiagnosticClearConditionNeeds(unittest.TestCase):
 </DIAGNOSTIC-CLEAR-CONDITION-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticClearConditionNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticClearConditionNeeds)
+        elem = read_as(reader, xml, ar_element.DiagnosticClearConditionNeeds)
+        assert elem.desc is not None
         self.assertEqual(elem.desc.elements[0].parts[0], "Clear condition description")
         self.assertEqual(elem.category, "SERVICE_NEEDS")
+        assert elem.admin_data is not None
         self.assertEqual(str(elem.admin_data.doc_revisions[0].revision_label), "1.0.0")
 
 
@@ -366,8 +359,7 @@ class TestDiagnosticCommunicationManagerNeeds(unittest.TestCase):
 </DIAGNOSTIC-COMMUNICATION-MANAGER-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticCommunicationManagerNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticCommunicationManagerNeeds)
+        elem = read_as(reader, xml, ar_element.DiagnosticCommunicationManagerNeeds)
         self.assertIsInstance(elem, ar_element.DiagnosticCapabilityElement)
         self.assertIsInstance(elem, ar_element.ServiceNeeds)
         self.assertEqual(elem.name, "DiagnosticCommunicationManagerNeeds")
@@ -379,12 +371,12 @@ class TestDiagnosticCommunicationManagerNeeds(unittest.TestCase):
     def test_with_all_fields(self):
         element = ar_element.DiagnosticCommunicationManagerNeeds(
             "DiagnosticCommunicationManagerNeeds",
-            audience=[autosar.xml.enumeration.DiagnosticAudience.DEVELOPMENT,
-                      autosar.xml.enumeration.DiagnosticAudience.MANUFACTURING],
+            audience=[ar_enum.DiagnosticAudience.DEVELOPMENT,
+                      ar_enum.DiagnosticAudience.MANUFACTURING],
             diag_requirement="REQ-1234",
             security_access_level=1,
             service_request_callback_type=(
-                autosar.xml.enumeration.DiagnosticServiceRequestCallbackType.REQUEST_CALLBACK_TYPE_MANUFACTURER
+                ar_enum.DiagnosticServiceRequestCallbackType.REQUEST_CALLBACK_TYPE_MANUFACTURER
             )
         )
         writer = autosar.xml.Writer()
@@ -400,17 +392,16 @@ class TestDiagnosticCommunicationManagerNeeds(unittest.TestCase):
 </DIAGNOSTIC-COMMUNICATION-MANAGER-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticCommunicationManagerNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticCommunicationManagerNeeds)
+        elem = read_as(reader, xml, ar_element.DiagnosticCommunicationManagerNeeds)
         self.assertEqual(elem.audience, [
-            autosar.xml.enumeration.DiagnosticAudience.DEVELOPMENT,
-            autosar.xml.enumeration.DiagnosticAudience.MANUFACTURING
+            ar_enum.DiagnosticAudience.DEVELOPMENT,
+            ar_enum.DiagnosticAudience.MANUFACTURING
         ])
         self.assertEqual(elem.diag_requirement, "REQ-1234")
         self.assertEqual(elem.security_access_level, 1)
         self.assertEqual(
             elem.service_request_callback_type,
-            autosar.xml.enumeration.DiagnosticServiceRequestCallbackType.REQUEST_CALLBACK_TYPE_MANUFACTURER
+            ar_enum.DiagnosticServiceRequestCallbackType.REQUEST_CALLBACK_TYPE_MANUFACTURER
         )
 
     def test_with_string_enums(self):
@@ -429,12 +420,11 @@ class TestDiagnosticCommunicationManagerNeeds(unittest.TestCase):
 </DIAGNOSTIC-COMMUNICATION-MANAGER-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticCommunicationManagerNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticCommunicationManagerNeeds)
-        self.assertEqual(elem.audience, [autosar.xml.enumeration.DiagnosticAudience.AFTERMARKET])
+        elem = read_as(reader, xml, ar_element.DiagnosticCommunicationManagerNeeds)
+        self.assertEqual(elem.audience, [ar_enum.DiagnosticAudience.AFTERMARKET])
         self.assertEqual(
             elem.service_request_callback_type,
-            autosar.xml.enumeration.DiagnosticServiceRequestCallbackType.REQUEST_CALLBACK_TYPE_SUPPLIER
+            ar_enum.DiagnosticServiceRequestCallbackType.REQUEST_CALLBACK_TYPE_SUPPLIER
         )
 
     def test_invalid_audience(self):
@@ -462,8 +452,7 @@ class TestDiagnosticComponentNeeds(unittest.TestCase):
 </DIAGNOSTIC-COMPONENT-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticComponentNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticComponentNeeds)
+        elem = read_as(reader, xml, ar_element.DiagnosticComponentNeeds)
         self.assertIsInstance(elem, ar_element.DiagnosticCapabilityElement)
         self.assertIsInstance(elem, ar_element.ServiceNeeds)
         self.assertEqual(elem.name, "DiagnosticComponentNeeds")
@@ -471,7 +460,7 @@ class TestDiagnosticComponentNeeds(unittest.TestCase):
     def test_with_fields(self):
         element = ar_element.DiagnosticComponentNeeds(
             "DiagnosticComponentNeeds",
-            audience=autosar.xml.enumeration.DiagnosticAudience.DEVELOPMENT,
+            audience=ar_enum.DiagnosticAudience.DEVELOPMENT,
             diag_requirement="REQ-COMP-01",
             security_access_level=2
         )
@@ -486,9 +475,8 @@ class TestDiagnosticComponentNeeds(unittest.TestCase):
 </DIAGNOSTIC-COMPONENT-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticComponentNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticComponentNeeds)
-        self.assertEqual(elem.audience, [autosar.xml.enumeration.DiagnosticAudience.DEVELOPMENT])
+        elem = read_as(reader, xml, ar_element.DiagnosticComponentNeeds)
+        self.assertEqual(elem.audience, [ar_enum.DiagnosticAudience.DEVELOPMENT])
         self.assertEqual(elem.diag_requirement, "REQ-COMP-01")
         self.assertEqual(elem.security_access_level, 2)
 
@@ -503,8 +491,7 @@ class TestDiagnosticControlNeeds(unittest.TestCase):
 </DIAGNOSTIC-CONTROL-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticControlNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticControlNeeds)
+        elem = read_as(reader, xml, ar_element.DiagnosticControlNeeds)
         self.assertIsInstance(elem, ar_element.DiagnosticCapabilityElement)
         self.assertIsInstance(elem, ar_element.ServiceNeeds)
         self.assertEqual(elem.name, "DiagnosticControlNeeds")
@@ -512,8 +499,8 @@ class TestDiagnosticControlNeeds(unittest.TestCase):
     def test_with_fields(self):
         element = ar_element.DiagnosticControlNeeds(
             "DiagnosticControlNeeds",
-            audience=[autosar.xml.enumeration.DiagnosticAudience.AFTERMARKET,
-                      autosar.xml.enumeration.DiagnosticAudience.SUPPLIER],
+            audience=[ar_enum.DiagnosticAudience.AFTERMARKET,
+                      ar_enum.DiagnosticAudience.SUPPLIER],
             diag_requirement="REQ-CTRL-02",
             security_access_level=3
         )
@@ -529,11 +516,10 @@ class TestDiagnosticControlNeeds(unittest.TestCase):
 </DIAGNOSTIC-CONTROL-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticControlNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticControlNeeds)
+        elem = read_as(reader, xml, ar_element.DiagnosticControlNeeds)
         self.assertEqual(elem.audience, [
-            autosar.xml.enumeration.DiagnosticAudience.AFTERMARKET,
-            autosar.xml.enumeration.DiagnosticAudience.SUPPLIER
+            ar_enum.DiagnosticAudience.AFTERMARKET,
+            ar_enum.DiagnosticAudience.SUPPLIER
         ])
         self.assertEqual(elem.diag_requirement, "REQ-CTRL-02")
         self.assertEqual(elem.security_access_level, 3)
@@ -549,8 +535,7 @@ class TestDiagnosticEnableConditionNeeds(unittest.TestCase):
 </DIAGNOSTIC-ENABLE-CONDITION-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticEnableConditionNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticEnableConditionNeeds)
+        elem = read_as(reader, xml, ar_element.DiagnosticEnableConditionNeeds)
         self.assertIsInstance(elem, ar_element.DiagnosticCapabilityElement)
         self.assertIsInstance(elem, ar_element.ServiceNeeds)
         self.assertEqual(elem.name, "DiagnosticEnableConditionNeeds")
@@ -559,10 +544,10 @@ class TestDiagnosticEnableConditionNeeds(unittest.TestCase):
     def test_with_all_fields(self):
         element = ar_element.DiagnosticEnableConditionNeeds(
             "DiagnosticEnableConditionNeeds",
-            audience=autosar.xml.enumeration.DiagnosticAudience.MANUFACTURING,
+            audience=ar_enum.DiagnosticAudience.MANUFACTURING,
             diag_requirement="REQ-ENABLE-01",
             security_access_level=1,
-            initial_status=autosar.xml.enumeration.EventAcceptanceStatus.EVENT_ACCEPTANCE_ENABLED
+            initial_status=ar_enum.EventAcceptanceStatus.EVENT_ACCEPTANCE_ENABLED
         )
         writer = autosar.xml.Writer()
         xml = '''<DIAGNOSTIC-ENABLE-CONDITION-NEEDS>
@@ -576,14 +561,13 @@ class TestDiagnosticEnableConditionNeeds(unittest.TestCase):
 </DIAGNOSTIC-ENABLE-CONDITION-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticEnableConditionNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticEnableConditionNeeds)
-        self.assertEqual(elem.audience, [autosar.xml.enumeration.DiagnosticAudience.MANUFACTURING])
+        elem = read_as(reader, xml, ar_element.DiagnosticEnableConditionNeeds)
+        self.assertEqual(elem.audience, [ar_enum.DiagnosticAudience.MANUFACTURING])
         self.assertEqual(elem.diag_requirement, "REQ-ENABLE-01")
         self.assertEqual(elem.security_access_level, 1)
         self.assertEqual(
             elem.initial_status,
-            autosar.xml.enumeration.EventAcceptanceStatus.EVENT_ACCEPTANCE_ENABLED
+            ar_enum.EventAcceptanceStatus.EVENT_ACCEPTANCE_ENABLED
         )
 
     def test_with_string_enums(self):
@@ -598,11 +582,10 @@ class TestDiagnosticEnableConditionNeeds(unittest.TestCase):
 </DIAGNOSTIC-ENABLE-CONDITION-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticEnableConditionNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticEnableConditionNeeds)
+        elem = read_as(reader, xml, ar_element.DiagnosticEnableConditionNeeds)
         self.assertEqual(
             elem.initial_status,
-            autosar.xml.enumeration.EventAcceptanceStatus.EVENT_ACCEPTANCE_DISABLED
+            ar_enum.EventAcceptanceStatus.EVENT_ACCEPTANCE_DISABLED
         )
 
     def test_invalid_initial_status(self):
@@ -623,8 +606,7 @@ class TestDiagnosticEventInfoNeeds(unittest.TestCase):
 </DIAGNOSTIC-EVENT-INFO-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticEventInfoNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticEventInfoNeeds)
+        elem = read_as(reader, xml, ar_element.DiagnosticEventInfoNeeds)
         self.assertIsInstance(elem, ar_element.DiagnosticCapabilityElement)
         self.assertEqual(elem.name, "DiagnosticEventInfoNeeds")
         self.assertIsNone(elem.obd_dtc_number)
@@ -633,7 +615,7 @@ class TestDiagnosticEventInfoNeeds(unittest.TestCase):
     def test_with_all_fields(self):
         element = ar_element.DiagnosticEventInfoNeeds(
             "DiagnosticEventInfoNeeds",
-            audience=autosar.xml.enumeration.DiagnosticAudience.DEVELOPMENT,
+            audience=ar_enum.DiagnosticAudience.DEVELOPMENT,
             diag_requirement="REQ-EV-01",
             security_access_level=1,
             obd_dtc_number=1234,
@@ -652,8 +634,7 @@ class TestDiagnosticEventInfoNeeds(unittest.TestCase):
 </DIAGNOSTIC-EVENT-INFO-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticEventInfoNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticEventInfoNeeds)
+        elem = read_as(reader, xml, ar_element.DiagnosticEventInfoNeeds)
         self.assertEqual(elem.obd_dtc_number, 1234)
         self.assertEqual(elem.uds_dtc_number, 5678)
 
@@ -668,15 +649,14 @@ class TestDiagnosticEventManagerNeeds(unittest.TestCase):
 </DIAGNOSTIC-EVENT-MANAGER-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticEventManagerNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticEventManagerNeeds)
+        elem = read_as(reader, xml, ar_element.DiagnosticEventManagerNeeds)
         self.assertIsInstance(elem, ar_element.DiagnosticCapabilityElement)
         self.assertEqual(elem.name, "DiagnosticEventManagerNeeds")
 
     def test_with_fields(self):
         element = ar_element.DiagnosticEventManagerNeeds(
             "DiagnosticEventManagerNeeds",
-            audience=autosar.xml.enumeration.DiagnosticAudience.SUPPLIER,
+            audience=ar_enum.DiagnosticAudience.SUPPLIER,
             diag_requirement="REQ-EVM-01",
             security_access_level=2
         )
@@ -691,9 +671,8 @@ class TestDiagnosticEventManagerNeeds(unittest.TestCase):
 </DIAGNOSTIC-EVENT-MANAGER-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticEventManagerNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticEventManagerNeeds)
-        self.assertEqual(elem.audience, [autosar.xml.enumeration.DiagnosticAudience.SUPPLIER])
+        elem = read_as(reader, xml, ar_element.DiagnosticEventManagerNeeds)
+        self.assertEqual(elem.audience, [ar_enum.DiagnosticAudience.SUPPLIER])
         self.assertEqual(elem.diag_requirement, "REQ-EVM-01")
         self.assertEqual(elem.security_access_level, 2)
 
@@ -708,8 +687,7 @@ class TestDiagnosticEventNeeds(unittest.TestCase):
 </DIAGNOSTIC-EVENT-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticEventNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticEventNeeds)
+        elem = read_as(reader, xml, ar_element.DiagnosticEventNeeds)
         self.assertIsInstance(elem, ar_element.DiagnosticCapabilityElement)
         self.assertIsInstance(elem, ar_element.ServiceNeeds)
         self.assertEqual(elem.name, "DiagnosticEventNeeds")
@@ -728,17 +706,17 @@ class TestDiagnosticEventNeeds(unittest.TestCase):
     def test_with_all_fields_enum_objects(self):
         element = ar_element.DiagnosticEventNeeds(
             "DiagnosticEventNeeds",
-            audience=autosar.xml.enumeration.DiagnosticAudience.DEVELOPMENT,
+            audience=ar_enum.DiagnosticAudience.DEVELOPMENT,
             diag_requirement="REQ-EVT-01",
             security_access_level=1,
             consider_pto_status=True,
-            dtc_kind=autosar.xml.enumeration.DtcKind.EMISSION_RELATED_DTC,
+            dtc_kind=ar_enum.DtcKind.EMISSION_RELATED_DTC,
             dtc_number=12345,
             inhibiting_fid_ref="/Needs/Fid1",
             inhibiting_secondary_fid_refs=["/Needs/Fid2", "/Needs/Fid3"],
             obd_dtc_number=6789,
             prestored_freezeframe_stored_in_nvm=False,
-            report_behavior=autosar.xml.enumeration.ReportBehavior.REPORT_AFTER_INIT,
+            report_behavior=ar_enum.ReportBehavior.REPORT_AFTER_INIT,
             uds_dtc_number=9999,
             uses_monitor_data=True
         )
@@ -766,22 +744,21 @@ class TestDiagnosticEventNeeds(unittest.TestCase):
 </DIAGNOSTIC-EVENT-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticEventNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticEventNeeds)
-        self.assertEqual(elem.audience, [autosar.xml.enumeration.DiagnosticAudience.DEVELOPMENT])
+        elem = read_as(reader, xml, ar_element.DiagnosticEventNeeds)
+        self.assertEqual(elem.audience, [ar_enum.DiagnosticAudience.DEVELOPMENT])
         self.assertEqual(elem.diag_requirement, "REQ-EVT-01")
         self.assertEqual(elem.security_access_level, 1)
         self.assertTrue(elem.consider_pto_status)
-        self.assertEqual(elem.dtc_kind, autosar.xml.enumeration.DtcKind.EMISSION_RELATED_DTC)
+        self.assertEqual(elem.dtc_kind, ar_enum.DtcKind.EMISSION_RELATED_DTC)
         self.assertEqual(elem.dtc_number, 12345)
-        self.assertIsInstance(elem.inhibiting_fid_ref, ar_element.FunctionInhibitionNeedsRef)
+        assert isinstance(elem.inhibiting_fid_ref, ar_element.FunctionInhibitionNeedsRef)
         self.assertEqual(elem.inhibiting_fid_ref.value, "/Needs/Fid1")
         self.assertEqual(len(elem.inhibiting_secondary_fid_refs), 2)
         self.assertEqual(elem.inhibiting_secondary_fid_refs[0].value, "/Needs/Fid2")
         self.assertEqual(elem.inhibiting_secondary_fid_refs[1].value, "/Needs/Fid3")
         self.assertEqual(elem.obd_dtc_number, 6789)
         self.assertFalse(elem.prestored_freezeframe_stored_in_nvm)
-        self.assertEqual(elem.report_behavior, autosar.xml.enumeration.ReportBehavior.REPORT_AFTER_INIT)
+        self.assertEqual(elem.report_behavior, ar_enum.ReportBehavior.REPORT_AFTER_INIT)
         self.assertEqual(elem.uds_dtc_number, 9999)
         self.assertTrue(elem.uses_monitor_data)
 
@@ -799,10 +776,9 @@ class TestDiagnosticEventNeeds(unittest.TestCase):
 </DIAGNOSTIC-EVENT-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticEventNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticEventNeeds)
-        self.assertEqual(elem.dtc_kind, autosar.xml.enumeration.DtcKind.NON_EMMISSION_RELATED_DTC)
-        self.assertEqual(elem.report_behavior, autosar.xml.enumeration.ReportBehavior.REPORT_BEFORE_INIT)
+        elem = read_as(reader, xml, ar_element.DiagnosticEventNeeds)
+        self.assertEqual(elem.dtc_kind, ar_enum.DtcKind.NON_EMMISSION_RELATED_DTC)
+        self.assertEqual(elem.report_behavior, ar_enum.ReportBehavior.REPORT_BEFORE_INIT)
 
     def test_invalid_enums(self):
         with self.assertRaises(autosar.xml.exception.ConversionError):
@@ -853,9 +829,8 @@ class TestDiagnosticEventNeeds(unittest.TestCase):
 </DIAGNOSTIC-EVENT-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticEventNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticEventNeeds)
-        self.assertIsInstance(elem.diag_event_debounce_algorithm, ar_element.DiagEventDebounceCounterBased)
+        elem = read_as(reader, xml, ar_element.DiagnosticEventNeeds)
+        assert isinstance(elem.diag_event_debounce_algorithm, ar_element.DiagEventDebounceCounterBased)
         self.assertEqual(elem.diag_event_debounce_algorithm.name, "DebounceCounter")
         self.assertEqual(elem.diag_event_debounce_algorithm.counter_increment_step_size, 2)
         self.assertEqual(elem.diag_event_debounce_algorithm.counter_decrement_step_size, 1)
@@ -879,9 +854,8 @@ class TestDiagnosticEventNeeds(unittest.TestCase):
 </DIAGNOSTIC-EVENT-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticEventNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticEventNeeds)
-        self.assertIsInstance(elem.diag_event_debounce_algorithm, ar_element.DiagEventDebounceMonitorInternal)
+        elem = read_as(reader, xml, ar_element.DiagnosticEventNeeds)
+        assert isinstance(elem.diag_event_debounce_algorithm, ar_element.DiagEventDebounceMonitorInternal)
         self.assertEqual(elem.diag_event_debounce_algorithm.name, "DebounceMonitorInternal")
 
     def test_with_debounce_time_based(self):
@@ -907,9 +881,8 @@ class TestDiagnosticEventNeeds(unittest.TestCase):
 </DIAGNOSTIC-EVENT-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticEventNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticEventNeeds)
-        self.assertIsInstance(elem.diag_event_debounce_algorithm, ar_element.DiagEventDebounceTimeBased)
+        elem = read_as(reader, xml, ar_element.DiagnosticEventNeeds)
+        assert isinstance(elem.diag_event_debounce_algorithm, ar_element.DiagEventDebounceTimeBased)
         self.assertEqual(elem.diag_event_debounce_algorithm.name, "DebounceTime")
         self.assertEqual(elem.diag_event_debounce_algorithm.time_failed_threshold, 0.5)
         self.assertEqual(elem.diag_event_debounce_algorithm.time_passed_threshold, 0.2)
@@ -922,7 +895,7 @@ class TestDiagnosticEventNeeds(unittest.TestCase):
         self.assertEqual(element.inhibiting_secondary_fid_refs[0].value, "/Needs/Fid1")
         self.assertEqual(element.inhibiting_secondary_fid_refs[1].value, "/Needs/Fid2")
         with self.assertRaises(TypeError):
-            element.append(123)
+            element.append(123)  # pyright: ignore[reportArgumentType]
 
 
 class TestDiagnosticGenericUdsNeeds(unittest.TestCase):
@@ -935,8 +908,7 @@ class TestDiagnosticGenericUdsNeeds(unittest.TestCase):
 </DIAGNOSTIC-GENERIC-UDS-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticGenericUdsNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticGenericUdsNeeds)
+        elem = read_as(reader, xml, ar_element.DiagnosticGenericUdsNeeds)
         self.assertIsInstance(elem, ar_element.DiagnosticCapabilityElement)
         self.assertIsInstance(elem, ar_element.ServiceNeeds)
         self.assertEqual(elem.name, "DiagnosticGenericUdsNeeds")
@@ -947,7 +919,7 @@ class TestDiagnosticGenericUdsNeeds(unittest.TestCase):
     def test_with_fields(self):
         element = ar_element.DiagnosticGenericUdsNeeds(
             "DiagnosticGenericUdsNeeds",
-            audience=autosar.xml.enumeration.DiagnosticAudience.DEVELOPMENT,
+            audience=ar_enum.DiagnosticAudience.DEVELOPMENT,
             diag_requirement="REQ-GENERIC-01",
             security_access_level=3
         )
@@ -962,9 +934,8 @@ class TestDiagnosticGenericUdsNeeds(unittest.TestCase):
 </DIAGNOSTIC-GENERIC-UDS-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticGenericUdsNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticGenericUdsNeeds)
-        self.assertEqual(elem.audience, [autosar.xml.enumeration.DiagnosticAudience.DEVELOPMENT])
+        elem = read_as(reader, xml, ar_element.DiagnosticGenericUdsNeeds)
+        self.assertEqual(elem.audience, [ar_enum.DiagnosticAudience.DEVELOPMENT])
         self.assertEqual(elem.diag_requirement, "REQ-GENERIC-01")
         self.assertEqual(elem.security_access_level, 3)
 
@@ -986,8 +957,8 @@ class TestDiagnosticGenericUdsNeeds(unittest.TestCase):
 </DIAGNOSTIC-GENERIC-UDS-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticGenericUdsNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticGenericUdsNeeds)
+        elem = read_as(reader, xml, ar_element.DiagnosticGenericUdsNeeds)
+        assert elem.admin_data is not None
         self.assertEqual(str(elem.admin_data.doc_revisions[0].revision_label), "1.0.0")
 
 
@@ -1001,8 +972,7 @@ class TestDiagnosticIndicatorNeeds(unittest.TestCase):
 </DIAGNOSTIC-INDICATOR-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticIndicatorNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticIndicatorNeeds)
+        elem = read_as(reader, xml, ar_element.DiagnosticIndicatorNeeds)
         self.assertIsInstance(elem, ar_element.DiagnosticCapabilityElement)
         self.assertIsInstance(elem, ar_element.ServiceNeeds)
         self.assertEqual(elem.name, "DiagnosticIndicatorNeeds")
@@ -1013,7 +983,7 @@ class TestDiagnosticIndicatorNeeds(unittest.TestCase):
     def test_with_fields(self):
         element = ar_element.DiagnosticIndicatorNeeds(
             "DiagnosticIndicatorNeeds",
-            audience=autosar.xml.enumeration.DiagnosticAudience.MANUFACTURING,
+            audience=ar_enum.DiagnosticAudience.MANUFACTURING,
             diag_requirement="REQ-IND-01",
             security_access_level=2
         )
@@ -1028,9 +998,8 @@ class TestDiagnosticIndicatorNeeds(unittest.TestCase):
 </DIAGNOSTIC-INDICATOR-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticIndicatorNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticIndicatorNeeds)
-        self.assertEqual(elem.audience, [autosar.xml.enumeration.DiagnosticAudience.MANUFACTURING])
+        elem = read_as(reader, xml, ar_element.DiagnosticIndicatorNeeds)
+        self.assertEqual(elem.audience, [ar_enum.DiagnosticAudience.MANUFACTURING])
         self.assertEqual(elem.diag_requirement, "REQ-IND-01")
         self.assertEqual(elem.security_access_level, 2)
 
@@ -1052,8 +1021,8 @@ class TestDiagnosticIndicatorNeeds(unittest.TestCase):
 </DIAGNOSTIC-INDICATOR-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticIndicatorNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticIndicatorNeeds)
+        elem = read_as(reader, xml, ar_element.DiagnosticIndicatorNeeds)
+        assert elem.admin_data is not None
         self.assertEqual(str(elem.admin_data.doc_revisions[0].revision_label), "1.0.0")
 
 
@@ -1067,8 +1036,7 @@ class TestDiagnosticIoControlNeeds(unittest.TestCase):
 </DIAGNOSTIC-IO-CONTROL-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticIoControlNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticIoControlNeeds)
+        elem = read_as(reader, xml, ar_element.DiagnosticIoControlNeeds)
         self.assertIsInstance(elem, ar_element.DiagnosticCapabilityElement)
         self.assertEqual(elem.name, "DiagnosticIoControlNeeds")
         self.assertIsNone(elem.current_value_ref)
@@ -1094,9 +1062,8 @@ class TestDiagnosticIoControlNeeds(unittest.TestCase):
 </DIAGNOSTIC-IO-CONTROL-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticIoControlNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticIoControlNeeds)
-        self.assertIsInstance(elem.current_value_ref, ar_element.DiagnosticValueNeedsRef)
+        elem = read_as(reader, xml, ar_element.DiagnosticIoControlNeeds)
+        assert isinstance(elem.current_value_ref, ar_element.DiagnosticValueNeedsRef)
         self.assertEqual(elem.current_value_ref.value, "/PortInterfaces/DiagnosticValueNeeds1")
         self.assertTrue(elem.freeze_current_state_supported)
         self.assertFalse(elem.reset_to_default_supported)
@@ -1113,8 +1080,7 @@ class TestDiagnosticOperationCycleNeeds(unittest.TestCase):
 </DIAGNOSTIC-OPERATION-CYCLE-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticOperationCycleNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticOperationCycleNeeds)
+        elem = read_as(reader, xml, ar_element.DiagnosticOperationCycleNeeds)
         self.assertIsInstance(elem, ar_element.DiagnosticCapabilityElement)
         self.assertEqual(elem.name, "DiagnosticOperationCycleNeeds")
         self.assertIsNone(elem.operation_cycle)
@@ -1122,7 +1088,7 @@ class TestDiagnosticOperationCycleNeeds(unittest.TestCase):
     def test_with_all_fields(self):
         element = ar_element.DiagnosticOperationCycleNeeds(
             "DiagnosticOperationCycleNeeds",
-            operation_cycle=autosar.xml.enumeration.OperationCycleType.IGNITION
+            operation_cycle=ar_enum.OperationCycleType.IGNITION
         )
         writer = autosar.xml.Writer()
         xml = '''<DIAGNOSTIC-OPERATION-CYCLE-NEEDS>
@@ -1131,11 +1097,10 @@ class TestDiagnosticOperationCycleNeeds(unittest.TestCase):
 </DIAGNOSTIC-OPERATION-CYCLE-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticOperationCycleNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticOperationCycleNeeds)
+        elem = read_as(reader, xml, ar_element.DiagnosticOperationCycleNeeds)
         self.assertEqual(
             elem.operation_cycle,
-            autosar.xml.enumeration.OperationCycleType.IGNITION
+            ar_enum.OperationCycleType.IGNITION
         )
 
     def test_with_string_enums(self):
@@ -1150,11 +1115,10 @@ class TestDiagnosticOperationCycleNeeds(unittest.TestCase):
 </DIAGNOSTIC-OPERATION-CYCLE-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticOperationCycleNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticOperationCycleNeeds)
+        elem = read_as(reader, xml, ar_element.DiagnosticOperationCycleNeeds)
         self.assertEqual(
             elem.operation_cycle,
-            autosar.xml.enumeration.OperationCycleType.WARMUP
+            ar_enum.OperationCycleType.WARMUP
         )
 
     def test_invalid_operation_cycle(self):
@@ -1175,8 +1139,7 @@ class TestDiagnosticRequestFileTransferNeeds(unittest.TestCase):
 </DIAGNOSTIC-REQUEST-FILE-TRANSFER-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticRequestFileTransferNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticRequestFileTransferNeeds)
+        elem = read_as(reader, xml, ar_element.DiagnosticRequestFileTransferNeeds)
         self.assertIsInstance(elem, ar_element.DiagnosticCapabilityElement)
         self.assertEqual(elem.name, "DiagnosticRequestFileTransferNeeds")
 
@@ -1191,8 +1154,7 @@ class TestDiagnosticResponseOnEventNeeds(unittest.TestCase):
 </DIAGNOSTIC-RESPONSE-ON-EVENT-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticResponseOnEventNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticResponseOnEventNeeds)
+        elem = read_as(reader, xml, ar_element.DiagnosticResponseOnEventNeeds)
         self.assertIsInstance(elem, ar_element.DiagnosticCapabilityElement)
         self.assertIsInstance(elem, ar_element.ServiceNeeds)
         self.assertEqual(elem.name, "DiagnosticResponseOnEventNeeds")
@@ -1203,7 +1165,7 @@ class TestDiagnosticResponseOnEventNeeds(unittest.TestCase):
     def test_with_fields(self):
         element = ar_element.DiagnosticResponseOnEventNeeds(
             "DiagnosticResponseOnEventNeeds",
-            audience=autosar.xml.enumeration.DiagnosticAudience.SUPPLIER,
+            audience=ar_enum.DiagnosticAudience.SUPPLIER,
             diag_requirement="REQ-ROE-01",
             security_access_level=1
         )
@@ -1218,9 +1180,8 @@ class TestDiagnosticResponseOnEventNeeds(unittest.TestCase):
 </DIAGNOSTIC-RESPONSE-ON-EVENT-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticResponseOnEventNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticResponseOnEventNeeds)
-        self.assertEqual(elem.audience, [autosar.xml.enumeration.DiagnosticAudience.SUPPLIER])
+        elem = read_as(reader, xml, ar_element.DiagnosticResponseOnEventNeeds)
+        self.assertEqual(elem.audience, [ar_enum.DiagnosticAudience.SUPPLIER])
         self.assertEqual(elem.diag_requirement, "REQ-ROE-01")
         self.assertEqual(elem.security_access_level, 1)
 
@@ -1242,8 +1203,8 @@ class TestDiagnosticResponseOnEventNeeds(unittest.TestCase):
 </DIAGNOSTIC-RESPONSE-ON-EVENT-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticResponseOnEventNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticResponseOnEventNeeds)
+        elem = read_as(reader, xml, ar_element.DiagnosticResponseOnEventNeeds)
+        assert elem.admin_data is not None
         self.assertEqual(str(elem.admin_data.doc_revisions[0].revision_label), "1.0.0")
 
 
@@ -1257,8 +1218,7 @@ class TestDiagnosticRoutineNeeds(unittest.TestCase):
 </DIAGNOSTIC-ROUTINE-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticRoutineNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticRoutineNeeds)
+        elem = read_as(reader, xml, ar_element.DiagnosticRoutineNeeds)
         self.assertIsInstance(elem, ar_element.DiagnosticCapabilityElement)
         self.assertEqual(elem.name, "DiagnosticRoutineNeeds")
         self.assertIsNone(elem.diag_routine_type)
@@ -1266,7 +1226,7 @@ class TestDiagnosticRoutineNeeds(unittest.TestCase):
     def test_with_all_fields(self):
         element = ar_element.DiagnosticRoutineNeeds(
             "DiagnosticRoutineNeeds",
-            diag_routine_type=autosar.xml.enumeration.DiagnosticRoutineType.ASYNCHRONOUS
+            diag_routine_type=ar_enum.DiagnosticRoutineType.ASYNCHRONOUS
         )
         writer = autosar.xml.Writer()
         xml = '''<DIAGNOSTIC-ROUTINE-NEEDS>
@@ -1275,11 +1235,10 @@ class TestDiagnosticRoutineNeeds(unittest.TestCase):
 </DIAGNOSTIC-ROUTINE-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticRoutineNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticRoutineNeeds)
+        elem = read_as(reader, xml, ar_element.DiagnosticRoutineNeeds)
         self.assertEqual(
             elem.diag_routine_type,
-            autosar.xml.enumeration.DiagnosticRoutineType.ASYNCHRONOUS
+            ar_enum.DiagnosticRoutineType.ASYNCHRONOUS
         )
 
     def test_with_string_enums(self):
@@ -1294,11 +1253,10 @@ class TestDiagnosticRoutineNeeds(unittest.TestCase):
 </DIAGNOSTIC-ROUTINE-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticRoutineNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticRoutineNeeds)
+        elem = read_as(reader, xml, ar_element.DiagnosticRoutineNeeds)
         self.assertEqual(
             elem.diag_routine_type,
-            autosar.xml.enumeration.DiagnosticRoutineType.SYNCHRONOUS
+            ar_enum.DiagnosticRoutineType.SYNCHRONOUS
         )
 
     def test_invalid_diag_routine_type(self):
@@ -1319,8 +1277,7 @@ class TestDiagnosticStorageConditionNeeds(unittest.TestCase):
 </DIAGNOSTIC-STORAGE-CONDITION-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticStorageConditionNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticStorageConditionNeeds)
+        elem = read_as(reader, xml, ar_element.DiagnosticStorageConditionNeeds)
         self.assertIsInstance(elem, ar_element.DiagnosticCapabilityElement)
         self.assertEqual(elem.name, "DiagnosticStorageConditionNeeds")
         self.assertIsNone(elem.initial_status)
@@ -1328,7 +1285,7 @@ class TestDiagnosticStorageConditionNeeds(unittest.TestCase):
     def test_with_all_fields(self):
         element = ar_element.DiagnosticStorageConditionNeeds(
             "DiagnosticStorageConditionNeeds",
-            initial_status=autosar.xml.enumeration.StorageConditionStatus.EVENT_STORAGE_ENABLED
+            initial_status=ar_enum.StorageConditionStatus.EVENT_STORAGE_ENABLED
         )
         writer = autosar.xml.Writer()
         xml = '''<DIAGNOSTIC-STORAGE-CONDITION-NEEDS>
@@ -1337,11 +1294,10 @@ class TestDiagnosticStorageConditionNeeds(unittest.TestCase):
 </DIAGNOSTIC-STORAGE-CONDITION-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticStorageConditionNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticStorageConditionNeeds)
+        elem = read_as(reader, xml, ar_element.DiagnosticStorageConditionNeeds)
         self.assertEqual(
             elem.initial_status,
-            autosar.xml.enumeration.StorageConditionStatus.EVENT_STORAGE_ENABLED
+            ar_enum.StorageConditionStatus.EVENT_STORAGE_ENABLED
         )
 
     def test_with_string_enums(self):
@@ -1356,11 +1312,10 @@ class TestDiagnosticStorageConditionNeeds(unittest.TestCase):
 </DIAGNOSTIC-STORAGE-CONDITION-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticStorageConditionNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticStorageConditionNeeds)
+        elem = read_as(reader, xml, ar_element.DiagnosticStorageConditionNeeds)
         self.assertEqual(
             elem.initial_status,
-            autosar.xml.enumeration.StorageConditionStatus.EVENT_STORAGE_DISABLED
+            ar_enum.StorageConditionStatus.EVENT_STORAGE_DISABLED
         )
 
     def test_invalid_initial_status(self):
@@ -1381,8 +1336,7 @@ class TestDiagnosticUploadDownloadNeeds(unittest.TestCase):
 </DIAGNOSTIC-UPLOAD-DOWNLOAD-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticUploadDownloadNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticUploadDownloadNeeds)
+        elem = read_as(reader, xml, ar_element.DiagnosticUploadDownloadNeeds)
         self.assertIsInstance(elem, ar_element.DiagnosticCapabilityElement)
         self.assertEqual(elem.name, "DiagnosticUploadDownloadNeeds")
 
@@ -1397,8 +1351,7 @@ class TestDiagnosticValueNeeds(unittest.TestCase):
 </DIAGNOSTIC-VALUE-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticValueNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticValueNeeds)
+        elem = read_as(reader, xml, ar_element.DiagnosticValueNeeds)
         self.assertIsInstance(elem, ar_element.DiagnosticCapabilityElement)
         self.assertEqual(elem.name, "DiagnosticValueNeeds")
         self.assertIsNone(elem.data_length)
@@ -1410,9 +1363,9 @@ class TestDiagnosticValueNeeds(unittest.TestCase):
         element = ar_element.DiagnosticValueNeeds(
             "DiagnosticValueNeeds",
             data_length=4,
-            diagnostic_value_access=autosar.xml.enumeration.DiagnosticValueAccess.READ_WRITE,
+            diagnostic_value_access=ar_enum.DiagnosticValueAccess.READ_WRITE,
             fixed_length=True,
-            processing_style=autosar.xml.enumeration.DiagnosticProcessingStyle.PROCESSING_STYLE_SYNCHRONOUS
+            processing_style=ar_enum.DiagnosticProcessingStyle.PROCESSING_STYLE_SYNCHRONOUS
         )
         writer = autosar.xml.Writer()
         xml = '''<DIAGNOSTIC-VALUE-NEEDS>
@@ -1424,17 +1377,16 @@ class TestDiagnosticValueNeeds(unittest.TestCase):
 </DIAGNOSTIC-VALUE-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticValueNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticValueNeeds)
+        elem = read_as(reader, xml, ar_element.DiagnosticValueNeeds)
         self.assertEqual(elem.data_length, 4)
         self.assertEqual(
             elem.diagnostic_value_access,
-            autosar.xml.enumeration.DiagnosticValueAccess.READ_WRITE
+            ar_enum.DiagnosticValueAccess.READ_WRITE
         )
         self.assertTrue(elem.fixed_length)
         self.assertEqual(
             elem.processing_style,
-            autosar.xml.enumeration.DiagnosticProcessingStyle.PROCESSING_STYLE_SYNCHRONOUS
+            ar_enum.DiagnosticProcessingStyle.PROCESSING_STYLE_SYNCHRONOUS
         )
 
     def test_with_string_enums(self):
@@ -1451,15 +1403,14 @@ class TestDiagnosticValueNeeds(unittest.TestCase):
 </DIAGNOSTIC-VALUE-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticValueNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticValueNeeds)
+        elem = read_as(reader, xml, ar_element.DiagnosticValueNeeds)
         self.assertEqual(
             elem.diagnostic_value_access,
-            autosar.xml.enumeration.DiagnosticValueAccess.READ_ONLY
+            ar_enum.DiagnosticValueAccess.READ_ONLY
         )
         self.assertEqual(
             elem.processing_style,
-            autosar.xml.enumeration.DiagnosticProcessingStyle.PROCESSING_STYLE_ASYNCHRONOUS
+            ar_enum.DiagnosticProcessingStyle.PROCESSING_STYLE_ASYNCHRONOUS
         )
 
     def test_invalid_enums(self):
@@ -1485,8 +1436,7 @@ class TestDiagnosticsCommunicationSecurityNeeds(unittest.TestCase):
 </DIAGNOSTICS-COMMUNICATION-SECURITY-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagnosticsCommunicationSecurityNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagnosticsCommunicationSecurityNeeds)
+        elem = read_as(reader, xml, ar_element.DiagnosticsCommunicationSecurityNeeds)
         self.assertIsInstance(elem, ar_element.DiagnosticCapabilityElement)
         self.assertEqual(elem.name, "DiagnosticsCommunicationSecurityNeeds")
 
@@ -1501,8 +1451,7 @@ class TestDiagEventDebounceCounterBased(unittest.TestCase):
 </DIAG-EVENT-DEBOUNCE-COUNTER-BASED>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagEventDebounceCounterBased = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagEventDebounceCounterBased)
+        elem = read_as(reader, xml, ar_element.DiagEventDebounceCounterBased)
         self.assertIsInstance(elem, ar_element.DiagEventDebounceAlgorithm)
         self.assertEqual(elem.name, "DiagEventDebounceCounterBased")
         self.assertIsNone(elem.counter_based_fdc_threshold_storage_value)
@@ -1543,8 +1492,7 @@ class TestDiagEventDebounceCounterBased(unittest.TestCase):
 </DIAG-EVENT-DEBOUNCE-COUNTER-BASED>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagEventDebounceCounterBased = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagEventDebounceCounterBased)
+        elem = read_as(reader, xml, ar_element.DiagEventDebounceCounterBased)
         self.assertEqual(elem.counter_based_fdc_threshold_storage_value, 10)
         self.assertEqual(elem.counter_decrement_step_size, 1)
         self.assertEqual(elem.counter_failed_threshold, 20)
@@ -1566,8 +1514,7 @@ class TestDiagEventDebounceMonitorInternal(unittest.TestCase):
 </DIAG-EVENT-DEBOUNCE-MONITOR-INTERNAL>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagEventDebounceMonitorInternal = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagEventDebounceMonitorInternal)
+        elem = read_as(reader, xml, ar_element.DiagEventDebounceMonitorInternal)
         self.assertIsInstance(elem, ar_element.DiagEventDebounceAlgorithm)
         self.assertEqual(elem.name, "DiagEventDebounceMonitorInternal")
 
@@ -1582,8 +1529,7 @@ class TestDiagEventDebounceTimeBased(unittest.TestCase):
 </DIAG-EVENT-DEBOUNCE-TIME-BASED>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagEventDebounceTimeBased = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagEventDebounceTimeBased)
+        elem = read_as(reader, xml, ar_element.DiagEventDebounceTimeBased)
         self.assertIsInstance(elem, ar_element.DiagEventDebounceAlgorithm)
         self.assertEqual(elem.name, "DiagEventDebounceTimeBased")
         self.assertIsNone(elem.time_based_fdc_threshold_storage_value)
@@ -1606,8 +1552,7 @@ class TestDiagEventDebounceTimeBased(unittest.TestCase):
 </DIAG-EVENT-DEBOUNCE-TIME-BASED>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DiagEventDebounceTimeBased = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DiagEventDebounceTimeBased)
+        elem = read_as(reader, xml, ar_element.DiagEventDebounceTimeBased)
         self.assertEqual(elem.time_based_fdc_threshold_storage_value, 0.5)
         self.assertEqual(elem.time_failed_threshold, 1.2)
         self.assertEqual(elem.time_passed_threshold, 0.8)
@@ -1623,8 +1568,7 @@ class TestDltUserNeeds(unittest.TestCase):
 </DLT-USER-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DltUserNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DltUserNeeds)
+        elem = read_as(reader, xml, ar_element.DltUserNeeds)
         self.assertIsInstance(elem, ar_element.ServiceNeeds)
         self.assertEqual(elem.name, "DltUserNeeds")
 
@@ -1639,8 +1583,7 @@ class TestDoIpActivationLineNeeds(unittest.TestCase):
 </DO-IP-ACTIVATION-LINE-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DoIpActivationLineNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DoIpActivationLineNeeds)
+        elem = read_as(reader, xml, ar_element.DoIpActivationLineNeeds)
         self.assertIsInstance(elem, ar_element.DoIpServiceNeeds)
         self.assertEqual(elem.name, "DoIpActivationLineNeeds")
 
@@ -1655,8 +1598,7 @@ class TestDoIpGidNeeds(unittest.TestCase):
 </DO-IP-GID-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DoIpGidNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DoIpGidNeeds)
+        elem = read_as(reader, xml, ar_element.DoIpGidNeeds)
         self.assertIsInstance(elem, ar_element.DoIpServiceNeeds)
         self.assertEqual(elem.name, "DoIpGidNeeds")
 
@@ -1671,8 +1613,7 @@ class TestDoIpGidSynchronizationNeeds(unittest.TestCase):
 </DO-IP-GID-SYNCHRONIZATION-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DoIpGidSynchronizationNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DoIpGidSynchronizationNeeds)
+        elem = read_as(reader, xml, ar_element.DoIpGidSynchronizationNeeds)
         self.assertIsInstance(elem, ar_element.DoIpServiceNeeds)
         self.assertEqual(elem.name, "DoIpGidSynchronizationNeeds")
 
@@ -1687,8 +1628,7 @@ class TestDoIpPowerModeStatusNeeds(unittest.TestCase):
 </DO-IP-POWER-MODE-STATUS-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DoIpPowerModeStatusNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DoIpPowerModeStatusNeeds)
+        elem = read_as(reader, xml, ar_element.DoIpPowerModeStatusNeeds)
         self.assertIsInstance(elem, ar_element.DoIpServiceNeeds)
         self.assertEqual(elem.name, "DoIpPowerModeStatusNeeds")
 
@@ -1703,8 +1643,7 @@ class TestDoIpRoutingActivationAuthenticationNeeds(unittest.TestCase):
 </DO-IP-ROUTING-ACTIVATION-AUTHENTICATION-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DoIpRoutingActivationAuthenticationNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DoIpRoutingActivationAuthenticationNeeds)
+        elem = read_as(reader, xml, ar_element.DoIpRoutingActivationAuthenticationNeeds)
         self.assertIsInstance(elem, ar_element.DoIpServiceNeeds)
         self.assertEqual(elem.name, "DoIpRoutingActivationAuthenticationNeeds")
         self.assertIsNone(elem.data_length_request)
@@ -1727,8 +1666,7 @@ class TestDoIpRoutingActivationAuthenticationNeeds(unittest.TestCase):
 </DO-IP-ROUTING-ACTIVATION-AUTHENTICATION-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DoIpRoutingActivationAuthenticationNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DoIpRoutingActivationAuthenticationNeeds)
+        elem = read_as(reader, xml, ar_element.DoIpRoutingActivationAuthenticationNeeds)
         self.assertEqual(elem.data_length_request, 16)
         self.assertEqual(elem.data_length_response, 32)
         self.assertEqual(elem.routing_activation_type, "RA_0xE1")
@@ -1744,8 +1682,7 @@ class TestDoIpRoutingActivationConfirmationNeeds(unittest.TestCase):
 </DO-IP-ROUTING-ACTIVATION-CONFIRMATION-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DoIpRoutingActivationConfirmationNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DoIpRoutingActivationConfirmationNeeds)
+        elem = read_as(reader, xml, ar_element.DoIpRoutingActivationConfirmationNeeds)
         self.assertIsInstance(elem, ar_element.DoIpServiceNeeds)
         self.assertEqual(elem.name, "DoIpRoutingActivationConfirmationNeeds")
         self.assertIsNone(elem.data_length_request)
@@ -1768,8 +1705,7 @@ class TestDoIpRoutingActivationConfirmationNeeds(unittest.TestCase):
 </DO-IP-ROUTING-ACTIVATION-CONFIRMATION-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DoIpRoutingActivationConfirmationNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DoIpRoutingActivationConfirmationNeeds)
+        elem = read_as(reader, xml, ar_element.DoIpRoutingActivationConfirmationNeeds)
         self.assertEqual(elem.data_length_request, 8)
         self.assertEqual(elem.data_length_response, 16)
         self.assertEqual(elem.routing_activation_type, "0x01")
@@ -1785,8 +1721,7 @@ class TestDtcStatusChangeNotificationNeeds(unittest.TestCase):
 </DTC-STATUS-CHANGE-NOTIFICATION-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DtcStatusChangeNotificationNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DtcStatusChangeNotificationNeeds)
+        elem = read_as(reader, xml, ar_element.DtcStatusChangeNotificationNeeds)
         self.assertIsInstance(elem, ar_element.DiagnosticCapabilityElement)
         self.assertEqual(elem.name, "DtcStatusChangeNotificationNeeds")
         self.assertIsNone(elem.notification_time)
@@ -1794,8 +1729,8 @@ class TestDtcStatusChangeNotificationNeeds(unittest.TestCase):
     def test_with_all_fields(self):
         element = ar_element.DtcStatusChangeNotificationNeeds(
             "DtcStatusChangeNotificationNeeds",
-            notification_time=autosar.xml.enumeration.DiagnosticClearDtcNotification.FINISH,
-            audience=autosar.xml.enumeration.DiagnosticAudience.DEVELOPMENT,
+            notification_time=ar_enum.DiagnosticClearDtcNotification.FINISH,
+            audience=ar_enum.DiagnosticAudience.DEVELOPMENT,
             diag_requirement="REQ-DTC-01",
             security_access_level=1
         )
@@ -1811,10 +1746,9 @@ class TestDtcStatusChangeNotificationNeeds(unittest.TestCase):
 </DTC-STATUS-CHANGE-NOTIFICATION-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DtcStatusChangeNotificationNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DtcStatusChangeNotificationNeeds)
-        self.assertEqual(elem.notification_time, autosar.xml.enumeration.DiagnosticClearDtcNotification.FINISH)
-        self.assertEqual(elem.audience, [autosar.xml.enumeration.DiagnosticAudience.DEVELOPMENT])
+        elem = read_as(reader, xml, ar_element.DtcStatusChangeNotificationNeeds)
+        self.assertEqual(elem.notification_time, ar_enum.DiagnosticClearDtcNotification.FINISH)
+        self.assertEqual(elem.audience, [ar_enum.DiagnosticAudience.DEVELOPMENT])
         self.assertEqual(elem.diag_requirement, "REQ-DTC-01")
         self.assertEqual(elem.security_access_level, 1)
 
@@ -1823,7 +1757,7 @@ class TestDtcStatusChangeNotificationNeeds(unittest.TestCase):
             "DtcStatusChangeNotificationNeeds",
             notification_time="START"
         )
-        self.assertEqual(element.notification_time, autosar.xml.enumeration.DiagnosticClearDtcNotification.START)
+        self.assertEqual(element.notification_time, ar_enum.DiagnosticClearDtcNotification.START)
 
 
 class TestFunctionInhibitionAvailabilityNeeds(unittest.TestCase):
@@ -1836,8 +1770,7 @@ class TestFunctionInhibitionAvailabilityNeeds(unittest.TestCase):
 </FUNCTION-INHIBITION-AVAILABILITY-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.FunctionInhibitionAvailabilityNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.FunctionInhibitionAvailabilityNeeds)
+        elem = read_as(reader, xml, ar_element.FunctionInhibitionAvailabilityNeeds)
         self.assertIsInstance(elem, ar_element.ServiceNeeds)
         self.assertEqual(elem.name, "FunctionInhibitionAvailabilityNeeds")
         self.assertIsNone(elem.controlled_fid_ref)
@@ -1854,12 +1787,12 @@ class TestFunctionInhibitionAvailabilityNeeds(unittest.TestCase):
 </FUNCTION-INHIBITION-AVAILABILITY-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.FunctionInhibitionAvailabilityNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.FunctionInhibitionAvailabilityNeeds)
+        elem = read_as(reader, xml, ar_element.FunctionInhibitionAvailabilityNeeds)
         self.assertIsInstance(elem.controlled_fid_ref, ar_element.FunctionInhibitionNeedsRef)
+        assert elem.controlled_fid_ref is not None
         self.assertEqual(str(elem.controlled_fid_ref), "/ServiceNeeds/Fid1")
         self.assertEqual(elem.controlled_fid_ref.dest,
-                         autosar.xml.enumeration.IdentifiableSubTypes.FUNCTION_INHIBITION_NEEDS)
+                         ar_enum.IdentifiableSubTypes.FUNCTION_INHIBITION_NEEDS)
 
 
 class TestFunctionInhibitionNeeds(unittest.TestCase):
@@ -1872,8 +1805,7 @@ class TestFunctionInhibitionNeeds(unittest.TestCase):
 </FUNCTION-INHIBITION-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.FunctionInhibitionNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.FunctionInhibitionNeeds)
+        elem = read_as(reader, xml, ar_element.FunctionInhibitionNeeds)
         self.assertIsInstance(elem, ar_element.ServiceNeeds)
         self.assertEqual(elem.name, "FunctionInhibitionNeeds")
 
@@ -1895,8 +1827,8 @@ class TestFunctionInhibitionNeeds(unittest.TestCase):
 </FUNCTION-INHIBITION-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.FunctionInhibitionNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.FunctionInhibitionNeeds)
+        elem = read_as(reader, xml, ar_element.FunctionInhibitionNeeds)
+        assert elem.admin_data is not None
         self.assertEqual(str(elem.admin_data.doc_revisions[0].revision_label), "1.0.0")
 
 
@@ -1910,8 +1842,7 @@ class TestFurtherActionByteNeeds(unittest.TestCase):
 </FURTHER-ACTION-BYTE-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.FurtherActionByteNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.FurtherActionByteNeeds)
+        elem = read_as(reader, xml, ar_element.FurtherActionByteNeeds)
         self.assertIsInstance(elem, ar_element.DoIpServiceNeeds)
         self.assertEqual(elem.name, "FurtherActionByteNeeds")
 
@@ -1933,8 +1864,8 @@ class TestFurtherActionByteNeeds(unittest.TestCase):
 </FURTHER-ACTION-BYTE-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.FurtherActionByteNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.FurtherActionByteNeeds)
+        elem = read_as(reader, xml, ar_element.FurtherActionByteNeeds)
+        assert elem.admin_data is not None
         self.assertEqual(str(elem.admin_data.doc_revisions[0].revision_label), "1.0.0")
 
 
@@ -1948,8 +1879,7 @@ class TestIndicatorStatusNeeds(unittest.TestCase):
 </INDICATOR-STATUS-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.IndicatorStatusNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.IndicatorStatusNeeds)
+        elem = read_as(reader, xml, ar_element.IndicatorStatusNeeds)
         self.assertIsInstance(elem, ar_element.ServiceNeeds)
         self.assertEqual(elem.name, "IndicatorStatusNeeds")
         self.assertIsNone(elem.type)
@@ -1957,7 +1887,7 @@ class TestIndicatorStatusNeeds(unittest.TestCase):
     def test_with_all_fields(self):
         element = ar_element.IndicatorStatusNeeds(
             "IndicatorStatusNeeds",
-            type=autosar.xml.enumeration.DiagnosticIndicatorType.WARNING
+            type=ar_enum.DiagnosticIndicatorType.WARNING
         )
         writer = autosar.xml.Writer()
         xml = '''<INDICATOR-STATUS-NEEDS>
@@ -1966,16 +1896,15 @@ class TestIndicatorStatusNeeds(unittest.TestCase):
 </INDICATOR-STATUS-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.IndicatorStatusNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.IndicatorStatusNeeds)
-        self.assertEqual(elem.type, autosar.xml.enumeration.DiagnosticIndicatorType.WARNING)
+        elem = read_as(reader, xml, ar_element.IndicatorStatusNeeds)
+        self.assertEqual(elem.type, ar_enum.DiagnosticIndicatorType.WARNING)
 
     def test_type_from_str(self):
         element = ar_element.IndicatorStatusNeeds(
             "IndicatorStatusNeeds",
             type="AMBER-WARNING"
         )
-        self.assertEqual(element.type, autosar.xml.enumeration.DiagnosticIndicatorType.AMBER_WARNING)
+        self.assertEqual(element.type, ar_enum.DiagnosticIndicatorType.AMBER_WARNING)
 
 
 class TestObdControlServiceNeeds(unittest.TestCase):
@@ -1988,15 +1917,14 @@ class TestObdControlServiceNeeds(unittest.TestCase):
 </OBD-CONTROL-SERVICE-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ObdControlServiceNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ObdControlServiceNeeds)
+        elem = read_as(reader, xml, ar_element.ObdControlServiceNeeds)
         self.assertIsInstance(elem, ar_element.DiagnosticCapabilityElement)
         self.assertEqual(elem.name, "ObdControlServiceNeeds")
 
     def test_with_fields(self):
         element = ar_element.ObdControlServiceNeeds(
             "ObdControlServiceNeeds",
-            audience=autosar.xml.enumeration.DiagnosticAudience.AFTER_SALES,
+            audience=ar_enum.DiagnosticAudience.AFTER_SALES,
             diag_requirement="REQ-OBD-01",
             security_access_level=1
         )
@@ -2011,9 +1939,8 @@ class TestObdControlServiceNeeds(unittest.TestCase):
 </OBD-CONTROL-SERVICE-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ObdControlServiceNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ObdControlServiceNeeds)
-        self.assertEqual(elem.audience, [autosar.xml.enumeration.DiagnosticAudience.AFTER_SALES])
+        elem = read_as(reader, xml, ar_element.ObdControlServiceNeeds)
+        self.assertEqual(elem.audience, [ar_enum.DiagnosticAudience.AFTER_SALES])
         self.assertEqual(elem.diag_requirement, "REQ-OBD-01")
         self.assertEqual(elem.security_access_level, 1)
 
@@ -2028,15 +1955,14 @@ class TestObdInfoServiceNeeds(unittest.TestCase):
 </OBD-INFO-SERVICE-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ObdInfoServiceNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ObdInfoServiceNeeds)
+        elem = read_as(reader, xml, ar_element.ObdInfoServiceNeeds)
         self.assertIsInstance(elem, ar_element.DiagnosticCapabilityElement)
         self.assertEqual(elem.name, "ObdInfoServiceNeeds")
 
     def test_with_fields(self):
         element = ar_element.ObdInfoServiceNeeds(
             "ObdInfoServiceNeeds",
-            audience=autosar.xml.enumeration.DiagnosticAudience.DEVELOPMENT,
+            audience=ar_enum.DiagnosticAudience.DEVELOPMENT,
             diag_requirement="REQ-INFO-01",
             security_access_level=2
         )
@@ -2051,9 +1977,8 @@ class TestObdInfoServiceNeeds(unittest.TestCase):
 </OBD-INFO-SERVICE-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ObdInfoServiceNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ObdInfoServiceNeeds)
-        self.assertEqual(elem.audience, [autosar.xml.enumeration.DiagnosticAudience.DEVELOPMENT])
+        elem = read_as(reader, xml, ar_element.ObdInfoServiceNeeds)
+        self.assertEqual(elem.audience, [ar_enum.DiagnosticAudience.DEVELOPMENT])
         self.assertEqual(elem.diag_requirement, "REQ-INFO-01")
         self.assertEqual(elem.security_access_level, 2)
 
@@ -2068,8 +1993,7 @@ class TestObdMonitorServiceNeeds(unittest.TestCase):
 </OBD-MONITOR-SERVICE-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ObdMonitorServiceNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ObdMonitorServiceNeeds)
+        elem = read_as(reader, xml, ar_element.ObdMonitorServiceNeeds)
         self.assertIsInstance(elem, ar_element.DiagnosticCapabilityElement)
         self.assertEqual(elem.name, "ObdMonitorServiceNeeds")
         self.assertIsNone(elem.appl_data_type_ref)
@@ -2081,7 +2005,7 @@ class TestObdMonitorServiceNeeds(unittest.TestCase):
             "ObdMonitorServiceNeeds",
             appl_data_type_ref=ar_element.ApplicationDataTypeRef(
                 "/DataTypes/AppType",
-                autosar.xml.enumeration.IdentifiableSubTypes.APPLICATION_PRIMITIVE_DATA_TYPE),
+                ar_enum.IdentifiableSubTypes.APPLICATION_PRIMITIVE_DATA_TYPE),
             event_needs_ref=ar_element.DiagnosticEventNeedsRef("/Diagnostics/EventNeeds"),
             unit_and_scaling_id=42
         )
@@ -2094,11 +2018,12 @@ class TestObdMonitorServiceNeeds(unittest.TestCase):
 </OBD-MONITOR-SERVICE-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ObdMonitorServiceNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ObdMonitorServiceNeeds)
+        elem = read_as(reader, xml, ar_element.ObdMonitorServiceNeeds)
+        assert elem.appl_data_type_ref is not None
         self.assertEqual(elem.appl_data_type_ref.value, "/DataTypes/AppType")
         self.assertEqual(elem.appl_data_type_ref.dest,
-                         autosar.xml.enumeration.IdentifiableSubTypes.APPLICATION_PRIMITIVE_DATA_TYPE)
+                         ar_enum.IdentifiableSubTypes.APPLICATION_PRIMITIVE_DATA_TYPE)
+        assert elem.event_needs_ref is not None
         self.assertEqual(elem.event_needs_ref.value, "/Diagnostics/EventNeeds")
         self.assertEqual(elem.unit_and_scaling_id, 42)
 
@@ -2108,7 +2033,7 @@ class TestObdMonitorServiceNeeds(unittest.TestCase):
             event_needs_ref="/Diagnostics/EventNeeds",
             unit_and_scaling_id=10
         )
-        self.assertIsInstance(element.event_needs_ref, ar_element.DiagnosticEventNeedsRef)
+        assert isinstance(element.event_needs_ref, ar_element.DiagnosticEventNeedsRef)
         self.assertEqual(element.event_needs_ref.value, "/Diagnostics/EventNeeds")
         self.assertEqual(element.unit_and_scaling_id, 10)
 
@@ -2123,15 +2048,14 @@ class TestObdPidServiceNeeds(unittest.TestCase):
 </OBD-PID-SERVICE-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ObdPidServiceNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ObdPidServiceNeeds)
+        elem = read_as(reader, xml, ar_element.ObdPidServiceNeeds)
         self.assertIsInstance(elem, ar_element.DiagnosticCapabilityElement)
         self.assertEqual(elem.name, "ObdPidServiceNeeds")
 
     def test_with_fields(self):
         element = ar_element.ObdPidServiceNeeds(
             "ObdPidServiceNeeds",
-            audience=autosar.xml.enumeration.DiagnosticAudience.MANUFACTURING,
+            audience=ar_enum.DiagnosticAudience.MANUFACTURING,
             diag_requirement="REQ-PID-01",
             security_access_level=0
         )
@@ -2146,9 +2070,8 @@ class TestObdPidServiceNeeds(unittest.TestCase):
 </OBD-PID-SERVICE-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ObdPidServiceNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ObdPidServiceNeeds)
-        self.assertEqual(elem.audience, [autosar.xml.enumeration.DiagnosticAudience.MANUFACTURING])
+        elem = read_as(reader, xml, ar_element.ObdPidServiceNeeds)
+        self.assertEqual(elem.audience, [ar_enum.DiagnosticAudience.MANUFACTURING])
         self.assertEqual(elem.diag_requirement, "REQ-PID-01")
         self.assertEqual(elem.security_access_level, 0)
 
@@ -2163,8 +2086,7 @@ class TestObdRatioDenominatorNeeds(unittest.TestCase):
 </OBD-RATIO-DENOMINATOR-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ObdRatioDenominatorNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ObdRatioDenominatorNeeds)
+        elem = read_as(reader, xml, ar_element.ObdRatioDenominatorNeeds)
         self.assertIsInstance(elem, ar_element.DiagnosticCapabilityElement)
         self.assertEqual(elem.name, "ObdRatioDenominatorNeeds")
         self.assertIsNone(elem.denominator_condition)
@@ -2172,7 +2094,7 @@ class TestObdRatioDenominatorNeeds(unittest.TestCase):
     def test_with_denominator_condition(self):
         element = ar_element.ObdRatioDenominatorNeeds(
             "ObdRatioDenominatorNeeds",
-            denominator_condition=autosar.xml.enumeration.DiagnosticDenominatorCondition.COLDSTART
+            denominator_condition=ar_enum.DiagnosticDenominatorCondition.COLDSTART
         )
         writer = autosar.xml.Writer()
         xml = '''<OBD-RATIO-DENOMINATOR-NEEDS>
@@ -2181,10 +2103,9 @@ class TestObdRatioDenominatorNeeds(unittest.TestCase):
 </OBD-RATIO-DENOMINATOR-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ObdRatioDenominatorNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ObdRatioDenominatorNeeds)
+        elem = read_as(reader, xml, ar_element.ObdRatioDenominatorNeeds)
         self.assertEqual(elem.denominator_condition,
-                         autosar.xml.enumeration.DiagnosticDenominatorCondition.COLDSTART)
+                         ar_enum.DiagnosticDenominatorCondition.COLDSTART)
 
     def test_denominator_condition_from_str(self):
         element = ar_element.ObdRatioDenominatorNeeds(
@@ -2192,7 +2113,7 @@ class TestObdRatioDenominatorNeeds(unittest.TestCase):
             denominator_condition="-500-MILES"
         )
         self.assertEqual(element.denominator_condition,
-                         autosar.xml.enumeration.DiagnosticDenominatorCondition.CONDITION_500_MILES)
+                         ar_enum.DiagnosticDenominatorCondition.CONDITION_500_MILES)
 
 
 class TestObdRatioServiceNeeds(unittest.TestCase):
@@ -2205,8 +2126,7 @@ class TestObdRatioServiceNeeds(unittest.TestCase):
 </OBD-RATIO-SERVICE-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ObdRatioServiceNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ObdRatioServiceNeeds)
+        elem = read_as(reader, xml, ar_element.ObdRatioServiceNeeds)
         self.assertIsInstance(elem, ar_element.DiagnosticCapabilityElement)
         self.assertEqual(elem.name, "ObdRatioServiceNeeds")
         self.assertIsNone(elem.connection_type)
@@ -2216,7 +2136,7 @@ class TestObdRatioServiceNeeds(unittest.TestCase):
     def test_with_fields(self):
         element = ar_element.ObdRatioServiceNeeds(
             "ObdRatioServiceNeeds",
-            connection_type=autosar.xml.enumeration.ObdRatioConnectionKind.API_USE,
+            connection_type=ar_enum.ObdRatioConnectionKind.API_USE,
             rate_based_monitored_event_ref=ar_element.DiagnosticEventNeedsRef("/Diag/MonitoredEvent"),
             used_fid_ref=ar_element.FunctionInhibitionNeedsRef("/Diag/FID")
         )
@@ -2229,9 +2149,10 @@ class TestObdRatioServiceNeeds(unittest.TestCase):
 </OBD-RATIO-SERVICE-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ObdRatioServiceNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ObdRatioServiceNeeds)
-        self.assertEqual(elem.connection_type, autosar.xml.enumeration.ObdRatioConnectionKind.API_USE)
+        elem = read_as(reader, xml, ar_element.ObdRatioServiceNeeds)
+        self.assertEqual(elem.connection_type, ar_enum.ObdRatioConnectionKind.API_USE)
+        assert elem.rate_based_monitored_event_ref is not None
+        assert elem.used_fid_ref is not None
         self.assertEqual(elem.rate_based_monitored_event_ref.value, "/Diag/MonitoredEvent")
         self.assertEqual(elem.used_fid_ref.value, "/Diag/FID")
 
@@ -2240,7 +2161,7 @@ class TestObdRatioServiceNeeds(unittest.TestCase):
             "ObdRatioServiceNeeds",
             connection_type="OBSERVER"
         )
-        self.assertEqual(element.connection_type, autosar.xml.enumeration.ObdRatioConnectionKind.OBSERVER)
+        self.assertEqual(element.connection_type, ar_enum.ObdRatioConnectionKind.OBSERVER)
 
 
 class TestWarningIndicatorRequestedBitNeeds(unittest.TestCase):
@@ -2253,15 +2174,14 @@ class TestWarningIndicatorRequestedBitNeeds(unittest.TestCase):
 </WARNING-INDICATOR-REQUESTED-BIT-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.WarningIndicatorRequestedBitNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.WarningIndicatorRequestedBitNeeds)
+        elem = read_as(reader, xml, ar_element.WarningIndicatorRequestedBitNeeds)
         self.assertIsInstance(elem, ar_element.DiagnosticCapabilityElement)
         self.assertEqual(elem.name, "WarningIndicatorRequestedBitNeeds")
 
     def test_with_fields(self):
         element = ar_element.WarningIndicatorRequestedBitNeeds(
             "WarningIndicatorRequestedBitNeeds",
-            audience=autosar.xml.enumeration.DiagnosticAudience.AFTER_SALES,
+            audience=ar_enum.DiagnosticAudience.AFTER_SALES,
             diag_requirement="REQ-WARN-01",
             security_access_level=3
         )
@@ -2276,9 +2196,8 @@ class TestWarningIndicatorRequestedBitNeeds(unittest.TestCase):
 </WARNING-INDICATOR-REQUESTED-BIT-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.WarningIndicatorRequestedBitNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.WarningIndicatorRequestedBitNeeds)
-        self.assertEqual(elem.audience, [autosar.xml.enumeration.DiagnosticAudience.AFTER_SALES])
+        elem = read_as(reader, xml, ar_element.WarningIndicatorRequestedBitNeeds)
+        self.assertEqual(elem.audience, [ar_enum.DiagnosticAudience.AFTER_SALES])
         self.assertEqual(elem.diag_requirement, "REQ-WARN-01")
         self.assertEqual(elem.security_access_level, 3)
 
@@ -2293,8 +2212,7 @@ class TestEcuStateMgrUserNeeds(unittest.TestCase):
 </ECU-STATE-MGR-USER-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.EcuStateMgrUserNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.EcuStateMgrUserNeeds)
+        elem = read_as(reader, xml, ar_element.EcuStateMgrUserNeeds)
         self.assertIsInstance(elem, ar_element.ServiceNeeds)
         self.assertEqual(elem.name, "EcuStateMgrUserNeeds")
 
@@ -2309,8 +2227,7 @@ class TestErrorTracerNeeds(unittest.TestCase):
 </ERROR-TRACER-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ErrorTracerNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ErrorTracerNeeds)
+        elem = read_as(reader, xml, ar_element.ErrorTracerNeeds)
         self.assertIsInstance(elem, ar_element.ServiceNeeds)
         self.assertEqual(elem.name, "ErrorTracerNeeds")
         self.assertEqual(len(elem.traced_failures), 0)
@@ -2324,8 +2241,7 @@ class TestErrorTracerNeeds(unittest.TestCase):
 </DEVELOPMENT-ERROR>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DevelopmentError = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DevelopmentError)
+        elem = read_as(reader, xml, ar_element.DevelopmentError)
         self.assertEqual(elem.name, "DevError1")
         self.assertEqual(elem.id, 42)
 
@@ -2338,8 +2254,7 @@ class TestErrorTracerNeeds(unittest.TestCase):
 </RUNTIME-ERROR>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RuntimeError = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RuntimeError)
+        elem = read_as(reader, xml, ar_element.RuntimeError)
         self.assertEqual(elem.name, "RuntimeError1")
         self.assertEqual(elem.id, 101)
 
@@ -2352,8 +2267,7 @@ class TestErrorTracerNeeds(unittest.TestCase):
 </POSSIBLE-ERROR-REACTION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.PossibleErrorReaction = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.PossibleErrorReaction)
+        elem = read_as(reader, xml, ar_element.PossibleErrorReaction)
         self.assertEqual(elem.name, "Reaction1")
         self.assertEqual(elem.reaction_code, 7)
 
@@ -2378,8 +2292,7 @@ class TestErrorTracerNeeds(unittest.TestCase):
 </TRANSIENT-FAULT>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.TransientFault = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.TransientFault)
+        elem = read_as(reader, xml, ar_element.TransientFault)
         self.assertEqual(elem.name, "Fault1")
         self.assertEqual(elem.id, 200)
         self.assertEqual(len(elem.possible_error_reactions), 2)
@@ -2422,8 +2335,7 @@ class TestErrorTracerNeeds(unittest.TestCase):
 </ERROR-TRACER-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ErrorTracerNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ErrorTracerNeeds)
+        elem = read_as(reader, xml, ar_element.ErrorTracerNeeds)
         self.assertEqual(len(elem.traced_failures), 3)
         self.assertIsInstance(elem.traced_failures[0], ar_element.DevelopmentError)
         self.assertEqual(elem.traced_failures[0].name, "DevError")
@@ -2431,7 +2343,7 @@ class TestErrorTracerNeeds(unittest.TestCase):
         self.assertIsInstance(elem.traced_failures[1], ar_element.RuntimeError)
         self.assertEqual(elem.traced_failures[1].name, "RunError")
         self.assertEqual(elem.traced_failures[1].id, 2)
-        self.assertIsInstance(elem.traced_failures[2], ar_element.TransientFault)
+        assert isinstance(elem.traced_failures[2], ar_element.TransientFault)
         self.assertEqual(elem.traced_failures[2].name, "TransFault")
         self.assertEqual(elem.traced_failures[2].id, 3)
         self.assertEqual(len(elem.traced_failures[2].possible_error_reactions), 1)
@@ -2447,8 +2359,7 @@ class TestGlobalSupervisionNeeds(unittest.TestCase):
 </GLOBAL-SUPERVISION-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.GlobalSupervisionNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.GlobalSupervisionNeeds)
+        elem = read_as(reader, xml, ar_element.GlobalSupervisionNeeds)
         self.assertIsInstance(elem, ar_element.ServiceNeeds)
         self.assertEqual(elem.name, "GlobalSupervisionNeeds")
 
@@ -2463,8 +2374,7 @@ class TestHardwareTestNeeds(unittest.TestCase):
 </HARDWARE-TEST-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.HardwareTestNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.HardwareTestNeeds)
+        elem = read_as(reader, xml, ar_element.HardwareTestNeeds)
         self.assertIsInstance(elem, ar_element.ServiceNeeds)
         self.assertEqual(elem.name, "HardwareTestNeeds")
 
@@ -2479,8 +2389,7 @@ class TestSupervisedEntityCheckpointNeeds(unittest.TestCase):
 </SUPERVISED-ENTITY-CHECKPOINT-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SupervisedEntityCheckpointNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SupervisedEntityCheckpointNeeds)
+        elem = read_as(reader, xml, ar_element.SupervisedEntityCheckpointNeeds)
         self.assertIsInstance(elem, ar_element.ServiceNeeds)
         self.assertEqual(elem.name, "SupervisedEntityCheckpointNeeds")
 
@@ -2495,8 +2404,7 @@ class TestSupervisedEntityNeeds(unittest.TestCase):
 </SUPERVISED-ENTITY-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SupervisedEntityNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SupervisedEntityNeeds)
+        elem = read_as(reader, xml, ar_element.SupervisedEntityNeeds)
         self.assertIsInstance(elem, ar_element.ServiceNeeds)
         self.assertEqual(elem.name, "SupervisedEntityNeeds")
         self.assertIsNone(elem.activate_at_start)
@@ -2545,10 +2453,12 @@ class TestSupervisedEntityNeeds(unittest.TestCase):
         )
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SupervisedEntityNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SupervisedEntityNeeds)
+        elem = read_as(reader, xml, ar_element.SupervisedEntityNeeds)
         self.assertTrue(elem.activate_at_start)
         self.assertFalse(elem.enable_deactivation)
+        assert elem.expected_alive_cycle is not None
+        assert elem.max_alive_cycle is not None
+        assert elem.min_alive_cycle is not None
         self.assertAlmostEqual(elem.expected_alive_cycle, 0.01)
         self.assertAlmostEqual(elem.max_alive_cycle, 0.02)
         self.assertAlmostEqual(elem.min_alive_cycle, 0.005)
@@ -2573,7 +2483,7 @@ class TestSupervisedEntityNeeds(unittest.TestCase):
         self.assertEqual(str(element.checkpoints[2].checkpoint_ref), "/Service/CP3")
 
         with self.assertRaises(TypeError):
-            element.append(123)
+            element.append(123)  # pyright: ignore[reportArgumentType]
 
 
 class TestVendorSpecificServiceNeeds(unittest.TestCase):
@@ -2586,8 +2496,7 @@ class TestVendorSpecificServiceNeeds(unittest.TestCase):
 </VENDOR-SPECIFIC-SERVICE-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.VendorSpecificServiceNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.VendorSpecificServiceNeeds)
+        elem = read_as(reader, xml, ar_element.VendorSpecificServiceNeeds)
         self.assertIsInstance(elem, ar_element.ServiceNeeds)
         self.assertEqual(elem.name, "VendorSpecificServiceNeeds")
 
@@ -2602,8 +2511,7 @@ class TestIdsMgrCustomTimestampNeeds(unittest.TestCase):
 </IDS-MGR-CUSTOM-TIMESTAMP-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.IdsMgrCustomTimestampNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.IdsMgrCustomTimestampNeeds)
+        elem = read_as(reader, xml, ar_element.IdsMgrCustomTimestampNeeds)
         self.assertIsInstance(elem, ar_element.ServiceNeeds)
         self.assertEqual(elem.name, "IdsMgrCustomTimestampNeeds")
 
@@ -2625,8 +2533,8 @@ class TestIdsMgrCustomTimestampNeeds(unittest.TestCase):
 </IDS-MGR-CUSTOM-TIMESTAMP-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.IdsMgrCustomTimestampNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.IdsMgrCustomTimestampNeeds)
+        elem = read_as(reader, xml, ar_element.IdsMgrCustomTimestampNeeds)
+        assert elem.admin_data is not None
         self.assertEqual(str(elem.admin_data.doc_revisions[0].revision_label), "1.0.0")
 
     def test_with_desc_and_category(self):
@@ -2645,8 +2553,8 @@ class TestIdsMgrCustomTimestampNeeds(unittest.TestCase):
 </IDS-MGR-CUSTOM-TIMESTAMP-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.IdsMgrCustomTimestampNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.IdsMgrCustomTimestampNeeds)
+        elem = read_as(reader, xml, ar_element.IdsMgrCustomTimestampNeeds)
+        assert elem.desc is not None
         self.assertEqual(elem.desc.elements[0].parts[0], "Needs for custom timestamp")
         self.assertEqual(elem.category, "SERVICE_NEEDS")
 
@@ -2661,8 +2569,7 @@ class TestIdsMgrNeeds(unittest.TestCase):
 </IDS-MGR-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.IdsMgrNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.IdsMgrNeeds)
+        elem = read_as(reader, xml, ar_element.IdsMgrNeeds)
         self.assertIsInstance(elem, ar_element.ServiceNeeds)
         self.assertEqual(elem.name, "IdsMgrNeeds")
         self.assertIsNone(elem.use_smart_sensor_api)
@@ -2676,8 +2583,7 @@ class TestIdsMgrNeeds(unittest.TestCase):
 </IDS-MGR-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.IdsMgrNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.IdsMgrNeeds)
+        elem = read_as(reader, xml, ar_element.IdsMgrNeeds)
         self.assertTrue(elem.use_smart_sensor_api)
 
     def test_with_use_smart_sensor_api_false(self):
@@ -2689,8 +2595,7 @@ class TestIdsMgrNeeds(unittest.TestCase):
 </IDS-MGR-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.IdsMgrNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.IdsMgrNeeds)
+        elem = read_as(reader, xml, ar_element.IdsMgrNeeds)
         self.assertFalse(elem.use_smart_sensor_api)
 
     def test_with_admin_data_and_all_fields(self):
@@ -2722,10 +2627,11 @@ class TestIdsMgrNeeds(unittest.TestCase):
 </IDS-MGR-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.IdsMgrNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.IdsMgrNeeds)
+        elem = read_as(reader, xml, ar_element.IdsMgrNeeds)
         self.assertTrue(elem.use_smart_sensor_api)
+        assert elem.admin_data is not None
         self.assertEqual(str(elem.admin_data.doc_revisions[0].revision_label), "1.0.0")
+        assert elem.desc is not None
         self.assertEqual(elem.desc.elements[0].parts[0], "IdsMgr needs description")
         self.assertEqual(elem.category, "SERVICE_NEEDS")
 
@@ -2740,8 +2646,7 @@ class TestJ1939DcmDm19Support(unittest.TestCase):
 </J-1939-DCM-DM-19-SUPPORT>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.J1939DcmDm19Support = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.J1939DcmDm19Support)
+        elem = read_as(reader, xml, ar_element.J1939DcmDm19Support)
         self.assertIsInstance(elem, ar_element.ServiceNeeds)
         self.assertEqual(elem.name, "J1939DcmDm19Support")
 
@@ -2763,8 +2668,8 @@ class TestJ1939DcmDm19Support(unittest.TestCase):
 </J-1939-DCM-DM-19-SUPPORT>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.J1939DcmDm19Support = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.J1939DcmDm19Support)
+        elem = read_as(reader, xml, ar_element.J1939DcmDm19Support)
+        assert elem.admin_data is not None
         self.assertEqual(str(elem.admin_data.doc_revisions[0].revision_label), "1.0.0")
 
     def test_with_desc_and_category(self):
@@ -2783,8 +2688,8 @@ class TestJ1939DcmDm19Support(unittest.TestCase):
 </J-1939-DCM-DM-19-SUPPORT>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.J1939DcmDm19Support = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.J1939DcmDm19Support)
+        elem = read_as(reader, xml, ar_element.J1939DcmDm19Support)
+        assert elem.desc is not None
         self.assertEqual(elem.desc.elements[0].parts[0], "Needs for J1939 DM19")
         self.assertEqual(elem.category, "SERVICE_NEEDS")
 
@@ -2799,8 +2704,7 @@ class TestJ1939RmIncomingRequestServiceNeeds(unittest.TestCase):
 </J-1939-RM-INCOMING-REQUEST-SERVICE-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.J1939RmIncomingRequestServiceNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.J1939RmIncomingRequestServiceNeeds)
+        elem = read_as(reader, xml, ar_element.J1939RmIncomingRequestServiceNeeds)
         self.assertIsInstance(elem, ar_element.ServiceNeeds)
         self.assertEqual(elem.name, "J1939RmIncomingRequestServiceNeeds")
 
@@ -2825,8 +2729,8 @@ class TestJ1939RmIncomingRequestServiceNeeds(unittest.TestCase):
 </J-1939-RM-INCOMING-REQUEST-SERVICE-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.J1939RmIncomingRequestServiceNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.J1939RmIncomingRequestServiceNeeds)
+        elem = read_as(reader, xml, ar_element.J1939RmIncomingRequestServiceNeeds)
+        assert elem.admin_data is not None
         self.assertEqual(str(elem.admin_data.doc_revisions[0].revision_label), "1.0.0")
 
     def test_with_desc_and_category(self):
@@ -2845,8 +2749,8 @@ class TestJ1939RmIncomingRequestServiceNeeds(unittest.TestCase):
 </J-1939-RM-INCOMING-REQUEST-SERVICE-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.J1939RmIncomingRequestServiceNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.J1939RmIncomingRequestServiceNeeds)
+        elem = read_as(reader, xml, ar_element.J1939RmIncomingRequestServiceNeeds)
+        assert elem.desc is not None
         self.assertEqual(elem.desc.elements[0].parts[0], "Incoming request needs")
         self.assertEqual(elem.category, "SERVICE_NEEDS")
 
@@ -2861,8 +2765,7 @@ class TestJ1939RmOutgoingRequestServiceNeeds(unittest.TestCase):
 </J-1939-RM-OUTGOING-REQUEST-SERVICE-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.J1939RmOutgoingRequestServiceNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.J1939RmOutgoingRequestServiceNeeds)
+        elem = read_as(reader, xml, ar_element.J1939RmOutgoingRequestServiceNeeds)
         self.assertIsInstance(elem, ar_element.ServiceNeeds)
         self.assertEqual(elem.name, "J1939RmOutgoingRequestServiceNeeds")
 
@@ -2887,8 +2790,8 @@ class TestJ1939RmOutgoingRequestServiceNeeds(unittest.TestCase):
 </J-1939-RM-OUTGOING-REQUEST-SERVICE-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.J1939RmOutgoingRequestServiceNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.J1939RmOutgoingRequestServiceNeeds)
+        elem = read_as(reader, xml, ar_element.J1939RmOutgoingRequestServiceNeeds)
+        assert elem.admin_data is not None
         self.assertEqual(str(elem.admin_data.doc_revisions[0].revision_label), "1.0.0")
 
     def test_with_desc_and_category(self):
@@ -2907,8 +2810,8 @@ class TestJ1939RmOutgoingRequestServiceNeeds(unittest.TestCase):
 </J-1939-RM-OUTGOING-REQUEST-SERVICE-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.J1939RmOutgoingRequestServiceNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.J1939RmOutgoingRequestServiceNeeds)
+        elem = read_as(reader, xml, ar_element.J1939RmOutgoingRequestServiceNeeds)
+        assert elem.desc is not None
         self.assertEqual(elem.desc.elements[0].parts[0], "Outgoing request needs")
         self.assertEqual(elem.category, "SERVICE_NEEDS")
 
@@ -2923,8 +2826,7 @@ class TestNvBlockNeeds(unittest.TestCase):
 </NV-BLOCK-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.NvBlockNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NvBlockNeeds)
+        elem = read_as(reader, xml, ar_element.NvBlockNeeds)
         self.assertIsInstance(elem, ar_element.ServiceNeeds)
         self.assertEqual(elem.name, "NvBlockNeeds")
         self.assertIsNone(elem.calc_ram_block_crc)
@@ -3004,10 +2906,10 @@ class TestNvBlockNeeds(unittest.TestCase):
 </NV-BLOCK-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.NvBlockNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NvBlockNeeds)
+        elem = read_as(reader, xml, ar_element.NvBlockNeeds)
         self.assertTrue(elem.calc_ram_block_crc)
         self.assertFalse(elem.check_static_block_id)
+        assert elem.cyclic_writing_period is not None
         self.assertAlmostEqual(elem.cyclic_writing_period, 0.05)
         self.assertEqual(elem.n_data_sets, 2)
         self.assertEqual(elem.n_rom_blocks, 1)
@@ -3048,7 +2950,7 @@ class TestNvBlockNeeds(unittest.TestCase):
         with self.assertRaises(ValueError):
             ar_element.NvBlockNeeds("NvBlockNeeds", writing_frequency=-1)
         with self.assertRaises(TypeError):
-            ar_element.NvBlockNeeds("NvBlockNeeds", n_data_sets="invalid")
+            ar_element.NvBlockNeeds("NvBlockNeeds", n_data_sets="invalid")  # pyright: ignore[reportArgumentType]
 
     def test_invalid_enums(self):
         with self.assertRaises(autosar.xml.exception.ConversionError):
@@ -3058,11 +2960,14 @@ class TestNvBlockNeeds(unittest.TestCase):
         with self.assertRaises(autosar.xml.exception.ConversionError):
             ar_element.NvBlockNeeds("NvBlockNeeds", writing_priority="INVALID")
         with self.assertRaises(autosar.xml.exception.AssignmentTypeError):
-            ar_element.NvBlockNeeds("NvBlockNeeds", ram_block_status_control=123)
+            ar_element.NvBlockNeeds(
+                "NvBlockNeeds",
+                ram_block_status_control=123,  # pyright: ignore[reportArgumentType]
+            )
         with self.assertRaises(autosar.xml.exception.AssignmentTypeError):
-            ar_element.NvBlockNeeds("NvBlockNeeds", reliability=123)
+            ar_element.NvBlockNeeds("NvBlockNeeds", reliability=123)  # pyright: ignore[reportArgumentType]
         with self.assertRaises(autosar.xml.exception.AssignmentTypeError):
-            ar_element.NvBlockNeeds("NvBlockNeeds", writing_priority=123)
+            ar_element.NvBlockNeeds("NvBlockNeeds", writing_priority=123)  # pyright: ignore[reportArgumentType]
 
     def test_with_admin_data_desc_category(self):
         admin_data = ar_element.AdminData(
@@ -3093,9 +2998,10 @@ class TestNvBlockNeeds(unittest.TestCase):
 </NV-BLOCK-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.NvBlockNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NvBlockNeeds)
+        elem = read_as(reader, xml, ar_element.NvBlockNeeds)
+        assert elem.admin_data is not None
         self.assertEqual(str(elem.admin_data.doc_revisions[0].revision_label), "1.0.0")
+        assert elem.desc is not None
         self.assertEqual(elem.desc.elements[0].parts[0], "NV block needs description")
         self.assertEqual(elem.category, "SERVICE_NEEDS")
         self.assertTrue(elem.calc_ram_block_crc)
@@ -3111,8 +3017,7 @@ class TestSecureOnBoardCommunicationNeeds(unittest.TestCase):
 </SECURE-ON-BOARD-COMMUNICATION-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SecureOnBoardCommunicationNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SecureOnBoardCommunicationNeeds)
+        elem = read_as(reader, xml, ar_element.SecureOnBoardCommunicationNeeds)
         self.assertIsInstance(elem, ar_element.ServiceNeeds)
         self.assertEqual(elem.name, "SecureOnBoardCommunicationNeeds")
         self.assertIsNone(elem.verification_status_indication_mode)
@@ -3129,8 +3034,7 @@ class TestSecureOnBoardCommunicationNeeds(unittest.TestCase):
 </SECURE-ON-BOARD-COMMUNICATION-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SecureOnBoardCommunicationNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SecureOnBoardCommunicationNeeds)
+        elem = read_as(reader, xml, ar_element.SecureOnBoardCommunicationNeeds)
         self.assertEqual(elem.verification_status_indication_mode,
                          ar_enum.VerificationStatusIndicationMode.FAILURE_AND_SUCCESS)
 
@@ -3146,8 +3050,7 @@ class TestSecureOnBoardCommunicationNeeds(unittest.TestCase):
 </SECURE-ON-BOARD-COMMUNICATION-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SecureOnBoardCommunicationNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SecureOnBoardCommunicationNeeds)
+        elem = read_as(reader, xml, ar_element.SecureOnBoardCommunicationNeeds)
         self.assertEqual(elem.verification_status_indication_mode,
                          ar_enum.VerificationStatusIndicationMode.FAILURE_ONLY)
 
@@ -3180,11 +3083,12 @@ class TestSecureOnBoardCommunicationNeeds(unittest.TestCase):
 </SECURE-ON-BOARD-COMMUNICATION-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SecureOnBoardCommunicationNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SecureOnBoardCommunicationNeeds)
+        elem = read_as(reader, xml, ar_element.SecureOnBoardCommunicationNeeds)
         self.assertEqual(elem.verification_status_indication_mode,
                          ar_enum.VerificationStatusIndicationMode.FAILURE_ONLY)
+        assert elem.admin_data is not None
         self.assertEqual(str(elem.admin_data.doc_revisions[0].revision_label), "1.0.0")
+        assert elem.desc is not None
         self.assertEqual(elem.desc.elements[0].parts[0], "SecOC needs description")
         self.assertEqual(elem.category, "SERVICE_NEEDS")
 
@@ -3199,8 +3103,7 @@ class TestSyncTimeBaseMgrUserNeeds(unittest.TestCase):
 </SYNC-TIME-BASE-MGR-USER-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SyncTimeBaseMgrUserNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SyncTimeBaseMgrUserNeeds)
+        elem = read_as(reader, xml, ar_element.SyncTimeBaseMgrUserNeeds)
         self.assertIsInstance(elem, ar_element.ServiceNeeds)
         self.assertEqual(elem.name, "SyncTimeBaseMgrUserNeeds")
 
@@ -3222,8 +3125,8 @@ class TestSyncTimeBaseMgrUserNeeds(unittest.TestCase):
 </SYNC-TIME-BASE-MGR-USER-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SyncTimeBaseMgrUserNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SyncTimeBaseMgrUserNeeds)
+        elem = read_as(reader, xml, ar_element.SyncTimeBaseMgrUserNeeds)
+        assert elem.admin_data is not None
         self.assertEqual(str(elem.admin_data.doc_revisions[0].revision_label), "1.0.0")
 
     def test_with_desc_and_category(self):
@@ -3242,8 +3145,8 @@ class TestSyncTimeBaseMgrUserNeeds(unittest.TestCase):
 </SYNC-TIME-BASE-MGR-USER-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SyncTimeBaseMgrUserNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SyncTimeBaseMgrUserNeeds)
+        elem = read_as(reader, xml, ar_element.SyncTimeBaseMgrUserNeeds)
+        assert elem.desc is not None
         self.assertEqual(elem.desc.elements[0].parts[0], "Needs for synchronized time base manager")
         self.assertEqual(elem.category, "SERVICE_NEEDS")
 
@@ -3258,8 +3161,7 @@ class TestV2xDataManagerNeeds(unittest.TestCase):
 </V-2-X-DATA-MANAGER-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.V2xDataManagerNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.V2xDataManagerNeeds)
+        elem = read_as(reader, xml, ar_element.V2xDataManagerNeeds)
         self.assertIsInstance(elem, ar_element.ServiceNeeds)
         self.assertEqual(elem.name, "V2xDataManagerNeeds")
 
@@ -3281,8 +3183,8 @@ class TestV2xDataManagerNeeds(unittest.TestCase):
 </V-2-X-DATA-MANAGER-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.V2xDataManagerNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.V2xDataManagerNeeds)
+        elem = read_as(reader, xml, ar_element.V2xDataManagerNeeds)
+        assert elem.admin_data is not None
         self.assertEqual(str(elem.admin_data.doc_revisions[0].revision_label), "1.0.0")
 
     def test_with_desc_and_category(self):
@@ -3301,8 +3203,8 @@ class TestV2xDataManagerNeeds(unittest.TestCase):
 </V-2-X-DATA-MANAGER-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.V2xDataManagerNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.V2xDataManagerNeeds)
+        elem = read_as(reader, xml, ar_element.V2xDataManagerNeeds)
+        assert elem.desc is not None
         self.assertEqual(elem.desc.elements[0].parts[0], "V2X Data Manager needs")
         self.assertEqual(elem.category, "SERVICE_NEEDS")
 
@@ -3317,8 +3219,7 @@ class TestV2xFacUserNeeds(unittest.TestCase):
 </V-2-X-FAC-USER-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.V2xFacUserNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.V2xFacUserNeeds)
+        elem = read_as(reader, xml, ar_element.V2xFacUserNeeds)
         self.assertIsInstance(elem, ar_element.ServiceNeeds)
         self.assertEqual(elem.name, "V2xFacUserNeeds")
 
@@ -3340,8 +3241,8 @@ class TestV2xFacUserNeeds(unittest.TestCase):
 </V-2-X-FAC-USER-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.V2xFacUserNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.V2xFacUserNeeds)
+        elem = read_as(reader, xml, ar_element.V2xFacUserNeeds)
+        assert elem.admin_data is not None
         self.assertEqual(str(elem.admin_data.doc_revisions[0].revision_label), "1.0.0")
 
     def test_with_desc_and_category(self):
@@ -3360,8 +3261,8 @@ class TestV2xFacUserNeeds(unittest.TestCase):
 </V-2-X-FAC-USER-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.V2xFacUserNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.V2xFacUserNeeds)
+        elem = read_as(reader, xml, ar_element.V2xFacUserNeeds)
+        assert elem.desc is not None
         self.assertEqual(elem.desc.elements[0].parts[0], "V2X Facilities needs")
         self.assertEqual(elem.category, "SERVICE_NEEDS")
 
@@ -3376,8 +3277,7 @@ class TestV2xMUserNeeds(unittest.TestCase):
 </V-2-X-M-USER-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.V2xMUserNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.V2xMUserNeeds)
+        elem = read_as(reader, xml, ar_element.V2xMUserNeeds)
         self.assertIsInstance(elem, ar_element.ServiceNeeds)
         self.assertEqual(elem.name, "V2xMUserNeeds")
 
@@ -3399,8 +3299,8 @@ class TestV2xMUserNeeds(unittest.TestCase):
 </V-2-X-M-USER-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.V2xMUserNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.V2xMUserNeeds)
+        elem = read_as(reader, xml, ar_element.V2xMUserNeeds)
+        assert elem.admin_data is not None
         self.assertEqual(str(elem.admin_data.doc_revisions[0].revision_label), "1.0.0")
 
     def test_with_desc_and_category(self):
@@ -3419,8 +3319,8 @@ class TestV2xMUserNeeds(unittest.TestCase):
 </V-2-X-M-USER-NEEDS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.V2xMUserNeeds = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.V2xMUserNeeds)
+        elem = read_as(reader, xml, ar_element.V2xMUserNeeds)
+        assert elem.desc is not None
         self.assertEqual(elem.desc.elements[0].parts[0], "V2X Management needs")
         self.assertEqual(elem.category, "SERVICE_NEEDS")
 
