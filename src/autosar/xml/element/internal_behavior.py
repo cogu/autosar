@@ -186,7 +186,7 @@ class SwcImplementation(Implementation):
 
     def __init__(self,
                  name: str,
-                 behavior_ref: SwcInternalBehaviorRef | None = None,
+                 behavior_ref: SwcInternalBehaviorRef | str | None = None,
                  code_descriptors: Code | list[Code] | None = None,
                  required_rte_vendor: str | None = None,
                  **kwargs: Unpack[_IdentifiableKwargs]) -> None:

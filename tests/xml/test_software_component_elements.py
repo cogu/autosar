@@ -4,10 +4,12 @@
 import os
 import sys
 import unittest
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../src')))
-import autosar.xml.enumeration as ar_enum # noqa E402
-import autosar.xml.element as ar_element # noqa E402
-import autosar # noqa E402
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
+sys.path[:0] = [os.path.join(REPO_ROOT, 'src'), REPO_ROOT]
+import autosar.xml.enumeration as ar_enum  # noqa E402
+import autosar.xml.element as ar_element  # noqa E402
+import autosar.xml  # noqa E402
+from tests.xml.utils import read_as  # noqa E402
 
 
 class TestModeSwitchedAckRequest(unittest.TestCase):
@@ -18,8 +20,7 @@ class TestModeSwitchedAckRequest(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<MODE-SWITCHED-ACK/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeSwitchedAckRequest = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ModeSwitchedAckRequest)
+        read_as(reader, xml, ar_element.ModeSwitchedAckRequest)
 
     def test_timeout_from_int(self):
         element = ar_element.ModeSwitchedAckRequest(timeout=0)
@@ -29,8 +30,7 @@ class TestModeSwitchedAckRequest(unittest.TestCase):
 </MODE-SWITCHED-ACK>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeSwitchedAckRequest = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ModeSwitchedAckRequest)
+        elem = read_as(reader, xml, ar_element.ModeSwitchedAckRequest)
         self.assertEqual(elem.timeout, 0)
 
     def test_timeout_from_float(self):
@@ -41,8 +41,8 @@ class TestModeSwitchedAckRequest(unittest.TestCase):
 </MODE-SWITCHED-ACK>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeSwitchedAckRequest = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ModeSwitchedAckRequest)
+        elem = read_as(reader, xml, ar_element.ModeSwitchedAckRequest)
+        assert elem.timeout is not None
         self.assertAlmostEqual(elem.timeout, 1.62)
 
 
@@ -54,8 +54,7 @@ class TestModeSwitchSenderComSpec(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<MODE-SWITCH-SENDER-COM-SPEC/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeSwitchSenderComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ModeSwitchSenderComSpec)
+        read_as(reader, xml, ar_element.ModeSwitchSenderComSpec)
 
     def test_enhanced_mode_api(self):
         element = ar_element.ModeSwitchSenderComSpec(enhanced_mode_api=True)
@@ -65,8 +64,7 @@ class TestModeSwitchSenderComSpec(unittest.TestCase):
 </MODE-SWITCH-SENDER-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeSwitchSenderComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ModeSwitchSenderComSpec)
+        elem = read_as(reader, xml, ar_element.ModeSwitchSenderComSpec)
         self.assertTrue(elem.enhanced_mode_api)
 
     def test_mode_group_ref_from_str(self):
@@ -77,8 +75,7 @@ class TestModeSwitchSenderComSpec(unittest.TestCase):
 </MODE-SWITCH-SENDER-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeSwitchSenderComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ModeSwitchSenderComSpec)
+        elem = read_as(reader, xml, ar_element.ModeSwitchSenderComSpec)
         self.assertIsInstance(elem.mode_group_ref, ar_element.ModeDeclarationGroupPrototypeRef)
         self.assertEqual(str(elem.mode_group_ref), "/PortInterfaces/InterfaceName/ModeName")
 
@@ -91,8 +88,7 @@ class TestModeSwitchSenderComSpec(unittest.TestCase):
 </MODE-SWITCH-SENDER-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeSwitchSenderComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ModeSwitchSenderComSpec)
+        elem = read_as(reader, xml, ar_element.ModeSwitchSenderComSpec)
         self.assertIsInstance(elem.mode_group_ref, ar_element.ModeDeclarationGroupPrototypeRef)
         self.assertEqual(str(elem.mode_group_ref), "/PortInterfaces/InterfaceName/ModeName")
 
@@ -106,9 +102,9 @@ class TestModeSwitchSenderComSpec(unittest.TestCase):
 </MODE-SWITCH-SENDER-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeSwitchSenderComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ModeSwitchSenderComSpec)
-        self.assertIsInstance(elem.mode_switched_ack, ar_element.ModeSwitchedAckRequest)
+        elem = read_as(reader, xml, ar_element.ModeSwitchSenderComSpec)
+        assert isinstance(elem.mode_switched_ack, ar_element.ModeSwitchedAckRequest)
+        assert elem.mode_switched_ack.timeout is not None
         self.assertAlmostEqual(elem.mode_switched_ack.timeout, 0.01)
 
     def test_queue_length(self):
@@ -119,8 +115,7 @@ class TestModeSwitchSenderComSpec(unittest.TestCase):
 </MODE-SWITCH-SENDER-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeSwitchSenderComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ModeSwitchSenderComSpec)
+        elem = read_as(reader, xml, ar_element.ModeSwitchSenderComSpec)
         self.assertEqual(elem.queue_length, 1)
 
 
@@ -132,8 +127,7 @@ class TestTransmissionComSpecProps(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<TRANSMISSION-PROPS/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.TransmissionComSpecProps = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.TransmissionComSpecProps)
+        read_as(reader, xml, ar_element.TransmissionComSpecProps)
 
     def test_data_update_period(self):
         element = ar_element.TransmissionComSpecProps(data_update_period=0.02)
@@ -143,8 +137,8 @@ class TestTransmissionComSpecProps(unittest.TestCase):
 </TRANSMISSION-PROPS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.TransmissionComSpecProps = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.TransmissionComSpecProps)
+        elem = read_as(reader, xml, ar_element.TransmissionComSpecProps)
+        assert elem.data_update_period is not None
         self.assertAlmostEqual(elem.data_update_period, 0.02)
 
     def test_minimum_send_interval(self):
@@ -155,8 +149,8 @@ class TestTransmissionComSpecProps(unittest.TestCase):
 </TRANSMISSION-PROPS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.TransmissionComSpecProps = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.TransmissionComSpecProps)
+        elem = read_as(reader, xml, ar_element.TransmissionComSpecProps)
+        assert elem.minimum_send_interval is not None
         self.assertAlmostEqual(elem.minimum_send_interval, 0.1)
 
     def test_transmission_mode(self):
@@ -167,8 +161,7 @@ class TestTransmissionComSpecProps(unittest.TestCase):
 </TRANSMISSION-PROPS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.TransmissionComSpecProps = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.TransmissionComSpecProps)
+        elem = read_as(reader, xml, ar_element.TransmissionComSpecProps)
         self.assertEqual(elem.transmission_mode, ar_enum.TransmissionMode.CYCLIC_AND_ON_CHANGE)
 
 
@@ -180,8 +173,7 @@ class TestQueuedSenderComSpec(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<QUEUED-SENDER-COM-SPEC/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.QueuedSenderComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.QueuedSenderComSpec)
+        read_as(reader, xml, ar_element.QueuedSenderComSpec)
 
     def test_data_element_ref(self):
         data_element_ref = ar_element.AutosarDataPrototypeRef("/PortInterfaces/InterfaceName/ElementName",
@@ -193,9 +185,8 @@ class TestQueuedSenderComSpec(unittest.TestCase):
 </QUEUED-SENDER-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.QueuedSenderComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.QueuedSenderComSpec)
-        self.assertIsInstance(elem.data_element_ref, ar_element.AutosarDataPrototypeRef)
+        elem = read_as(reader, xml, ar_element.QueuedSenderComSpec)
+        assert isinstance(elem.data_element_ref, ar_element.AutosarDataPrototypeRef)
         self.assertEqual(str(elem.data_element_ref), "/PortInterfaces/InterfaceName/ElementName")
         self.assertEqual(elem.data_element_ref.dest, ar_enum.IdentifiableSubTypes.VARIABLE_DATA_PROTOTYPE)
 
@@ -207,9 +198,8 @@ class TestQueuedSenderComSpec(unittest.TestCase):
 </QUEUED-SENDER-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.QueuedSenderComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.QueuedSenderComSpec)
-        self.assertAlmostEqual(elem.handle_out_of_range, ar_enum.HandleOutOfRange.SATURATE)
+        elem = read_as(reader, xml, ar_element.QueuedSenderComSpec)
+        self.assertEqual(elem.handle_out_of_range, ar_enum.HandleOutOfRange.SATURATE)
 
     def test_network_representation(self):
         impl_type_ref = ar_element.ImplementationDataTypeRef("/DataTypes/TypeName")
@@ -228,8 +218,8 @@ class TestQueuedSenderComSpec(unittest.TestCase):
 </QUEUED-SENDER-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.QueuedSenderComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.QueuedSenderComSpec)
+        elem = read_as(reader, xml, ar_element.QueuedSenderComSpec)
+        assert elem.network_representation is not None
         self.assertEqual(str(elem.network_representation[0].impl_data_type_ref),
                          "/DataTypes/TypeName")
 
@@ -244,8 +234,8 @@ class TestQueuedSenderComSpec(unittest.TestCase):
 </QUEUED-SENDER-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.QueuedSenderComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.QueuedSenderComSpec)
+        elem = read_as(reader, xml, ar_element.QueuedSenderComSpec)
+        assert elem.transmission_acknowledge is not None
         self.assertEqual(elem.transmission_acknowledge.timeout, 5)
 
     def test_tranmsission_props(self):
@@ -261,8 +251,9 @@ class TestQueuedSenderComSpec(unittest.TestCase):
 </QUEUED-SENDER-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.QueuedSenderComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.QueuedSenderComSpec)
+        elem = read_as(reader, xml, ar_element.QueuedSenderComSpec)
+        assert elem.tranmsission_props is not None
+        assert elem.tranmsission_props.data_update_period is not None
         self.assertAlmostEqual(elem.tranmsission_props.data_update_period, 0.1)
         self.assertEqual(elem.tranmsission_props.transmission_mode, ar_enum.TransmissionMode.CYCLIC)
 
@@ -274,8 +265,7 @@ class TestQueuedSenderComSpec(unittest.TestCase):
 </QUEUED-SENDER-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.QueuedSenderComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.QueuedSenderComSpec)
+        elem = read_as(reader, xml, ar_element.QueuedSenderComSpec)
         self.assertFalse(elem.uses_end_to_end_protection)
 
 
@@ -287,8 +277,7 @@ class TestNonqueuedSenderComSpec(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<NONQUEUED-SENDER-COM-SPEC/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.NonqueuedSenderComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NonqueuedSenderComSpec)
+        read_as(reader, xml, ar_element.NonqueuedSenderComSpec)
 
     def test_data_filter(self):
         data_filter = ar_element.DataFilter(min_val=0, max_val=10)
@@ -302,9 +291,8 @@ class TestNonqueuedSenderComSpec(unittest.TestCase):
 </NONQUEUED-SENDER-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.NonqueuedSenderComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NonqueuedSenderComSpec)
-        self.assertIsInstance(elem.data_filter, ar_element.DataFilter)
+        elem = read_as(reader, xml, ar_element.NonqueuedSenderComSpec)
+        assert isinstance(elem.data_filter, ar_element.DataFilter)
         self.assertEqual(elem.data_filter.min_val, 0)
         self.assertEqual(elem.data_filter.max_val, 10)
 
@@ -321,9 +309,8 @@ class TestNonqueuedSenderComSpec(unittest.TestCase):
 </NONQUEUED-SENDER-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.NonqueuedSenderComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NonqueuedSenderComSpec)
-        self.assertIsInstance(elem.init_value, ar_element.NumericalValueSpecification)
+        elem = read_as(reader, xml, ar_element.NonqueuedSenderComSpec)
+        assert isinstance(elem.init_value, ar_element.NumericalValueSpecification)
         self.assertEqual(elem.init_value.value, 10)
 
     def test_normal_use_case(self):
@@ -344,9 +331,9 @@ class TestNonqueuedSenderComSpec(unittest.TestCase):
 </NONQUEUED-SENDER-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.NonqueuedSenderComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NonqueuedSenderComSpec)
+        elem = read_as(reader, xml, ar_element.NonqueuedSenderComSpec)
         self.assertEqual(str(elem.data_element_ref), "/PortInterfaces/InterfaceName/ElementName")
+        assert isinstance(elem.init_value, ar_element.ConstantReference)
         self.assertEqual(str(elem.init_value.constant_ref), "/Constants/ConstantName")
         self.assertFalse(elem.uses_end_to_end_protection)
 
@@ -359,8 +346,7 @@ class TestNvProvideComSpec(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<NV-PROVIDE-COM-SPEC/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.NvProvideComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NvProvideComSpec)
+        read_as(reader, xml, ar_element.NvProvideComSpec)
 
     def test_variable_ref_from_object(self):
         variable_ref = ar_element.VariableDataPrototypeRef("/PortInterfaces/NvDataInterface/Data")
@@ -371,8 +357,7 @@ class TestNvProvideComSpec(unittest.TestCase):
 </NV-PROVIDE-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.NvProvideComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NvProvideComSpec)
+        elem = read_as(reader, xml, ar_element.NvProvideComSpec)
         self.assertEqual(str(elem.variable_ref), "/PortInterfaces/NvDataInterface/Data")
 
     def test_ram_block_init_value(self):
@@ -388,9 +373,8 @@ class TestNvProvideComSpec(unittest.TestCase):
 </NV-PROVIDE-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.NvProvideComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NvProvideComSpec)
-        self.assertIsInstance(elem.ram_block_init_value, ar_element.NumericalValueSpecification)
+        elem = read_as(reader, xml, ar_element.NvProvideComSpec)
+        assert isinstance(elem.ram_block_init_value, ar_element.NumericalValueSpecification)
         self.assertEqual(elem.ram_block_init_value.value, 255)
 
     def test_rom_block_init_value(self):
@@ -406,9 +390,8 @@ class TestNvProvideComSpec(unittest.TestCase):
 </NV-PROVIDE-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.NvProvideComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NvProvideComSpec)
-        self.assertIsInstance(elem.rom_block_init_value, ar_element.NumericalValueSpecification)
+        elem = read_as(reader, xml, ar_element.NvProvideComSpec)
+        assert isinstance(elem.rom_block_init_value, ar_element.NumericalValueSpecification)
         self.assertEqual(elem.rom_block_init_value.value, 255)
 
 
@@ -420,8 +403,7 @@ class TestParameterProvideComSpec(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<PARAMETER-PROVIDE-COM-SPEC/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.ParameterProvideComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ParameterProvideComSpec)
+        read_as(reader, xml, ar_element.ParameterProvideComSpec)
 
     def test_variable_ref_from_object(self):
         parameter_ref = ar_element.ParameterDataPrototypeRef("/PortInterfaces/ParameterInterface/Value")
@@ -432,8 +414,7 @@ class TestParameterProvideComSpec(unittest.TestCase):
 </PARAMETER-PROVIDE-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ParameterProvideComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ParameterProvideComSpec)
+        elem = read_as(reader, xml, ar_element.ParameterProvideComSpec)
         self.assertEqual(str(elem.parameter_ref), "/PortInterfaces/ParameterInterface/Value")
 
     def test_init_value(self):
@@ -449,9 +430,8 @@ class TestParameterProvideComSpec(unittest.TestCase):
 </PARAMETER-PROVIDE-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ParameterProvideComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ParameterProvideComSpec)
-        self.assertIsInstance(elem.init_value, ar_element.NumericalValueSpecification)
+        elem = read_as(reader, xml, ar_element.ParameterProvideComSpec)
+        assert isinstance(elem.init_value, ar_element.NumericalValueSpecification)
         self.assertEqual(elem.init_value.value, 0)
 
 
@@ -463,8 +443,7 @@ class TestServerComSpec(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<SERVER-COM-SPEC/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.ServerComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ServerComSpec)
+        read_as(reader, xml, ar_element.ServerComSpec)
 
     def test_operation_ref_from_object(self):
         ref_str = "/PortInterfaces/ClientServerInterface1/Operation1"
@@ -476,8 +455,7 @@ class TestServerComSpec(unittest.TestCase):
 </SERVER-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ServerComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ServerComSpec)
+        elem = read_as(reader, xml, ar_element.ServerComSpec)
         self.assertEqual(str(elem.operation_ref), ref_str)
 
     def test_operation_ref_from_str(self):
@@ -489,8 +467,7 @@ class TestServerComSpec(unittest.TestCase):
 </SERVER-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ServerComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ServerComSpec)
+        elem = read_as(reader, xml, ar_element.ServerComSpec)
         self.assertEqual(str(elem.operation_ref), ref_str)
 
     def test_queue_length(self):
@@ -501,8 +478,7 @@ class TestServerComSpec(unittest.TestCase):
 </SERVER-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ServerComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ServerComSpec)
+        elem = read_as(reader, xml, ar_element.ServerComSpec)
         self.assertEqual(elem.queue_length, 1)
 
     def test_transformation_com_spec_props_single(self):
@@ -518,8 +494,7 @@ class TestServerComSpec(unittest.TestCase):
 </SERVER-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ServerComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ServerComSpec)
+        elem = read_as(reader, xml, ar_element.ServerComSpec)
         self.assertEqual(len(elem.transformation_com_spec_props), 1)
         props = elem.transformation_com_spec_props[0]
         self.assertTrue(props.disable_e2e_check)
@@ -533,8 +508,7 @@ class TestReceptionComSpecProps(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<RECEPTION-PROPS/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.ReceptionComSpecProps = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ReceptionComSpecProps)
+        read_as(reader, xml, ar_element.ReceptionComSpecProps)
 
     def test_data_update_period(self):
         element = ar_element.ReceptionComSpecProps(data_update_period=0.1)
@@ -544,8 +518,8 @@ class TestReceptionComSpecProps(unittest.TestCase):
 </RECEPTION-PROPS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ReceptionComSpecProps = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ReceptionComSpecProps)
+        elem = read_as(reader, xml, ar_element.ReceptionComSpecProps)
+        assert elem.data_update_period is not None
         self.assertAlmostEqual(elem.data_update_period, 0.1)
 
     def test_timeout(self):
@@ -556,8 +530,8 @@ class TestReceptionComSpecProps(unittest.TestCase):
 </RECEPTION-PROPS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ReceptionComSpecProps = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ReceptionComSpecProps)
+        elem = read_as(reader, xml, ar_element.ReceptionComSpecProps)
+        assert elem.timeout is not None
         self.assertAlmostEqual(elem.timeout, 1)
 
 
@@ -571,8 +545,7 @@ class TestVariableAccess(unittest.TestCase):
 </VARIABLE-ACCESS>'''
         self.assertEqual(writer.write_str_elem(element, "VARIABLE-ACCESS"), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.VariableAccess = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.VariableAccess)
+        elem = read_as(reader, xml, ar_element.VariableAccess)
         self.assertEqual(elem.name, "ShortName")
 
     def test_accessed_variable(self):
@@ -590,8 +563,7 @@ class TestVariableAccess(unittest.TestCase):
 </VARIABLE-ACCESS>'''
         self.assertEqual(writer.write_str_elem(element, "VARIABLE-ACCESS"), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.VariableAccess = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.VariableAccess)
+        elem = read_as(reader, xml, ar_element.VariableAccess)
         self.assertIsInstance(elem.accessed_variable, ar_element.AutosarVariableRef)
 
     def test_scope(self):
@@ -604,8 +576,7 @@ class TestVariableAccess(unittest.TestCase):
 </VARIABLE-ACCESS>'''
         self.assertEqual(writer.write_str_elem(element, "VARIABLE-ACCESS"), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.VariableAccess = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.VariableAccess)
+        elem = read_as(reader, xml, ar_element.VariableAccess)
         self.assertEqual(elem.scope, ar_enum.VariableAccessScope.INTER_PARTITION_INTRA_ECU)
 
 
@@ -620,8 +591,7 @@ class TestQueuedReceiverComSpec(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<QUEUED-RECEIVER-COM-SPEC/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.QueuedReceiverComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.QueuedReceiverComSpec)
+        read_as(reader, xml, ar_element.QueuedReceiverComSpec)
 
     def test_data_element_ref(self):
         data_element_ref = ar_element.AutosarDataPrototypeRef("/PortInterfaces/InterfaceName/ElementName",
@@ -633,9 +603,8 @@ class TestQueuedReceiverComSpec(unittest.TestCase):
 </QUEUED-RECEIVER-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.QueuedReceiverComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.QueuedReceiverComSpec)
-        self.assertIsInstance(elem.data_element_ref, ar_element.AutosarDataPrototypeRef)
+        elem = read_as(reader, xml, ar_element.QueuedReceiverComSpec)
+        assert isinstance(elem.data_element_ref, ar_element.AutosarDataPrototypeRef)
         self.assertEqual(str(elem.data_element_ref), "/PortInterfaces/InterfaceName/ElementName")
         self.assertEqual(elem.data_element_ref.dest, ar_enum.IdentifiableSubTypes.VARIABLE_DATA_PROTOTYPE)
 
@@ -647,8 +616,7 @@ class TestQueuedReceiverComSpec(unittest.TestCase):
 </QUEUED-RECEIVER-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.QueuedReceiverComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.QueuedReceiverComSpec)
+        elem = read_as(reader, xml, ar_element.QueuedReceiverComSpec)
         self.assertEqual(elem.handle_out_of_range, ar_enum.HandleOutOfRange.SATURATE)
 
     def test_handle_out_of_range_status(self):
@@ -659,8 +627,7 @@ class TestQueuedReceiverComSpec(unittest.TestCase):
 </QUEUED-RECEIVER-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.QueuedReceiverComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.QueuedReceiverComSpec)
+        elem = read_as(reader, xml, ar_element.QueuedReceiverComSpec)
         self.assertEqual(elem.handle_out_of_range_status, ar_enum.HandleOutOfRangeStatus.SILENT)
 
     def test_max_delta_counter_init(self):
@@ -671,8 +638,7 @@ class TestQueuedReceiverComSpec(unittest.TestCase):
 </QUEUED-RECEIVER-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.QueuedReceiverComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.QueuedReceiverComSpec)
+        elem = read_as(reader, xml, ar_element.QueuedReceiverComSpec)
         self.assertEqual(elem.max_delta_counter_init, 10)
 
     def test_max_no_new_repeated_data(self):
@@ -683,8 +649,7 @@ class TestQueuedReceiverComSpec(unittest.TestCase):
 </QUEUED-RECEIVER-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.QueuedReceiverComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.QueuedReceiverComSpec)
+        elem = read_as(reader, xml, ar_element.QueuedReceiverComSpec)
         self.assertEqual(elem.max_no_new_repeated_data, 20)
 
     def test_network_representation(self):
@@ -704,8 +669,8 @@ class TestQueuedReceiverComSpec(unittest.TestCase):
 </QUEUED-RECEIVER-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.QueuedReceiverComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.QueuedReceiverComSpec)
+        elem = read_as(reader, xml, ar_element.QueuedReceiverComSpec)
+        assert elem.network_representation is not None
         self.assertEqual(str(elem.network_representation[0].impl_data_type_ref), "/DataTypes/TypeName")
 
     def test_reception_props(self):
@@ -720,8 +685,10 @@ class TestQueuedReceiverComSpec(unittest.TestCase):
 </QUEUED-RECEIVER-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.QueuedReceiverComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.QueuedReceiverComSpec)
+        elem = read_as(reader, xml, ar_element.QueuedReceiverComSpec)
+        assert elem.reception_props is not None
+        assert elem.reception_props.data_update_period is not None
+        assert elem.reception_props.timeout is not None
         self.assertAlmostEqual(elem.reception_props.data_update_period, 0.1)
         self.assertAlmostEqual(elem.reception_props.timeout, 0.8)
 
@@ -738,8 +705,7 @@ class TestQueuedReceiverComSpec(unittest.TestCase):
 </QUEUED-RECEIVER-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.QueuedReceiverComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.QueuedReceiverComSpec)
+        elem = read_as(reader, xml, ar_element.QueuedReceiverComSpec)
         self.assertIsInstance(elem.replace_with, ar_element.VariableAccess)
 
     def test_sync_counter_init(self):
@@ -750,8 +716,7 @@ class TestQueuedReceiverComSpec(unittest.TestCase):
 </QUEUED-RECEIVER-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.QueuedReceiverComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.QueuedReceiverComSpec)
+        elem = read_as(reader, xml, ar_element.QueuedReceiverComSpec)
         self.assertEqual(elem.sync_counter_init, 10)
 
     def test_transformation_com_spec_props_single(self):
@@ -767,8 +732,7 @@ class TestQueuedReceiverComSpec(unittest.TestCase):
 </QUEUED-RECEIVER-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.QueuedReceiverComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.QueuedReceiverComSpec)
+        elem = read_as(reader, xml, ar_element.QueuedReceiverComSpec)
         self.assertEqual(len(elem.transformation_com_spec_props), 1)
         props = elem.transformation_com_spec_props[0]
         self.assertTrue(props.disable_e2e_check)
@@ -781,8 +745,7 @@ class TestQueuedReceiverComSpec(unittest.TestCase):
 </QUEUED-RECEIVER-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.QueuedReceiverComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.QueuedReceiverComSpec)
+        elem = read_as(reader, xml, ar_element.QueuedReceiverComSpec)
         self.assertFalse(elem.uses_end_to_end_protection)
 
     def test_queue_length(self):
@@ -793,8 +756,7 @@ class TestQueuedReceiverComSpec(unittest.TestCase):
 </QUEUED-RECEIVER-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.QueuedReceiverComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.QueuedReceiverComSpec)
+        elem = read_as(reader, xml, ar_element.QueuedReceiverComSpec)
         self.assertEqual(elem.queue_length, 1)
 
 
@@ -806,8 +768,7 @@ class TestNonqueuedReceiverComSpec(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<NONQUEUED-RECEIVER-COM-SPEC/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.NonqueuedReceiverComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NonqueuedReceiverComSpec)
+        read_as(reader, xml, ar_element.NonqueuedReceiverComSpec)
 
     def test_alive_timeout(self):
         element = ar_element.NonqueuedReceiverComSpec(alive_timeout=2)
@@ -817,8 +778,7 @@ class TestNonqueuedReceiverComSpec(unittest.TestCase):
 </NONQUEUED-RECEIVER-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.NonqueuedReceiverComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NonqueuedReceiverComSpec)
+        read_as(reader, xml, ar_element.NonqueuedReceiverComSpec)
 
     def test_enable_update(self):
         element = ar_element.NonqueuedReceiverComSpec(enable_update=True)
@@ -828,8 +788,7 @@ class TestNonqueuedReceiverComSpec(unittest.TestCase):
 </NONQUEUED-RECEIVER-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.NonqueuedReceiverComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NonqueuedReceiverComSpec)
+        elem = read_as(reader, xml, ar_element.NonqueuedReceiverComSpec)
         self.assertTrue(elem.enable_update)
 
     def test_data_filter(self):
@@ -844,9 +803,8 @@ class TestNonqueuedReceiverComSpec(unittest.TestCase):
 </NONQUEUED-RECEIVER-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.NonqueuedReceiverComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NonqueuedReceiverComSpec)
-        self.assertIsInstance(elem.data_filter, ar_element.DataFilter)
+        elem = read_as(reader, xml, ar_element.NonqueuedReceiverComSpec)
+        assert isinstance(elem.data_filter, ar_element.DataFilter)
         self.assertEqual(elem.data_filter.min_val, 0)
         self.assertEqual(elem.data_filter.max_val, 10)
 
@@ -858,8 +816,7 @@ class TestNonqueuedReceiverComSpec(unittest.TestCase):
 </NONQUEUED-RECEIVER-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.NonqueuedReceiverComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NonqueuedReceiverComSpec)
+        elem = read_as(reader, xml, ar_element.NonqueuedReceiverComSpec)
         self.assertTrue(elem.handle_data_status)
 
     def test_handle_never_received(self):
@@ -870,8 +827,7 @@ class TestNonqueuedReceiverComSpec(unittest.TestCase):
 </NONQUEUED-RECEIVER-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.NonqueuedReceiverComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NonqueuedReceiverComSpec)
+        elem = read_as(reader, xml, ar_element.NonqueuedReceiverComSpec)
         self.assertTrue(elem.handle_never_received)
 
     def test_handle_timeout_type(self):
@@ -883,8 +839,7 @@ class TestNonqueuedReceiverComSpec(unittest.TestCase):
 </NONQUEUED-RECEIVER-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.NonqueuedReceiverComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NonqueuedReceiverComSpec)
+        elem = read_as(reader, xml, ar_element.NonqueuedReceiverComSpec)
         self.assertEqual(elem.handle_timeout_type, timeout_handling)
 
     def test_init_value(self):
@@ -900,9 +855,8 @@ class TestNonqueuedReceiverComSpec(unittest.TestCase):
 </NONQUEUED-RECEIVER-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.NonqueuedReceiverComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NonqueuedReceiverComSpec)
-        self.assertIsInstance(elem.init_value, ar_element.NumericalValueSpecification)
+        elem = read_as(reader, xml, ar_element.NonqueuedReceiverComSpec)
+        assert isinstance(elem.init_value, ar_element.NumericalValueSpecification)
         self.assertEqual(elem.init_value.value, 0)
 
     def test_timeout_substitution_value(self):
@@ -918,9 +872,8 @@ class TestNonqueuedReceiverComSpec(unittest.TestCase):
 </NONQUEUED-RECEIVER-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.NonqueuedReceiverComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NonqueuedReceiverComSpec)
-        self.assertIsInstance(elem.timeout_substitution_value, ar_element.NumericalValueSpecification)
+        elem = read_as(reader, xml, ar_element.NonqueuedReceiverComSpec)
+        assert isinstance(elem.timeout_substitution_value, ar_element.NumericalValueSpecification)
         self.assertEqual(elem.timeout_substitution_value.value, 3)
 
 
@@ -932,8 +885,7 @@ class TestNvRequireComSpec(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<NV-REQUIRE-COM-SPEC/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.NvRequireComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NvRequireComSpec)
+        read_as(reader, xml, ar_element.NvRequireComSpec)
 
     def test_variable_ref_from_object(self):
         variable_ref = ar_element.VariableDataPrototypeRef("/PortInterfaces/NvDataInterface/Data")
@@ -944,8 +896,7 @@ class TestNvRequireComSpec(unittest.TestCase):
 </NV-REQUIRE-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.NvRequireComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NvRequireComSpec)
+        elem = read_as(reader, xml, ar_element.NvRequireComSpec)
         self.assertEqual(str(elem.variable_ref), "/PortInterfaces/NvDataInterface/Data")
 
     def test_init_value(self):
@@ -961,9 +912,8 @@ class TestNvRequireComSpec(unittest.TestCase):
 </NV-REQUIRE-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.NvRequireComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NvRequireComSpec)
-        self.assertIsInstance(elem.init_value, ar_element.NumericalValueSpecification)
+        elem = read_as(reader, xml, ar_element.NvRequireComSpec)
+        assert isinstance(elem.init_value, ar_element.NumericalValueSpecification)
         self.assertEqual(elem.init_value.value, 255)
 
 
@@ -975,8 +925,7 @@ class TestParameterRequireComSpec(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<PARAMETER-REQUIRE-COM-SPEC/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.ParameterRequireComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ParameterRequireComSpec)
+        read_as(reader, xml, ar_element.ParameterRequireComSpec)
 
     def test_variable_ref_from_object(self):
         parameter_ref = ar_element.ParameterDataPrototypeRef("/PortInterfaces/ParameterInterface/Value")
@@ -987,8 +936,7 @@ class TestParameterRequireComSpec(unittest.TestCase):
 </PARAMETER-REQUIRE-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ParameterRequireComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ParameterRequireComSpec)
+        elem = read_as(reader, xml, ar_element.ParameterRequireComSpec)
         self.assertEqual(str(elem.parameter_ref), "/PortInterfaces/ParameterInterface/Value")
 
     def test_init_value(self):
@@ -1004,9 +952,8 @@ class TestParameterRequireComSpec(unittest.TestCase):
 </PARAMETER-REQUIRE-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ParameterRequireComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ParameterRequireComSpec)
-        self.assertIsInstance(elem.init_value, ar_element.NumericalValueSpecification)
+        elem = read_as(reader, xml, ar_element.ParameterRequireComSpec)
+        assert isinstance(elem.init_value, ar_element.NumericalValueSpecification)
         self.assertEqual(elem.init_value.value, 7)
 
 
@@ -1018,8 +965,7 @@ class TestModeSwitchReceiverComSpec(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<MODE-SWITCH-RECEIVER-COM-SPEC/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeSwitchReceiverComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ModeSwitchReceiverComSpec)
+        read_as(reader, xml, ar_element.ModeSwitchReceiverComSpec)
 
     def test_enhanced_mode_api(self):
         element = ar_element.ModeSwitchReceiverComSpec(enhanced_mode_api=True)
@@ -1029,8 +975,7 @@ class TestModeSwitchReceiverComSpec(unittest.TestCase):
 </MODE-SWITCH-RECEIVER-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeSwitchReceiverComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ModeSwitchReceiverComSpec)
+        elem = read_as(reader, xml, ar_element.ModeSwitchReceiverComSpec)
         self.assertTrue(elem.enhanced_mode_api)
 
     def test_mode_group_ref_from_str(self):
@@ -1041,8 +986,7 @@ class TestModeSwitchReceiverComSpec(unittest.TestCase):
 </MODE-SWITCH-RECEIVER-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeSwitchReceiverComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ModeSwitchReceiverComSpec)
+        elem = read_as(reader, xml, ar_element.ModeSwitchReceiverComSpec)
         self.assertIsInstance(elem.mode_group_ref, ar_element.ModeDeclarationGroupPrototypeRef)
         self.assertEqual(str(elem.mode_group_ref), "/PortInterfaces/InterfaceName/ModeName")
 
@@ -1055,8 +999,7 @@ class TestModeSwitchReceiverComSpec(unittest.TestCase):
 </MODE-SWITCH-RECEIVER-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeSwitchReceiverComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ModeSwitchReceiverComSpec)
+        elem = read_as(reader, xml, ar_element.ModeSwitchReceiverComSpec)
         self.assertIsInstance(elem.mode_group_ref, ar_element.ModeDeclarationGroupPrototypeRef)
         self.assertEqual(str(elem.mode_group_ref), "/PortInterfaces/InterfaceName/ModeName")
 
@@ -1068,8 +1011,7 @@ class TestModeSwitchReceiverComSpec(unittest.TestCase):
 </MODE-SWITCH-RECEIVER-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeSwitchReceiverComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ModeSwitchReceiverComSpec)
+        elem = read_as(reader, xml, ar_element.ModeSwitchReceiverComSpec)
         self.assertTrue(elem.supports_async)
 
 
@@ -1081,8 +1023,7 @@ class TestClientComSpec(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<CLIENT-COM-SPEC/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.ClientComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ClientComSpec)
+        read_as(reader, xml, ar_element.ClientComSpec)
 
     def test_operation_ref_from_object(self):
         ref_str = "/PortInterfaces/ClientServerInterface1/Operation1"
@@ -1094,8 +1035,7 @@ class TestClientComSpec(unittest.TestCase):
 </CLIENT-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ClientComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ClientComSpec)
+        elem = read_as(reader, xml, ar_element.ClientComSpec)
         self.assertEqual(str(elem.operation_ref), ref_str)
 
     def test_operation_ref_from_str(self):
@@ -1107,8 +1047,7 @@ class TestClientComSpec(unittest.TestCase):
 </CLIENT-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ClientComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ClientComSpec)
+        elem = read_as(reader, xml, ar_element.ClientComSpec)
         self.assertEqual(str(elem.operation_ref), ref_str)
 
     def test_e2e_call_respone_timeout(self):
@@ -1119,8 +1058,7 @@ class TestClientComSpec(unittest.TestCase):
 </CLIENT-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ClientComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ClientComSpec)
+        elem = read_as(reader, xml, ar_element.ClientComSpec)
         self.assertEqual(elem.e2e_call_respone_timeout, 1)
 
     def test_transformation_com_spec_props_single(self):
@@ -1136,8 +1074,7 @@ class TestClientComSpec(unittest.TestCase):
 </CLIENT-COM-SPEC>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ClientComSpec = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ClientComSpec)
+        elem = read_as(reader, xml, ar_element.ClientComSpec)
         self.assertEqual(len(elem.transformation_com_spec_props), 1)
         props = elem.transformation_com_spec_props[0]
         self.assertTrue(props.disable_e2e_check)
@@ -1153,8 +1090,7 @@ class TestProvidePortPrototype(unittest.TestCase):
 </P-PORT-PROTOTYPE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ProvidePortPrototype = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ProvidePortPrototype)
+        elem = read_as(reader, xml, ar_element.ProvidePortPrototype)
         self.assertEqual(elem.name, "ShortName")
 
     def test_com_spec(self):
@@ -1175,9 +1111,9 @@ class TestProvidePortPrototype(unittest.TestCase):
 </P-PORT-PROTOTYPE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ProvidePortPrototype = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ProvidePortPrototype)
-        self.assertIsInstance(elem.com_spec[0], ar_element.NonqueuedSenderComSpec)
+        elem = read_as(reader, xml, ar_element.ProvidePortPrototype)
+        assert isinstance(elem.com_spec[0], ar_element.NonqueuedSenderComSpec)
+        assert isinstance(elem.com_spec[0].init_value, ar_element.NumericalValueSpecification)
         self.assertEqual(elem.com_spec[0].init_value.value, 7)
 
     def test_port_interface_ref(self):
@@ -1192,8 +1128,7 @@ class TestProvidePortPrototype(unittest.TestCase):
 </P-PORT-PROTOTYPE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ProvidePortPrototype = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ProvidePortPrototype)
+        elem = read_as(reader, xml, ar_element.ProvidePortPrototype)
         self.assertEqual(str(elem.port_interface_ref), ref_str)
 
 
@@ -1207,8 +1142,7 @@ class TestRequirePortPrototype(unittest.TestCase):
 </R-PORT-PROTOTYPE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RequirePortPrototype = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RequirePortPrototype)
+        elem = read_as(reader, xml, ar_element.RequirePortPrototype)
         self.assertEqual(elem.name, "ShortName")
 
     def test_com_spec(self):
@@ -1229,9 +1163,9 @@ class TestRequirePortPrototype(unittest.TestCase):
 </R-PORT-PROTOTYPE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RequirePortPrototype = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RequirePortPrototype)
-        self.assertIsInstance(elem.com_spec[0], ar_element.NonqueuedReceiverComSpec)
+        elem = read_as(reader, xml, ar_element.RequirePortPrototype)
+        assert isinstance(elem.com_spec[0], ar_element.NonqueuedReceiverComSpec)
+        assert isinstance(elem.com_spec[0].init_value, ar_element.NumericalValueSpecification)
         self.assertEqual(elem.com_spec[0].init_value.value, 3)
 
     def test_port_interface_ref(self):
@@ -1246,8 +1180,7 @@ class TestRequirePortPrototype(unittest.TestCase):
 </R-PORT-PROTOTYPE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RequirePortPrototype = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RequirePortPrototype)
+        elem = read_as(reader, xml, ar_element.RequirePortPrototype)
         self.assertEqual(str(elem.port_interface_ref), ref_str)
 
     def test_allow_unconnected(self):
@@ -1259,8 +1192,7 @@ class TestRequirePortPrototype(unittest.TestCase):
 </R-PORT-PROTOTYPE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RequirePortPrototype = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RequirePortPrototype)
+        elem = read_as(reader, xml, ar_element.RequirePortPrototype)
         self.assertTrue(elem.allow_unconnected)
 
 
@@ -1274,8 +1206,7 @@ class TestPRPortPrototype(unittest.TestCase):
 </PR-PORT-PROTOTYPE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.PRPortPrototype = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.PRPortPrototype)
+        elem = read_as(reader, xml, ar_element.PRPortPrototype)
         self.assertEqual(elem.name, "ShortName")
 
     def test_com_spec(self):
@@ -1308,11 +1239,12 @@ class TestPRPortPrototype(unittest.TestCase):
 </PR-PORT-PROTOTYPE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.PRPortPrototype = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.PRPortPrototype)
-        self.assertIsInstance(elem.provided_com_spec[0], ar_element.NonqueuedSenderComSpec)
+        elem = read_as(reader, xml, ar_element.PRPortPrototype)
+        assert isinstance(elem.provided_com_spec[0], ar_element.NonqueuedSenderComSpec)
+        assert isinstance(elem.provided_com_spec[0].init_value, ar_element.NumericalValueSpecification)
         self.assertEqual(elem.provided_com_spec[0].init_value.value, 3)
-        self.assertIsInstance(elem.required_com_spec[0], ar_element.NonqueuedReceiverComSpec)
+        assert isinstance(elem.required_com_spec[0], ar_element.NonqueuedReceiverComSpec)
+        assert isinstance(elem.required_com_spec[0].init_value, ar_element.NumericalValueSpecification)
         self.assertEqual(elem.required_com_spec[0].init_value.value, 3)
 
     def test_port_interface_ref(self):
@@ -1327,8 +1259,7 @@ class TestPRPortPrototype(unittest.TestCase):
 </PR-PORT-PROTOTYPE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.PRPortPrototype = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.PRPortPrototype)
+        elem = read_as(reader, xml, ar_element.PRPortPrototype)
         self.assertEqual(str(elem.port_interface_ref), ref_str)
 
 
@@ -1342,8 +1273,7 @@ class TestApplicationSoftwareComponentType(unittest.TestCase):
 </APPLICATION-SW-COMPONENT-TYPE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ApplicationSoftwareComponentType = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ApplicationSoftwareComponentType)
+        elem = read_as(reader, xml, ar_element.ApplicationSoftwareComponentType)
         self.assertEqual(elem.name, "ShortName")
 
     def test_internal_behavior(self):
@@ -1361,9 +1291,8 @@ class TestApplicationSoftwareComponentType(unittest.TestCase):
 </APPLICATION-SW-COMPONENT-TYPE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ApplicationSoftwareComponentType = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ApplicationSoftwareComponentType)
-        self.assertIsInstance(elem.internal_behavior, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.ApplicationSoftwareComponentType)
+        assert isinstance(elem.internal_behavior, ar_element.SwcInternalBehavior)
         self.assertEqual(elem.internal_behavior.name, "BehaviorName")
 
     def test_symbol_props(self):
@@ -1380,9 +1309,8 @@ class TestApplicationSoftwareComponentType(unittest.TestCase):
 </APPLICATION-SW-COMPONENT-TYPE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ApplicationSoftwareComponentType = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ApplicationSoftwareComponentType)
-        self.assertIsInstance(elem.symbol_props, ar_element.SymbolProps)
+        elem = read_as(reader, xml, ar_element.ApplicationSoftwareComponentType)
+        assert isinstance(elem.symbol_props, ar_element.SymbolProps)
         self.assertEqual(elem.symbol_props.symbol, "Symbol")
 
     def test_single_require_port(self):
@@ -1404,8 +1332,7 @@ class TestApplicationSoftwareComponentType(unittest.TestCase):
 </APPLICATION-SW-COMPONENT-TYPE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ApplicationSoftwareComponentType = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ApplicationSoftwareComponentType)
+        elem = read_as(reader, xml, ar_element.ApplicationSoftwareComponentType)
         self.assertIsInstance(elem.ports[0], ar_element.RequirePortPrototype)
         self.assertEqual(elem.ports[0].name, "PortName")
         self.assertEqual(str(elem.ports[0].port_interface_ref), ref_str)
@@ -1429,8 +1356,7 @@ class TestApplicationSoftwareComponentType(unittest.TestCase):
 </APPLICATION-SW-COMPONENT-TYPE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ApplicationSoftwareComponentType = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ApplicationSoftwareComponentType)
+        elem = read_as(reader, xml, ar_element.ApplicationSoftwareComponentType)
         self.assertIsInstance(elem.ports[0], ar_element.ProvidePortPrototype)
         self.assertEqual(elem.ports[0].name, "PortName")
         self.assertEqual(str(elem.ports[0].port_interface_ref), ref_str)
@@ -1454,8 +1380,7 @@ class TestApplicationSoftwareComponentType(unittest.TestCase):
 </APPLICATION-SW-COMPONENT-TYPE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ApplicationSoftwareComponentType = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ApplicationSoftwareComponentType)
+        elem = read_as(reader, xml, ar_element.ApplicationSoftwareComponentType)
         self.assertIsInstance(elem.ports[0], ar_element.PRPortPrototype)
         self.assertEqual(elem.ports[0].name, "PortName")
         self.assertEqual(str(elem.ports[0].port_interface_ref), ref_str)
@@ -1534,8 +1459,7 @@ class TestAtomicSoftwareComponent(unittest.TestCase):
 </APPLICATION-SW-COMPONENT-TYPE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ApplicationSoftwareComponentType = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ApplicationSoftwareComponentType)
+        elem = read_as(reader, xml, ar_element.ApplicationSoftwareComponentType)
         self.assertEqual(elem.name, "MyName")
 
     def test_complex_device_driver_software_component(self):
@@ -1546,8 +1470,7 @@ class TestAtomicSoftwareComponent(unittest.TestCase):
 </COMPLEX-DEVICE-DRIVER-SW-COMPONENT-TYPE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ComplexDeviceDriverSwComponentType = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ComplexDeviceDriverSwComponentType)
+        elem = read_as(reader, xml, ar_element.ComplexDeviceDriverSwComponentType)
         self.assertEqual(elem.name, "MyName")
 
     def test_ecu_abstraction_software_component(self):
@@ -1558,8 +1481,7 @@ class TestAtomicSoftwareComponent(unittest.TestCase):
 </ECU-ABSTRACTION-SW-COMPONENT-TYPE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.EcuAbstractionSwComponentType = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.EcuAbstractionSwComponentType)
+        elem = read_as(reader, xml, ar_element.EcuAbstractionSwComponentType)
         self.assertEqual(elem.name, "MyName")
 
     def test_nv_block_software_component(self):
@@ -1570,8 +1492,7 @@ class TestAtomicSoftwareComponent(unittest.TestCase):
 </NV-BLOCK-SW-COMPONENT-TYPE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.NvBlockSwComponentType = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NvBlockSwComponentType)
+        elem = read_as(reader, xml, ar_element.NvBlockSwComponentType)
         self.assertEqual(elem.name, "MyName")
 
     def test_sensor_actuator_software_component(self):
@@ -1582,8 +1503,7 @@ class TestAtomicSoftwareComponent(unittest.TestCase):
 </SENSOR-ACTUATOR-SW-COMPONENT-TYPE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SensorActuatorSwComponentType = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SensorActuatorSwComponentType)
+        elem = read_as(reader, xml, ar_element.SensorActuatorSwComponentType)
         self.assertEqual(elem.name, "MyName")
 
     def test_service_software_component(self):
@@ -1594,8 +1514,7 @@ class TestAtomicSoftwareComponent(unittest.TestCase):
 </SERVICE-SW-COMPONENT-TYPE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ServiceSwComponentType = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ServiceSwComponentType)
+        elem = read_as(reader, xml, ar_element.ServiceSwComponentType)
         self.assertEqual(elem.name, "MyName")
 
     def test_service_proxy_software_component(self):
@@ -1606,8 +1525,7 @@ class TestAtomicSoftwareComponent(unittest.TestCase):
 </SERVICE-PROXY-SW-COMPONENT-TYPE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ServiceProxySwComponentType = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ServiceProxySwComponentType)
+        elem = read_as(reader, xml, ar_element.ServiceProxySwComponentType)
         self.assertEqual(elem.name, "MyName")
 
 
@@ -1621,8 +1539,7 @@ class TestSwComponentPrototype(unittest.TestCase):
 </SW-COMPONENT-PROTOTYPE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwComponentPrototype = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwComponentPrototype)
+        elem = read_as(reader, xml, ar_element.SwComponentPrototype)
         self.assertEqual(elem.name, "ShortName")
 
     def test_type_ref(self):
@@ -1636,8 +1553,8 @@ class TestSwComponentPrototype(unittest.TestCase):
 </SW-COMPONENT-PROTOTYPE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwComponentPrototype = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwComponentPrototype)
+        elem = read_as(reader, xml, ar_element.SwComponentPrototype)
+        assert elem.type_ref is not None
         self.assertEqual(str(elem.type_ref), ref_str)
         self.assertEqual(elem.type_ref.dest, ar_enum.IdentifiableSubTypes.APPLICATION_SW_COMPONENT_TYPE)
 
@@ -1650,8 +1567,7 @@ class TestPortInCompositionTypeInstanceRef(unittest.TestCase):
         xml = writer.write_str_elem(element, "PROVIDER-IREF")
         self.assertEqual(xml, '<PROVIDER-IREF/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.PortInCompositionTypeInstanceRef = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.PortInCompositionTypeInstanceRef)
+        read_as(reader, xml, ar_element.PortInCompositionTypeInstanceRef)
 
     def test_empty_requester(self):
         element = ar_element.PortInCompositionTypeInstanceRef()
@@ -1659,8 +1575,7 @@ class TestPortInCompositionTypeInstanceRef(unittest.TestCase):
         xml = writer.write_str_elem(element, "REQUESTER-IREF")
         self.assertEqual(xml, '<REQUESTER-IREF/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.PortInCompositionTypeInstanceRef = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.PortInCompositionTypeInstanceRef)
+        read_as(reader, xml, ar_element.PortInCompositionTypeInstanceRef)
 
     def test_component_ref(self):
         ref_str = "ComponentTypes/Composition/ComponentName"
@@ -1672,7 +1587,7 @@ class TestPortInCompositionTypeInstanceRef(unittest.TestCase):
 </PROVIDER-IREF>'''
         self.assertEqual(writer.write_str_elem(element, "PROVIDER-IREF"), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.PortInCompositionTypeInstanceRef = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.PortInCompositionTypeInstanceRef)
         self.assertIsInstance(elem.component_ref, ar_element.SwComponentPrototypeRef)
         self.assertEqual(str(elem.component_ref), ref_str)
 
@@ -1686,8 +1601,8 @@ class TestPortInCompositionTypeInstanceRef(unittest.TestCase):
 </PROVIDER-IREF>'''
         self.assertEqual(writer.write_str_elem(element, "PROVIDER-IREF"), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.PortInCompositionTypeInstanceRef = reader.read_str_elem(xml)
-        self.assertIsInstance(elem.port_ref, ar_element.PortPrototypeRef)
+        elem = read_as(reader, xml, ar_element.PortInCompositionTypeInstanceRef)
+        assert isinstance(elem.port_ref, ar_element.PortPrototypeRef)
         self.assertEqual(str(elem.port_ref), ref_str)
         self.assertEqual(elem.port_ref.dest, ar_enum.IdentifiableSubTypes.P_PORT_PROTOTYPE)
 
@@ -1701,8 +1616,8 @@ class TestPortInCompositionTypeInstanceRef(unittest.TestCase):
 </REQUESTER-IREF>'''
         self.assertEqual(writer.write_str_elem(element, "REQUESTER-IREF"), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.PortInCompositionTypeInstanceRef = reader.read_str_elem(xml)
-        self.assertIsInstance(elem.port_ref, ar_element.PortPrototypeRef)
+        elem = read_as(reader, xml, ar_element.PortInCompositionTypeInstanceRef)
+        assert isinstance(elem.port_ref, ar_element.PortPrototypeRef)
         self.assertEqual(str(elem.port_ref), ref_str)
         self.assertEqual(elem.port_ref.dest, ar_enum.IdentifiableSubTypes.R_PORT_PROTOTYPE)
 
@@ -1716,8 +1631,8 @@ class TestPortInCompositionTypeInstanceRef(unittest.TestCase):
 </REQUESTER-IREF>'''
         self.assertEqual(writer.write_str_elem(element, "REQUESTER-IREF"), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.PortInCompositionTypeInstanceRef = reader.read_str_elem(xml)
-        self.assertIsInstance(elem.port_ref, ar_element.PortPrototypeRef)
+        elem = read_as(reader, xml, ar_element.PortInCompositionTypeInstanceRef)
+        assert isinstance(elem.port_ref, ar_element.PortPrototypeRef)
         self.assertEqual(str(elem.port_ref), ref_str)
         self.assertEqual(elem.port_ref.dest, ar_enum.IdentifiableSubTypes.PR_PORT_PROTOTYPE)
 
@@ -1732,8 +1647,7 @@ class TestAssemblySwConnector(unittest.TestCase):
 </ASSEMBLY-SW-CONNECTOR>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.AssemblySwConnector = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.AssemblySwConnector)
+        elem = read_as(reader, xml, ar_element.AssemblySwConnector)
         self.assertEqual(elem.name, "ShortName")
 
     def test_provide_port(self):
@@ -1754,8 +1668,7 @@ class TestAssemblySwConnector(unittest.TestCase):
 </ASSEMBLY-SW-CONNECTOR>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.AssemblySwConnector = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.AssemblySwConnector)
+        elem = read_as(reader, xml, ar_element.AssemblySwConnector)
         self.assertIsInstance(elem.provide_port, ar_element.PortInCompositionTypeInstanceRef)
 
     def test_require_port(self):
@@ -1776,8 +1689,7 @@ class TestAssemblySwConnector(unittest.TestCase):
 </ASSEMBLY-SW-CONNECTOR>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.AssemblySwConnector = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.AssemblySwConnector)
+        elem = read_as(reader, xml, ar_element.AssemblySwConnector)
         self.assertIsInstance(elem.require_port, ar_element.PortInCompositionTypeInstanceRef)
 
 
@@ -1791,8 +1703,7 @@ class TestDelegationSwConnector(unittest.TestCase):
 </DELEGATION-SW-CONNECTOR>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DelegationSwConnector = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DelegationSwConnector)
+        elem = read_as(reader, xml, ar_element.DelegationSwConnector)
         self.assertEqual(elem.name, "ShortName")
 
     def test_inner_port_with_provide_port(self):
@@ -1815,9 +1726,8 @@ class TestDelegationSwConnector(unittest.TestCase):
 </DELEGATION-SW-CONNECTOR>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DelegationSwConnector = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DelegationSwConnector)
-        self.assertIsInstance(elem.inner_port, ar_element.PortInCompositionTypeInstanceRef)
+        elem = read_as(reader, xml, ar_element.DelegationSwConnector)
+        assert isinstance(elem.inner_port, ar_element.PortInCompositionTypeInstanceRef)
         self.assertEqual(str(elem.inner_port.port_ref), port_ref_str)
 
     def test_inner_port_with_require_port(self):
@@ -1840,9 +1750,8 @@ class TestDelegationSwConnector(unittest.TestCase):
 </DELEGATION-SW-CONNECTOR>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DelegationSwConnector = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DelegationSwConnector)
-        self.assertIsInstance(elem.inner_port, ar_element.PortInCompositionTypeInstanceRef)
+        elem = read_as(reader, xml, ar_element.DelegationSwConnector)
+        assert isinstance(elem.inner_port, ar_element.PortInCompositionTypeInstanceRef)
         self.assertEqual(str(elem.inner_port.port_ref), port_ref_str)
 
     def test_outer_port_with_provide_port(self):
@@ -1856,8 +1765,7 @@ class TestDelegationSwConnector(unittest.TestCase):
 </DELEGATION-SW-CONNECTOR>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DelegationSwConnector = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DelegationSwConnector)
+        elem = read_as(reader, xml, ar_element.DelegationSwConnector)
         self.assertIsInstance(elem.outer_port_ref, ar_element.PortPrototypeRef)
         self.assertEqual(str(elem.outer_port_ref), port_ref_str)
 
@@ -1872,8 +1780,7 @@ class TestDelegationSwConnector(unittest.TestCase):
 </DELEGATION-SW-CONNECTOR>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DelegationSwConnector = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DelegationSwConnector)
+        elem = read_as(reader, xml, ar_element.DelegationSwConnector)
         self.assertIsInstance(elem.outer_port_ref, ar_element.PortPrototypeRef)
         self.assertEqual(str(elem.outer_port_ref), port_ref_str)
 
@@ -1888,8 +1795,7 @@ class TestPassThroughSwConnector(unittest.TestCase):
 </PASS-THROUGH-SW-CONNECTOR>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.PassThroughSwConnector = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.PassThroughSwConnector)
+        elem = read_as(reader, xml, ar_element.PassThroughSwConnector)
         self.assertEqual(elem.name, "ShortName")
 
     def test_provide_port(self):
@@ -1903,9 +1809,8 @@ class TestPassThroughSwConnector(unittest.TestCase):
 </PASS-THROUGH-SW-CONNECTOR>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.PassThroughSwConnector = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.PassThroughSwConnector)
-        self.assertIsInstance(elem.provide_port_ref, ar_element.PortPrototypeRef)
+        elem = read_as(reader, xml, ar_element.PassThroughSwConnector)
+        assert isinstance(elem.provide_port_ref, ar_element.PortPrototypeRef)
         self.assertEqual(elem.provide_port_ref.dest, ar_enum.IdentifiableSubTypes.P_PORT_PROTOTYPE)
 
     def test_require_port(self):
@@ -1919,9 +1824,8 @@ class TestPassThroughSwConnector(unittest.TestCase):
 </PASS-THROUGH-SW-CONNECTOR>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.PassThroughSwConnector = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.PassThroughSwConnector)
-        self.assertIsInstance(elem.require_port_ref, ar_element.PortPrototypeRef)
+        elem = read_as(reader, xml, ar_element.PassThroughSwConnector)
+        assert isinstance(elem.require_port_ref, ar_element.PortPrototypeRef)
         self.assertEqual(elem.require_port_ref.dest, ar_enum.IdentifiableSubTypes.R_PORT_PROTOTYPE)
 
 
@@ -1935,8 +1839,7 @@ class TestCompositionSwComponentType(unittest.TestCase):
 </COMPOSITION-SW-COMPONENT-TYPE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.CompositionSwComponentType = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.CompositionSwComponentType)
+        elem = read_as(reader, xml, ar_element.CompositionSwComponentType)
         self.assertEqual(elem.name, "ShortName")
 
     def test_component_single(self):
@@ -1953,8 +1856,7 @@ class TestCompositionSwComponentType(unittest.TestCase):
 </COMPOSITION-SW-COMPONENT-TYPE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.CompositionSwComponentType = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.CompositionSwComponentType)
+        elem = read_as(reader, xml, ar_element.CompositionSwComponentType)
         self.assertEqual(len(elem.components), 1)
         self.assertEqual(elem.components[0].name, "ComponentName")
 
@@ -1994,8 +1896,7 @@ class TestCompositionSwComponentType(unittest.TestCase):
 </COMPOSITION-SW-COMPONENT-TYPE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.CompositionSwComponentType = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.CompositionSwComponentType)
+        elem = read_as(reader, xml, ar_element.CompositionSwComponentType)
         self.assertEqual(len(elem.connectors), 1)
         self.assertIsInstance(elem.connectors[0], ar_element.AssemblySwConnector)
 
@@ -2030,8 +1931,7 @@ class TestCompositionSwComponentType(unittest.TestCase):
 </COMPOSITION-SW-COMPONENT-TYPE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.CompositionSwComponentType = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.CompositionSwComponentType)
+        elem = read_as(reader, xml, ar_element.CompositionSwComponentType)
         self.assertEqual(len(elem.connectors), 1)
         connector = elem.connectors[0]
         self.assertIsInstance(elem.connectors[0], ar_element.DelegationSwConnector)
@@ -2058,8 +1958,7 @@ class TestCompositionSwComponentType(unittest.TestCase):
 </COMPOSITION-SW-COMPONENT-TYPE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.CompositionSwComponentType = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.CompositionSwComponentType)
+        elem = read_as(reader, xml, ar_element.CompositionSwComponentType)
         self.assertEqual(len(elem.connectors), 1)
         connector = elem.connectors[0]
         self.assertIsInstance(elem.connectors[0], ar_element.PassThroughSwConnector)
@@ -2078,8 +1977,7 @@ class TestSwcImplementation(unittest.TestCase):
 </SWC-IMPLEMENTATION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcImplementation = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcImplementation)
+        elem = read_as(reader, xml, ar_element.SwcImplementation)
         self.assertEqual(elem.name, "ShortName")
 
     def test_code_descriptor(self):
@@ -2103,8 +2001,7 @@ class TestSwcImplementation(unittest.TestCase):
 </SWC-IMPLEMENTATION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcImplementation = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcImplementation)
+        elem = read_as(reader, xml, ar_element.SwcImplementation)
         self.assertEqual(len(elem.code_descriptors), 1)
         code_descriptor = elem.code_descriptors[0]
         self.assertEqual(len(code_descriptor.artifact_descriptors), 1)
@@ -2122,8 +2019,7 @@ class TestSwcImplementation(unittest.TestCase):
 </SWC-IMPLEMENTATION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcImplementation = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcImplementation)
+        elem = read_as(reader, xml, ar_element.SwcImplementation)
         self.assertEqual(str(elem.behavior_ref), ref_str)
 
     def test_required_rte_vendor(self):
@@ -2136,8 +2032,7 @@ class TestSwcImplementation(unittest.TestCase):
 </SWC-IMPLEMENTATION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcImplementation = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcImplementation)
+        elem = read_as(reader, xml, ar_element.SwcImplementation)
         self.assertEqual(str(elem.required_rte_vendor), vendor_name)
 
 
@@ -2153,8 +2048,7 @@ class TestRModeInAtomicSwcInstanceRef(unittest.TestCase):
         xml = writer.write_str_elem(element, self.xml_tag)
         self.assertEqual(xml, '<DISABLED-MODE-IREF/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.RModeInAtomicSwcInstanceRef = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RModeInAtomicSwcInstanceRef)
+        read_as(reader, xml, ar_element.RModeInAtomicSwcInstanceRef)
 
     def test_context_port(self):
         ref_str = "/Components/ComponentName/RequirePortName"
@@ -2166,8 +2060,8 @@ class TestRModeInAtomicSwcInstanceRef(unittest.TestCase):
 </DISABLED-MODE-IREF>'''
         self.assertEqual(writer.write_str_elem(element, self.xml_tag), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RModeInAtomicSwcInstanceRef = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RModeInAtomicSwcInstanceRef)
+        elem = read_as(reader, xml, ar_element.RModeInAtomicSwcInstanceRef)
+        assert elem.context_port_ref is not None
         self.assertEqual(str(elem.context_port_ref), ref_str)
         self.assertEqual(elem.context_port_ref.dest, ar_enum.IdentifiableSubTypes.R_PORT_PROTOTYPE)
 
@@ -2182,8 +2076,7 @@ class TestRModeInAtomicSwcInstanceRef(unittest.TestCase):
 </DISABLED-MODE-IREF>'''
         self.assertEqual(writer.write_str_elem(element, self.xml_tag), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RModeInAtomicSwcInstanceRef = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RModeInAtomicSwcInstanceRef)
+        elem = read_as(reader, xml, ar_element.RModeInAtomicSwcInstanceRef)
         self.assertEqual(str(elem.context_mode_declaration_group_prototype_ref), ref_str)
 
     def test_target_mode_declaration(self):
@@ -2196,8 +2089,7 @@ class TestRModeInAtomicSwcInstanceRef(unittest.TestCase):
 </DISABLED-MODE-IREF>'''
         self.assertEqual(writer.write_str_elem(element, self.xml_tag), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RModeInAtomicSwcInstanceRef = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RModeInAtomicSwcInstanceRef)
+        elem = read_as(reader, xml, ar_element.RModeInAtomicSwcInstanceRef)
         self.assertEqual(str(elem.target_mode_declaration_ref), ref_str)
 
 
@@ -2209,8 +2101,7 @@ class TestRModeGroupInAtomicSwcInstanceRef(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<R-MODE-GROUP-IN-ATOMIC-SWC-INSTANCE-REF/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.RModeGroupInAtomicSwcInstanceRef = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RModeGroupInAtomicSwcInstanceRef)
+        read_as(reader, xml, ar_element.RModeGroupInAtomicSwcInstanceRef)
 
     def test_context_port(self):
         ref_str = "/Components/ComponentName/RequirePortName"
@@ -2222,8 +2113,8 @@ class TestRModeGroupInAtomicSwcInstanceRef(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RModeGroupInAtomicSwcInstanceRef = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RModeGroupInAtomicSwcInstanceRef)
+        elem = read_as(reader, xml, ar_element.RModeGroupInAtomicSwcInstanceRef)
+        assert elem.context_port_ref is not None
         self.assertEqual(str(elem.context_port_ref), ref_str)
         self.assertEqual(elem.context_port_ref.dest, ar_enum.IdentifiableSubTypes.R_PORT_PROTOTYPE)
 
@@ -2238,8 +2129,7 @@ class TestRModeGroupInAtomicSwcInstanceRef(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RModeGroupInAtomicSwcInstanceRef = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RModeGroupInAtomicSwcInstanceRef)
+        elem = read_as(reader, xml, ar_element.RModeGroupInAtomicSwcInstanceRef)
         self.assertEqual(str(elem.target_mode_group_ref), ref_str)
 
 

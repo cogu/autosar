@@ -419,7 +419,7 @@ class ServerComSpec(ProvidePortComSpec):
     """
 
     def __init__(self,
-                 operation_ref: ClientServerOperationRef | None = None,
+                 operation_ref: ClientServerOperationRef | str | None = None,
                  queue_length: int | None = None,
                  transformation_com_spec_props: EndToEndTransformationComSpecPropsArgTypes | None = None
                  ) -> None:
@@ -778,7 +778,7 @@ class ClientComSpec(RequirePortComSpec):
     """
 
     def __init__(self,
-                 operation_ref: ClientServerOperationRef | None = None,
+                 operation_ref: ClientServerOperationRef | str | None = None,
                  e2e_call_respone_timeout: float | int | None = None,
                  transformation_com_spec_props: EndToEndTransformationComSpecPropsArgTypes | None = None
                  ) -> None:
