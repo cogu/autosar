@@ -310,9 +310,15 @@ Below is a rough roadmap of planned releases.
 * Fix some early design mistakes.
 * Standardize member naming rules across the classes.
 * Attempt to break apart large Python files into smaller ones.
-* Start documentation work.
 
-**v0.5.9:** ?
+**v0.5.9:** Generator
+
+* RTE header generator improvements
+* Upgrade cfile dependency to v0.5.x
+
+**v0.5.10:** Documentation
+
+* Start documentation work.
 
 **v0.6.0:** Stable version, publish to PyPI.
 
