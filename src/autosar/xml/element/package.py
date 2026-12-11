@@ -12,6 +12,7 @@ if sys.version_info >= (3, 11):
 else:
     from typing_extensions import Unpack
 
+from autosar.base import Searchable
 from autosar.xml.base import BaseRef
 from autosar.xml.element._base import ARElement, CollectableElement, Identifiable, _IdentifiableKwargs
 from autosar.xml.element.port_interface import PortInterface
@@ -196,7 +197,7 @@ class BehaviorSettings:
         return value
 
 
-class PackageCollection:
+class PackageCollection(Searchable):
     """
     Base class that maintains a collection of AUTOSAR packages
     """

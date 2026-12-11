@@ -5,13 +5,17 @@ import os
 import sys
 import unittest
 from typing import Any
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../src')))
-import autosar.xml.element as ar_element # noqa E402
-import autosar.xml.enumeration as ar_enum # noqa E402
-import autosar # noqa E402
+
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
+sys.path[:0] = [os.path.join(REPO_ROOT, 'src'), REPO_ROOT]
+import autosar.xml.element as ar_element  # noqa E402
+import autosar.xml.enumeration as ar_enum  # noqa E402
+import autosar.xml.exception  # noqa E402
+import autosar.xml  # noqa E402
+from tests.xml.utils import find_as  # noqa E402
 
 
-def create_packages(workspace: autosar.xml.workspace.Workspace) -> dict[str, ar_element.Package]:
+def create_packages(workspace: autosar.xml.Workspace) -> dict[str, ar_element.Package]:
     """
     Creates the packages needed for unit tests
     """
@@ -87,19 +91,19 @@ def create_mode_declaration_groups(packages: dict[str, ar_element.Package]):
                                                                    "CRANKING",
                                                                    "RUNNING"])
     packages["ModeDeclarations"].append(vehicle_mode)
-    vehicle_mode.initial_mode_ref = vehicle_mode.find("OFF").ref()
+    vehicle_mode.initial_mode_ref = find_as(vehicle_mode, "OFF", ar_element.ModeDeclaration).ref()
 
     application_mode = ar_element.ModeDeclarationGroup("ApplicationMode", ["INACTIVE",
                                                                            "ACTIVE"])
     packages["ModeDeclarations"].append(application_mode)
-    application_mode.initial_mode_ref = application_mode.find("INACTIVE").ref()
+    application_mode.initial_mode_ref = find_as(application_mode, "INACTIVE", ar_element.ModeDeclaration).ref()
 
 
 def create_vehicle_speed_interface(packages: dict[str, ar_element.Package]) -> ar_element.SenderReceiverInterface:
     """
     Create sender-receiver port interface for vehicle speed
     """
-    uint16_impl_t = packages["PlatformImplementationDataTypes"].find("uint16")
+    uint16_impl_t = find_as(packages["PlatformImplementationDataTypes"], "uint16", ar_element.ImplementationDataType)
     port_interface = ar_element.SenderReceiverInterface("VehicleSpeed_I")
     port_interface.create_data_element("VehicleSpeed", type_ref=uint16_impl_t.ref())
     packages["PortInterfaces"].append(port_interface)
@@ -110,7 +114,7 @@ def create_engine_speed_interface(packages: dict[str, ar_element.Package]) -> ar
     """
     Create sender-receiver port interface for engine speed
     """
-    uint16_impl_t = packages["PlatformImplementationDataTypes"].find("uint16")
+    uint16_impl_t = find_as(packages["PlatformImplementationDataTypes"], "uint16", ar_element.ImplementationDataType)
     port_interface = ar_element.SenderReceiverInterface("EngineSpeed_I")
     port_interface.create_data_element("EngineSpeed", type_ref=uint16_impl_t.ref())
     packages["PortInterfaces"].append(port_interface)
@@ -121,7 +125,7 @@ def create_safe_state_interface(packages: dict[str, ar_element.Package]) -> ar_e
     """
     Create sender-receiver port interface for safe state
     """
-    boolean_impl_t = packages["PlatformImplementationDataTypes"].find("boolean")
+    boolean_impl_t = find_as(packages["PlatformImplementationDataTypes"], "boolean", ar_element.ImplementationDataType)
     port_interface = ar_element.SenderReceiverInterface("SafeState_I")
     port_interface.create_data_element("SafeState", type_ref=boolean_impl_t.ref())
     packages["PortInterfaces"].append(port_interface)
@@ -132,7 +136,7 @@ def create_vehicle_mode_interface(packages: dict[str, ar_element.Package]) -> ar
     """
     Create mode switch interface
     """
-    mode_declaration_group = packages["ModeDeclarations"].find("VehicleMode")
+    mode_declaration_group = find_as(packages["ModeDeclarations"], "VehicleMode", ar_element.ModeDeclarationGroup)
     port_interface = ar_element.ModeSwitchInterface("VehicleMode_I")
     port_interface.create_mode_group("mode", mode_declaration_group.ref())
     packages["PortInterfaces"].append(port_interface)
@@ -143,7 +147,7 @@ def create_application_mode_interface(packages: dict[str, ar_element.Package]) -
     """
     Create mode switch interface
     """
-    mode_declaration_group = packages["ModeDeclarations"].find("ApplicationMode")
+    mode_declaration_group = find_as(packages["ModeDeclarations"], "ApplicationMode", ar_element.ModeDeclarationGroup)
     port_interface = ar_element.ModeSwitchInterface("ApplicationMode_I")
     port_interface.create_mode_group("mode", mode_declaration_group.ref())
     packages["PortInterfaces"].append(port_interface)
@@ -154,7 +158,7 @@ def create_check_point_interface(packages: dict[str, ar_element.Package]) -> ar_
     """
     Creates a simple client-server interface
     """
-    uint32_impl_t = packages["PlatformImplementationDataTypes"].find("uint32")
+    uint32_impl_t = find_as(packages["PlatformImplementationDataTypes"], "uint32", ar_element.ImplementationDataType)
     port_interface = ar_element.ClientServerInterface("AliveSupervision_I")
     packages["PortInterfaces"].append(port_interface)
     operation = port_interface.create_operation("CheckPointReached")
@@ -166,8 +170,8 @@ def create_timer_interface(packages: dict[str, ar_element.Package]) -> ar_elemen
     """
     Creates client server interface FreeRunningTimer_I
     """
-    uint32_impl_t = packages["PlatformImplementationDataTypes"].find("uint32")
-    boolean_impl_t = packages["PlatformImplementationDataTypes"].find("boolean")
+    uint32_impl_t = find_as(packages["PlatformImplementationDataTypes"], "uint32", ar_element.ImplementationDataType)
+    boolean_impl_t = find_as(packages["PlatformImplementationDataTypes"], "boolean", ar_element.ImplementationDataType)
     port_interface = ar_element.ClientServerInterface("FreeRunningTimer_I")
     packages["PortInterfaces"].append(port_interface)
     operation = port_interface.create_operation("GetTime")
@@ -185,7 +189,7 @@ def create_stored_data_interface(packages: dict[str, ar_element.Package]) -> ar_
     """
     Create non-volatile data interface
     """
-    uint8_impl_t = packages["PlatformImplementationDataTypes"].find("uint8")
+    uint8_impl_t = find_as(packages["PlatformImplementationDataTypes"], "uint8", ar_element.ImplementationDataType)
     port_interface = ar_element.NvDataInterface("StoredData_I")
     port_interface.create_data_element("Value", type_ref=uint8_impl_t.ref())
     packages["PortInterfaces"].append(port_interface)
@@ -196,7 +200,7 @@ def create_parameter_interface(packages: dict[str, ar_element.Package]) -> ar_el
     """
     Create non-volatile data interface
     """
-    uint8_impl_t = packages["PlatformImplementationDataTypes"].find("uint8")
+    uint8_impl_t = find_as(packages["PlatformImplementationDataTypes"], "uint8", ar_element.ImplementationDataType)
     port_interface = ar_element.ParameterInterface("Calibration_I")
     port_interface.create_parameter("p1", type_ref=uint8_impl_t.ref())
     port_interface.create_parameter("p2", type_ref=uint8_impl_t.ref())
@@ -209,8 +213,8 @@ def create_actuator_interface(packages: dict[str, ar_element.Package]) -> ar_ele
     Create sender-receiver port interface containing two generic data elements.
     The interface is just nonsense. The purpose is to test multi-element ports.
     """
-    uint16_impl_t = packages["PlatformImplementationDataTypes"].find("uint16")
-    uint8_impl_t = packages["PlatformImplementationDataTypes"].find("uint8")
+    uint16_impl_t = find_as(packages["PlatformImplementationDataTypes"], "uint16", ar_element.ImplementationDataType)
+    uint8_impl_t = find_as(packages["PlatformImplementationDataTypes"], "uint8", ar_element.ImplementationDataType)
     port_interface = ar_element.SenderReceiverInterface("Actuator_I")
     port_interface.create_data_element("Primary", type_ref=uint16_impl_t.ref())
     port_interface.create_data_element("Secondary", type_ref=uint8_impl_t.ref())
@@ -223,8 +227,8 @@ def create_sensor_interface(packages: dict[str, ar_element.Package]) -> ar_eleme
     Create sender-receiver port interface containing sensor-related data elements.
     The interface is just nonsense. The purpose is to test multi-element ports.
     """
-    uint32_impl_t = packages["PlatformImplementationDataTypes"].find("uint32")
-    uint16_impl_t = packages["PlatformImplementationDataTypes"].find("uint16")
+    uint32_impl_t = find_as(packages["PlatformImplementationDataTypes"], "uint32", ar_element.ImplementationDataType)
+    uint16_impl_t = find_as(packages["PlatformImplementationDataTypes"], "uint16", ar_element.ImplementationDataType)
     port_interface = ar_element.SenderReceiverInterface("Sensor_I")
     port_interface.create_data_element("Sensor1", type_ref=uint32_impl_t.ref())
     port_interface.create_data_element("Sensor2", type_ref=uint16_impl_t.ref())
@@ -271,9 +275,9 @@ class TestSenderPort(unittest.TestCase):
         swc = create_application_swc(packages)
         port = swc.create_provide_port("VehicleSpeed", port_interface, com_spec={'init_value': init_value.ref()})
         self.assertIsInstance(port, ar_element.ProvidePortPrototype)
-        com_spec: ar_element.NonqueuedSenderComSpec = port.com_spec[0]
-        self.assertIsInstance(com_spec, ar_element.NonqueuedSenderComSpec)
-        self.assertIsInstance(com_spec.init_value, ar_element.ConstantReference)
+        com_spec = port.com_spec[0]
+        assert isinstance(com_spec, ar_element.NonqueuedSenderComSpec)
+        assert isinstance(com_spec.init_value, ar_element.ConstantReference)
         self.assertEqual(str(com_spec.init_value.constant_ref), "/Constants/VehicleSpeed_IV")
 
     def test_numerical_init_value(self):
@@ -284,9 +288,9 @@ class TestSenderPort(unittest.TestCase):
         swc = create_application_swc(packages)
         port = swc.create_provide_port("VehicleSpeed", port_interface, com_spec={'init_value': 65535})
         self.assertIsInstance(port, ar_element.ProvidePortPrototype)
-        com_spec: ar_element.NonqueuedSenderComSpec = port.com_spec[0]
-        self.assertIsInstance(com_spec, ar_element.NonqueuedSenderComSpec)
-        self.assertIsInstance(com_spec.init_value, ar_element.NumericalValueSpecification)
+        com_spec = port.com_spec[0]
+        assert isinstance(com_spec, ar_element.NonqueuedSenderComSpec)
+        assert isinstance(com_spec.init_value, ar_element.NumericalValueSpecification)
         self.assertEqual(com_spec.init_value.value, 65535)
 
 
@@ -301,9 +305,9 @@ class TestReceiverPort(unittest.TestCase):
         swc = create_application_swc(packages)
         port = swc.create_require_port("VehicleSpeed", port_interface, com_spec={'init_value': init_value.ref()})
         self.assertIsInstance(port, ar_element.RequirePortPrototype)
-        com_spec: ar_element.NonqueuedReceiverComSpec = port.com_spec[0]
-        self.assertIsInstance(com_spec, ar_element.NonqueuedReceiverComSpec)
-        self.assertIsInstance(com_spec.init_value, ar_element.ConstantReference)
+        com_spec = port.com_spec[0]
+        assert isinstance(com_spec, ar_element.NonqueuedReceiverComSpec)
+        assert isinstance(com_spec.init_value, ar_element.ConstantReference)
         self.assertEqual(str(com_spec.init_value.constant_ref), "/Constants/VehicleSpeed_IV")
 
     def test_numerical_init_value(self):
@@ -314,9 +318,9 @@ class TestReceiverPort(unittest.TestCase):
         swc = create_application_swc(packages)
         port = swc.create_require_port("VehicleSpeed", port_interface, com_spec={'init_value': 65535})
         self.assertIsInstance(port, ar_element.RequirePortPrototype)
-        com_spec: ar_element.NonqueuedReceiverComSpec = port.com_spec[0]
-        self.assertIsInstance(com_spec, ar_element.NonqueuedReceiverComSpec)
-        self.assertIsInstance(com_spec.init_value, ar_element.NumericalValueSpecification)
+        com_spec = port.com_spec[0]
+        assert isinstance(com_spec, ar_element.NonqueuedReceiverComSpec)
+        assert isinstance(com_spec.init_value, ar_element.NumericalValueSpecification)
         self.assertEqual(com_spec.init_value.value, 65535)
 
 
@@ -339,10 +343,10 @@ class TestSwcPortFinderAPI(unittest.TestCase):
         swc = self.create_swc(workspace)
         self.assertIsInstance(swc, ar_element.ApplicationSoftwareComponentType)
         port = swc.find_r_port("EngineSpeed")
-        self.assertIsInstance(port, ar_element.RequirePortPrototype)
+        assert isinstance(port, ar_element.RequirePortPrototype)
         self.assertEqual(port.name, "EngineSpeed")
         port = swc.find_r_port("SafeState")
-        self.assertIsInstance(port, ar_element.PRPortPrototype)
+        assert isinstance(port, ar_element.PRPortPrototype)
         self.assertEqual(port.name, "SafeState")
         self.assertIsNone(swc.find_r_port("VehicleSpeed"))
 
@@ -351,10 +355,10 @@ class TestSwcPortFinderAPI(unittest.TestCase):
         swc = self.create_swc(workspace)
         self.assertIsInstance(swc, ar_element.ApplicationSoftwareComponentType)
         port = swc.find_p_port("VehicleSpeed")
-        self.assertIsInstance(port, ar_element.ProvidePortPrototype)
+        assert isinstance(port, ar_element.ProvidePortPrototype)
         self.assertEqual(port.name, "VehicleSpeed")
         port = swc.find_p_port("SafeState")
-        self.assertIsInstance(port, ar_element.PRPortPrototype)
+        assert isinstance(port, ar_element.PRPortPrototype)
         self.assertEqual(port.name, "SafeState")
         self.assertIsNone(swc.find_p_port("EngineSpeed"))
 
@@ -386,6 +390,7 @@ class TestRootCollectionAPI(unittest.TestCase):
         workspace = autosar.xml.Workspace()
         swc = self.create_swc(workspace)
         port = swc.find_r_port("EngineSpeed")
+        assert port is not None
         root = port.root_collection()
         self.assertIs(root, workspace)
 
@@ -404,17 +409,22 @@ class TestWorkspaceFinder(unittest.TestCase):
         workspace = autosar.xml.Workspace()
         swc = self.create_swc(workspace)
         port1 = swc.find_r_port("EngineSpeed")
-        self.assertEqual(str(port1.ref()), "/ComponentTypes/MyApplication/EngineSpeed")
-        port2 = workspace.find(port1.ref())
+        assert port1 is not None
+        port1_ref = port1.ref()
+        assert port1_ref is not None
+        self.assertEqual(str(port1_ref), "/ComponentTypes/MyApplication/EngineSpeed")
+        port2 = workspace.find(port1_ref)
         self.assertIs(port1, port2)
 
     def test_find_port_interface_by_reference(self):
         workspace = autosar.xml.Workspace()
         swc = self.create_swc(workspace)
-        port: ar_element.RequirePortPrototype = swc.find_r_port("EngineSpeed")
+        port = swc.find_r_port("EngineSpeed")
+        assert isinstance(port, ar_element.RequirePortPrototype)
+        assert port.port_interface_ref is not None
         self.assertEqual(str(port.port_interface_ref), "/PortInterfaces/EngineSpeed_I")
         port_interface = workspace.find(port.port_interface_ref)
-        self.assertIsInstance(port_interface, ar_element.SenderReceiverInterface)
+        assert isinstance(port_interface, ar_element.SenderReceiverInterface)
         self.assertEqual(port_interface.name, "EngineSpeed_I")
 
 
@@ -433,10 +443,11 @@ class TestPortInterfaceSubElementsGetterAPI(unittest.TestCase):
     def test_find_data_element_on_p_port_with_sender_receiver_interface(self):
         workspace = autosar.xml.Workspace()
         swc = self.create_swc(workspace)
-        port: ar_element.RequirePortPrototype = swc.find_p_port("VehicleSpeed")
+        port = swc.find_p_port("VehicleSpeed")
+        assert isinstance(port, ar_element.ProvidePortPrototype)
         # With data element name
         data_element1 = swc.get_data_element_in_port(port, "VehicleSpeed")
-        self.assertIsInstance(data_element1, ar_element.VariableDataPrototype)
+        assert isinstance(data_element1, ar_element.VariableDataPrototype)
         self.assertEqual(str(data_element1.ref()), "/PortInterfaces/VehicleSpeed_I/VehicleSpeed")
         # Without data element name
         data_element2 = swc.get_data_element_in_port(port)
@@ -471,6 +482,7 @@ class TestEventCreationAPI(unittest.TestCase):
         workspace.behavior_settings.set_value("background_event_prefix", "BT")
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
         behavior.create_runnable("MyApplication_Background")
         event = behavior.create_background_event("MyApplication_Background")
         self.assertIsInstance(event, ar_element.BackgroundEvent)
@@ -482,11 +494,13 @@ class TestEventCreationAPI(unittest.TestCase):
         workspace.behavior_settings.set_value("data_receive_error_event_prefix", "DRET")
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
         behavior.create_runnable("EngineSpeed_Updated")
         event = behavior.create_data_receive_error_event("EngineSpeed_Updated", "EngineSpeed")
         self.assertIsInstance(event, ar_element.DataReceiveErrorEvent)
         self.assertEqual(event.name, "DRET_EngineSpeed_Updated_EngineSpeed_EngineSpeed")
         self.assertEqual(str(event.start_on_event_ref), self.expected_behavior_ref + "/EngineSpeed_Updated")
+        assert event.data is not None
         self.assertEqual(str(event.data.context_port_ref), "/ComponentTypes/MyApplication/EngineSpeed")
         self.assertEqual(str(event.data.target_data_element_ref), "/PortInterfaces/EngineSpeed_I/EngineSpeed")
 
@@ -495,11 +509,13 @@ class TestEventCreationAPI(unittest.TestCase):
         workspace.behavior_settings.set_value("data_receive_error_event_prefix", "DRET")
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
         behavior.create_runnable("EngineSpeed_Updated")
         event = behavior.create_data_receive_error_event("EngineSpeed_Updated", "EngineSpeed/EngineSpeed")
         self.assertIsInstance(event, ar_element.DataReceiveErrorEvent)
         self.assertEqual(event.name, "DRET_EngineSpeed_Updated_EngineSpeed_EngineSpeed")
         self.assertEqual(str(event.start_on_event_ref), self.expected_behavior_ref + "/EngineSpeed_Updated")
+        assert event.data is not None
         self.assertEqual(str(event.data.context_port_ref), "/ComponentTypes/MyApplication/EngineSpeed")
         self.assertEqual(str(event.data.target_data_element_ref), "/PortInterfaces/EngineSpeed_I/EngineSpeed")
 
@@ -508,11 +524,13 @@ class TestEventCreationAPI(unittest.TestCase):
         workspace.behavior_settings.set_value("data_receive_event_prefix", "DRT")
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
         behavior.create_runnable("EngineSpeed_Updated")
         event = behavior.create_data_received_event("EngineSpeed_Updated", "EngineSpeed")
         self.assertIsInstance(event, ar_element.DataReceivedEvent)
         self.assertEqual(event.name, "DRT_EngineSpeed_Updated_EngineSpeed_EngineSpeed")
         self.assertEqual(str(event.start_on_event_ref), self.expected_behavior_ref + "/EngineSpeed_Updated")
+        assert event.data is not None
         self.assertEqual(str(event.data.context_port_ref), "/ComponentTypes/MyApplication/EngineSpeed")
         self.assertEqual(str(event.data.target_data_element_ref), "/PortInterfaces/EngineSpeed_I/EngineSpeed")
 
@@ -521,11 +539,13 @@ class TestEventCreationAPI(unittest.TestCase):
         workspace.behavior_settings.set_value("data_receive_event_prefix", "DRT")
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
         behavior.create_runnable("EngineSpeed_Updated")
         event = behavior.create_data_received_event("EngineSpeed_Updated", "EngineSpeed/EngineSpeed")
         self.assertIsInstance(event, ar_element.DataReceivedEvent)
         self.assertEqual(event.name, "DRT_EngineSpeed_Updated_EngineSpeed_EngineSpeed")
         self.assertEqual(str(event.start_on_event_ref), self.expected_behavior_ref + "/EngineSpeed_Updated")
+        assert event.data is not None
         self.assertEqual(str(event.data.context_port_ref), "/ComponentTypes/MyApplication/EngineSpeed")
         self.assertEqual(str(event.data.target_data_element_ref), "/PortInterfaces/EngineSpeed_I/EngineSpeed")
 
@@ -534,6 +554,7 @@ class TestEventCreationAPI(unittest.TestCase):
         workspace.behavior_settings.set_value("init_event_prefix", "IT")
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
         behavior.create_runnable("MyApplication_Init")
         event = behavior.create_init_event("MyApplication_Init")
         self.assertIsInstance(event, ar_element.InitEvent)
@@ -545,6 +566,7 @@ class TestEventCreationAPI(unittest.TestCase):
         workspace.behavior_settings.set_value("os_task_execution_event_prefix", "OTET")
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
         behavior.create_runnable("MyApplication_Task")
         event = behavior.create_os_task_execution_event("MyApplication_Task")
         self.assertIsInstance(event, ar_element.OsTaskExecutionEvent)
@@ -555,6 +577,7 @@ class TestEventCreationAPI(unittest.TestCase):
         workspace = autosar.xml.Workspace()
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
         behavior.create_runnable("MyApplication_Task")
         event = behavior.create_os_task_execution_event("MyApplication_Task", "MyTaskEvent")
         self.assertIsInstance(event, ar_element.OsTaskExecutionEvent)
@@ -566,11 +589,13 @@ class TestEventCreationAPI(unittest.TestCase):
         workspace.behavior_settings.set_value("operation_invoked_event_prefix", "OIT")
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
         behavior.create_runnable("MyApplication_CheckPointReached")
         event = behavior.create_operation_invoked_event("MyApplication_CheckPointReached", "AliveSupervision")
         self.assertIsInstance(event, ar_element.OperationInvokedEvent)
         self.assertEqual(event.name, "OIT_MyApplication_CheckPointReached_AliveSupervision_CheckPointReached")
         self.assertEqual(str(event.start_on_event_ref), self.expected_behavior_ref + "/MyApplication_CheckPointReached")
+        assert event.operation is not None
         self.assertEqual(str(event.operation.context_port_ref), "/ComponentTypes/MyApplication/AliveSupervision")
         self.assertEqual(str(event.operation.target_provided_operation_ref),
                          "/PortInterfaces/AliveSupervision_I/CheckPointReached")
@@ -580,12 +605,14 @@ class TestEventCreationAPI(unittest.TestCase):
         workspace.behavior_settings.set_value("operation_invoked_event_prefix", "OIT")
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
         behavior.create_runnable("MyApplication_CheckPointReached")
         event = behavior.create_operation_invoked_event("MyApplication_CheckPointReached",
                                                         "AliveSupervision/CheckPointReached")
         self.assertIsInstance(event, ar_element.OperationInvokedEvent)
         self.assertEqual(event.name, "OIT_MyApplication_CheckPointReached_AliveSupervision_CheckPointReached")
         self.assertEqual(str(event.start_on_event_ref), self.expected_behavior_ref + "/MyApplication_CheckPointReached")
+        assert event.operation is not None
         self.assertEqual(str(event.operation.context_port_ref), "/ComponentTypes/MyApplication/AliveSupervision")
         self.assertEqual(str(event.operation.target_provided_operation_ref),
                          "/PortInterfaces/AliveSupervision_I/CheckPointReached")
@@ -595,12 +622,14 @@ class TestEventCreationAPI(unittest.TestCase):
         workspace.behavior_settings.set_value("swc_mode_manager_error_event_prefix", "MMET")
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
         behavior.create_runnable("MyApplication_ApplicationModeError")
         event = behavior.create_swc_mode_manager_error_event("MyApplication_ApplicationModeError", "ApplicationMode")
         self.assertIsInstance(event, ar_element.SwcModeManagerErrorEvent)
         self.assertEqual(event.name, "MMET_MyApplication_ApplicationModeError_ApplicationMode_mode",)
         self.assertEqual(str(event.start_on_event_ref),
                          self.expected_behavior_ref + "/MyApplication_ApplicationModeError")
+        assert event.mode_group is not None
         self.assertEqual(str(event.mode_group.context_port_ref), "/ComponentTypes/MyApplication/ApplicationMode")
         self.assertEqual(str(event.mode_group.target_mode_group_ref),
                          "/PortInterfaces/ApplicationMode_I/mode")
@@ -610,12 +639,14 @@ class TestEventCreationAPI(unittest.TestCase):
         workspace.behavior_settings.set_value("swc_mode_switch_event_prefix", "MST")
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
         behavior.create_runnable("MyApplication_Init")
         event = behavior.create_swc_mode_mode_switch_event("MyApplication_Init",
                                                            "VehicleMode/ACCESSORY")
         self.assertIsInstance(event, ar_element.SwcModeSwitchEvent)
         self.assertEqual(event.name, "MST_MyApplication_Init",)
         self.assertEqual(str(event.start_on_event_ref), self.expected_behavior_ref + "/MyApplication_Init")
+        assert isinstance(event.mode, ar_element.RModeInAtomicSwcInstanceRef)
         self.assertEqual(str(event.mode.context_port_ref), "/ComponentTypes/MyApplication/VehicleMode")
         self.assertEqual(str(event.mode.context_mode_declaration_group_prototype_ref),
                          "/PortInterfaces/VehicleMode_I/mode")
@@ -626,12 +657,14 @@ class TestEventCreationAPI(unittest.TestCase):
         workspace.behavior_settings.set_value("swc_mode_switch_event_prefix", "MST")
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
         behavior.create_runnable("MyApplication_Init")
         event = behavior.create_swc_mode_mode_switch_event("MyApplication_Init",
                                                            ["VehicleMode/PARKING", "VehicleMode/ACCESSORY"])
         self.assertIsInstance(event, ar_element.SwcModeSwitchEvent)
         self.assertEqual(event.name, "MST_MyApplication_Init",)
         self.assertEqual(str(event.start_on_event_ref), self.expected_behavior_ref + "/MyApplication_Init")
+        assert isinstance(event.mode, tuple)
         self.assertEqual(str(event.mode[0].context_port_ref), "/ComponentTypes/MyApplication/VehicleMode")
         self.assertEqual(str(event.mode[0].context_mode_declaration_group_prototype_ref),
                          "/PortInterfaces/VehicleMode_I/mode")
@@ -646,6 +679,7 @@ class TestEventCreationAPI(unittest.TestCase):
         workspace.behavior_settings.set_value("swc_mode_switch_event_prefix", "MST")
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
         behavior.create_runnable("MyApplication_Init")
         event1 = behavior.create_swc_mode_mode_switch_event("MyApplication_Init",
                                                             "VehicleMode/ACCESSORY",
@@ -663,6 +697,9 @@ class TestEventCreationAPI(unittest.TestCase):
         self.assertEqual(event1.name, "MST_MyApplication_Init_0",)
         self.assertEqual(event2.name, "MST_MyApplication_Init_1",)
         self.assertEqual(event3.name, "MST_MyApplication_Init_2",)
+        assert isinstance(event1.mode, ar_element.RModeInAtomicSwcInstanceRef)
+        assert isinstance(event2.mode, ar_element.RModeInAtomicSwcInstanceRef)
+        assert isinstance(event3.mode, ar_element.RModeInAtomicSwcInstanceRef)
         self.assertEqual(str(event1.mode.target_mode_declaration_ref), "/ModeDeclarations/VehicleMode/ACCESSORY")
         self.assertEqual(str(event2.mode.target_mode_declaration_ref), "/ModeDeclarations/VehicleMode/PARKING")
         self.assertEqual(str(event3.mode.target_mode_declaration_ref), "/ModeDeclarations/VehicleMode/RUNNING")
@@ -672,11 +709,13 @@ class TestEventCreationAPI(unittest.TestCase):
         workspace.behavior_settings.set_value("timing_event_prefix", "TMT")
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
         behavior.create_runnable("MyApplication_Run")
         event = behavior.create_timing_event("MyApplication_Run", 0.02)
         self.assertIsInstance(event, ar_element.TimingEvent)
         self.assertEqual(event.name, "TMT_MyApplication_Run")
         self.assertEqual(str(event.start_on_event_ref), self.expected_behavior_ref + "/MyApplication_Run")
+        assert event.period is not None
         self.assertAlmostEqual(event.period, 0.02)
         self.assertIsNone(event.offset)
 
@@ -685,11 +724,13 @@ class TestEventCreationAPI(unittest.TestCase):
         workspace.behavior_settings.set_value("external_trigger_event_prefix", "ETT")
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
         behavior.create_runnable("MyApplication_Run")
         event = behavior.create_external_trigger_event("MyApplication_Run", "TriggerPort/Trigger")
         self.assertIsInstance(event, ar_element.ExternalTriggerOccurredEvent)
         self.assertEqual(event.name, "ETT_MyApplication_Run")
         self.assertEqual(str(event.start_on_event_ref), self.expected_behavior_ref + "/MyApplication_Run")
+        assert event.trigger is not None
         self.assertEqual(str(event.trigger.context_port_ref), "/ComponentTypes/MyApplication/TriggerPort")
         self.assertEqual(str(event.trigger.target_trigger_ref), "/PortInterfaces/ExternalTrigger_I/Trigger")
 
@@ -698,11 +739,13 @@ class TestEventCreationAPI(unittest.TestCase):
         workspace.behavior_settings.set_value("external_trigger_event_prefix", "ETT")
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
         behavior.create_runnable("MyApplication_Run")
         event = behavior.create_external_trigger_event("MyApplication_Run", "TriggerPort")
         self.assertIsInstance(event, ar_element.ExternalTriggerOccurredEvent)
         self.assertEqual(event.name, "ETT_MyApplication_Run")
         self.assertEqual(str(event.start_on_event_ref), self.expected_behavior_ref + "/MyApplication_Run")
+        assert event.trigger is not None
         self.assertEqual(str(event.trigger.context_port_ref), "/ComponentTypes/MyApplication/TriggerPort")
         self.assertEqual(str(event.trigger.target_trigger_ref), "/PortInterfaces/ExternalTrigger_I/Trigger")
 
@@ -711,6 +754,7 @@ class TestEventCreationAPI(unittest.TestCase):
         workspace.behavior_settings.set_value("internal_trigger_event_prefix", "ITT")
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
         runnable1 = behavior.create_runnable("Runnable1")
         runnable1.create_internal_triggering_point("MyEvent")
         behavior.create_runnable("Runnable2")
@@ -762,6 +806,7 @@ class TestRunnableEntityAPI(unittest.TestCase):
         workspace.behavior_settings.set_value("data_read_access_prefix", "READ")
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
         runnable = behavior.create_runnable("MyApplication_Run")
         runnable.create_port_access(["READ: EngineSpeed",
                                      "READ: Sensor/Sensor2"])
@@ -769,12 +814,16 @@ class TestRunnableEntityAPI(unittest.TestCase):
         self.assertEqual(len(runnable.data_read_access), 2)
         child: ar_element.VariableAccess = runnable.data_read_access[0]
         self.assertEqual(child.name, "READ_EngineSpeed_EngineSpeed")
+        assert child.accessed_variable is not None
         variable = child.accessed_variable.ar_variable_iref
+        assert variable is not None
         self.assertEqual(str(variable.port_prototype_ref), "/ComponentTypes/MyApplication/EngineSpeed")
         self.assertEqual(str(variable.target_data_prototype_ref), "/PortInterfaces/EngineSpeed_I/EngineSpeed")
         child = runnable.data_read_access[1]
         self.assertEqual(child.name, "READ_Sensor_Sensor2")
+        assert child.accessed_variable is not None
         variable = child.accessed_variable.ar_variable_iref
+        assert variable is not None
         self.assertEqual(str(variable.port_prototype_ref), "/ComponentTypes/MyApplication/Sensor")
         self.assertEqual(str(variable.target_data_prototype_ref), "/PortInterfaces/Sensor_I/Sensor2")
 
@@ -783,18 +832,23 @@ class TestRunnableEntityAPI(unittest.TestCase):
         workspace.behavior_settings.set_value("data_receive_point_prefix", "REC")
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
         runnable = behavior.create_runnable("MyApplication_Run")
         runnable.create_port_access(["EngineSpeed", "Sensor/Sensor1"])
 
         self.assertEqual(len(runnable.data_receive_point_by_argument), 2)
         child: ar_element.VariableAccess = runnable.data_receive_point_by_argument[0]
         self.assertEqual(child.name, "REC_EngineSpeed_EngineSpeed")
+        assert child.accessed_variable is not None
         variable = child.accessed_variable.ar_variable_iref
+        assert variable is not None
         self.assertEqual(str(variable.port_prototype_ref), "/ComponentTypes/MyApplication/EngineSpeed")
         self.assertEqual(str(variable.target_data_prototype_ref), "/PortInterfaces/EngineSpeed_I/EngineSpeed")
         child = runnable.data_receive_point_by_argument[1]
         self.assertEqual(child.name, "REC_Sensor_Sensor1")
+        assert child.accessed_variable is not None
         variable = child.accessed_variable.ar_variable_iref
+        assert variable is not None
         self.assertEqual(str(variable.port_prototype_ref), "/ComponentTypes/MyApplication/Sensor")
         self.assertEqual(str(variable.target_data_prototype_ref), "/PortInterfaces/Sensor_I/Sensor1")
 
@@ -803,18 +857,23 @@ class TestRunnableEntityAPI(unittest.TestCase):
         workspace.behavior_settings.set_value("data_receive_point_prefix", "REC")
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
         runnable = behavior.create_runnable("MyApplication_Run")
         runnable.create_port_access(["ARG:EngineSpeed", "ARGUMENT:Sensor/Sensor1"])
 
         self.assertEqual(len(runnable.data_receive_point_by_argument), 2)
         child: ar_element.VariableAccess = runnable.data_receive_point_by_argument[0]
         self.assertEqual(child.name, "REC_EngineSpeed_EngineSpeed")
+        assert child.accessed_variable is not None
         variable = child.accessed_variable.ar_variable_iref
+        assert variable is not None
         self.assertEqual(str(variable.port_prototype_ref), "/ComponentTypes/MyApplication/EngineSpeed")
         self.assertEqual(str(variable.target_data_prototype_ref), "/PortInterfaces/EngineSpeed_I/EngineSpeed")
         child = runnable.data_receive_point_by_argument[1]
         self.assertEqual(child.name, "REC_Sensor_Sensor1")
+        assert child.accessed_variable is not None
         variable = child.accessed_variable.ar_variable_iref
+        assert variable is not None
         self.assertEqual(str(variable.port_prototype_ref), "/ComponentTypes/MyApplication/Sensor")
         self.assertEqual(str(variable.target_data_prototype_ref), "/PortInterfaces/Sensor_I/Sensor1")
 
@@ -823,6 +882,7 @@ class TestRunnableEntityAPI(unittest.TestCase):
         workspace.behavior_settings.set_value("data_receive_point_prefix", "REC")
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
         runnable = behavior.create_runnable("MyApplication_Run")
         runnable.create_port_access(["VAL: EngineSpeed",
                                      "VALUE: Sensor/Sensor1"])
@@ -830,12 +890,16 @@ class TestRunnableEntityAPI(unittest.TestCase):
         self.assertEqual(len(runnable.data_receive_point_by_value), 2)
         child: ar_element.VariableAccess = runnable.data_receive_point_by_value[0]
         self.assertEqual(child.name, "REC_EngineSpeed_EngineSpeed")
+        assert child.accessed_variable is not None
         variable = child.accessed_variable.ar_variable_iref
+        assert variable is not None
         self.assertEqual(str(variable.port_prototype_ref), "/ComponentTypes/MyApplication/EngineSpeed")
         self.assertEqual(str(variable.target_data_prototype_ref), "/PortInterfaces/EngineSpeed_I/EngineSpeed")
         child = runnable.data_receive_point_by_value[1]
         self.assertEqual(child.name, "REC_Sensor_Sensor1")
+        assert child.accessed_variable is not None
         variable = child.accessed_variable.ar_variable_iref
+        assert variable is not None
         self.assertEqual(str(variable.port_prototype_ref), "/ComponentTypes/MyApplication/Sensor")
         self.assertEqual(str(variable.target_data_prototype_ref), "/PortInterfaces/Sensor_I/Sensor1")
 
@@ -844,6 +908,7 @@ class TestRunnableEntityAPI(unittest.TestCase):
         workspace.behavior_settings.set_value("data_receive_point_prefix", "REC")
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
         runnable = behavior.create_runnable("MyApplication_Run")
         with self.assertRaises(RuntimeError):
             # Ambiguous name, the port interface has multiple data elements and giving just the port name shall
@@ -856,13 +921,16 @@ class TestRunnableEntityAPI(unittest.TestCase):
         workspace.behavior_settings.set_value("data_receive_point_prefix", "REC")
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
         runnable = behavior.create_runnable("MyApplication_Run")
         runnable.create_port_access("StoredData/Value")
 
         self.assertEqual(len(runnable.data_receive_point_by_argument), 1)
         child: ar_element.VariableAccess = runnable.data_receive_point_by_argument[0]
         self.assertEqual(child.name, "REC_StoredData_Value")
+        assert child.accessed_variable is not None
         variable = child.accessed_variable.ar_variable_iref
+        assert variable is not None
         self.assertEqual(str(variable.port_prototype_ref), "/ComponentTypes/MyApplication/StoredData")
         self.assertEqual(str(variable.target_data_prototype_ref), "/PortInterfaces/StoredData_I/Value")
 
@@ -871,15 +939,19 @@ class TestRunnableEntityAPI(unittest.TestCase):
         workspace.behavior_settings.set_value("data_receive_point_prefix", "REC")
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
         runnable = behavior.create_runnable("MyApplication_Run")
         runnable.create_port_access(("StoredData/Value", {"desc": "MyDescription"}))
 
         self.assertEqual(len(runnable.data_receive_point_by_argument), 1)
         child: ar_element.VariableAccess = runnable.data_receive_point_by_argument[0]
         self.assertEqual(child.name, "REC_StoredData_Value")
+        assert child.accessed_variable is not None
         variable = child.accessed_variable.ar_variable_iref
+        assert variable is not None
         self.assertEqual(str(variable.port_prototype_ref), "/ComponentTypes/MyApplication/StoredData")
         self.assertEqual(str(variable.target_data_prototype_ref), "/PortInterfaces/StoredData_I/Value")
+        assert child.desc is not None
         self.assertEqual(child.desc.elements[0].parts[0], "MyDescription")
 
     def test_create_data_send_from_sender_receiver(self):
@@ -887,18 +959,23 @@ class TestRunnableEntityAPI(unittest.TestCase):
         workspace.behavior_settings.set_value("data_send_point_prefix", "SEND")
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
         runnable = behavior.create_runnable("MyApplication_Run")
         runnable.create_port_access(["VehicleSpeed", "Actuator/Primary"])
 
         self.assertEqual(len(runnable.data_send_point), 2)
         child: ar_element.VariableAccess = runnable.data_send_point[0]
         self.assertEqual(child.name, "SEND_VehicleSpeed_VehicleSpeed")
+        assert child.accessed_variable is not None
         variable = child.accessed_variable.ar_variable_iref
+        assert variable is not None
         self.assertEqual(str(variable.port_prototype_ref), "/ComponentTypes/MyApplication/VehicleSpeed")
         self.assertEqual(str(variable.target_data_prototype_ref), "/PortInterfaces/VehicleSpeed_I/VehicleSpeed")
         child = runnable.data_send_point[1]
         self.assertEqual(child.name, "SEND_Actuator_Primary")
+        assert child.accessed_variable is not None
         variable = child.accessed_variable.ar_variable_iref
+        assert variable is not None
         self.assertEqual(str(variable.port_prototype_ref), "/ComponentTypes/MyApplication/Actuator")
         self.assertEqual(str(variable.target_data_prototype_ref), "/PortInterfaces/Actuator_I/Primary")
 
@@ -907,6 +984,7 @@ class TestRunnableEntityAPI(unittest.TestCase):
         workspace.behavior_settings.set_value("data_send_point_prefix", "SEND")
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
         runnable = behavior.create_runnable("MyApplication_Run")
         access_args = {"scope": ar_enum.VariableAccessScope.COMMUNICATION_INTRA_PARTITION}
         runnable.create_port_access(("VehicleSpeed", access_args))
@@ -914,7 +992,9 @@ class TestRunnableEntityAPI(unittest.TestCase):
         self.assertEqual(len(runnable.data_send_point), 1)
         child: ar_element.VariableAccess = runnable.data_send_point[0]
         self.assertEqual(child.name, "SEND_VehicleSpeed_VehicleSpeed")
+        assert child.accessed_variable is not None
         variable = child.accessed_variable.ar_variable_iref
+        assert variable is not None
         self.assertEqual(str(variable.port_prototype_ref), "/ComponentTypes/MyApplication/VehicleSpeed")
         self.assertEqual(str(variable.target_data_prototype_ref), "/PortInterfaces/VehicleSpeed_I/VehicleSpeed")
         self.assertEqual(child.scope, ar_enum.VariableAccessScope.COMMUNICATION_INTRA_PARTITION)
@@ -924,18 +1004,23 @@ class TestRunnableEntityAPI(unittest.TestCase):
         workspace.behavior_settings.set_value("data_write_access_prefix", "WRITE")
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
         runnable = behavior.create_runnable("MyApplication_Run")
         runnable.create_port_access(["WRITE:VehicleSpeed", "WRITE:Actuator/Primary"])
 
         self.assertEqual(len(runnable.data_write_access), 2)
         child: ar_element.VariableAccess = runnable.data_write_access[0]
         self.assertEqual(child.name, "WRITE_VehicleSpeed_VehicleSpeed")
+        assert child.accessed_variable is not None
         variable = child.accessed_variable.ar_variable_iref
+        assert variable is not None
         self.assertEqual(str(variable.port_prototype_ref), "/ComponentTypes/MyApplication/VehicleSpeed")
         self.assertEqual(str(variable.target_data_prototype_ref), "/PortInterfaces/VehicleSpeed_I/VehicleSpeed")
         child = runnable.data_write_access[1]
         self.assertEqual(child.name, "WRITE_Actuator_Primary")
+        assert child.accessed_variable is not None
         variable = child.accessed_variable.ar_variable_iref
+        assert variable is not None
         self.assertEqual(str(variable.port_prototype_ref), "/ComponentTypes/MyApplication/Actuator")
         self.assertEqual(str(variable.target_data_prototype_ref), "/PortInterfaces/Actuator_I/Primary")
 
@@ -944,12 +1029,15 @@ class TestRunnableEntityAPI(unittest.TestCase):
         workspace.behavior_settings.set_value("external_triggering_point_prefix", "EXTERNAL")
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
 
         runnable = behavior.create_runnable("MyApplication_Run")
         runnable.create_port_access(["TriggerPort"])
         self.assertEqual(len(runnable.external_triggering_point), 1)
         child: ar_element.ExternalTriggeringPoint = runnable.external_triggering_point[0]
+        assert child.ident is not None
         self.assertEqual(child.ident.name, "EXTERNAL_TriggerPort_Trigger")
+        assert child.trigger is not None
         self.assertEqual(str(child.trigger.context_port_ref), "/ComponentTypes/MyApplication/TriggerPort")
         self.assertEqual(str(child.trigger.target_trigger_ref), "/PortInterfaces/ExternalTrigger_I/Trigger")
 
@@ -958,12 +1046,15 @@ class TestRunnableEntityAPI(unittest.TestCase):
         workspace.behavior_settings.set_value("external_triggering_point_prefix", "EXTERNAL")
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
 
         runnable = behavior.create_runnable("MyApplication_Run")
         runnable.create_port_access(["EXTERNAL:TriggerPort"])
         self.assertEqual(len(runnable.external_triggering_point), 1)
         child: ar_element.ExternalTriggeringPoint = runnable.external_triggering_point[0]
+        assert child.ident is not None
         self.assertEqual(child.ident.name, "EXTERNAL_TriggerPort_Trigger")
+        assert child.trigger is not None
         self.assertEqual(str(child.trigger.context_port_ref), "/ComponentTypes/MyApplication/TriggerPort")
         self.assertEqual(str(child.trigger.target_trigger_ref), "/PortInterfaces/ExternalTrigger_I/Trigger")
 
@@ -972,6 +1063,7 @@ class TestRunnableEntityAPI(unittest.TestCase):
         workspace.behavior_settings.set_value("internal_triggering_point_prefix", "INTERNAL")
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
 
         runnable = behavior.create_runnable("MyApplication_Run")
         runnable.create_internal_triggering_point("MyTriggeringPoint", ar_enum.SwImplPolicy.QUEUED)
@@ -984,19 +1076,20 @@ class TestRunnableEntityAPI(unittest.TestCase):
         workspace = autosar.xml.Workspace()
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
         runnable = behavior.create_runnable("MyApplication_Run")
         runnable.create_port_access(["VehicleMode", "ApplicationMode"])
         self.assertEqual(len(runnable.mode_access_point), 2)
         child: ar_element.ModeAccessPoint = runnable.mode_access_point[0]
         self.assertIsNone(child.ident)
-        r_mode_group: ar_element.RModeGroupInAtomicSwcInstanceRef = child.mode_group
-        self.assertIsInstance(r_mode_group, ar_element.RModeGroupInAtomicSwcInstanceRef)
+        r_mode_group = child.mode_group
+        assert isinstance(r_mode_group, ar_element.RModeGroupInAtomicSwcInstanceRef)
         self.assertEqual(str(r_mode_group.context_port_ref), "/ComponentTypes/MyApplication/VehicleMode")
         self.assertEqual(str(r_mode_group.target_mode_group_ref), "/PortInterfaces/VehicleMode_I/mode")
-        child: ar_element.ModeAccessPoint = runnable.mode_access_point[1]
+        child = runnable.mode_access_point[1]
         self.assertIsNone(child.ident)
-        p_mode_group: ar_element.PModeGroupInAtomicSwcInstanceRef = child.mode_group
-        self.assertIsInstance(p_mode_group, ar_element.PModeGroupInAtomicSwcInstanceRef)
+        p_mode_group = child.mode_group
+        assert isinstance(p_mode_group, ar_element.PModeGroupInAtomicSwcInstanceRef)
         self.assertEqual(str(p_mode_group.context_port_ref), "/ComponentTypes/MyApplication/ApplicationMode")
         self.assertEqual(str(p_mode_group.target_mode_group_ref), "/PortInterfaces/ApplicationMode_I/mode")
 
@@ -1005,19 +1098,22 @@ class TestRunnableEntityAPI(unittest.TestCase):
         workspace.behavior_settings.set_value("mode_access_point_prefix", "ACCESS")
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
         runnable = behavior.create_runnable("MyApplication_Run")
         runnable.create_port_access(["ACCESS:VehicleMode", "ACCESS:ApplicationMode"])
         self.assertEqual(len(runnable.mode_access_point), 2)
         child: ar_element.ModeAccessPoint = runnable.mode_access_point[0]
+        assert child.ident is not None
         self.assertEqual(child.ident.name, "ACCESS_VehicleMode_mode")
-        r_mode_group: ar_element.RModeGroupInAtomicSwcInstanceRef = child.mode_group
-        self.assertIsInstance(r_mode_group, ar_element.RModeGroupInAtomicSwcInstanceRef)
+        r_mode_group = child.mode_group
+        assert isinstance(r_mode_group, ar_element.RModeGroupInAtomicSwcInstanceRef)
         self.assertEqual(str(r_mode_group.context_port_ref), "/ComponentTypes/MyApplication/VehicleMode")
         self.assertEqual(str(r_mode_group.target_mode_group_ref), "/PortInterfaces/VehicleMode_I/mode")
-        child: ar_element.ModeAccessPoint = runnable.mode_access_point[1]
+        child = runnable.mode_access_point[1]
+        assert child.ident is not None
         self.assertEqual(child.ident.name, "ACCESS_ApplicationMode_mode")
-        p_mode_group: ar_element.PModeGroupInAtomicSwcInstanceRef = child.mode_group
-        self.assertIsInstance(p_mode_group, ar_element.PModeGroupInAtomicSwcInstanceRef)
+        p_mode_group = child.mode_group
+        assert isinstance(p_mode_group, ar_element.PModeGroupInAtomicSwcInstanceRef)
         self.assertEqual(str(p_mode_group.context_port_ref), "/ComponentTypes/MyApplication/ApplicationMode")
         self.assertEqual(str(p_mode_group.target_mode_group_ref), "/PortInterfaces/ApplicationMode_I/mode")
 
@@ -1026,13 +1122,14 @@ class TestRunnableEntityAPI(unittest.TestCase):
         workspace.behavior_settings.set_value("mode_switch_point_prefix", "SWITCH")
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
         runnable = behavior.create_runnable("MyApplication_Run")
         runnable.create_port_access("SWITCH:ApplicationMode")
         self.assertEqual(len(runnable.mode_switch_point), 1)
         child: ar_element.ModeSwitchPoint = runnable.mode_switch_point[0]
         self.assertEqual(child.name, "SWITCH_ApplicationMode_mode")
-        mode_group: ar_element.PModeGroupInAtomicSwcInstanceRef = child.mode_group
-        self.assertIsInstance(mode_group, ar_element.PModeGroupInAtomicSwcInstanceRef)
+        mode_group = child.mode_group
+        assert isinstance(mode_group, ar_element.PModeGroupInAtomicSwcInstanceRef)
         self.assertEqual(str(mode_group.context_port_ref), "/ComponentTypes/MyApplication/ApplicationMode")
         self.assertEqual(str(mode_group.target_mode_group_ref), "/PortInterfaces/ApplicationMode_I/mode")
 
@@ -1041,14 +1138,15 @@ class TestRunnableEntityAPI(unittest.TestCase):
         workspace.behavior_settings.set_value("mode_switch_point_prefix", "SWITCH")
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
         runnable = behavior.create_runnable("MyApplication_Run")
         access_point_args = {"return_value_provision": ar_enum.RteApiReturnValueProvision.RETURN_VALUE_PROVIDED}
         runnable.create_port_access(("SWITCH:ApplicationMode", access_point_args))
         self.assertEqual(len(runnable.mode_switch_point), 1)
         child: ar_element.ModeSwitchPoint = runnable.mode_switch_point[0]
         self.assertEqual(child.name, "SWITCH_ApplicationMode_mode")
-        mode_group: ar_element.PModeGroupInAtomicSwcInstanceRef = child.mode_group
-        self.assertIsInstance(mode_group, ar_element.PModeGroupInAtomicSwcInstanceRef)
+        mode_group = child.mode_group
+        assert isinstance(mode_group, ar_element.PModeGroupInAtomicSwcInstanceRef)
         self.assertEqual(str(mode_group.context_port_ref), "/ComponentTypes/MyApplication/ApplicationMode")
         self.assertEqual(str(mode_group.target_mode_group_ref), "/PortInterfaces/ApplicationMode_I/mode")
         self.assertEqual(child.return_value_provision, ar_enum.RteApiReturnValueProvision.RETURN_VALUE_PROVIDED)
@@ -1058,17 +1156,22 @@ class TestRunnableEntityAPI(unittest.TestCase):
         workspace.behavior_settings.set_value("parameter_access_prefix", "PRM")
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
         runnable = behavior.create_runnable("MyApplication_Run")
         runnable.create_port_access(["CalibrationData/p1", "CalibrationData/p2"])
         self.assertEqual(len(runnable.parameter_access), 2)
         child: ar_element.ParameterAccess = runnable.parameter_access[0]
         self.assertEqual(child.name, "PRM_CalibrationData_p1")
+        assert child.accessed_parameter is not None
         parameter = child.accessed_parameter.autosar_parameter
+        assert parameter is not None
         self.assertEqual(str(parameter.port_prototype_ref), "/ComponentTypes/MyApplication/CalibrationData")
         self.assertEqual(str(parameter.target_data_prototype_ref), "/PortInterfaces/Calibration_I/p1")
         child = runnable.parameter_access[1]
         self.assertEqual(child.name, "PRM_CalibrationData_p2")
+        assert child.accessed_parameter is not None
         parameter = child.accessed_parameter.autosar_parameter
+        assert parameter is not None
         self.assertEqual(str(parameter.port_prototype_ref), "/ComponentTypes/MyApplication/CalibrationData")
         self.assertEqual(str(parameter.target_data_prototype_ref), "/PortInterfaces/Calibration_I/p2")
 
@@ -1077,15 +1180,19 @@ class TestRunnableEntityAPI(unittest.TestCase):
         workspace.behavior_settings.set_value("parameter_access_prefix", "PRM")
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
         runnable = behavior.create_runnable("MyApplication_Run")
         sw_data_def_props = ar_element.SwDataDefPropsConditional(sw_addr_method_ref="/SWADDR/Protected")
         runnable.create_port_access(("CalibrationData/p1", {"sw_data_def_props": sw_data_def_props}))
         self.assertEqual(len(runnable.parameter_access), 1)
         child: ar_element.ParameterAccess = runnable.parameter_access[0]
         self.assertEqual(child.name, "PRM_CalibrationData_p1")
+        assert child.accessed_parameter is not None
         parameter = child.accessed_parameter.autosar_parameter
+        assert parameter is not None
         self.assertEqual(str(parameter.port_prototype_ref), "/ComponentTypes/MyApplication/CalibrationData")
         self.assertEqual(str(parameter.target_data_prototype_ref), "/PortInterfaces/Calibration_I/p1")
+        assert child.sw_data_def_props is not None
         self.assertEqual(str(child.sw_data_def_props.variants[0].sw_addr_method_ref), "/SWADDR/Protected")
 
     def test_server_call_point(self):
@@ -1094,6 +1201,7 @@ class TestRunnableEntityAPI(unittest.TestCase):
         workspace.behavior_settings.set_value("server_call_point_prefix", "SC")
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
         runnable = behavior.create_runnable("MyApplication_Run")
         exclusive_are_ref = ar_element.ExclusiveAreaNestingOrderRef("/ComponentTypes/MyApplication/MyExclusiveArea")
         runnable.create_port_access([("SYNC:Timer/GetTime",
@@ -1101,21 +1209,24 @@ class TestRunnableEntityAPI(unittest.TestCase):
                                      ("ASYNC:Timer/IsTimerElapsed", {"timeout": 1.0})])
 
         self.assertEqual(len(runnable.server_call_point), 2)
-        child: ar_element.SynchronousServerCallPoint = runnable.server_call_point[0]
-        self.assertIsInstance(child, ar_element.SynchronousServerCallPoint)
+        child = runnable.server_call_point[0]
+        assert isinstance(child, ar_element.SynchronousServerCallPoint)
         self.assertEqual(child.name, "SC_Timer_GetTime")
         operation = child.operation
+        assert operation is not None
         self.assertEqual(str(operation.context_port_ref), "/ComponentTypes/MyApplication/Timer")
         self.assertEqual(str(operation.target_required_operation_ref), "/PortInterfaces/FreeRunningTimer_I/GetTime")
         self.assertEqual(child.timeout, 0)
         self.assertEqual(str(child.called_from_within_exclusive_area_ref), str(exclusive_are_ref))
         child = runnable.server_call_point[1]
-        self.assertIsInstance(child, ar_element.AsynchronousServerCallPoint)
+        assert isinstance(child, ar_element.AsynchronousServerCallPoint)
         self.assertEqual(child.name, "SC_Timer_IsTimerElapsed")
         operation = child.operation
+        assert operation is not None
         self.assertEqual(str(operation.context_port_ref), "/ComponentTypes/MyApplication/Timer")
         self.assertEqual(str(operation.target_required_operation_ref),
                          "/PortInterfaces/FreeRunningTimer_I/IsTimerElapsed")
+        assert child.timeout is not None
         self.assertAlmostEqual(child.timeout, 1.0)
 
     def test_custom_symbol(self):
@@ -1123,6 +1234,7 @@ class TestRunnableEntityAPI(unittest.TestCase):
         workspace.behavior_settings.set_value("server_call_point_prefix", "SC")
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
         runnable = behavior.create_runnable("MyApplication_Run", symbol="Run")
         self.assertEqual(runnable.symbol, "Run")
 
@@ -1164,6 +1276,7 @@ class TestPortAPIOptionAPI(unittest.TestCase):
         workspace = autosar.xml.Workspace()
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
         behavior.create_port_api_options("*", enable_take_address=True, indirect_api=True)
         self.assertEqual(len(behavior.port_api_option), 10)
         options: ar_element.PortApiOption
@@ -1175,6 +1288,7 @@ class TestPortAPIOptionAPI(unittest.TestCase):
         workspace = autosar.xml.Workspace()
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
         behavior.create_port_api_options("VehicleSpeed", enable_take_address=True, indirect_api=True)
         self.assertEqual(len(behavior.port_api_option), 1)
         options = behavior.port_api_option["VehicleSpeed"]
@@ -1186,6 +1300,7 @@ class TestPortAPIOptionAPI(unittest.TestCase):
         workspace = autosar.xml.Workspace()
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
         with self.assertRaises(ValueError):
             behavior.create_port_api_options("VehicleSpeeds", enable_take_address=True, indirect_api=True)
 
@@ -1193,6 +1308,7 @@ class TestPortAPIOptionAPI(unittest.TestCase):
         workspace = autosar.xml.Workspace()
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
         behavior.create_port_api_options("*", enable_take_address=False)
         behavior.port_api_option["VehicleSpeed"].enable_take_address = True
         options: ar_element.PortApiOption
@@ -1220,6 +1336,7 @@ class TestExclusiveAreaAPI(unittest.TestCase):
         workspace = autosar.xml.Workspace()
         swc = self.create_swc(workspace)
         behavior = swc.internal_behavior
+        assert behavior is not None
         exclusive_area = behavior.create_exclusive_area("MyExclusiveArea")
         runnable = behavior.create_runnable("MyRunnable", can_enter_leave=exclusive_area.ref())
         self.assertEqual(len(runnable.can_enter_leave), 1)
@@ -1240,13 +1357,15 @@ class TestComSpecCreation(unittest.TestCase):
         self.package.append(self.component)
 
     def test_preserve_single_com_spec(self):
-        for index, (method, spec_type) in enumerate([
-                (self.component.create_p_port, ar_element.NonqueuedSenderComSpec),
-                (self.component.create_provide_port, ar_element.NonqueuedSenderComSpec),
-                (self.component.create_r_port, ar_element.NonqueuedReceiverComSpec),
-                (self.component.create_require_port, ar_element.NonqueuedReceiverComSpec)]):
+        for index, method in enumerate((self.component.create_p_port, self.component.create_provide_port)):
             with self.subTest(method=method.__name__):
-                spec = spec_type()
+                spec = ar_element.NonqueuedSenderComSpec()
+                port = method(f"Port{index}", self.interface, com_spec=spec)
+                self.assertEqual(port.com_spec, [spec])
+                self.assertIs(port.parent, self.component)
+        for index, method in enumerate((self.component.create_r_port, self.component.create_require_port), start=2):
+            with self.subTest(method=method.__name__):
+                spec = ar_element.NonqueuedReceiverComSpec()
                 port = method(f"Port{index}", self.interface, com_spec=spec)
                 self.assertEqual(port.com_spec, [spec])
                 self.assertIs(port.parent, self.component)
@@ -1284,16 +1403,20 @@ class TestComSpecCreation(unittest.TestCase):
 
     def test_mixed_iterable_com_specs(self):
         self.interface.create_data_element("Other")
-        for method, spec_type in [
-                (self.component.create_p_port, ar_element.NonqueuedSenderComSpec),
-                (self.component.create_r_port, ar_element.NonqueuedReceiverComSpec)]:
-            with self.subTest(method=method.__name__):
-                spec = spec_type(data_element_ref=self.interface.data_elements[0].ref())
-                entries = iter([spec, ("Other", {"init_value": 9})])
-                port = method(method.__name__, self.interface, com_spec=entries)
-                self.assertEqual(len(port.com_spec), 2)
-                self.assertIs(port.com_spec[0], spec)
-                self.assertIn('/Test/Data/Other', autosar.xml.Writer().write_str_elem(port))
+        with self.subTest(method=self.component.create_p_port.__name__):
+            spec = ar_element.NonqueuedSenderComSpec(data_element_ref=self.interface.data_elements[0].ref())
+            entries = iter([spec, ("Other", {"init_value": 9})])
+            port = self.component.create_p_port(self.component.create_p_port.__name__, self.interface, com_spec=entries)
+            self.assertEqual(len(port.com_spec), 2)
+            self.assertIs(port.com_spec[0], spec)
+            self.assertIn('/Test/Data/Other', autosar.xml.Writer().write_str_elem(port))
+        with self.subTest(method=self.component.create_r_port.__name__):
+            spec = ar_element.NonqueuedReceiverComSpec(data_element_ref=self.interface.data_elements[0].ref())
+            entries = iter([spec, ("Other", {"init_value": 9})])
+            port = self.component.create_r_port(self.component.create_r_port.__name__, self.interface, com_spec=entries)
+            self.assertEqual(len(port.com_spec), 2)
+            self.assertIs(port.com_spec[0], spec)
+            self.assertIn('/Test/Data/Other', autosar.xml.Writer().write_str_elem(port))
 
     def test_factory_sender_receiver_output_shapes(self):
         for factory, single_type, queued_type in [
