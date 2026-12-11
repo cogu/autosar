@@ -5,11 +5,13 @@
 import os
 import sys
 import unittest
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../src')))
-import autosar.xml.enumeration as ar_enum # noqa E402
-import autosar.xml.element as ar_element # noqa E402
-from autosar.xml.exception import ElementTypeError # noqa E402
-import autosar.xml # noqa E402
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
+sys.path[:0] = [os.path.join(REPO_ROOT, 'src'), REPO_ROOT]
+import autosar.xml.enumeration as ar_enum  # noqa E402
+import autosar.xml.element as ar_element  # noqa E402
+from autosar.xml.exception import ElementTypeError  # noqa E402
+import autosar.xml  # noqa E402
+from tests.xml.utils import read_as  # noqa E402
 
 class TestCompuRational(unittest.TestCase): # noqa D101
 
@@ -24,8 +26,7 @@ class TestCompuRational(unittest.TestCase): # noqa D101
   </COMPU-NUMERATOR>
 </COMPU-RATIONAL-COEFFS>''')
         reader = autosar.xml.Reader()
-        elem: ar_element.CompuRational = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.CompuRational)
+        elem = read_as(reader, xml, ar_element.CompuRational)
         self.assertEqual(elem.numerator, (0, 1))
 
     def test_write_read_int_tuple_numerator(self): # noqa D102
@@ -39,8 +40,7 @@ class TestCompuRational(unittest.TestCase): # noqa D101
   </COMPU-NUMERATOR>
 </COMPU-RATIONAL-COEFFS>''')
         reader = autosar.xml.Reader()
-        elem: ar_element.CompuRational = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.CompuRational)
+        elem = read_as(reader, xml, ar_element.CompuRational)
         self.assertEqual(elem.numerator, (-1, 2))
 
     def test_write_read_float_numerator(self): # noqa D102
@@ -54,8 +54,7 @@ class TestCompuRational(unittest.TestCase): # noqa D101
   </COMPU-NUMERATOR>
 </COMPU-RATIONAL-COEFFS>''')
         reader = autosar.xml.Reader()
-        elem: ar_element.CompuRational = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.CompuRational)
+        elem = read_as(reader, xml, ar_element.CompuRational)
         self.assertEqual(elem.numerator, (0, 0.015625))
 
     def test_write_read_float_tuple_numerator(self): # noqa D102
@@ -69,8 +68,7 @@ class TestCompuRational(unittest.TestCase): # noqa D101
   </COMPU-NUMERATOR>
 </COMPU-RATIONAL-COEFFS>''')
         reader = autosar.xml.Reader()
-        elem: ar_element.CompuRational = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.CompuRational)
+        elem = read_as(reader, xml, ar_element.CompuRational)
         self.assertEqual(elem.numerator, (-140, 0.5))
 
 
@@ -84,8 +82,7 @@ class TestCompuScale(unittest.TestCase): # noqa D101
   <SHORT-LABEL>label</SHORT-LABEL>
 </COMPU-SCALE>''')
         reader = autosar.xml.Reader()
-        elem: ar_element.CompuScale = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.CompuScale)
+        elem = read_as(reader, xml, ar_element.CompuScale)
         self.assertEqual(elem.label, "label")
 
     def test_write_read_symbol(self): # noqa D102
@@ -96,8 +93,7 @@ class TestCompuScale(unittest.TestCase): # noqa D101
   <SYMBOL>symbol</SYMBOL>
 </COMPU-SCALE>''')
         reader = autosar.xml.Reader()
-        elem: ar_element.CompuScale = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.CompuScale)
+        elem = read_as(reader, xml, ar_element.CompuScale)
         self.assertEqual(elem.symbol, "symbol")
 
     def test_write_read_desc(self): # noqa D102
@@ -111,9 +107,9 @@ class TestCompuScale(unittest.TestCase): # noqa D101
   </DESC>
 </COMPU-SCALE>''')
         reader = autosar.xml.Reader()
-        elem: ar_element.CompuScale = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.CompuScale)
+        elem = read_as(reader, xml, ar_element.CompuScale)
         desc = elem.desc
+        assert desc is not None
         self.assertEqual(desc.elements[0].language, ar_enum.Language.FOR_ALL)
         self.assertEqual(desc.elements[0].parts[0], "Description")
 
@@ -125,8 +121,7 @@ class TestCompuScale(unittest.TestCase): # noqa D101
   <MASK>255</MASK>
 </COMPU-SCALE>''')
         reader = autosar.xml.Reader()
-        elem: ar_element.CompuScale = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.CompuScale)
+        elem = read_as(reader, xml, ar_element.CompuScale)
         self.assertEqual(elem.mask, 255)
 
     def test_write_read_limit_with_default_interval_type(self): # noqa D102
@@ -138,8 +133,7 @@ class TestCompuScale(unittest.TestCase): # noqa D101
   <UPPER-LIMIT INTERVAL-TYPE="CLOSED">2</UPPER-LIMIT>
 </COMPU-SCALE>''')
         reader = autosar.xml.Reader()
-        elem: ar_element.CompuScale = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.CompuScale)
+        elem = read_as(reader, xml, ar_element.CompuScale)
         self.assertEqual(elem.lower_limit, 1)
         self.assertEqual(elem.upper_limit, 2)
         self.assertEqual(elem.lower_limit_type, ar_enum.IntervalType.CLOSED)
@@ -151,8 +145,7 @@ class TestCompuScale(unittest.TestCase): # noqa D101
   <UPPER-LIMIT>2</UPPER-LIMIT>
 </COMPU-SCALE>'''
         reader = autosar.xml.Reader()
-        elem: ar_element.CompuScale = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.CompuScale)
+        elem = read_as(reader, xml, ar_element.CompuScale)
         self.assertEqual(elem.lower_limit, 1)
         self.assertEqual(elem.upper_limit, 2)
         self.assertEqual(elem.lower_limit_type, ar_enum.IntervalType.CLOSED)
@@ -170,8 +163,7 @@ class TestCompuScale(unittest.TestCase): # noqa D101
   <UPPER-LIMIT INTERVAL-TYPE="OPEN">INF</UPPER-LIMIT>
 </COMPU-SCALE>''')
         reader = autosar.xml.Reader()
-        elem: ar_element.CompuScale = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.CompuScale)
+        elem = read_as(reader, xml, ar_element.CompuScale)
         self.assertEqual(elem.lower_limit, float("-Inf"))
         self.assertEqual(elem.upper_limit, float("Inf"))
         self.assertEqual(elem.lower_limit_type, ar_enum.IntervalType.OPEN)
@@ -187,8 +179,8 @@ class TestCompuScale(unittest.TestCase): # noqa D101
   </COMPU-INVERSE-VALUE>
 </COMPU-SCALE>''')
         reader = autosar.xml.Reader()
-        elem: ar_element.CompuScale = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.CompuScale)
+        elem = read_as(reader, xml, ar_element.CompuScale)
+        assert elem.inverse_value is not None
         self.assertEqual(elem.inverse_value.value, -1)
 
 
@@ -221,8 +213,10 @@ class TestComputation(unittest.TestCase): # noqa D101
   </COMPU-SCALES>
 </COMPU-INTERNAL-TO-PHYS>''')
         reader = autosar.xml.Reader()
-        elem: ar_element.Computation = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.Computation)
+        elem = read_as(reader, xml, ar_element.Computation)
+        assert elem.compu_scales is not None
+        assert isinstance(elem.compu_scales[0].content, ar_element.CompuConst)
+        assert isinstance(elem.compu_scales[1].content, ar_element.CompuConst)
         self.assertEqual(elem.compu_scales[0].content.value, "FALSE")
         self.assertEqual(elem.compu_scales[1].content.value, "TRUE")
 
@@ -255,8 +249,10 @@ class TestComputation(unittest.TestCase): # noqa D101
   </COMPU-DEFAULT-VALUE>
 </COMPU-INTERNAL-TO-PHYS>''')
         reader = autosar.xml.Reader()
-        elem: ar_element.Computation = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.Computation)
+        elem = read_as(reader, xml, ar_element.Computation)
+        assert elem.compu_scales is not None
+        assert isinstance(elem.compu_scales[0].content, ar_element.CompuRational)
+        assert elem.default_value is not None
         self.assertEqual(elem.compu_scales[0].content.numerator, (0, 0.015625))
         self.assertEqual(elem.compu_scales[0].content.denominator, (1,))
         self.assertEqual(elem.default_value.value, 65535)
@@ -299,8 +295,12 @@ class TestCompuMethod(unittest.TestCase): # noqa D101
   </COMPU-INTERNAL-TO-PHYS>
 </COMPU-METHOD>''')
         reader = autosar.xml.Reader()
-        elem: ar_element.CompuMethod = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.CompuMethod)
+        elem = read_as(reader, xml, ar_element.CompuMethod)
+        assert elem.int_to_phys is not None
+        assert elem.int_to_phys.compu_scales is not None
+        assert isinstance(elem.int_to_phys.compu_scales[0].content, ar_element.CompuConst)
+        assert isinstance(elem.int_to_phys.compu_scales[1].content, ar_element.CompuConst)
+        assert elem.int_to_phys.default_value is not None
         self.assertEqual(elem.int_to_phys.compu_scales[0].content.value, "FALSE")
         self.assertEqual(elem.int_to_phys.compu_scales[1].content.value, "TRUE")
         self.assertEqual(elem.int_to_phys.default_value.value, "FALSE")
