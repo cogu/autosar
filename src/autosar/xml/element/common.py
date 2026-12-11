@@ -2,8 +2,15 @@
 
 from __future__ import annotations
 
+import sys
+
+if sys.version_info >= (3, 11):
+    from typing import Unpack
+else:
+    from typing_extensions import Unpack
+
 from autosar.xml.base import ARObject
-from autosar.xml.element._base import ARElement, Identifiable, Referrable
+from autosar.xml.element._base import ARElement, Identifiable, Referrable, _IdentifiableKwargs
 import autosar.xml.enumeration as ar_enum
 from autosar.xml.reference import TriggerRef
 
@@ -73,7 +80,7 @@ class Code(Identifiable):
     def __init__(self,
                  name: str,
                  artifact_descriptors: AutosarEngineeringObject | list[AutosarEngineeringObject] | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.artifact_descriptors: list[AutosarEngineeringObject] = []  # .
         # .CALLBACK-HEADER-REFS not yet supported
@@ -102,7 +109,7 @@ class Implementation(ARElement):
     def __init__(self,
                  name: str,
                  code_descriptors: Code | list[Code] | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .BUILD-ACTION-MANIFEST-REF-CONDITIONAL not yet supported
         self.code_descriptors: list[Code] = []  # .CODE-DESCRIPTORS
@@ -183,7 +190,7 @@ class Trigger(Identifiable):
                  name: str,
                  sw_impl_policy: ar_enum.SwImplPolicy | None = None,
                  trigger_period: MultidimensionalTime | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .SW-IMPL-POLICY
         self.sw_impl_policy: ar_enum.SwImplPolicy | None = None

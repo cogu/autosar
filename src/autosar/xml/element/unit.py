@@ -2,7 +2,14 @@
 
 from __future__ import annotations
 
-from autosar.xml.element._base import ARElement
+import sys
+
+if sys.version_info >= (3, 11):
+    from typing import Unpack
+else:
+    from typing_extensions import Unpack
+
+from autosar.xml.element._base import ARElement, _IdentifiableKwargs
 from autosar.xml.element.documentation import SingleLanguageUnitNames
 from autosar.xml.reference import PhysicalDimensionRef, UnitRef
 
@@ -18,7 +25,7 @@ class Unit(ARElement):
                  factor: float | None = None,
                  offset: float | None = None,
                  physical_dimension_ref: str | PhysicalDimensionRef | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.display_name: SingleLanguageUnitNames | None = None  # .DISPLAY-NAME
         self.physical_dimension_ref: PhysicalDimensionRef | None = None  # .PHYSICAL-DIMENSION-REF
