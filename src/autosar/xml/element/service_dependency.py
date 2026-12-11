@@ -3,9 +3,15 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
+import sys
+
+if sys.version_info >= (3, 11):
+    from typing import Unpack
+else:
+    from typing_extensions import Unpack
 
 from autosar.xml.base import ARObject
-from autosar.xml.element._base import Identifiable, Referrable
+from autosar.xml.element._base import Identifiable, Referrable, _IdentifiableKwargs
 from autosar.xml.element.data_element import AutosarParameterRef, AutosarVariableRef
 from autosar.xml.element.service_needs import ServiceNeeds
 import autosar.xml.enumeration as ar_enum
@@ -101,6 +107,12 @@ class SymbolicNameProps(Referrable):
         self._assign_optional_strict("symbol", symbol, str)
 
 
+class _ServiceDependencyKwargs(_IdentifiableKwargs, total=False):
+    assigned_data_types: RoleBasedDataTypeAssignment | list[RoleBasedDataTypeAssignment] | None
+    diagnostic_relevance: ar_enum.ServiceDiagnosticRelevance | str | None
+    symbolic_name_props: SymbolicNameProps | None
+
+
 class ServiceDependency(Identifiable):
     """
     Group AR:SERVICE-DEPENDENCY
@@ -113,7 +125,7 @@ class ServiceDependency(Identifiable):
                                        None) = None,
                  diagnostic_relevance: ar_enum.ServiceDiagnosticRelevance | str | None = None,
                  symbolic_name_props: SymbolicNameProps | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .ASSIGNED-DATA-TYPES
         self.assigned_data_types: list[RoleBasedDataTypeAssignment] = []
@@ -164,7 +176,7 @@ class SwcServiceDependency(ServiceDependency):
                                   None) = None,
                  represented_port_group_ref: PortGroupRef | str | None = None,
                  service_needs: ServiceNeeds | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_ServiceDependencyKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .ASSIGNED-DATAS
         self.assigned_datas: list[RoleBasedDataAssignment] = []

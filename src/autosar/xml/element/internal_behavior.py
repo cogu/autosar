@@ -6,13 +6,20 @@ import builtins
 from collections import OrderedDict
 from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Any, Union
+import sys
+from typing import Any, NoReturn, TypedDict, Union
+
+if sys.version_info >= (3, 11):
+    from typing import Unpack
+else:
+    from typing_extensions import Unpack
 
 from autosar.base import split_ref_strict
 from autosar.xml.base import ARObject, convenience_function
 from autosar.xml.element._base import (
     Identifiable,
     Referrable,
+    _IdentifiableKwargs,
     make_unique_name_in_list,
 )
 from autosar.xml.element.common import Code, Implementation, ImplementationProps, Trigger
@@ -28,6 +35,7 @@ from autosar.xml.element.data_type import (
     SwDataDefProps,
     SwDataDefPropsConditional,
     VariableDataPrototype,
+    _AutosarDataPrototypeKwargs,
 )
 from autosar.xml.element.mode_declaration import (
     ModeDeclaration,
@@ -48,6 +56,7 @@ from autosar.xml.element.service_dependency import (
     RoleBasedDataAssignment,
     RoleBasedPortAssignment,
     SwcServiceDependency,
+    _ServiceDependencyKwargs,
 )
 from autosar.xml.element.service_needs import ServiceNeeds
 from autosar.xml.element.software_component import (
@@ -101,6 +110,10 @@ from autosar.xml.reference import (
 )
 
 
+class _VariableAccessKwargs(_IdentifiableKwargs, total=False):
+    scope: ar_enum.VariableAccessScope | None
+
+
 class VariableAccess(Identifiable):
     """
     Complex type AR:VARIABLE-ACCESS
@@ -111,7 +124,7 @@ class VariableAccess(Identifiable):
                  name: str,
                  accessed_variable: AutosarVariableRef | None = None,
                  scope: ar_enum.VariableAccessScope | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .ACCESSED-VARIABLE
         self.accessed_variable: AutosarVariableRef | None = None
@@ -128,7 +141,7 @@ class VariableAccess(Identifiable):
                        name: str,
                        port_prototype_ref: PortPrototypeRef | None,
                        target_data_prototype_ref: DataPrototypeRef | VariableDataPrototypeRef | None,
-                       **kwargs) -> "VariableAccess":
+                       **kwargs: Unpack[_VariableAccessKwargs]) -> "VariableAccess":
         """
 
         Simplified creation method for use with VariableInAtomicSWCTypeInstanceRef
@@ -176,7 +189,7 @@ class SwcImplementation(Implementation):
                  behavior_ref: SwcInternalBehaviorRef | None = None,
                  code_descriptors: Code | list[Code] | None = None,
                  required_rte_vendor: str | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, code_descriptors, **kwargs)
         self.behavior_ref: SwcInternalBehaviorRef | None = None
         # .PER-INSTANCE-MEMORY-SIZES not yet supported
@@ -195,6 +208,10 @@ class SwcImplementation(Implementation):
         return SwcImplementationRef(ref_str)
 
 
+class _ImplementationPropsKwargs(TypedDict, total=False):
+    symbol: str | None
+
+
 class ExecutableEntityActivationReason(ImplementationProps):
     """
     Complex type AR:EXECUTABLE-ENTITY-ACTIVATION-REASON
@@ -204,7 +221,7 @@ class ExecutableEntityActivationReason(ImplementationProps):
     def __init__(self,
                  name: str,
                  bit_position: int | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_ImplementationPropsKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.bit_position: int | None = None
         self._assign_optional_positive_int("bit_position", bit_position)
@@ -242,6 +259,16 @@ RunsInsidesArgumentType = Union[ExclusiveAreaRefConditional,
 ExclusiveAreaElementArgumentType = ExclusiveAreaRefConditional | ExclusiveAreaRef | str
 
 
+class _ExecutableEntityKwargs(_IdentifiableKwargs, total=False):
+    activation_reasons: ActivationReasonArgumentType
+    can_enter_leave: CanEnterLeaveArgumentType
+    exclusive_area_nesting_order: ExclusiveAreaNestingOrderArgumentType
+    minimum_start_interval: int | float | None
+    reentrancy_level: ar_enum.ReentrancyLevel | None
+    runs_insides: RunsInsidesArgumentType
+    sw_addr_method_ref: str | SwAddrMethodRef | None
+
+
 class ExecutableEntity(Identifiable):
     """
     Group AR:EXECUTABLE-ENTITY
@@ -256,7 +283,7 @@ class ExecutableEntity(Identifiable):
                  reentrancy_level: ar_enum.ReentrancyLevel | None = None,
                  runs_insides: RunsInsidesArgumentType = None,
                  sw_addr_method_ref: str | SwAddrMethodRef | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.activation_reasons: list[ExecutableEntityActivationReason] = []  # .ACTIVATION-REASONS
         # .CAN-ENTERS or CAN-ENTER-EXCLUSIVE-AREA-REFS depending on schema version
@@ -350,6 +377,10 @@ class RunnableEntityArgument(ARObject):
         self._assign_optional_strict("symbol", symbol, str)
 
 
+class _AccessPointKwargs(_IdentifiableKwargs, total=False):
+    return_value_provision: ar_enum.RteApiReturnValueProvision | None
+
+
 class AbstractAccessPoint(Identifiable):
     """
     Group AR:ABSTRACT-ACCESS-POINT
@@ -358,12 +389,17 @@ class AbstractAccessPoint(Identifiable):
     def __init__(self,
                  name: str,
                  return_value_provision: ar_enum.RteApiReturnValueProvision | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .RETURN-VALUE-PROVISION
         self.return_value_provision: ar_enum.RteApiReturnValueProvision | None = None
 
         self._assign_optional("return_value_provision", return_value_provision, ar_enum.RteApiReturnValueProvision)
+
+
+class _ServerCallPointKwargs(_AccessPointKwargs, total=False):
+    operation: ROperationInAtomicSwcInstanceRef | None
+    timeout: int | float | None
 
 
 class ServerCallPoint(AbstractAccessPoint):
@@ -375,7 +411,7 @@ class ServerCallPoint(AbstractAccessPoint):
                  name: str,
                  operation: ROperationInAtomicSwcInstanceRef | None = None,
                  timeout: int | float | None = None,
-                 **kwargs):
+                 **kwargs: Unpack[_AccessPointKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .OPERATION-IREF
         self.operation: ROperationInAtomicSwcInstanceRef | None = None
@@ -412,7 +448,7 @@ class AsynchronousServerCallResultPoint(AbstractAccessPoint):
     def __init__(self,
                  name: str,
                  async_server_call_point_ref: AsynchronousServerCallPointRef | str | None = None,
-                 **kwargs):
+                 **kwargs: Unpack[_AccessPointKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .ASYNCHRONOUS-SERVER-CALL-POINT-REF
         self.async_server_call_point_ref: AsynchronousServerCallPointRef | None = None
@@ -439,7 +475,7 @@ class SynchronousServerCallPoint(ServerCallPoint):
     def __init__(self,
                  name: str,
                  called_from_within_exclusive_area_ref: ExclusiveAreaNestingOrderRef | None = None,
-                 **kwargs):
+                 **kwargs: Unpack[_ServerCallPointKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .CALLED-FROM-WITHIN-EXCLUSIVE-AREA-REF
         self.called_from_within_exclusive_area_ref: ExclusiveAreaNestingOrderRef | None = None
@@ -493,7 +529,10 @@ class InternalTriggeringPoint(AbstractAccessPoint):
     Tag variants: 'INTERNAL-TRIGGERING-POINT'
     """
 
-    def __init__(self, name: str, sw_impl_policy: ar_enum.SwImplPolicy | None = None, **kwargs):
+    def __init__(self,
+                 name: str,
+                 sw_impl_policy: ar_enum.SwImplPolicy | None = None,
+                 **kwargs: Unpack[_AccessPointKwargs]) -> None:
         super().__init__(name, **kwargs)
 
         # .SW-IMPL-POLICY
@@ -565,7 +604,7 @@ class ModeSwitchPoint(AbstractAccessPoint):
     def __init__(self,
                  name: str,
                  mode_group: PModeGroupInAtomicSwcInstanceRef | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_AccessPointKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .MODE-GROUP-IREF
         self.mode_group: PModeGroupInAtomicSwcInstanceRef | None = None
@@ -592,7 +631,7 @@ class ParameterAccess(AbstractAccessPoint):
                  name: str,
                  accessed_parameter: AutosarParameterRef | None = None,
                  sw_data_def_props: SwDataDefProps | SwDataDefPropsConditional | None = None,
-                 **kwargs):
+                 **kwargs: Unpack[_AccessPointKwargs]) -> None:
         super().__init__(name, **kwargs)
 
         # .ACCESSED-PARAMETER
@@ -621,7 +660,7 @@ class WaitPoint(Identifiable):
                  name: str,
                  trigger_ref: RteEventRef | None = None,
                  timeout: int | float | None = None,
-                 **kwargs):
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .TIMEOUT
         self.timeout: float | None = None
@@ -651,6 +690,26 @@ class PortAccessOptions:
     trigger: ar_enum.TriggerPoint = ar_enum.TriggerPoint.EXTERNAL
 
 
+class _CreateRunnableKwargs(_IdentifiableKwargs, total=False):
+    argument: RunnableEntityArgument | list[RunnableEntityArgument] | None
+    async_server_call_result_point: AsyncServerCallResultPointArgumentType | None
+    data_read_access: VariableAccess | list[VariableAccess] | None
+    data_receive_point_by_argument: VariableAccess | list[VariableAccess] | None
+    data_receive_point_by_value: VariableAccess | list[VariableAccess] | None
+    data_send_point: VariableAccess | list[VariableAccess] | None
+    data_write_access: VariableAccess | list[VariableAccess] | None
+    external_triggering_point: ExternalTriggeringPoint | list[ExternalTriggeringPoint] | None
+    internal_triggering_point: InternalTriggeringPoint | list[InternalTriggeringPoint] | None
+    mode_access_point: ModeAccessPoint | list[ModeAccessPoint] | None
+    mode_switch_point: ModeSwitchPoint | list[ModeSwitchPoint] | None
+    parameter_access: ParameterAccess | list[ParameterAccess] | None
+    read_local_variable: VariableAccess | list[VariableAccess] | None
+    write_local_variable: VariableAccess | list[VariableAccess] | None
+    server_call_point: ServerCallPointArgumentType | None
+    wait_point: WaitPoint | list[WaitPoint] | None
+    sw_addr_method_ref: str | SwAddrMethodRef | None
+
+
 class RunnableEntity(ExecutableEntity):
     """
     Complex type AR:RUNNABLE-ENTITY
@@ -677,7 +736,7 @@ class RunnableEntity(ExecutableEntity):
                  server_call_point: ServerCallPointArgumentType | None = None,
                  wait_point: WaitPoint | list[WaitPoint] | None = None,
                  symbol: str | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_ExecutableEntityKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .ARGUMENTS
         self.argument: list[RunnableEntityArgument] = []
@@ -928,7 +987,7 @@ class RunnableEntity(ExecutableEntity):
     def create_internal_triggering_point(self,
                                          trigger_name: str,
                                          sw_impl_policy: ar_enum.SwImplPolicy | None = None,
-                                         **kwargs) -> None:
+                                         **kwargs: Unpack[_AccessPointKwargs]) -> None:
         """
         Create a new internal triggering point for this runnable entity
         """
@@ -1438,6 +1497,10 @@ class RunnableEntity(ExecutableEntity):
         return self.parent
 
 
+class _RteEventKwargs(_IdentifiableKwargs, total=False):
+    disabled_modes: RModeInAtomicSwcInstanceRef | list[RModeInAtomicSwcInstanceRef] | None
+
+
 class RteEvent(Identifiable):
     """
     Group AR:RTE-EVENT
@@ -1447,7 +1510,7 @@ class RteEvent(Identifiable):
                  name: str,
                  start_on_event_ref: RunnableEntityRef | str | None = None,
                  disabled_modes: RModeInAtomicSwcInstanceRef | list[RModeInAtomicSwcInstanceRef] | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .DISABLED-MODE-IREFS
         self.disabled_modes: list[RModeInAtomicSwcInstanceRef] = []
@@ -1482,7 +1545,7 @@ class AsynchronousServerCallReturnsEvent(RteEvent):
                  name: str,
                  start_on_event_ref: RunnableEntityRef | str | None = None,
                  event_source_ref: AsynchronousServerCallResultPointRef | str | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_RteEventKwargs]) -> None:
         super().__init__(name, start_on_event_ref, **kwargs)
         # .EVENT-SOURCE-REF
         self.event_source_ref: AsynchronousServerCallResultPointRef | None = None
@@ -1527,7 +1590,7 @@ class DataReceiveErrorEvent(RteEvent):
                  name: str,
                  start_on_event_ref: RunnableEntityRef | str | None = None,
                  data: RVariableInAtomicSwcInstanceRef | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_RteEventKwargs]) -> None:
         super().__init__(name, start_on_event_ref, **kwargs)
         # .DATA-IREF
         self.data: RVariableInAtomicSwcInstanceRef | None = None
@@ -1540,7 +1603,7 @@ class DataReceiveErrorEvent(RteEvent):
              start_on_event: RunnableEntityRef | str | None = None,
              context_port: AbstractRequiredPortPrototypeRef | PortPrototypeRef | None = None,
              target_data_element: VariableDataPrototypeRef | str | None = None,
-             **kwargs) -> "DataReceiveErrorEvent":
+             **kwargs: Unpack[_RteEventKwargs]) -> "DataReceiveErrorEvent":
         """
 
         Simplified creation method that automatically creates
@@ -1570,7 +1633,7 @@ class DataReceivedEvent(RteEvent):
                  name: str,
                  start_on_event_ref: RunnableEntityRef | str | None = None,
                  data: RVariableInAtomicSwcInstanceRef | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_RteEventKwargs]) -> None:
         super().__init__(name, start_on_event_ref, **kwargs)
         # .DATA-IREF
         self.data: RVariableInAtomicSwcInstanceRef | None = None
@@ -1583,7 +1646,7 @@ class DataReceivedEvent(RteEvent):
              start_on_event: RunnableEntityRef | str | None = None,
              context_port: AbstractRequiredPortPrototypeRef | PortPrototypeRef | None = None,
              target_data_element: VariableDataPrototypeRef | str | None = None,
-             **kwargs) -> "DataReceivedEvent":
+             **kwargs: Unpack[_RteEventKwargs]) -> "DataReceivedEvent":
         """
 
         Simplified creation method that automatically creates
@@ -1613,7 +1676,7 @@ class DataSendCompletedEvent(RteEvent):
                  name: str,
                  start_on_event_ref: RunnableEntityRef | str | None = None,
                  event_source_ref: VariableAccessRef | str | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_RteEventKwargs]) -> None:
         super().__init__(name, start_on_event_ref, **kwargs)
         # .EVENT-SOURCE-REF
         self.event_source_ref: VariableAccessRef | None = None
@@ -1640,7 +1703,7 @@ class DataWriteCompletedEvent(RteEvent):
                  name: str,
                  start_on_event_ref: RunnableEntityRef | str | None = None,
                  event_source_ref: VariableAccessRef | str | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_RteEventKwargs]) -> None:
         super().__init__(name, start_on_event_ref, **kwargs)
         # .EVENT-SOURCE-REF
         self.event_source_ref: VariableAccessRef | None = None
@@ -1667,7 +1730,7 @@ class ExternalTriggerOccurredEvent(RteEvent):
                  name: str,
                  start_on_event_ref: RunnableEntityRef | str | None = None,
                  trigger: RTriggerInAtomicSwcInstanceRef | str | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_RteEventKwargs]) -> None:
         super().__init__(name, start_on_event_ref, **kwargs)
         # .TRIGGER-IREF
         self.trigger: RTriggerInAtomicSwcInstanceRef | None = None
@@ -1680,7 +1743,7 @@ class ExternalTriggerOccurredEvent(RteEvent):
              start_on_event: RunnableEntityRef | str | None = None,
              context_port: AbstractRequiredPortPrototypeRef | PortPrototypeRef | None = None,
              target_trigger: TriggerRef | str | None = None,
-             **kwargs) -> "ExternalTriggerOccurredEvent":
+             **kwargs: Unpack[_RteEventKwargs]) -> "ExternalTriggerOccurredEvent":
         """
         Simplified creation method that automatically creates
         and uses the necessary RTriggerInAtomicSwcInstanceRef object
@@ -1727,7 +1790,7 @@ class InternalTriggerOccurredEvent(RteEvent):
                  name: str,
                  start_on_event_ref: RunnableEntityRef | str | None = None,
                  event_source_ref: InternalTriggeringPointRef | str | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_RteEventKwargs]) -> None:
         super().__init__(name, start_on_event_ref, **kwargs)
         # .EVENT-SOURCE-REF
         self.event_source_ref: InternalTriggeringPointRef | None = None
@@ -1754,7 +1817,7 @@ class ModeSwitchedAckEvent(RteEvent):
                  name: str,
                  start_on_event_ref: RunnableEntityRef | str | None = None,
                  event_source_ref: ModeSwitchPointRef | str | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_RteEventKwargs]) -> None:
         super().__init__(name, start_on_event_ref, **kwargs)
         # .EVENT-SOURCE-REF
         self.event_source_ref: ModeSwitchPointRef | None = None
@@ -1781,7 +1844,7 @@ class OperationInvokedEvent(RteEvent):
                  name: str,
                  start_on_event_ref: RunnableEntityRef | str | None = None,
                  operation: POperationInAtomicSwcInstanceRef | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_RteEventKwargs]) -> None:
         super().__init__(name, start_on_event_ref, **kwargs)
         # .OPERATION-IREF
         self.operation: POperationInAtomicSwcInstanceRef | None = None
@@ -1794,7 +1857,7 @@ class OperationInvokedEvent(RteEvent):
              start_on_event: RunnableEntityRef | str | None = None,
              context_port: AbstractProvidedPortPrototypeRef | PortPrototypeRef | None = None,
              target_provided_operation: ClientServerOperationRef | str | None = None,
-             **kwargs) -> "OperationInvokedEvent":
+             **kwargs: Unpack[_RteEventKwargs]) -> "OperationInvokedEvent":
         """
 
         Simplified creation method that automatically creates
@@ -1848,7 +1911,7 @@ class SwcModeManagerErrorEvent(RteEvent):
                  name: str,
                  start_on_event_ref: RunnableEntityRef | str | None = None,
                  mode_group: PModeGroupInAtomicSwcInstanceRef | str | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_RteEventKwargs]) -> None:
         super().__init__(name, start_on_event_ref, **kwargs)
         # .MODE-GROUP-IREF
         self.mode_group: PModeGroupInAtomicSwcInstanceRef | None = None
@@ -1861,7 +1924,7 @@ class SwcModeManagerErrorEvent(RteEvent):
              start_on_event: RunnableEntityRef | str | None = None,
              context_port: AbstractProvidedPortPrototypeRef | PortPrototypeRef | None = None,
              context_mode_declaration_group_prototype: ModeDeclarationGroupPrototypeRef | str | None = None,
-             **kwargs) -> "SwcModeManagerErrorEvent":
+             **kwargs: Unpack[_RteEventKwargs]) -> "SwcModeManagerErrorEvent":
         """
         Simplified creation method that automatically creates
         and uses the necessary PModeGroupInAtomicSwcInstanceRef object
@@ -1891,7 +1954,7 @@ class SwcModeSwitchEvent(RteEvent):
                  start_on_event_ref: RunnableEntityRef | str | None = None,
                  activation: ar_enum.ModeActivationKind | None = None,
                  mode: SwcModeSwitchEventModeType = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_RteEventKwargs]) -> None:
         super().__init__(name, start_on_event_ref, **kwargs)
         # .ACTIVATION
         self.activation: ar_enum.ModeActivationKind | None = None
@@ -1923,7 +1986,7 @@ class SwcModeSwitchEvent(RteEvent):
              context_port: AbstractRequiredPortPrototypeRef | PortPrototypeRef | None = None,
              context_mode_declaration_group_prototype: ModeDeclarationGroupPrototypeRef | None = None,
              target_mode_declaration: ModeDeclarationRef | None = None,
-             **kwargs) -> "SwcModeSwitchEvent":
+             **kwargs: Unpack[_RteEventKwargs]) -> "SwcModeSwitchEvent":
         """
 
         Only suitable for ON-ENTRY and ON-EXIT activation types.
@@ -1957,7 +2020,7 @@ class TimingEvent(RteEvent):
                  start_on_event_ref: RunnableEntityRef | str | None = None,
                  period: int | float | None = None,
                  offset: int | float | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_RteEventKwargs]) -> None:
         super().__init__(name, start_on_event_ref, **kwargs)
         # .OFFSET
         self.offset: int | float | None = None
@@ -1989,7 +2052,7 @@ class TransformerHardErrorEvent(RteEvent):
                  start_on_event_ref: RunnableEntityRef | str | None = None,
                  operation: POperationInAtomicSwcInstanceRef | None = None,
                  required_trigger: RTriggerInAtomicSwcInstanceRef | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_RteEventKwargs]) -> None:
         super().__init__(name, start_on_event_ref, **kwargs)
         # .OPERATION-IREF
         self.operation: POperationInAtomicSwcInstanceRef | None = None
@@ -2152,7 +2215,7 @@ class ExclusiveAreaNestingOrder(Referrable):
                  name: str,
                  exclusive_area: (ExclusiveAreaRef | list[ExclusiveAreaRef] |
                                   str | list[str] | None) = None,
-                 **kwargs) -> None:
+                 **kwargs: NoReturn) -> None:
         super().__init__(name, **kwargs)
         # .EXCLUSIVE-AREA-REFS
         self.exclusive_area: list[ExclusiveAreaRef] = []
@@ -2329,7 +2392,7 @@ class PerInstanceMemory(Identifiable):
                  sw_data_def_props: SwDataDefProps | SwDataDefPropsConditional | None = None,
                  type: str | None = None,  # pylint: disable=redefined-builtin
                  type_definition: str | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .INIT-VALUE
         self.init_value: str | None = None
@@ -2361,6 +2424,15 @@ class PerInstanceMemory(Identifiable):
         return None if ref_str is None else PerInstanceMemoryRef(ref_str)
 
 
+class _InternalBehaviorKwargs(_IdentifiableKwargs, total=False):
+    constant_memory: ParameterDataPrototype | list[ParameterDataPrototype] | None
+    constant_value_mapping: str | ConstantSpecificationMappingSetRef | list[ConstantSpecificationMappingSetRef] | None
+    data_type_mapping: str | DataTypeMappingSetRef | list[DataTypeMappingSetRef] | None
+    exclusive_area: ExclusiveArea | list[ExclusiveArea] | None
+    exclusive_area_nesting_order: ExclusiveAreaNestingOrder | list[ExclusiveAreaNestingOrder] | None
+    static_memory: VariableDataPrototype | list[VariableDataPrototype] | None
+
+
 class InternalBehavior(Identifiable):
     """
     Group AR:INTERNAL-BEHAVIOR
@@ -2376,7 +2448,7 @@ class InternalBehavior(Identifiable):
                  exclusive_area_nesting_order: (ExclusiveAreaNestingOrder |
                                                 list[ExclusiveAreaNestingOrder] | None) = None,
                  static_memory: VariableDataPrototype | list[VariableDataPrototype] | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .CONSTANT-MEMORYS
         self.constant_memory: list[ParameterDataPrototype] = []
@@ -2436,7 +2508,7 @@ class InternalBehavior(Identifiable):
     def create_constant_memory(self,
                                name: str,
                                init_value: ValueSpecificationElement | None = None,
-                               **kwargs) -> ParameterDataPrototype:
+                               **kwargs: Unpack[_AutosarDataPrototypeKwargs]) -> ParameterDataPrototype:
         """
         Adds a new ParameterDataPrototype to constant_memory
         """
@@ -2448,7 +2520,7 @@ class InternalBehavior(Identifiable):
     def create_static_memory(self,
                              name: str,
                              init_value: ValueSpecificationElement | None = None,
-                             **kwargs) -> VariableDataPrototype:
+                             **kwargs: Unpack[_AutosarDataPrototypeKwargs]) -> VariableDataPrototype:
         """
         Adds a new VariableDataPrototype to static_memory
         """
@@ -2457,7 +2529,7 @@ class InternalBehavior(Identifiable):
         return item
 
     @convenience_function
-    def create_exclusive_area(self, name: str, **kwargs) -> ExclusiveArea:
+    def create_exclusive_area(self, name: str, **kwargs: Unpack[_IdentifiableKwargs]) -> ExclusiveArea:
         """
         Adds a new ExclusiveArea to this object
         """
@@ -2470,7 +2542,7 @@ class InternalBehavior(Identifiable):
                                             name: str,
                                             exclusive_area: (ExclusiveAreaRef | list[ExclusiveAreaRef] |
                                                              str | list[str] | None) = None,
-                                            **kwargs) -> ExclusiveAreaNestingOrder:
+                                            **kwargs: NoReturn) -> ExclusiveAreaNestingOrder:
         """
         Adds a new ExclusiveAreaNestingOrder to this object
         """
@@ -2542,6 +2614,25 @@ ModeSwitchEventArgsReturnType = tuple[
 ]
 
 
+class _SwcInternalBehaviorKwargs(_InternalBehaviorKwargs, total=False):
+    ar_typed_per_instance_memory: VariableDataPrototype | list[VariableDataPrototype] | None
+    event: RteEvent | list[RteEvent] | None
+    exclusive_area_policy: SwcExclusiveAreaPolicy | list[SwcExclusiveAreaPolicy] | None
+    explicit_inter_runnable_variable: VariableDataPrototype | list[VariableDataPrototype] | None
+    handle_termination_and_restart: ar_enum.HandleTerminationAndRestart | None
+    implicit_inter_runnable_variable: VariableDataPrototype | list[VariableDataPrototype] | None
+    included_data_type_set: IncludedDataTypeSet | list[IncludedDataTypeSet] | None
+    included_mode_declaration_group_set: IncludedModeDeclarationGroupSet | list[IncludedModeDeclarationGroupSet] | None
+    instantiation_data_def_props: InstantiationDataDefProps | list[InstantiationDataDefProps] | None
+    per_instance_memory: PerInstanceMemory | list[PerInstanceMemory] | None
+    per_instance_parameter: ParameterDataPrototype | list[ParameterDataPrototype] | None
+    port_api_option: PortApiOption | list[PortApiOption] | None
+    runnable: RunnableEntity | list[RunnableEntity] | None
+    service_dependency: SwcServiceDependency | list[SwcServiceDependency] | None
+    shared_parameter: ParameterDataPrototype | list[ParameterDataPrototype] | None
+    supports_multiple_instantiation: bool | None
+
+
 # pylint: disable=too-many-public-methods
 class SwcInternalBehavior(InternalBehavior):
     """
@@ -2578,7 +2669,7 @@ class SwcInternalBehavior(InternalBehavior):
                  shared_parameter: (ParameterDataPrototype |
                                     list[ParameterDataPrototype] | None) = None,
                  supports_multiple_instantiation: bool | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_InternalBehaviorKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .AR-TYPED-PER-INSTANCE-MEMORYS
         self.ar_typed_per_instance_memory: list[VariableDataPrototype] = []
@@ -2750,7 +2841,7 @@ class SwcInternalBehavior(InternalBehavior):
     def create_ar_typed_per_instance_memory(self,
                                             name: str,
                                             init_value: ValueSpecificationElement | None = None,
-                                            **kwargs) -> VariableDataPrototype:
+                                            **kwargs: Unpack[_AutosarDataPrototypeKwargs]) -> VariableDataPrototype:
         """
         Adds a new VariableDataPrototype to ar_typed_per_instance_memory
         """
@@ -2772,7 +2863,7 @@ class SwcInternalBehavior(InternalBehavior):
     def create_explicit_inter_runnable_variable(self,
                                                 name: str,
                                                 init_value: ValueSpecificationElement | None = None,
-                                                **kwargs) -> VariableDataPrototype:
+                                                **kwargs: Unpack[_AutosarDataPrototypeKwargs]) -> VariableDataPrototype:
         """
         Adds a new VariableDataPrototype to explicit_inter_runnable_variable
         """
@@ -2794,7 +2885,7 @@ class SwcInternalBehavior(InternalBehavior):
     def create_implicit_inter_runnable_variable(self,
                                                 name: str,
                                                 init_value: ValueSpecificationElement | None = None,
-                                                **kwargs) -> VariableDataPrototype:
+                                                **kwargs: Unpack[_AutosarDataPrototypeKwargs]) -> VariableDataPrototype:
         """
         Adds a new VariableDataPrototype to implicit_inter_runnable_variable
         """
@@ -2909,7 +3000,7 @@ class SwcInternalBehavior(InternalBehavior):
                                    sw_data_def_props: SwDataDefProps | SwDataDefPropsConditional | None = None,
                                    type: str | None = None,  # pylint: disable=redefined-builtin
                                    type_definition: str | None = None,
-                                   **kwargs) -> PerInstanceMemory:
+                                   **kwargs: Unpack[_IdentifiableKwargs]) -> PerInstanceMemory:
         """
         Adds a new PerInstanceMemory to per_instance_memory
         """
@@ -2936,7 +3027,7 @@ class SwcInternalBehavior(InternalBehavior):
     def create_per_instance_parameter(self,
                                       name: str,
                                       init_value: ValueSpecificationElement | None = None,
-                                      **kwargs) -> ParameterDataPrototype:
+                                      **kwargs: Unpack[_AutosarDataPrototypeKwargs]) -> ParameterDataPrototype:
         """
         Adds a new ParameterDataPrototype to per_instance_parameter
         """
@@ -2958,7 +3049,7 @@ class SwcInternalBehavior(InternalBehavior):
     def create_shared_parameter(self,
                                 name: str,
                                 init_value: ValueSpecificationElement | None = None,
-                                **kwargs) -> ParameterDataPrototype:
+                                **kwargs: Unpack[_AutosarDataPrototypeKwargs]) -> ParameterDataPrototype:
         """
         Adds a new ParameterDataPrototype to shared_parameter
         """
@@ -2997,7 +3088,7 @@ class SwcInternalBehavior(InternalBehavior):
                                                    None) = None,
                                   represented_port_group_ref: PortGroupRef | str | None = None,
                                   service_needs: ServiceNeeds | None = None,
-                                  **kwargs) -> SwcServiceDependency:
+                                  **kwargs: Unpack[_ServiceDependencyKwargs]) -> SwcServiceDependency:
         """
         Adds a new SwcServiceDependency to service_dependency
         """
@@ -3053,7 +3144,7 @@ class SwcInternalBehavior(InternalBehavior):
                         reentrancy_level: ar_enum.ReentrancyLevel | None = None,
                         runs_insides: RunsInsidesArgumentType = None,
                         sw_addr_method: str | SwAddrMethodRef | None = None,
-                        **kwargs) -> RunnableEntity:
+                        **kwargs: Unpack[_CreateRunnableKwargs]) -> RunnableEntity:
         """
         Adds a new RunnableEntity to this behavior object
 
@@ -3127,7 +3218,7 @@ class SwcInternalBehavior(InternalBehavior):
     def create_background_event(self,
                                 runnable_name: str,
                                 event_name: str | None = None,
-                                **kwargs
+                                **kwargs: Unpack[_RteEventKwargs]
                                 ) -> BackgroundEvent:
         """
         Adds a new BackgroundEvent to this SwcInternalBehavior object.
@@ -3154,7 +3245,7 @@ class SwcInternalBehavior(InternalBehavior):
                                         runnable_name: str,
                                         port_data_element: str,
                                         event_name: str | None = None,
-                                        **kwargs
+                                        **kwargs: Unpack[_RteEventKwargs]
                                         ) -> DataReceiveErrorEvent:
         """
         Adds a new DataReceiveErrorEvent to this SwcInternalBehavior object
@@ -3204,7 +3295,7 @@ class SwcInternalBehavior(InternalBehavior):
                                    runnable_name: str,
                                    data_element_ref: str,
                                    event_name: str | None = None,
-                                   **kwargs
+                                   **kwargs: Unpack[_RteEventKwargs]
                                    ) -> DataReceivedEvent:
         """
         Adds a new DataReceivedEvent to this SwcInternalBehavior object
@@ -3287,7 +3378,7 @@ class SwcInternalBehavior(InternalBehavior):
     def create_init_event(self,
                           runnable_name: str,
                           event_name: str | None = None,
-                          **kwargs
+                          **kwargs: Unpack[_RteEventKwargs]
                           ) -> InitEvent:
         """
         Adds a new InitEvent to this SwcInternalBehavior object
@@ -3314,7 +3405,7 @@ class SwcInternalBehavior(InternalBehavior):
                                        runnable_name: str,
                                        operation_ref: str,
                                        event_name: str | None = None,
-                                       **kwargs
+                                       **kwargs: Unpack[_RteEventKwargs]
                                        ) -> OperationInvokedEvent:
         """
         Adds a new OperationInvokedEvent to this object
@@ -3360,7 +3451,7 @@ class SwcInternalBehavior(InternalBehavior):
     def create_os_task_execution_event(self,
                                        runnable_name: str,
                                        event_name: str | None = None,
-                                       **kwargs
+                                       **kwargs: Unpack[_RteEventKwargs]
                                        ) -> OsTaskExecutionEvent:
         """
         Adds a new OsTaskExecutionEvent to this SwcInternalBehavior object
@@ -3387,7 +3478,7 @@ class SwcInternalBehavior(InternalBehavior):
                                             runnable_name: str,
                                             port_name: str,
                                             event_name: str | None = None,
-                                            **kwargs
+                                            **kwargs: Unpack[_RteEventKwargs]
                                             ) -> SwcModeManagerErrorEvent:
         """
         Adds a new SwcModeManagerErrorEvent to this object
@@ -3430,7 +3521,7 @@ class SwcInternalBehavior(InternalBehavior):
                                           mode_ref: str | list[str] | tuple[str, str],
                                           activation: ar_enum.ModeActivationKind | None = None,
                                           event_name: str | None = None,
-                                          **kwargs
+                                          **kwargs: Unpack[_RteEventKwargs]
                                           ) -> SwcModeSwitchEvent:
         """
         Adds a new SwcModeSwitchEvent to this SwcInternalBehavior object.
@@ -3498,7 +3589,7 @@ class SwcInternalBehavior(InternalBehavior):
                             period: int | float | None = None,
                             offset: int | float | None = None,
                             event_name: str | None = None,
-                            **kwargs) -> TimingEvent:
+                            **kwargs: Unpack[_RteEventKwargs]) -> TimingEvent:
         """
         Adds a new TimingEvent to this object
         """
@@ -3524,7 +3615,7 @@ class SwcInternalBehavior(InternalBehavior):
                                       runnable_name: str,
                                       trigger_ref: str,
                                       event_name: str | None = None,
-                                      **kwargs
+                                      **kwargs: Unpack[_RteEventKwargs]
                                       ) -> ExternalTriggerOccurredEvent:
         """
         Adds a new ExternalTriggerOccurredEvent to this SwcInternalBehavior object
@@ -3564,7 +3655,7 @@ class SwcInternalBehavior(InternalBehavior):
                                       runnable_name: str,
                                       source_name: str,
                                       event_name: str | None = None,
-                                      **kwargs
+                                      **kwargs: Unpack[_RteEventKwargs]
                                       ) -> InternalTriggerOccurredEvent:
         """
         Adds a new InternalTriggerOccurredEvent to this SwcInternalBehavior object

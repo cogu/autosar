@@ -55,7 +55,7 @@ from autosar.xml.reference import (
 
 if TYPE_CHECKING:
     # internal_behavior.py depends on this module, see local imports below
-    from autosar.xml.element.internal_behavior import SwcInternalBehavior, VariableAccess
+    from autosar.xml.element.internal_behavior import SwcInternalBehavior, VariableAccess, _SwcInternalBehaviorKwargs
 
 
 PortPrototypeElement = Union[
@@ -1423,7 +1423,9 @@ class AtomicSoftwareComponentType(SwComponentType):
             value.parent = self
 
     @convenience_function
-    def create_internal_behavior(self, name: str | None = None, **kwargs) -> SwcInternalBehavior:
+    def create_internal_behavior(self,
+                                 name: str | None = None,
+                                 **kwargs: Unpack[_SwcInternalBehaviorKwargs]) -> SwcInternalBehavior:
         """
         Creates an empty internal behavior object and adds it to the component.
         If the name argument is left as None, a default name will be created based on the name of
