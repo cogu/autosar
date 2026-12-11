@@ -112,8 +112,7 @@ class TestInvalidationPolicy(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<INVALIDATION-POLICY/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.InvalidationPolicy = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.InvalidationPolicy)
+        read_as(reader, xml, ar_element.InvalidationPolicy)
 
     def test_data_element_ref(self):
         element = ar_element.InvalidationPolicy(data_element_ref="/PortInterfaces/InterfaceName/ElementName")
@@ -123,8 +122,7 @@ class TestInvalidationPolicy(unittest.TestCase):
 </INVALIDATION-POLICY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.InvalidationPolicy = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.InvalidationPolicy)
+        elem = read_as(reader, xml, ar_element.InvalidationPolicy)
         self.assertEqual(str(elem.data_element_ref), "/PortInterfaces/InterfaceName/ElementName")
 
     def test_handle_invalid(self):
@@ -135,8 +133,7 @@ class TestInvalidationPolicy(unittest.TestCase):
 </INVALIDATION-POLICY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.InvalidationPolicy = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.InvalidationPolicy)
+        elem = read_as(reader, xml, ar_element.InvalidationPolicy)
         self.assertEqual(elem.handle_invalid, ar_enum.HandleInvalid.EXTERNAL_REPLACEMENT)
 
 
@@ -150,8 +147,7 @@ class TestSenderReceiverInterface(unittest.TestCase):
 </SENDER-RECEIVER-INTERFACE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SenderReceiverInterface = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SenderReceiverInterface)
+        elem = read_as(reader, xml, ar_element.SenderReceiverInterface)
         self.assertEqual(elem.name, "InterfaceName")
 
     def test_create_interface_with_one_element_using_constructor(self):
@@ -173,8 +169,7 @@ class TestSenderReceiverInterface(unittest.TestCase):
 </SENDER-RECEIVER-INTERFACE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SenderReceiverInterface = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SenderReceiverInterface)
+        elem = read_as(reader, xml, ar_element.SenderReceiverInterface)
         self.assertEqual(elem.name, "InterfaceName")
         self.assertEqual(len(elem.data_elements), 1)
         data_element = elem.data_elements[0]
@@ -206,8 +201,7 @@ class TestSenderReceiverInterface(unittest.TestCase):
 </SENDER-RECEIVER-INTERFACE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SenderReceiverInterface = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SenderReceiverInterface)
+        elem = read_as(reader, xml, ar_element.SenderReceiverInterface)
         self.assertEqual(elem.name, "InterfaceName")
         self.assertEqual(len(elem.data_elements), 2)
         data_element = elem.data_elements[0]
@@ -234,8 +228,7 @@ class TestSenderReceiverInterface(unittest.TestCase):
 </SENDER-RECEIVER-INTERFACE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SenderReceiverInterface = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SenderReceiverInterface)
+        elem = read_as(reader, xml, ar_element.SenderReceiverInterface)
         self.assertEqual(elem.name, "InterfaceName")
         self.assertEqual(len(elem.data_elements), 1)
         data_element = elem.data_elements[0]
@@ -266,8 +259,7 @@ class TestSenderReceiverInterface(unittest.TestCase):
 </SENDER-RECEIVER-INTERFACE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SenderReceiverInterface = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SenderReceiverInterface)
+        elem = read_as(reader, xml, ar_element.SenderReceiverInterface)
         self.assertEqual(elem.name, "InterfaceName")
         self.assertEqual(len(elem.data_elements), 2)
         data_element = elem.data_elements[0]
@@ -302,8 +294,7 @@ class TestSenderReceiverInterface(unittest.TestCase):
 </SENDER-RECEIVER-INTERFACE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SenderReceiverInterface = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SenderReceiverInterface)
+        elem = read_as(reader, xml, ar_element.SenderReceiverInterface)
         self.assertEqual(elem.name, "InterfaceName")
         self.assertEqual(len(elem.data_elements), 1)
         data_element = elem.data_elements[0]
@@ -337,15 +328,14 @@ class TestSenderReceiverInterface(unittest.TestCase):
 </SENDER-RECEIVER-INTERFACE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SenderReceiverInterface = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SenderReceiverInterface)
+        elem = read_as(reader, xml, ar_element.SenderReceiverInterface)
         self.assertEqual(elem.name, "InterfaceName")
         self.assertEqual(len(elem.data_elements), 1)
         data_element = elem.data_elements[0]
         self.assertEqual(data_element.name, "Element1")
         self.assertEqual(str(data_element.type_ref), "DataTypes/OnOff_T")
-        init_value: ar_element.NumericalValueSpecification = data_element.init_value
-        self.assertIsInstance(init_value, ar_element.NumericalValueSpecification)
+        init_value = data_element.init_value
+        assert isinstance(init_value, ar_element.NumericalValueSpecification)
         self.assertEqual(init_value.value, 3)
 
     def test_create_service_interface_with_one_element_using_constructor(self):
@@ -368,8 +358,7 @@ class TestSenderReceiverInterface(unittest.TestCase):
 </SENDER-RECEIVER-INTERFACE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SenderReceiverInterface = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SenderReceiverInterface)
+        elem = read_as(reader, xml, ar_element.SenderReceiverInterface)
         self.assertEqual(elem.name, "ServiceInterface")
         self.assertTrue(elem.is_service)
 
@@ -391,8 +380,7 @@ class TestSenderReceiverInterface(unittest.TestCase):
 </SENDER-RECEIVER-INTERFACE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SenderReceiverInterface = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SenderReceiverInterface)
+        elem = read_as(reader, xml, ar_element.SenderReceiverInterface)
         self.assertEqual(elem.name, "ServiceInterface")
         self.assertTrue(elem.is_service)
 
@@ -407,8 +395,7 @@ class TestNvDataInterface(unittest.TestCase):
 </NV-DATA-INTERFACE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.NvDataInterface = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NvDataInterface)
+        elem = read_as(reader, xml, ar_element.NvDataInterface)
         self.assertEqual(elem.name, "InterfaceName")
 
     def test_create_interface_with_one_element_using_constructor(self):
@@ -428,8 +415,7 @@ class TestNvDataInterface(unittest.TestCase):
 </NV-DATA-INTERFACE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.NvDataInterface = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NvDataInterface)
+        elem = read_as(reader, xml, ar_element.NvDataInterface)
         self.assertEqual(elem.name, "InterfaceName")
         self.assertEqual(len(elem.data_elements), 1)
         data_element = elem.data_elements[0]
@@ -461,8 +447,7 @@ class TestNvDataInterface(unittest.TestCase):
 </NV-DATA-INTERFACE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.NvDataInterface = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NvDataInterface)
+        elem = read_as(reader, xml, ar_element.NvDataInterface)
         self.assertEqual(elem.name, "InterfaceName")
         self.assertEqual(len(elem.data_elements), 2)
         data_element = elem.data_elements[0]
@@ -489,8 +474,7 @@ class TestNvDataInterface(unittest.TestCase):
 </NV-DATA-INTERFACE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.NvDataInterface = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NvDataInterface)
+        elem = read_as(reader, xml, ar_element.NvDataInterface)
         self.assertEqual(elem.name, "InterfaceName")
         self.assertEqual(len(elem.data_elements), 1)
         data_element = elem.data_elements[0]
@@ -522,8 +506,7 @@ class TestNvDataInterface(unittest.TestCase):
 </NV-DATA-INTERFACE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.NvDataInterface = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NvDataInterface)
+        elem = read_as(reader, xml, ar_element.NvDataInterface)
         self.assertEqual(elem.name, "InterfaceName")
         self.assertEqual(len(elem.data_elements), 2)
         data_element = elem.data_elements[0]
@@ -544,8 +527,7 @@ class TestParameterInterface(unittest.TestCase):
 </PARAMETER-INTERFACE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ParameterInterface = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ParameterInterface)
+        elem = read_as(reader, xml, ar_element.ParameterInterface)
         self.assertEqual(elem.name, "InterfaceName")
 
     def test_create_interface_with_one_parameter_using_constructor(self):
@@ -565,8 +547,7 @@ class TestParameterInterface(unittest.TestCase):
 </PARAMETER-INTERFACE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SenderReceiverInterface = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ParameterInterface)
+        elem = read_as(reader, xml, ar_element.ParameterInterface)
         self.assertEqual(elem.name, "InterfaceName")
         self.assertEqual(len(elem.parameters), 1)
         parameter = elem.parameters[0]
@@ -598,8 +579,7 @@ class TestParameterInterface(unittest.TestCase):
 </PARAMETER-INTERFACE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ParameterInterface = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ParameterInterface)
+        elem = read_as(reader, xml, ar_element.ParameterInterface)
         self.assertEqual(elem.name, "InterfaceName")
         self.assertEqual(len(elem.parameters), 2)
         parameter = elem.parameters[0]
@@ -626,8 +606,7 @@ class TestParameterInterface(unittest.TestCase):
 </PARAMETER-INTERFACE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ParameterInterface = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ParameterInterface)
+        elem = read_as(reader, xml, ar_element.ParameterInterface)
         self.assertEqual(elem.name, "InterfaceName")
         self.assertEqual(len(elem.parameters), 1)
         parameter = elem.parameters[0]
@@ -659,8 +638,7 @@ class TestParameterInterface(unittest.TestCase):
 </PARAMETER-INTERFACE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ParameterInterface = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ParameterInterface)
+        elem = read_as(reader, xml, ar_element.ParameterInterface)
         self.assertEqual(elem.name, "InterfaceName")
         self.assertEqual(len(elem.parameters), 2)
         parameter = elem.parameters[0]
@@ -681,8 +659,7 @@ class TestApplicationError(unittest.TestCase):
 </APPLICATION-ERROR>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ApplicationError = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ApplicationError)
+        elem = read_as(reader, xml, ar_element.ApplicationError)
         self.assertEqual(elem.name, "ErrorName")
 
     def test_error_code(self):
@@ -694,8 +671,7 @@ class TestApplicationError(unittest.TestCase):
 </APPLICATION-ERROR>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ApplicationError = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ApplicationError)
+        elem = read_as(reader, xml, ar_element.ApplicationError)
         self.assertEqual(elem.name, "ErrorName")
         self.assertEqual(elem.error_code, 10)
 
@@ -710,8 +686,7 @@ class TestClientServerOperation(unittest.TestCase):
 </CLIENT-SERVER-OPERATION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ClientServerOperation = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ClientServerOperation)
+        elem = read_as(reader, xml, ar_element.ClientServerOperation)
         self.assertEqual(elem.name, "OperationName")
 
     def test_one_argument(self):
@@ -731,8 +706,7 @@ class TestClientServerOperation(unittest.TestCase):
 </CLIENT-SERVER-OPERATION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ClientServerOperation = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ClientServerOperation)
+        elem = read_as(reader, xml, ar_element.ClientServerOperation)
         self.assertEqual(elem.name, "OperationName")
         self.assertEqual(len(elem.arguments), 1)
         argument: ar_element.ArgumentDataPrototype = elem.arguments[0]
@@ -765,8 +739,7 @@ class TestClientServerOperation(unittest.TestCase):
 </CLIENT-SERVER-OPERATION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ClientServerOperation = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ClientServerOperation)
+        elem = read_as(reader, xml, ar_element.ClientServerOperation)
         self.assertEqual(len(elem.arguments), 2)
         argument: ar_element.ArgumentDataPrototype = elem.arguments[0]
         self.assertIsInstance(argument, ar_element.ArgumentDataPrototype)
@@ -789,8 +762,7 @@ class TestClientServerOperation(unittest.TestCase):
 </CLIENT-SERVER-OPERATION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ClientServerOperation = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ClientServerOperation)
+        elem = read_as(reader, xml, ar_element.ClientServerOperation)
         self.assertFalse(elem.diag_arg_integrity)
 
     def test_fire_and_forget(self):
@@ -799,8 +771,7 @@ class TestClientServerOperation(unittest.TestCase):
   <FIRE-AND-FORGET>true</FIRE-AND-FORGET>
 </CLIENT-SERVER-OPERATION>'''
         reader = autosar.xml.Reader()
-        elem: ar_element.ClientServerOperation = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ClientServerOperation)
+        elem = read_as(reader, xml, ar_element.ClientServerOperation)
         self.assertEqual(elem.name, "OperationName")
 
     def test_single_possible_error(self):
@@ -815,8 +786,7 @@ class TestClientServerOperation(unittest.TestCase):
 </CLIENT-SERVER-OPERATION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ClientServerOperation = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ClientServerOperation)
+        elem = read_as(reader, xml, ar_element.ClientServerOperation)
         self.assertEqual(elem.name, "OperationName")
         self.assertEqual(len(elem.possible_error_refs), 1)
         possible_error_ref: ar_element.ApplicationErrorRef = elem.possible_error_refs[0]
@@ -837,8 +807,7 @@ class TestClientServerOperation(unittest.TestCase):
 </CLIENT-SERVER-OPERATION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ClientServerOperation = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ClientServerOperation)
+        elem = read_as(reader, xml, ar_element.ClientServerOperation)
         self.assertEqual(elem.name, "OperationName")
         self.assertEqual(len(elem.possible_error_refs), 2)
         possible_error_ref: ar_element.ApplicationErrorRef = elem.possible_error_refs[0]
@@ -859,8 +828,7 @@ class TestClientServerInterface(unittest.TestCase):
 </CLIENT-SERVER-INTERFACE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ClientServerInterface = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ClientServerInterface)
+        elem = read_as(reader, xml, ar_element.ClientServerInterface)
         self.assertEqual(elem.name, "InterfaceName")
 
     def test_operation(self):
@@ -887,8 +855,7 @@ class TestClientServerInterface(unittest.TestCase):
 </CLIENT-SERVER-INTERFACE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ClientServerInterface = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ClientServerInterface)
+        elem = read_as(reader, xml, ar_element.ClientServerInterface)
         self.assertEqual(elem.name, "InterfaceName")
         self.assertEqual(len(elem.operations), 1)
         operation = elem.operations[0]
@@ -929,8 +896,7 @@ class TestClientServerInterface(unittest.TestCase):
 </CLIENT-SERVER-INTERFACE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ClientServerInterface = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ClientServerInterface)
+        elem = read_as(reader, xml, ar_element.ClientServerInterface)
         self.assertEqual(elem.name, "InterfaceName")
         self.assertEqual(len(elem.operations), 1)
         operation = elem.operations[0]
@@ -953,8 +919,7 @@ class TestModeSwitchInterface(unittest.TestCase):
 </MODE-SWITCH-INTERFACE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeSwitchInterface = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ModeSwitchInterface)
+        elem = read_as(reader, xml, ar_element.ModeSwitchInterface)
         self.assertEqual(elem.name, "InterfaceName")
 
     def test_mode_group_in_constructor(self):
@@ -971,9 +936,8 @@ class TestModeSwitchInterface(unittest.TestCase):
 </MODE-SWITCH-INTERFACE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeSwitchInterface = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ModeSwitchInterface)
-        self.assertIsInstance(elem.mode_group, ar_element.ModeDeclarationGroupPrototype)
+        elem = read_as(reader, xml, ar_element.ModeSwitchInterface)
+        assert isinstance(elem.mode_group, ar_element.ModeDeclarationGroupPrototype)
         self.assertEqual(elem.mode_group.name, "mode")
         self.assertEqual(str(elem.mode_group.type_ref), mode_declaration_ref)
 
@@ -991,9 +955,8 @@ class TestModeSwitchInterface(unittest.TestCase):
 </MODE-SWITCH-INTERFACE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeSwitchInterface = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ModeSwitchInterface)
-        self.assertIsInstance(elem.mode_group, ar_element.ModeDeclarationGroupPrototype)
+        elem = read_as(reader, xml, ar_element.ModeSwitchInterface)
+        assert isinstance(elem.mode_group, ar_element.ModeDeclarationGroupPrototype)
         self.assertEqual(elem.mode_group.name, "mode")
         self.assertEqual(str(elem.mode_group.type_ref), mode_declaration_ref)
 
@@ -1008,8 +971,7 @@ class TestTriggerInterface(unittest.TestCase):
 </TRIGGER-INTERFACE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.TriggerInterface = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.TriggerInterface)
+        elem = read_as(reader, xml, ar_element.TriggerInterface)
         self.assertEqual(elem.name, "InterfaceName")
 
     def test_create_interface_with_one_element_using_constructor(self):
@@ -1025,8 +987,7 @@ class TestTriggerInterface(unittest.TestCase):
 </TRIGGER-INTERFACE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.TriggerInterface = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.TriggerInterface)
+        elem = read_as(reader, xml, ar_element.TriggerInterface)
         self.assertEqual(elem.name, "InterfaceName")
         self.assertEqual(len(elem.triggers), 1)
         self.assertEqual(elem.triggers[0].name, "Trigger1")
@@ -1048,8 +1009,7 @@ class TestTriggerInterface(unittest.TestCase):
 </TRIGGER-INTERFACE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.TriggerInterface = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.TriggerInterface)
+        elem = read_as(reader, xml, ar_element.TriggerInterface)
         self.assertEqual(elem.name, "InterfaceName")
         self.assertEqual(len(elem.triggers), 2)
         self.assertEqual(elem.triggers[0].name, "Trigger1")
@@ -1073,8 +1033,7 @@ class TestTriggerInterface(unittest.TestCase):
 </TRIGGER-INTERFACE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.TriggerInterface = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.TriggerInterface)
+        elem = read_as(reader, xml, ar_element.TriggerInterface)
         self.assertEqual(elem.name, "InterfaceName")
         self.assertEqual(len(elem.triggers), 2)
         self.assertEqual(elem.triggers[0].name, "Trigger1")

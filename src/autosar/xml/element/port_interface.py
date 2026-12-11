@@ -80,7 +80,7 @@ class InvalidationPolicy(ARObject):
     """
 
     def __init__(self,
-                 data_element_ref: VariableDataPrototypeRef | None = None,
+                 data_element_ref: VariableDataPrototypeRef | str | None = None,
                  handle_invalid: ar_enum.HandleInvalid | None = None) -> None:
         self.data_element_ref: VariableDataPrototypeRef | None = None  # .DATA-ELEMENT-REF
         self.handle_invalid: ar_enum.HandleInvalid | None = None  # .HANDLE-INVALID
@@ -641,7 +641,7 @@ class ModeSwitchInterface(PortInterface):
     @convenience_function
     def create_mode_group(self,
                           name: str,
-                          type_ref: ModeDeclarationGroupRef | None = None,
+                          type_ref: ModeDeclarationGroupRef | str | None = None,
                           calibration_access: ar_enum.SwCalibrationAccess | None = None,
                           **kwargs: Unpack[_IdentifiableKwargs]) -> ModeDeclarationGroupPrototype:
         """

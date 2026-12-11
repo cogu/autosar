@@ -16,6 +16,7 @@ dev = [
     "build",
     "flake8",
     "pylint",
+    "pyright",
     "twine",
 ]
 
@@ -29,3 +30,7 @@ where = ["src"]
 [project.urls]
 Homepage = "https://github.com/cogu/autosar"
 Issues = "https://github.com/cogu/autosar/issues"
+
+[tool.pyright]
+extraPaths = ["src"]
+typeCheckingMode = "standard"

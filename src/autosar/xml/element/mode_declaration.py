@@ -199,7 +199,7 @@ class ModeDeclarationGroupPrototype(Identifiable):
 
     def __init__(self,
                  name: str,
-                 type_ref: ModeDeclarationGroupRef | None = None,
+                 type_ref: ModeDeclarationGroupRef | str | None = None,
                  calibration_access: ar_enum.SwCalibrationAccess | None = None,
                  **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)

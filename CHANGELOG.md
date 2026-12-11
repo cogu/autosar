@@ -9,7 +9,7 @@ Non-collectable elements are various sub-elements to collectable elements.
 
 ### Added
 
-* Added a `dev` extra for installing build, Flake8, Pylint, and Twine.
+* Added a `dev` extra for installing build, Flake8, Pylint, Pyright, and Twine.
 * Constraint constructors and factories accept a single `ScaleConstraint` or a list via `scale_constrs=`.
 
 ### Changed
