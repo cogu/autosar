@@ -147,7 +147,7 @@ class Workspace(ar_element.PackageCollection):
             raise RuntimeError("Internal package map not initialized")
         self.package_map[package_key].append(element)
 
-    def find_element(self, package_key: str, element_name: str) -> ar_element.ARElement | None:
+    def find_element(self, package_key: str, element_name: str) -> ar_element.Identifiable | None:
         """
         Finds an element in the package referenced by package_key.
 
@@ -367,6 +367,8 @@ class Workspace(ar_element.PackageCollection):
                     raise TypeError(f"{str(type(elem))}: Class is not an ARElement")
                 if template.append_to_package:
                     package.append(elem)
+            elif not isinstance(elem, ar_element.ARElement):
+                raise TypeError(f"{str(type(elem))}: Class is not an ARElement")
             return elem
         else:
             raise TypeError(f"Expected Package, got {str(type(package))}")

@@ -3702,9 +3702,8 @@ class SwcInternalBehavior(InternalBehavior):
             raise ValueError(msg)
         if context_mode_declaration_group.type_ref is None:
             raise ar_except.InvalidReferenceError(str(context_mode_declaration_group.type_ref))
-        target_mode_declaration_group: ModeDeclarationGroup | None
         target_mode_declaration_group = workspace.find(context_mode_declaration_group.type_ref)
-        if target_mode_declaration_group is None:
+        if not isinstance(target_mode_declaration_group, ModeDeclarationGroup):
             raise ar_except.InvalidReferenceError(str(context_mode_declaration_group.type_ref))
         target_mode_declaration = target_mode_declaration_group.find(mode_declaration_name)
         if not isinstance(target_mode_declaration, ModeDeclaration):

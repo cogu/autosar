@@ -10,12 +10,26 @@ sys.path[:0] = [os.path.join(REPO_ROOT, 'src'), REPO_ROOT]
 import autosar.xml.enumeration as ar_enum # noqa E402
 import autosar.xml.element as ar_element # noqa E402
 import autosar.xml # noqa E402
+from autosar.xml.exception import InvalidReferenceError # noqa E402
 from tests.xml._utils import read_as # noqa E402
 
 IMPLEMENTATION_DATA_TYPE = ar_enum.IdentifiableSubTypes.IMPLEMENTATION_DATA_TYPE
 
 
 class TestInterfaceLookup(unittest.TestCase):
+
+    def test_get_port_interface_requires_interface_reference(self):
+        interface = ar_element.SenderReceiverInterface("Signals")
+        interface.create_data_element("Value")
+        workspace = autosar.xml.Workspace()
+        workspace.create_package("Interfaces").append(interface)
+
+        self.assertIs(workspace.get_port_interface("/Interfaces/Signals"), interface)
+        for ref in ("/Interfaces/Signals/Value", "/Interfaces/Missing"):
+            with self.subTest(ref=ref):
+                with self.assertRaises(InvalidReferenceError) as raised:
+                    workspace.get_port_interface(ref)
+                self.assertIn(ref, str(raised.exception))
 
     def test_data_and_trigger_references_resolve(self):
         data = ar_element.VariableDataPrototype("Value")

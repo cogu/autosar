@@ -2,12 +2,17 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 import re
-from typing import Any
+import sys
+
+if sys.version_info >= (3, 11):
+    from typing import Unpack
+else:
+    from typing_extensions import Unpack
 
 from autosar.xml.base import BaseRef
-from autosar.xml.element._base import ARElement, CollectableElement
+from autosar.xml.element._base import ARElement, CollectableElement, Identifiable, _IdentifiableKwargs
 from autosar.xml.element.port_interface import PortInterface
 import autosar.xml.exception as ar_except
 from autosar.xml.reference import PackageRef
@@ -19,13 +24,13 @@ class Package(CollectableElement):
     Tag variants: 'AR-PACKAGE'
     """
 
-    def __init__(self, name: str, **kwargs) -> None:
+    def __init__(self, name: str, **kwargs: Unpack[_IdentifiableKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.elements: list[ARElement] = []
         self.packages: list[Package] = []
-        self._collection_map = {}
+        self._collection_map: dict[str, Package | ARElement] = {}
 
-    def append(self, item: CollectableElement):
+    def append(self, item: CollectableElement) -> None:
         """
         Append element or sub-package
         """
@@ -65,7 +70,7 @@ class Package(CollectableElement):
         else:
             return package
 
-    def create_package(self, name: str, **kwargs) -> "Package":
+    def create_package(self, name: str, **kwargs: Unpack[_IdentifiableKwargs]) -> "Package":
         """
         Creates new sub-package
         """
@@ -77,17 +82,15 @@ class Package(CollectableElement):
         package.parent = self
         return package
 
-    def find(self, ref: str) -> Any:
-        """
-        Finds item by reference
-        """
+    def find(self, ref: str) -> Identifiable | None:
+        """Return the package, element, or nested object matching the reference, if found."""
         if ref.startswith('/'):
             ref = ref[1:]
         parts = ref.partition('/')
         item = self._collection_map.get(parts[0], None)
-        if item is not None:
-            if len(parts[2]) > 0:
-                return item.find(parts[2])
+        if item is not None and parts[2]:
+            find_child: Callable[[str], Identifiable | None] = getattr(item, "find")
+            return find_child(parts[2])
         return item
 
     def filter(self, *names: str) -> Iterator[ARElement]:
@@ -99,11 +102,11 @@ class Package(CollectableElement):
             if elem.name in names:
                 yield elem
 
-    def filter_regex(self, pattern: str | re.Pattern) -> Iterator[ARElement]:
+    def filter_regex(self, pattern: str | re.Pattern[str]) -> Iterator[ARElement]:
         """
         Yields all elements whose short-name matches the given regex pattern
         """
-        regex: re.Pattern | None = None
+        regex: re.Pattern[str] | None = None
         if isinstance(pattern, str):
             regex = re.compile(pattern)
         elif isinstance(pattern, re.Pattern):
@@ -159,7 +162,7 @@ class BehaviorSettings:
         self.wait_point_prefix: str | None = None  # WAIT_POINT name prefix
         self.write_local_variable_prefix: str | None = None  # WRITTEN-LOCAL-VARIABLE name prefix
 
-    def set_value(self, name: str, value: str):
+    def set_value(self, name: str, value: str) -> None:
         """
         Updates a single value with error check
         """
@@ -170,14 +173,14 @@ class BehaviorSettings:
         else:
             raise KeyError(f"name: Invalid name '{name}'")
 
-    def update(self, value_map: dict[str, str]):
+    def update(self, value_map: dict[str, str]) -> None:
         """
         Updates multiple values using keys in value_map, with error-check
         """
         for name, value in value_map.items():
             self.set_value(name, value)
 
-    def set_default(self):
+    def set_default(self) -> None:
         """
         Set default values (Not yet implemented)
         """
@@ -199,15 +202,15 @@ class PackageCollection:
 
     def __init__(self, packages: list[Package] | None = None,
                  behavior_settings: BehaviorSettings | None = None) -> None:
-        self.parent = None
+        self.parent: None = None
         self.behavior_settings = behavior_settings
         self.packages: list[Package] = []  # .PACKAGES
-        self._package_dict = {}  # internal package map
+        self._package_dict: dict[str, Package] = {}
         if packages is not None:
             for package in packages:
                 self.append(package)
 
-    def append(self, package: Package):
+    def append(self, package: Package) -> None:
         """
         Appends package to this document and
         appropriately updates reference links
@@ -220,10 +223,8 @@ class PackageCollection:
             self.packages.append(package)
             self._package_dict[package.name] = package
 
-    def find(self, ref: str | BaseRef) -> Any:
-        """
-        Finds item by reference
-        """
+    def find(self, ref: str | BaseRef) -> Identifiable | None:
+        """Return the package, element, or nested object matching the reference, if found."""
         if isinstance(ref, BaseRef):
             ref = str(ref)
         if not isinstance(ref, str):
@@ -243,7 +244,7 @@ class PackageCollection:
         """
         ref_parts.append('')
 
-    def create_package(self, name: str, **kwargs) -> Package:
+    def create_package(self, name: str, **kwargs: Unpack[_IdentifiableKwargs]) -> Package:
         """
         Creates new package in collection
         """
@@ -281,12 +282,10 @@ class PackageCollection:
         return self.behavior_settings
 
     def get_port_interface(self, ref: str | BaseRef) -> PortInterface:
-        """
-        Find port inteface from reference
-        """
+        """Find a port interface or raise InvalidReferenceError if the reference does not identify one."""
         port_interface = self.find(ref)
-        if port_interface is None:
-            raise ar_except.InvalidReferenceError(f"Invalid port interface reference: '{str(port_interface)}'")
+        if not isinstance(port_interface, PortInterface):
+            raise ar_except.InvalidReferenceError(f"Invalid port interface reference: '{ref}'")
         return port_interface
 
 

@@ -4,8 +4,14 @@ from __future__ import annotations
 
 import datetime
 import re
+import sys
 from collections.abc import Iterable
-from typing import TYPE_CHECKING, Any, NamedTuple, TypedDict, Union
+from typing import TYPE_CHECKING, NamedTuple, TypedDict, Union
+
+if sys.version_info >= (3, 11):
+    from typing import Unpack
+else:
+    from typing_extensions import Unpack
 
 from autosar.xml.base import ARObject
 from autosar.xml.element.documentation import (
@@ -46,15 +52,15 @@ class NumericalValue:
         self.value_format = value_format
 
     @property
-    def value(self):
+    def value(self) -> int | float:
         """Value property."""
         return self._value
 
     @value.setter
-    def value(self, value):
+    def value(self, value: int | float | str) -> None:
         self._value = self._validate_value(value)
 
-    def _validate_value(self, value: Any) -> int | float | str:
+    def _validate_value(self, value: int | float | str) -> int | float:
         if isinstance(value, (int, float)):
             return value
         elif isinstance(value, str):
@@ -70,19 +76,19 @@ class PositiveIntegerValue:
     """Wrapper for positive value."""
 
     def __init__(self,
-                 value: int,
+                 value: int | str,
                  value_format: ar_enum.ValueFormat = ar_enum.ValueFormat.DEFAULT
                  ) -> None:
         self._value = self._validate_value(value)
         self.value_format = value_format
 
     @property
-    def value(self):
+    def value(self) -> int:
         """Value property."""
         return self._value
 
     @value.setter
-    def value(self, value):
+    def value(self, value: int | str) -> None:
         self._value = self._validate_value(value)
 
     def _validate_value(self, value: int | str) -> int:
@@ -170,10 +176,13 @@ class MultiLanguageReferrable(Referrable):
                     f'long_name: Expected type "MultilanguageLongName", got "{str(type(long_name))}"')
 
 
-class _IdentifiableKwargs(TypedDict, total=False):
+class _MultiLanguageReferrableKwargs(TypedDict, total=False):
+    long_name: MultilanguageLongName | None
+
+
+class _IdentifiableKwargs(_MultiLanguageReferrableKwargs, total=False):
     """Inherited keywords accepted by Identifiable constructors that forward kwargs."""
 
-    long_name: MultilanguageLongName | None
     desc: MultiLanguageOverviewParagraph | tuple[ar_enum.Language, str] | str | None
     category: str | None
     uuid: str | None
@@ -194,7 +203,7 @@ class Identifiable(MultiLanguageReferrable):
                  *,
                  introduction: DocumentationBlock | None = None,
                  annotations: list[Annotation] | None = None,
-                 **kwargs) -> None:
+                 **kwargs: Unpack[_MultiLanguageReferrableKwargs]) -> None:
         super().__init__(name, **kwargs)
         self.desc: MultiLanguageOverviewParagraph | None = None
         self.category: str | None = None

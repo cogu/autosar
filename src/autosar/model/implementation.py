@@ -44,6 +44,8 @@ class ImplementationModel:
         element = self.workspace.find(str(ref))
         if element is None:
             raise KeyError(f"Invalid reference: {str(ref)}")
+        if not isinstance(element, ar_element.ARElement):
+            raise NotImplementedError(str(type(element)))
         return self.create_from_element(element, is_source)
 
     def create_from_element(self, element: ar_element.ARElement, is_source: bool = True) -> Any:
