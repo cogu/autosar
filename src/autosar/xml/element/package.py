@@ -4,13 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterator
 import re
-import sys
-from typing import overload
-
-if sys.version_info >= (3, 11):
-    from typing import Unpack
-else:
-    from typing_extensions import Unpack
+from typing import Unpack, overload
 
 from autosar.base import Searchable
 from autosar.xml.base import BaseRef

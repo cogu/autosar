@@ -5,13 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 import datetime
 import re
-import sys
-from typing import TypeGuard, TypedDict
-
-if sys.version_info >= (3, 11):
-    from typing import Self, Unpack
-else:
-    from typing_extensions import Self, Unpack
+from typing import Self, TypeGuard, TypedDict, Unpack
 
 from autosar.xml.base import ARObject, convenience_function
 import autosar.xml.enumeration as ar_enum

@@ -3,11 +3,9 @@ name = "autosar"
 version = "0.5.8a6"
 description = "A set of Python modules for working with AUTOSAR XML files"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
     "lxml",
-    'tomli >= 1.1.0; python_version < "3.11"',
-    'typing_extensions >= 4.1.0; python_version < "3.11"',
     "cfile >=0.4.0"
 ]
 

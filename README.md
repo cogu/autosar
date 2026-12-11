@@ -32,7 +32,7 @@ AUTOSAR v0.5 has been rewritten and modernized.
 * New class hierachy
   * Follows the structure of the AUTOSAR XML schema where possible.
 * Snake-case naming of variables and methods (Follows PEP8 standard).
-* Modern type hinting (this unfortunately requires Python 3.10 or later).
+* Modern type hinting (requires Python 3.11 or later).
 * Python Enum classes for enumeration types.
 * Improved XML reading and writing using lxml.
 * Linting support
@@ -82,9 +82,8 @@ workspace.write_documents()
 
 ## Requirements
 
-* Python 3.10+
+* Python 3.11+
 * lxml
-* tomli (Python 3.10 only, tomli is built-in for Python 3.11)
 * [cfile](https://github.com/cogu/cfile) v0.4.0+
 
 ## Installation

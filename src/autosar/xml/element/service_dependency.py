@@ -3,12 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
-import sys
-
-if sys.version_info >= (3, 11):
-    from typing import Unpack
-else:
-    from typing_extensions import Unpack
+from typing import Unpack
 
 from autosar.xml.base import ARObject
 from autosar.xml.element._base import Identifiable, Referrable, _IdentifiableKwargs

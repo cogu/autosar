@@ -4,14 +4,8 @@ from __future__ import annotations
 
 import datetime
 import re
-import sys
 from collections.abc import Iterable
-from typing import TYPE_CHECKING, NamedTuple, TypedDict, Union
-
-if sys.version_info >= (3, 11):
-    from typing import Unpack
-else:
-    from typing_extensions import Unpack
+from typing import TYPE_CHECKING, NamedTuple, TypedDict, Union, Unpack
 
 from autosar.xml.base import ARObject
 from autosar.xml.element.documentation import (

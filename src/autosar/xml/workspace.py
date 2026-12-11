@@ -4,6 +4,7 @@ AUTOSAR XML Workspace
 from collections.abc import Sequence
 import posixpath
 import os
+import tomllib
 from typing import Any
 import autosar.base as ar_base
 import autosar.xml.element as ar_element
@@ -11,10 +12,6 @@ import autosar.xml.enumeration as ar_enum
 import autosar.xml.template as ar_template
 import autosar.xml.document as ar_document
 from autosar.xml.writer import Writer
-try:
-    import tomllib
-except ModuleNotFoundError:
-    import tomli as tomllib
 
 
 class DocumentConfig:

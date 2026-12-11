@@ -14,6 +14,7 @@ Non-collectable elements are various sub-elements to collectable elements.
 
 ### Changed
 
+* Dropped support for Python 3.10; Python 3.11 or later is now required.
 * Split `autosar.xml.element` into smaller modules while preserving existing public imports.
 * Improved type annotations across `autosar.xml.element`, including inherited constructor and factory
   keywords, mixed-content inputs, package lookup results, optional fields, and reference types.

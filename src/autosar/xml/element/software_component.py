@@ -3,13 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable, Iterator
-import sys
-from typing import Any, TYPE_CHECKING, TypedDict, TypeVar, Union
-
-if sys.version_info >= (3, 11):
-    from typing import Unpack
-else:
-    from typing_extensions import Unpack
+from typing import Any, TYPE_CHECKING, TypedDict, TypeVar, Union, Unpack
 
 from autosar.base import Searchable, split_ref
 from autosar.xml.base import ARObject, convenience_function

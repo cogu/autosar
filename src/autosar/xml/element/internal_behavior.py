@@ -6,13 +6,7 @@ import builtins
 from collections import OrderedDict
 from collections.abc import Iterable
 from dataclasses import dataclass
-import sys
-from typing import Any, NoReturn, TypedDict, Union
-
-if sys.version_info >= (3, 11):
-    from typing import Unpack
-else:
-    from typing_extensions import Unpack
+from typing import Any, NoReturn, TypedDict, Union, Unpack
 
 from autosar.base import split_ref_strict
 from autosar.xml.base import ARObject, convenience_function
