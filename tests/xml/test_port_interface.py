@@ -11,7 +11,7 @@ import autosar.xml.enumeration as ar_enum # noqa E402
 import autosar.xml.element as ar_element # noqa E402
 import autosar.xml # noqa E402
 from autosar.xml.exception import InvalidReferenceError # noqa E402
-from tests.xml._utils import read_as # noqa E402
+from tests.xml.utils import read_as # noqa E402
 
 IMPLEMENTATION_DATA_TYPE = ar_enum.IdentifiableSubTypes.IMPLEMENTATION_DATA_TYPE
 

@@ -4,11 +4,14 @@
 import os
 import sys
 import unittest
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../src')))
+
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
+sys.path[:0] = [os.path.join(REPO_ROOT, 'src'), REPO_ROOT]
 import autosar.xml.element as ar_element # noqa E402
 import autosar.xml.enumeration as ar_enum # noqa E402
 import autosar.xml.exception as ar_exception # noqa E402
 import autosar.xml # noqa E402
+from tests.xml.utils import read_as # noqa E402
 
 
 class TestTextValueSpecification(unittest.TestCase):
@@ -19,8 +22,7 @@ class TestTextValueSpecification(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<TEXT-VALUE-SPECIFICATION/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.TextValueSpecification = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.TextValueSpecification)
+        read_as(reader, xml, ar_element.TextValueSpecification)
 
     def test_read_write_label(self):
         element = ar_element.TextValueSpecification(label="MyLabel")
@@ -30,8 +32,7 @@ class TestTextValueSpecification(unittest.TestCase):
 </TEXT-VALUE-SPECIFICATION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.TextValueSpecification = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.TextValueSpecification)
+        elem = read_as(reader, xml, ar_element.TextValueSpecification)
         self.assertEqual(elem.label, "MyLabel")
 
     def test_read_write_value(self):
@@ -42,8 +43,7 @@ class TestTextValueSpecification(unittest.TestCase):
 </TEXT-VALUE-SPECIFICATION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.TextValueSpecification = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.TextValueSpecification)
+        elem = read_as(reader, xml, ar_element.TextValueSpecification)
         self.assertEqual(elem.value, "MyValue")
 
 
@@ -55,8 +55,7 @@ class TestNumericalValueSpecification(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<NUMERICAL-VALUE-SPECIFICATION/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.NumericalValueSpecification = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NumericalValueSpecification)
+        read_as(reader, xml, ar_element.NumericalValueSpecification)
 
     def test_read_write_int_value(self):
         element = ar_element.NumericalValueSpecification(value=4)
@@ -66,8 +65,7 @@ class TestNumericalValueSpecification(unittest.TestCase):
 </NUMERICAL-VALUE-SPECIFICATION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.NumericalValueSpecification = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NumericalValueSpecification)
+        elem = read_as(reader, xml, ar_element.NumericalValueSpecification)
         self.assertEqual(elem.value, 4)
 
     def test_read_write_float_value(self):
@@ -78,8 +76,8 @@ class TestNumericalValueSpecification(unittest.TestCase):
 </NUMERICAL-VALUE-SPECIFICATION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.NumericalValueSpecification = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NumericalValueSpecification)
+        elem = read_as(reader, xml, ar_element.NumericalValueSpecification)
+        assert elem.value is not None
         self.assertAlmostEqual(elem.value, 0.4)
 
 
@@ -91,8 +89,7 @@ class TestNotAvailableValueSpecification(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<NOT-AVAILABLE-VALUE-SPECIFICATION/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.NotAvailableValueSpecification = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NotAvailableValueSpecification)
+        read_as(reader, xml, ar_element.NotAvailableValueSpecification)
 
     def test_read_write_default_pattern(self):
         element = ar_element.NotAvailableValueSpecification(default_pattern=255)
@@ -102,8 +99,7 @@ class TestNotAvailableValueSpecification(unittest.TestCase):
 </NOT-AVAILABLE-VALUE-SPECIFICATION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.NotAvailableValueSpecification = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NotAvailableValueSpecification)
+        elem = read_as(reader, xml, ar_element.NotAvailableValueSpecification)
         self.assertEqual(elem.default_pattern, 255)
 
 
@@ -121,8 +117,7 @@ class TestArrayValueSpecification(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<ARRAY-VALUE-SPECIFICATION/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.ArrayValueSpecification = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ArrayValueSpecification)
+        read_as(reader, xml, ar_element.ArrayValueSpecification)
 
     def test_read_write_label(self):
         element = ar_element.ArrayValueSpecification(label="MyLabel")
@@ -132,8 +127,7 @@ class TestArrayValueSpecification(unittest.TestCase):
 </ARRAY-VALUE-SPECIFICATION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ArrayValueSpecification = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ArrayValueSpecification)
+        elem = read_as(reader, xml, ar_element.ArrayValueSpecification)
         self.assertEqual(elem.label, "MyLabel")
 
     def test_read_write_numerical_elements(self):
@@ -157,17 +151,16 @@ class TestArrayValueSpecification(unittest.TestCase):
 </ARRAY-VALUE-SPECIFICATION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ArrayValueSpecification = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ArrayValueSpecification)
+        elem = read_as(reader, xml, ar_element.ArrayValueSpecification)
         self.assertEqual(len(elem.elements), 3)
         child_elem = elem.elements[0]
-        self.assertIsInstance(child_elem, ar_element.NumericalValueSpecification)
+        assert isinstance(child_elem, ar_element.NumericalValueSpecification)
         self.assertEqual(child_elem.value, 1)
         child_elem = elem.elements[1]
-        self.assertIsInstance(child_elem, ar_element.NumericalValueSpecification)
+        assert isinstance(child_elem, ar_element.NumericalValueSpecification)
         self.assertEqual(child_elem.value, 2)
         child_elem = elem.elements[2]
-        self.assertIsInstance(child_elem, ar_element.NumericalValueSpecification)
+        assert isinstance(child_elem, ar_element.NumericalValueSpecification)
         self.assertEqual(child_elem.value, 3)
 
     def test_read_write_text_elements(self):
@@ -187,14 +180,13 @@ class TestArrayValueSpecification(unittest.TestCase):
 </ARRAY-VALUE-SPECIFICATION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ArrayValueSpecification = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ArrayValueSpecification)
+        elem = read_as(reader, xml, ar_element.ArrayValueSpecification)
         self.assertEqual(len(elem.elements), 2)
         child_elem = elem.elements[0]
-        self.assertIsInstance(child_elem, ar_element.TextValueSpecification)
+        assert isinstance(child_elem, ar_element.TextValueSpecification)
         self.assertEqual(child_elem.value, "First")
         child_elem = elem.elements[1]
-        self.assertIsInstance(child_elem, ar_element.TextValueSpecification)
+        assert isinstance(child_elem, ar_element.TextValueSpecification)
         self.assertEqual(child_elem.value, "Second")
 
 
@@ -212,8 +204,7 @@ class TestRecordValueSpecification(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<RECORD-VALUE-SPECIFICATION/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.RecordValueSpecification = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RecordValueSpecification)
+        read_as(reader, xml, ar_element.RecordValueSpecification)
 
     def test_read_write_numerical_elements(self):
         element = ar_element.RecordValueSpecification()
@@ -239,19 +230,18 @@ class TestRecordValueSpecification(unittest.TestCase):
 </RECORD-VALUE-SPECIFICATION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RecordValueSpecification = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RecordValueSpecification)
+        elem = read_as(reader, xml, ar_element.RecordValueSpecification)
         self.assertEqual(len(elem.fields), 3)
         child_elem = elem.fields[0]
-        self.assertIsInstance(child_elem, ar_element.NumericalValueSpecification)
+        assert isinstance(child_elem, ar_element.NumericalValueSpecification)
         self.assertEqual(child_elem.label, "First")
         self.assertEqual(child_elem.value, 1)
         child_elem = elem.fields[1]
-        self.assertIsInstance(child_elem, ar_element.NumericalValueSpecification)
+        assert isinstance(child_elem, ar_element.NumericalValueSpecification)
         self.assertEqual(child_elem.label, "Second")
         self.assertEqual(child_elem.value, 2)
         child_elem = elem.fields[2]
-        self.assertIsInstance(child_elem, ar_element.NumericalValueSpecification)
+        assert isinstance(child_elem, ar_element.NumericalValueSpecification)
         self.assertEqual(child_elem.label, "Third")
         self.assertEqual(child_elem.value, 3)
 
@@ -259,81 +249,76 @@ class TestRecordValueSpecification(unittest.TestCase):
 class TestValueBuilder(unittest.TestCase):
 
     def test_make_numerical_from_int(self):
-        element: ar_element.NumericalValueSpecification = ar_element.ValueSpecification.make_value(10)
-        self.assertIsInstance(element, ar_element.NumericalValueSpecification)
+        element = ar_element.ValueSpecification.make_value(10)
+        assert isinstance(element, ar_element.NumericalValueSpecification)
         self.assertIsNone(element.label)
         self.assertEqual(element.value, 10)
 
-        element: ar_element.NumericalValueSpecification = ar_element.ValueSpecification.make_value(("MyLabel", 20))
-        self.assertIsInstance(element, ar_element.NumericalValueSpecification)
+        element = ar_element.ValueSpecification.make_value(("MyLabel", 20))
+        assert isinstance(element, ar_element.NumericalValueSpecification)
         self.assertEqual(element.label, "MyLabel")
         self.assertEqual(element.value, 20)
 
     def test_make_text_str(self):
-        element: ar_element.TextValueSpecification = ar_element.ValueSpecification.make_value("Value")
-        self.assertIsInstance(element, ar_element.TextValueSpecification)
+        element = ar_element.ValueSpecification.make_value("Value")
+        assert isinstance(element, ar_element.TextValueSpecification)
         self.assertIsNone(element.label)
         self.assertEqual(element.value, "Value")
 
     def test_make_not_available_from_none(self):
-        element: ar_element.NotAvailableValueSpecification = ar_element.ValueSpecification.make_value(None)
-        self.assertIsInstance(element, ar_element.NotAvailableValueSpecification)
+        element = ar_element.ValueSpecification.make_value(None)
+        assert isinstance(element, ar_element.NotAvailableValueSpecification)
         self.assertIsNone(element.label)
 
-        element: ar_element.NotAvailableValueSpecification
         element = ar_element.ValueSpecification.make_value(("MyLabel", None, 255))
-        self.assertIsInstance(element, ar_element.NotAvailableValueSpecification)
+        assert isinstance(element, ar_element.NotAvailableValueSpecification)
         self.assertEqual(element.label, "MyLabel")
         self.assertEqual(element.default_pattern, 255)
 
     def test_make_array_from_list(self):
-        element: ar_element.ArrayValueSpecification
         element = ar_element.ValueSpecification.make_value(["ARRAY", 1, 2, 3])
-        self.assertIsInstance(element, ar_element.ArrayValueSpecification)
+        assert isinstance(element, ar_element.ArrayValueSpecification)
         self.assertEqual(len(element.elements), 3)
         for i, child_elem in enumerate(element.elements, 1):
-            self.assertIsInstance(child_elem, ar_element.NumericalValueSpecification)
+            assert isinstance(child_elem, ar_element.NumericalValueSpecification)
             self.assertEqual(child_elem.value, i)
 
     def test_make_multi_level_array(self):
-        element: ar_element.ArrayValueSpecification
         element = ar_element.ValueSpecification.make_value(["ARRAY",
                                                             ["ARRAY", 1, 2, 3],
                                                             ["ARRAY", 4, 5, 6],
                                                             ["ARRAY", 7, 8, 9]
                                                             ])
-        self.assertIsInstance(element, ar_element.ArrayValueSpecification)
+        assert isinstance(element, ar_element.ArrayValueSpecification)
         self.assertEqual(len(element.elements), 3)
-        child_elem: ar_element.ArrayValueSpecification = element.elements[0]
-        self.assertIsInstance(child_elem, ar_element.ArrayValueSpecification)
+        child_elem = element.elements[0]
+        assert isinstance(child_elem, ar_element.ArrayValueSpecification)
         self.assertEqual(len(child_elem.elements), 3)
         for i, grand_child in enumerate(child_elem.elements, 1):
-            self.assertIsInstance(grand_child, ar_element.NumericalValueSpecification)
+            assert isinstance(grand_child, ar_element.NumericalValueSpecification)
             self.assertEqual(grand_child.value, i)
         child_elem = element.elements[1]
-        self.assertIsInstance(child_elem, ar_element.ArrayValueSpecification)
+        assert isinstance(child_elem, ar_element.ArrayValueSpecification)
         self.assertEqual(len(child_elem.elements), 3)
         for i, grand_child in enumerate(child_elem.elements, 4):
-            self.assertIsInstance(grand_child, ar_element.NumericalValueSpecification)
+            assert isinstance(grand_child, ar_element.NumericalValueSpecification)
             self.assertEqual(grand_child.value, i)
         child_elem = element.elements[2]
-        self.assertIsInstance(child_elem, ar_element.ArrayValueSpecification)
+        assert isinstance(child_elem, ar_element.ArrayValueSpecification)
         self.assertEqual(len(child_elem.elements), 3)
         for i, grand_child in enumerate(child_elem.elements, 7):
-            self.assertIsInstance(grand_child, ar_element.NumericalValueSpecification)
+            assert isinstance(grand_child, ar_element.NumericalValueSpecification)
             self.assertEqual(grand_child.value, i)
 
     def test_make_record_from_list(self):
-        element: ar_element.RecordValueSpecification
         element = ar_element.ValueSpecification.make_value(["RECORD", 1, 2, 3])
-        self.assertIsInstance(element, ar_element.RecordValueSpecification)
+        assert isinstance(element, ar_element.RecordValueSpecification)
         self.assertEqual(len(element.fields), 3)
         for i, child_elem in enumerate(element.fields, 1):
-            self.assertIsInstance(child_elem, ar_element.NumericalValueSpecification)
+            assert isinstance(child_elem, ar_element.NumericalValueSpecification)
             self.assertEqual(child_elem.value, i)
 
     def test_make_array_of_records_with_labels(self):
-        element: ar_element.ArrayValueSpecification
         element = ar_element.ValueSpecification.make_value(["ARRAY",
                                                             ["RECORD",
                                                              ("First", 1),
@@ -351,15 +336,14 @@ class TestValueBuilder(unittest.TestCase):
                                                              ("Third", 9),
                                                              ],
                                                             ])
-        self.assertIsInstance(element, ar_element.ArrayValueSpecification)
+        assert isinstance(element, ar_element.ArrayValueSpecification)
         self.assertEqual(len(element.elements), 3)
-        child_elem: ar_element.RecordValueSpecification
         labels = ["First", "Second", "Third"]
         for i, child_elem in enumerate(element.elements, 0):
-            self.assertIsInstance(child_elem, ar_element.RecordValueSpecification)
+            assert isinstance(child_elem, ar_element.RecordValueSpecification)
             self.assertEqual(len(child_elem.fields), 3)
-            grand_child: ar_element.NumericalValueSpecification
             for j, grand_child in enumerate(child_elem.fields):
+                assert isinstance(grand_child, ar_element.NumericalValueSpecification)
                 self.assertEqual(grand_child.label, labels[j])
                 self.assertEqual(grand_child.value, i * 3 + j + 1)
 
@@ -372,8 +356,7 @@ class TestApplicationValueSpecification(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<APPLICATION-VALUE-SPECIFICATION/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.ApplicationValueSpecification = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ApplicationValueSpecification)
+        read_as(reader, xml, ar_element.ApplicationValueSpecification)
 
     def test_read_write_category(self):
         element = ar_element.ApplicationValueSpecification(category="MyCategory")
@@ -383,8 +366,7 @@ class TestApplicationValueSpecification(unittest.TestCase):
 </APPLICATION-VALUE-SPECIFICATION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ApplicationValueSpecification = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ApplicationValueSpecification)
+        elem = read_as(reader, xml, ar_element.ApplicationValueSpecification)
         self.assertEqual(elem.category, "MyCategory")
 
     def test_read_write_sw_axis_cont_single(self):
@@ -400,8 +382,7 @@ class TestApplicationValueSpecification(unittest.TestCase):
 </APPLICATION-VALUE-SPECIFICATION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ApplicationValueSpecification = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ApplicationValueSpecification)
+        elem = read_as(reader, xml, ar_element.ApplicationValueSpecification)
         self.assertEqual(str(elem.sw_axis_conts[0].unit_ref), "/Units/MyUnit")
 
     def test_read_write_sw_axis_cont_multi(self):
@@ -421,8 +402,7 @@ class TestApplicationValueSpecification(unittest.TestCase):
 </APPLICATION-VALUE-SPECIFICATION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ApplicationValueSpecification = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ApplicationValueSpecification)
+        elem = read_as(reader, xml, ar_element.ApplicationValueSpecification)
         self.assertEqual(str(elem.sw_axis_conts[0].unit_ref), "/Units/MyUnit1")
         self.assertEqual(str(elem.sw_axis_conts[1].unit_ref), "/Units/MyUnit2")
 
@@ -442,8 +422,9 @@ class TestApplicationValueSpecification(unittest.TestCase):
 </APPLICATION-VALUE-SPECIFICATION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ApplicationValueSpecification = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ApplicationValueSpecification)
+        elem = read_as(reader, xml, ar_element.ApplicationValueSpecification)
+        assert elem.sw_value_cont is not None
+        assert elem.sw_value_cont.sw_values_phys is not None
         self.assertEqual(elem.sw_value_cont.sw_values_phys.values, [1, 2, 3, 4])
 
 
@@ -457,8 +438,7 @@ class TestConstantSpecification(unittest.TestCase):
 </CONSTANT-SPECIFICATION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ConstantSpecification = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ConstantSpecification)
+        elem = read_as(reader, xml, ar_element.ConstantSpecification)
         self.assertEqual(elem.name, "MyName")
 
     def test_read_write_value_spec_from_object(self):
@@ -476,9 +456,9 @@ class TestConstantSpecification(unittest.TestCase):
 </CONSTANT-SPECIFICATION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ConstantSpecification = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ConstantSpecification)
+        elem = read_as(reader, xml, ar_element.ConstantSpecification)
         self.assertEqual(elem.name, "MyName")
+        assert isinstance(elem.value, ar_element.NumericalValueSpecification)
         self.assertEqual(elem.value.label, "MyLabel")
         self.assertEqual(elem.value.value, 2.5)
 
@@ -497,9 +477,9 @@ class TestConstantSpecification(unittest.TestCase):
 </CONSTANT-SPECIFICATION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ConstantSpecification = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ConstantSpecification)
+        elem = read_as(reader, xml, ar_element.ConstantSpecification)
         self.assertEqual(elem.name, "MyName")
+        assert isinstance(elem.value, ar_element.NumericalValueSpecification)
         self.assertEqual(elem.value.label, "MyLabel")
         self.assertEqual(elem.value.value, 2.5)
 
@@ -512,8 +492,7 @@ class TestConstantReference(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<CONSTANT-REFERENCE/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.ConstantReference = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ConstantReference)
+        read_as(reader, xml, ar_element.ConstantReference)
 
     def test_read_write_constant_ref_from_object(self):
         element = ar_element.ConstantReference(constant_ref=ar_element.ConstantRef("/Constants/MyConstant"))
@@ -523,8 +502,7 @@ class TestConstantReference(unittest.TestCase):
 </CONSTANT-REFERENCE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ConstantReference = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ConstantReference)
+        elem = read_as(reader, xml, ar_element.ConstantReference)
         self.assertEqual(str(elem.constant_ref), "/Constants/MyConstant")
 
     def test_read_write_constant_ref_from_str(self):
@@ -535,8 +513,7 @@ class TestConstantReference(unittest.TestCase):
 </CONSTANT-REFERENCE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ConstantReference = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ConstantReference)
+        elem = read_as(reader, xml, ar_element.ConstantReference)
         self.assertEqual(str(elem.constant_ref), "/Constants/MyConstant")
 
     def test_read_write_label(self):
@@ -547,8 +524,7 @@ class TestConstantReference(unittest.TestCase):
 </CONSTANT-REFERENCE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ConstantReference = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ConstantReference)
+        elem = read_as(reader, xml, ar_element.ConstantReference)
         self.assertEqual(elem.label, "MyLabel")
 
 
@@ -560,8 +536,7 @@ class TestReferenceValueSpecification(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<REFERENCE-VALUE-SPECIFICATION/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.ReferenceValueSpecification = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ReferenceValueSpecification)
+        elem = read_as(reader, xml, ar_element.ReferenceValueSpecification)
         self.assertIsNone(elem.reference_value_ref)
 
     def test_read_write_reference_value_from_object(self):
@@ -574,9 +549,8 @@ class TestReferenceValueSpecification(unittest.TestCase):
 </REFERENCE-VALUE-SPECIFICATION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ReferenceValueSpecification = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ReferenceValueSpecification)
-        self.assertIsInstance(elem.reference_value_ref, ar_element.DataPrototypeRef)
+        elem = read_as(reader, xml, ar_element.ReferenceValueSpecification)
+        assert isinstance(elem.reference_value_ref, ar_element.DataPrototypeRef)
         self.assertEqual(str(elem.reference_value_ref), "/Component/MyPrototype")
         self.assertEqual(elem.reference_value_ref.dest, ar_enum.IdentifiableSubTypes.VARIABLE_DATA_PROTOTYPE)
 
@@ -592,9 +566,9 @@ class TestReferenceValueSpecification(unittest.TestCase):
 </REFERENCE-VALUE-SPECIFICATION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ReferenceValueSpecification = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ReferenceValueSpecification)
+        elem = read_as(reader, xml, ar_element.ReferenceValueSpecification)
         self.assertEqual(elem.label, "MyLabel")
+        assert elem.reference_value_ref is not None
         self.assertEqual(str(elem.reference_value_ref), "/Component/MyPrototype")
         self.assertEqual(elem.reference_value_ref.dest, ar_enum.IdentifiableSubTypes.VARIABLE_DATA_PROTOTYPE)
 
@@ -602,15 +576,15 @@ class TestReferenceValueSpecification(unittest.TestCase):
         ref = ar_element.DataPrototypeRef("/Component/MyPrototype",
                                           ar_enum.IdentifiableSubTypes.VARIABLE_DATA_PROTOTYPE)
         val = ar_element.ValueSpecification.make_value_with_check(ref)
-        self.assertIsInstance(val, ar_element.ReferenceValueSpecification)
+        assert isinstance(val, ar_element.ReferenceValueSpecification)
+        assert val.reference_value_ref is not None
         self.assertEqual(str(val.reference_value_ref), "/Component/MyPrototype")
         self.assertEqual(val.reference_value_ref.dest, ar_enum.IdentifiableSubTypes.VARIABLE_DATA_PROTOTYPE)
 
     def test_invalid_reference_value_type(self):
-        with self.assertRaises(TypeError):
-            ar_element.ReferenceValueSpecification(reference_value_ref=123)
-        with self.assertRaises(TypeError):
-            ar_element.ReferenceValueSpecification(reference_value_ref="/Component/MyPrototype")
+        self.assertRaises(TypeError, ar_element.ReferenceValueSpecification, reference_value_ref=123)
+        self.assertRaises(TypeError, ar_element.ReferenceValueSpecification,
+                          reference_value_ref="/Component/MyPrototype")
 
 
 class TestNumericalOrText(unittest.TestCase):
@@ -621,8 +595,7 @@ class TestNumericalOrText(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<VTF/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.NumericalOrText = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NumericalOrText)
+        elem = read_as(reader, xml, ar_element.NumericalOrText)
         self.assertIsNone(elem.vf)
         self.assertIsNone(elem.vt)
 
@@ -634,8 +607,7 @@ class TestNumericalOrText(unittest.TestCase):
 </VTF>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.NumericalOrText = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NumericalOrText)
+        elem = read_as(reader, xml, ar_element.NumericalOrText)
         self.assertEqual(elem.vf, 10)
         self.assertIsNone(elem.vt)
 
@@ -647,8 +619,7 @@ class TestNumericalOrText(unittest.TestCase):
 </VTF>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.NumericalOrText = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NumericalOrText)
+        elem = read_as(reader, xml, ar_element.NumericalOrText)
         self.assertEqual(elem.vf, 3.14)
         self.assertIsNone(elem.vt)
 
@@ -660,9 +631,8 @@ class TestNumericalOrText(unittest.TestCase):
 </VTF>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.NumericalOrText = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NumericalOrText)
-        self.assertIsInstance(elem.vf, ar_element.NumericalValue)
+        elem = read_as(reader, xml, ar_element.NumericalOrText)
+        assert isinstance(elem.vf, ar_element.NumericalValue)
         self.assertEqual(elem.vf.value, 16)
         self.assertEqual(elem.vf.value_format, ar_enum.ValueFormat.HEXADECIMAL)
 
@@ -674,8 +644,7 @@ class TestNumericalOrText(unittest.TestCase):
 </VTF>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.NumericalOrText = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NumericalOrText)
+        elem = read_as(reader, xml, ar_element.NumericalOrText)
         self.assertIsNone(elem.vf)
         self.assertEqual(elem.vt, "Hello")
 
@@ -688,16 +657,13 @@ class TestNumericalOrText(unittest.TestCase):
 </VTF>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.NumericalOrText = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NumericalOrText)
+        elem = read_as(reader, xml, ar_element.NumericalOrText)
         self.assertEqual(elem.vf, 1)
         self.assertEqual(elem.vt, "One")
 
     def test_type_errors(self):
-        with self.assertRaises(TypeError):
-            ar_element.NumericalOrText(vf="not_a_number")
-        with self.assertRaises(TypeError):
-            ar_element.NumericalOrText(vt=123)
+        self.assertRaises(TypeError, ar_element.NumericalOrText, vf="not_a_number")
+        self.assertRaises(TypeError, ar_element.NumericalOrText, vt=123)
 
 
 class TestRuleArguments(unittest.TestCase):
@@ -708,8 +674,7 @@ class TestRuleArguments(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<RULE-ARGUMENTS/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.RuleArguments = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RuleArguments)
+        elem = read_as(reader, xml, ar_element.RuleArguments)
         self.assertEqual(len(elem.values), 0)
 
     def test_read_write_single_int(self):
@@ -720,8 +685,7 @@ class TestRuleArguments(unittest.TestCase):
 </RULE-ARGUMENTS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RuleArguments = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RuleArguments)
+        elem = read_as(reader, xml, ar_element.RuleArguments)
         self.assertEqual(elem.values, [10])
 
     def test_read_write_single_float(self):
@@ -732,8 +696,7 @@ class TestRuleArguments(unittest.TestCase):
 </RULE-ARGUMENTS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RuleArguments = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RuleArguments)
+        elem = read_as(reader, xml, ar_element.RuleArguments)
         self.assertEqual(elem.values, [2.5])
 
     def test_read_write_single_text(self):
@@ -744,8 +707,7 @@ class TestRuleArguments(unittest.TestCase):
 </RULE-ARGUMENTS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RuleArguments = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RuleArguments)
+        elem = read_as(reader, xml, ar_element.RuleArguments)
         self.assertEqual(elem.values, ["TextValue"])
 
     def test_read_write_numerical_or_text(self):
@@ -759,10 +721,9 @@ class TestRuleArguments(unittest.TestCase):
 </RULE-ARGUMENTS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RuleArguments = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RuleArguments)
+        elem = read_as(reader, xml, ar_element.RuleArguments)
         self.assertEqual(len(elem.values), 1)
-        self.assertIsInstance(elem.values[0], ar_element.NumericalOrText)
+        assert isinstance(elem.values[0], ar_element.NumericalOrText)
         self.assertEqual(elem.values[0].vf, 5)
         self.assertEqual(elem.values[0].vt, "Five")
 
@@ -779,13 +740,12 @@ class TestRuleArguments(unittest.TestCase):
 </RULE-ARGUMENTS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RuleArguments = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RuleArguments)
+        elem = read_as(reader, xml, ar_element.RuleArguments)
         self.assertEqual(len(elem.values), 4)
         self.assertEqual(elem.values[0], 10)
         self.assertEqual(elem.values[1], "Hello")
         self.assertEqual(elem.values[2], 2.5)
-        self.assertIsInstance(elem.values[3], ar_element.NumericalOrText)
+        assert isinstance(elem.values[3], ar_element.NumericalOrText)
         self.assertEqual(elem.values[3].vf, 1)
 
     def test_read_vf_element(self):
@@ -793,8 +753,7 @@ class TestRuleArguments(unittest.TestCase):
   <VF>42</VF>
 </RULE-ARGUMENTS>'''
         reader = autosar.xml.Reader()
-        elem: ar_element.RuleArguments = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RuleArguments)
+        elem = read_as(reader, xml, ar_element.RuleArguments)
         self.assertEqual(elem.values, [42])
 
     def test_append_and_type_errors(self):
@@ -802,10 +761,8 @@ class TestRuleArguments(unittest.TestCase):
         elem.append(100)
         elem.append("str")
         self.assertEqual(elem.values, [100, "str"])
-        with self.assertRaises(TypeError):
-            ar_element.RuleArguments(values=object())
-        with self.assertRaises(TypeError):
-            elem.append(object())
+        self.assertRaises(TypeError, ar_element.RuleArguments, values=object())
+        self.assertRaises(TypeError, elem.append, object())
 
 
 class TestRuleBasedValueSpecification(unittest.TestCase):
@@ -816,8 +773,7 @@ class TestRuleBasedValueSpecification(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<RULE-BASED-VALUE-SPECIFICATION/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.RuleBasedValueSpecification = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RuleBasedValueSpecification)
+        elem = read_as(reader, xml, ar_element.RuleBasedValueSpecification)
         self.assertIsNone(elem.rule)
         self.assertEqual(len(elem.arguments), 0)
         self.assertIsNone(elem.max_size_to_fill)
@@ -830,8 +786,7 @@ class TestRuleBasedValueSpecification(unittest.TestCase):
 </RULE-BASED-VALUE-SPECIFICATION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RuleBasedValueSpecification = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RuleBasedValueSpecification)
+        elem = read_as(reader, xml, ar_element.RuleBasedValueSpecification)
         self.assertEqual(elem.rule, "FILL")
         self.assertEqual(len(elem.arguments), 0)
         self.assertIsNone(elem.max_size_to_fill)
@@ -855,8 +810,7 @@ class TestRuleBasedValueSpecification(unittest.TestCase):
 </RULE-BASED-VALUE-SPECIFICATION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RuleBasedValueSpecification = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RuleBasedValueSpecification)
+        elem = read_as(reader, xml, ar_element.RuleBasedValueSpecification)
         self.assertEqual(elem.rule, "FILL")
         self.assertEqual(len(elem.arguments), 1)
         self.assertEqual(elem.arguments[0].values, [0])
@@ -874,8 +828,7 @@ class TestRuleBasedValueSpecification(unittest.TestCase):
   <MAX-SIZE-TO-FILL>50</MAX-SIZE-TO-FILL>
 </RULE-BASED-VALUES>'''
         reader = autosar.xml.Reader()
-        elem: ar_element.RuleBasedValueSpecification = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RuleBasedValueSpecification)
+        elem = read_as(reader, xml, ar_element.RuleBasedValueSpecification)
         self.assertEqual(elem.rule, "RAMP")
         self.assertEqual(len(elem.arguments), 1)
         self.assertEqual(elem.arguments[0].values, [0, 1])
@@ -886,14 +839,10 @@ class TestRuleBasedValueSpecification(unittest.TestCase):
         args = ar_element.RuleArguments([10])
         elem.append(args)
         self.assertEqual(len(elem.arguments), 1)
-        with self.assertRaises(TypeError):
-            ar_element.RuleBasedValueSpecification(rule=123)
-        with self.assertRaises(TypeError):
-            ar_element.RuleBasedValueSpecification(arguments=object())
-        with self.assertRaises(TypeError):
-            ar_element.RuleBasedValueSpecification(max_size_to_fill="not_int")
-        with self.assertRaises(TypeError):
-            elem.append(object())
+        self.assertRaises(TypeError, ar_element.RuleBasedValueSpecification, rule=123)
+        self.assertRaises(TypeError, ar_element.RuleBasedValueSpecification, arguments=object())
+        self.assertRaises(TypeError, ar_element.RuleBasedValueSpecification, max_size_to_fill="not_int")
+        self.assertRaises(TypeError, elem.append, object())
 
 
 class TestNumericalRuleBasedValueSpecification(unittest.TestCase):
@@ -904,8 +853,7 @@ class TestNumericalRuleBasedValueSpecification(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<NUMERICAL-RULE-BASED-VALUE-SPECIFICATION/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.NumericalRuleBasedValueSpecification = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NumericalRuleBasedValueSpecification)
+        elem = read_as(reader, xml, ar_element.NumericalRuleBasedValueSpecification)
         self.assertIsNone(elem.label)
         self.assertIsNone(elem.rule_based_values)
 
@@ -917,8 +865,7 @@ class TestNumericalRuleBasedValueSpecification(unittest.TestCase):
 </NUMERICAL-RULE-BASED-VALUE-SPECIFICATION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.NumericalRuleBasedValueSpecification = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NumericalRuleBasedValueSpecification)
+        elem = read_as(reader, xml, ar_element.NumericalRuleBasedValueSpecification)
         self.assertEqual(elem.label, "MyRuleValue")
         self.assertIsNone(elem.rule_based_values)
 
@@ -949,10 +896,9 @@ class TestNumericalRuleBasedValueSpecification(unittest.TestCase):
 </NUMERICAL-RULE-BASED-VALUE-SPECIFICATION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.NumericalRuleBasedValueSpecification = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.NumericalRuleBasedValueSpecification)
+        elem = read_as(reader, xml, ar_element.NumericalRuleBasedValueSpecification)
         self.assertEqual(elem.label, "FilledArray")
-        self.assertIsNotNone(elem.rule_based_values)
+        assert elem.rule_based_values is not None
         self.assertEqual(elem.rule_based_values.rule, "FILL_UNTIL_END")
         self.assertEqual(elem.rule_based_values.max_size_to_fill, 100)
         self.assertEqual(len(elem.rule_based_values.arguments), 1)
@@ -964,12 +910,11 @@ class TestNumericalRuleBasedValueSpecification(unittest.TestCase):
             arguments=ar_element.RuleArguments(0)
         )
         val = ar_element.ValueSpecification.make_value_with_check(rbv)
-        self.assertIsInstance(val, ar_element.NumericalRuleBasedValueSpecification)
+        assert isinstance(val, ar_element.NumericalRuleBasedValueSpecification)
         self.assertIs(val.rule_based_values, rbv)
 
     def test_type_errors(self):
-        with self.assertRaises(TypeError):
-            ar_element.NumericalRuleBasedValueSpecification(rule_based_values=object())
+        self.assertRaises(TypeError, ar_element.NumericalRuleBasedValueSpecification, rule_based_values=object())
 
 
 class TestApplicationRuleBasedValueSpecification(unittest.TestCase):
@@ -980,8 +925,7 @@ class TestApplicationRuleBasedValueSpecification(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<APPLICATION-RULE-BASED-VALUE-SPECIFICATION/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.ApplicationRuleBasedValueSpecification = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ApplicationRuleBasedValueSpecification)
+        elem = read_as(reader, xml, ar_element.ApplicationRuleBasedValueSpecification)
         self.assertIsNone(elem.label)
         self.assertIsNone(elem.category)
         self.assertEqual(len(elem.sw_axis_conts), 0)
@@ -1048,22 +992,19 @@ class TestApplicationRuleBasedValueSpecification(unittest.TestCase):
 </APPLICATION-RULE-BASED-VALUE-SPECIFICATION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ApplicationRuleBasedValueSpecification = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ApplicationRuleBasedValueSpecification)
+        elem = read_as(reader, xml, ar_element.ApplicationRuleBasedValueSpecification)
         self.assertEqual(elem.label, "CurveValue")
         self.assertEqual(elem.category, "CURVE")
         self.assertEqual(len(elem.sw_axis_conts), 1)
         self.assertEqual(elem.sw_axis_conts[0].category, ar_enum.CalibrationAxisCategory.STD_AXIS)
-        self.assertIsNotNone(elem.sw_value_cont)
+        assert elem.sw_value_cont is not None
+        assert elem.sw_value_cont.rule_based_values is not None
         self.assertEqual(elem.sw_value_cont.rule_based_values.rule, "FILL")
 
     def test_type_errors(self):
-        with self.assertRaises(TypeError):
-            ar_element.ApplicationRuleBasedValueSpecification(category=123)
-        with self.assertRaises(TypeError):
-            ar_element.ApplicationRuleBasedValueSpecification(sw_axis_conts=object())
-        with self.assertRaises(TypeError):
-            ar_element.ApplicationRuleBasedValueSpecification(sw_value_cont=object())
+        self.assertRaises(TypeError, ar_element.ApplicationRuleBasedValueSpecification, category=123)
+        self.assertRaises(TypeError, ar_element.ApplicationRuleBasedValueSpecification, sw_axis_conts=object())
+        self.assertRaises(TypeError, ar_element.ApplicationRuleBasedValueSpecification, sw_value_cont=object())
 
 
 class TestCompositeRuleBasedValueSpecification(unittest.TestCase):
@@ -1074,8 +1015,7 @@ class TestCompositeRuleBasedValueSpecification(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<COMPOSITE-RULE-BASED-VALUE-SPECIFICATION/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.CompositeRuleBasedValueSpecification = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.CompositeRuleBasedValueSpecification)
+        elem = read_as(reader, xml, ar_element.CompositeRuleBasedValueSpecification)
         self.assertIsNone(elem.label)
         self.assertIsNone(elem.rule)
         self.assertEqual(len(elem.arguments), 0)
@@ -1127,8 +1067,7 @@ class TestCompositeRuleBasedValueSpecification(unittest.TestCase):
 </COMPOSITE-RULE-BASED-VALUE-SPECIFICATION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.CompositeRuleBasedValueSpecification = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.CompositeRuleBasedValueSpecification)
+        elem = read_as(reader, xml, ar_element.CompositeRuleBasedValueSpecification)
         self.assertEqual(elem.label, "CompositeRuleArray")
         self.assertEqual(elem.rule, "FILL_UNTIL_END")
         self.assertEqual(len(elem.arguments), 2)
@@ -1153,20 +1092,16 @@ class TestCompositeRuleBasedValueSpecification(unittest.TestCase):
 </COMPOSITE-RULE-BASED-VALUE-SPECIFICATION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.CompositeRuleBasedValueSpecification = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.CompositeRuleBasedValueSpecification)
+        elem = read_as(reader, xml, ar_element.CompositeRuleBasedValueSpecification)
         self.assertEqual(len(elem.compound_primitive_arguments), 1)
         self.assertEqual(elem.compound_primitive_arguments[0].category, "VALUE")
 
     def test_type_errors(self):
-        with self.assertRaises(TypeError):
-            ar_element.CompositeRuleBasedValueSpecification(rule=123)
-        with self.assertRaises(TypeError):
-            ar_element.CompositeRuleBasedValueSpecification(arguments=object())
-        with self.assertRaises(TypeError):
-            ar_element.CompositeRuleBasedValueSpecification(compound_primitive_arguments=object())
-        with self.assertRaises(TypeError):
-            ar_element.CompositeRuleBasedValueSpecification(max_size_to_fill="invalid")
+        self.assertRaises(TypeError, ar_element.CompositeRuleBasedValueSpecification, rule=123)
+        self.assertRaises(TypeError, ar_element.CompositeRuleBasedValueSpecification, arguments=object())
+        self.assertRaises(TypeError, ar_element.CompositeRuleBasedValueSpecification,
+                          compound_primitive_arguments=object())
+        self.assertRaises(TypeError, ar_element.CompositeRuleBasedValueSpecification, max_size_to_fill="invalid")
 
     def test_read_invalid_max_size_to_fill(self):
         xml = '''<COMPOSITE-RULE-BASED-VALUE-SPECIFICATION>
@@ -1186,8 +1121,7 @@ class TestConstantSpecificationMapping(unittest.TestCase):
         xml = '<CONSTANT-SPECIFICATION-MAPPING/>'
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ConstantSpecificationMapping = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ConstantSpecificationMapping)
+        elem = read_as(reader, xml, ar_element.ConstantSpecificationMapping)
         self.assertIsNone(elem.appl_constant_ref)
         self.assertIsNone(elem.impl_constant_ref)
 
@@ -1205,10 +1139,9 @@ class TestConstantSpecificationMapping(unittest.TestCase):
 </CONSTANT-SPECIFICATION-MAPPING>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ConstantSpecificationMapping = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ConstantSpecificationMapping)
-        self.assertIsInstance(elem.appl_constant_ref, ar_element.ConstantRef)
-        self.assertIsInstance(elem.impl_constant_ref, ar_element.ConstantRef)
+        elem = read_as(reader, xml, ar_element.ConstantSpecificationMapping)
+        assert isinstance(elem.appl_constant_ref, ar_element.ConstantRef)
+        assert isinstance(elem.impl_constant_ref, ar_element.ConstantRef)
         self.assertEqual(str(elem.appl_constant_ref), appl_ref)
         self.assertEqual(str(elem.impl_constant_ref), impl_ref)
 
@@ -1223,8 +1156,7 @@ class TestConstantSpecificationMappingSet(unittest.TestCase):
 </CONSTANT-SPECIFICATION-MAPPING-SET>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ConstantSpecificationMappingSet = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ConstantSpecificationMappingSet)
+        elem = read_as(reader, xml, ar_element.ConstantSpecificationMappingSet)
         self.assertEqual(elem.name, "MappingSet")
         self.assertEqual(len(elem.mappings), 0)
 
@@ -1254,8 +1186,7 @@ class TestConstantSpecificationMappingSet(unittest.TestCase):
 </CONSTANT-SPECIFICATION-MAPPING-SET>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ConstantSpecificationMappingSet = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ConstantSpecificationMappingSet)
+        elem = read_as(reader, xml, ar_element.ConstantSpecificationMappingSet)
         self.assertEqual(len(elem.mappings), 2)
         self.assertEqual(str(elem.mappings[0].appl_constant_ref), "/Constants/Appl1")
         self.assertEqual(str(elem.mappings[1].impl_constant_ref), "/Constants/Impl2")
@@ -1263,20 +1194,19 @@ class TestConstantSpecificationMappingSet(unittest.TestCase):
     def test_ref(self):
         ws = autosar.xml.Workspace()
         package = ws.make_packages("Constants")
+        assert isinstance(package, ar_element.Package)
         element = ar_element.ConstantSpecificationMappingSet("MappingSet")
         self.assertIsNone(element.ref())
         package.append(element)
         ref = element.ref()
-        self.assertIsInstance(ref, ar_element.ConstantSpecificationMappingSetRef)
+        assert isinstance(ref, ar_element.ConstantSpecificationMappingSetRef)
         self.assertEqual(str(ref), "/Constants/MappingSet")
         self.assertEqual(ref.dest, ar_enum.IdentifiableSubTypes.CONSTANT_SPECIFICATION_MAPPING_SET)
 
     def test_invalid_mapping_type(self):
         element = ar_element.ConstantSpecificationMappingSet("MappingSet")
-        with self.assertRaises(TypeError):
-            element.append("InvalidMapping")
-        with self.assertRaises(TypeError):
-            ar_element.ConstantSpecificationMappingSet("MappingSet", mappings="Invalid")
+        self.assertRaises(TypeError, element.append, "InvalidMapping")
+        self.assertRaises(TypeError, ar_element.ConstantSpecificationMappingSet, "MappingSet", mappings="Invalid")
 
 
 if __name__ == '__main__':
