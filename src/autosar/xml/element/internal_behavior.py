@@ -293,7 +293,7 @@ class ExecutableEntity(Identifiable):
         self.reentrancy_level: ar_enum.ReentrancyLevel | None = None  # .REENTRANCY-LEVEL
         # .RUNS-INSIDES or .RUNS-INSIDE-EXCLUSIVE-AREA-REFS depending on schema version
         self.runs_insides: list[ExclusiveAreaRefConditional] = []
-        self.sw_addr_method_ref: str | SwAddrMethodRef | None = None  # .SW-ADDR-METHOD-REF
+        self.sw_addr_method_ref: SwAddrMethodRef | None = None  # .SW-ADDR-METHOD-REF
 
         if activation_reasons is not None:
             if isinstance(activation_reasons, list):
@@ -474,7 +474,7 @@ class SynchronousServerCallPoint(ServerCallPoint):
 
     def __init__(self,
                  name: str,
-                 called_from_within_exclusive_area_ref: ExclusiveAreaNestingOrderRef | None = None,
+                 called_from_within_exclusive_area_ref: ExclusiveAreaNestingOrderRef | str | None = None,
                  **kwargs: Unpack[_ServerCallPointKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .CALLED-FROM-WITHIN-EXCLUSIVE-AREA-REF
@@ -2273,8 +2273,7 @@ class IncludedDataTypeSet(ARObject):
     """
 
     def __init__(self,
-                 data_type: (AutosarDataTypeRef | list[AutosarDataTypeRef] |
-                             str | list[str] | None) = None,
+                 data_type: AutosarDataTypeRef | str | Iterable[AutosarDataTypeRef | str] | None = None,
                  literal_prefix: str | None = None) -> None:
         super().__init__()
         # .DATA-TYPE-REFS
@@ -2312,8 +2311,8 @@ class IncludedModeDeclarationGroupSet(ARObject):
     """
 
     def __init__(self,
-                 mode_declaration_group: (ModeDeclarationGroupRef | list[ModeDeclarationGroupRef] |
-                                          str | list[str] | None) = None,
+                 mode_declaration_group: (ModeDeclarationGroupRef | str |
+                                          Iterable[ModeDeclarationGroupRef | str] | None) = None,
                  prefix: str | None = None) -> None:
         super().__init__()
         # .MODE-DECLARATION-GROUP-REFS

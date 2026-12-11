@@ -4,11 +4,13 @@
 import os
 import sys
 import unittest
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../src')))
-import autosar.xml.enumeration as ar_enum # noqa E402
-import autosar.xml.element as ar_element # noqa E402
-import autosar.xml.exception as ar_except # noqa E402
-import autosar # noqa E402
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
+sys.path[:0] = [os.path.join(REPO_ROOT, 'src'), REPO_ROOT]
+import autosar.xml.enumeration as ar_enum  # noqa E402
+import autosar.xml.element as ar_element  # noqa E402
+import autosar.xml.exception as ar_except  # noqa E402
+import autosar.xml  # noqa E402
+from tests.xml.utils import read_as  # noqa E402
 
 
 class TestArVariableInImplementationDataInstanceRef(unittest.TestCase):
@@ -23,8 +25,7 @@ class TestArVariableInImplementationDataInstanceRef(unittest.TestCase):
         xml = writer.write_str_elem(element, self.xml_tag)
         self.assertEqual(xml, '<AUTOSAR-VARIABLE-IN-IMPL-DATATYPE/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.ArVariableInImplementationDataInstanceRef = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ArVariableInImplementationDataInstanceRef)
+        read_as(reader, xml, ar_element.ArVariableInImplementationDataInstanceRef)
 
     def test_port_prototype_ref(self):
         ref_str = "/Components/SwcName/PortName"
@@ -37,8 +38,7 @@ class TestArVariableInImplementationDataInstanceRef(unittest.TestCase):
 </AUTOSAR-VARIABLE-IN-IMPL-DATATYPE>'''
         self.assertEqual(writer.write_str_elem(element, self.xml_tag), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ArVariableInImplementationDataInstanceRef = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ArVariableInImplementationDataInstanceRef)
+        elem = read_as(reader, xml, ar_element.ArVariableInImplementationDataInstanceRef)
         self.assertEqual(str(elem.port_prototype_ref), ref_str)
 
     def test_root_variable_data_prototype_ref(self):
@@ -51,8 +51,7 @@ class TestArVariableInImplementationDataInstanceRef(unittest.TestCase):
 </AUTOSAR-VARIABLE-IN-IMPL-DATATYPE>'''
         self.assertEqual(writer.write_str_elem(element, self.xml_tag), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ArVariableInImplementationDataInstanceRef = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ArVariableInImplementationDataInstanceRef)
+        elem = read_as(reader, xml, ar_element.ArVariableInImplementationDataInstanceRef)
         self.assertEqual(str(elem.root_variable_data_prototype_ref), ref_str)
 
     def test_context_data_prototype_refs_single(self):
@@ -68,8 +67,7 @@ class TestArVariableInImplementationDataInstanceRef(unittest.TestCase):
 </AUTOSAR-VARIABLE-IN-IMPL-DATATYPE>'''
         self.assertEqual(writer.write_str_elem(element, self.xml_tag), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ArVariableInImplementationDataInstanceRef = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ArVariableInImplementationDataInstanceRef)
+        elem = read_as(reader, xml, ar_element.ArVariableInImplementationDataInstanceRef)
         self.assertEqual(len(elem.context_data_prototype_refs), 1)
         self.assertCountEqual(str(elem.context_data_prototype_refs[0]), ref_str)
 
@@ -84,8 +82,7 @@ class TestArVariableInImplementationDataInstanceRef(unittest.TestCase):
 </AUTOSAR-VARIABLE-IN-IMPL-DATATYPE>'''
         self.assertEqual(writer.write_str_elem(element, self.xml_tag), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ArVariableInImplementationDataInstanceRef = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ArVariableInImplementationDataInstanceRef)
+        elem = read_as(reader, xml, ar_element.ArVariableInImplementationDataInstanceRef)
         self.assertEqual(str(elem.target_data_prototype_ref), ref_str)
 
 
@@ -97,8 +94,7 @@ class TestVariableInAtomicSWCTypeInstanceRef(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<AUTOSAR-VARIABLE-IREF/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.VariableInAtomicSWCTypeInstanceRef = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.VariableInAtomicSWCTypeInstanceRef)
+        read_as(reader, xml, ar_element.VariableInAtomicSWCTypeInstanceRef)
 
     def test_port_prototype_ref(self):
         ref_str = "/Components/SwcName/PortName"
@@ -111,8 +107,7 @@ class TestVariableInAtomicSWCTypeInstanceRef(unittest.TestCase):
 </AUTOSAR-VARIABLE-IREF>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.VariableInAtomicSWCTypeInstanceRef = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.VariableInAtomicSWCTypeInstanceRef)
+        elem = read_as(reader, xml, ar_element.VariableInAtomicSWCTypeInstanceRef)
         self.assertEqual(str(elem.port_prototype_ref), ref_str)
 
     def test_root_variable_data_prototype_ref(self):
@@ -125,8 +120,7 @@ class TestVariableInAtomicSWCTypeInstanceRef(unittest.TestCase):
 </AUTOSAR-VARIABLE-IREF>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.VariableInAtomicSWCTypeInstanceRef = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.VariableInAtomicSWCTypeInstanceRef)
+        elem = read_as(reader, xml, ar_element.VariableInAtomicSWCTypeInstanceRef)
         self.assertEqual(str(elem.root_variable_data_prototype_ref), ref_str)
 
     def test_context_data_prototype_refs_single(self):
@@ -140,8 +134,7 @@ class TestVariableInAtomicSWCTypeInstanceRef(unittest.TestCase):
 </AUTOSAR-VARIABLE-IREF>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.VariableInAtomicSWCTypeInstanceRef = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.VariableInAtomicSWCTypeInstanceRef)
+        elem = read_as(reader, xml, ar_element.VariableInAtomicSWCTypeInstanceRef)
         self.assertEqual(len(elem.context_data_prototype_refs), 1)
         self.assertCountEqual(str(elem.context_data_prototype_refs[0]), ref_str)
 
@@ -156,8 +149,7 @@ class TestVariableInAtomicSWCTypeInstanceRef(unittest.TestCase):
 </AUTOSAR-VARIABLE-IREF>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.VariableInAtomicSWCTypeInstanceRef = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.VariableInAtomicSWCTypeInstanceRef)
+        elem = read_as(reader, xml, ar_element.VariableInAtomicSWCTypeInstanceRef)
         self.assertEqual(str(elem.target_data_prototype_ref), ref_str)
 
 
@@ -173,8 +165,7 @@ class TestAutosarVariableRef(unittest.TestCase):
         xml = writer.write_str_elem(element, self.xml_tag)
         self.assertEqual(xml, '<ACCESSED-VARIABLE/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.AutosarVariableRef = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.AutosarVariableRef)
+        read_as(reader, xml, ar_element.AutosarVariableRef)
 
     def test_ar_variable_in_impl_datatype(self):
         ref_str = "/Components/SwcName/PortName"
@@ -190,8 +181,7 @@ class TestAutosarVariableRef(unittest.TestCase):
 </ACCESSED-VARIABLE>'''
         self.assertEqual(writer.write_str_elem(element, self.xml_tag), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.AutosarVariableRef = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.AutosarVariableRef)
+        elem = read_as(reader, xml, ar_element.AutosarVariableRef)
         self.assertIsInstance(elem.ar_variable_in_impl_datatype, ar_element.ArVariableInImplementationDataInstanceRef)
 
     def test_ar_variable_iref(self):
@@ -208,8 +198,7 @@ class TestAutosarVariableRef(unittest.TestCase):
 </ACCESSED-VARIABLE>'''
         self.assertEqual(writer.write_str_elem(element, self.xml_tag), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.AutosarVariableRef = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.AutosarVariableRef)
+        elem = read_as(reader, xml, ar_element.AutosarVariableRef)
         self.assertIsInstance(elem.ar_variable_iref, ar_element.VariableInAtomicSWCTypeInstanceRef)
 
     def test_local_variable_ref(self):
@@ -222,8 +211,7 @@ class TestAutosarVariableRef(unittest.TestCase):
 </ACCESSED-VARIABLE>'''
         self.assertEqual(writer.write_str_elem(element, self.xml_tag), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.AutosarVariableRef = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.AutosarVariableRef)
+        elem = read_as(reader, xml, ar_element.AutosarVariableRef)
         self.assertIsInstance(elem.local_variable_ref, ar_element.VariableDataPrototypeRef)
 
 
@@ -237,8 +225,7 @@ class TestExecutableEntityActivationReason(unittest.TestCase):
 </EXECUTABLE-ENTITY-ACTIVATION-REASON>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ExecutableEntityActivationReason = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ExecutableEntityActivationReason)
+        elem = read_as(reader, xml, ar_element.ExecutableEntityActivationReason)
         self.assertEqual(elem.name, 'MyName')
         self.assertEqual(elem.short_name, 'MyName')
 
@@ -251,8 +238,7 @@ class TestExecutableEntityActivationReason(unittest.TestCase):
 </EXECUTABLE-ENTITY-ACTIVATION-REASON>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ExecutableEntityActivationReason = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ExecutableEntityActivationReason)
+        elem = read_as(reader, xml, ar_element.ExecutableEntityActivationReason)
         self.assertEqual(elem.name, 'MyName')
         self.assertEqual(elem.bit_position, 0)
 
@@ -265,8 +251,7 @@ class TestExclusiveAreaRefConditional(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<EXCLUSIVE-AREA-REF-CONDITIONAL/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.ExclusiveAreaRefConditional = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ExclusiveAreaRefConditional)
+        read_as(reader, xml, ar_element.ExclusiveAreaRefConditional)
 
     def test_exclusive_area_from_str(self):
         ref_str = "/ExclusiveAreas/AreaName"
@@ -277,8 +262,7 @@ class TestExclusiveAreaRefConditional(unittest.TestCase):
 </EXCLUSIVE-AREA-REF-CONDITIONAL>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ExclusiveAreaRefConditional = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ExclusiveAreaRefConditional)
+        elem = read_as(reader, xml, ar_element.ExclusiveAreaRefConditional)
         self.assertEqual(str(elem.exclusive_area_ref), ref_str)
 
 
@@ -292,8 +276,7 @@ class TestExclusiveArea(unittest.TestCase):
 </EXCLUSIVE-AREA>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ExclusiveArea = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ExclusiveArea)
+        elem = read_as(reader, xml, ar_element.ExclusiveArea)
         self.assertEqual(elem.name, "Area1")
 
 
@@ -311,8 +294,7 @@ class TestExclusiveAreaNestingOrder(unittest.TestCase):
 </EXCLUSIVE-AREA-NESTING-ORDER>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ExclusiveAreaNestingOrder = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ExclusiveAreaNestingOrder)
+        elem = read_as(reader, xml, ar_element.ExclusiveAreaNestingOrder)
         self.assertEqual(elem.name, "Order1")
         self.assertEqual(len(elem.exclusive_area), 0)
 
@@ -330,8 +312,7 @@ class TestExclusiveAreaNestingOrder(unittest.TestCase):
 </EXCLUSIVE-AREA-NESTING-ORDER>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ExclusiveAreaNestingOrder = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ExclusiveAreaNestingOrder)
+        elem = read_as(reader, xml, ar_element.ExclusiveAreaNestingOrder)
         self.assertEqual(len(elem.exclusive_area), 2)
         self.assertEqual(str(elem.exclusive_area[0]), ref1)
         self.assertEqual(str(elem.exclusive_area[1]), ref2)
@@ -339,9 +320,9 @@ class TestExclusiveAreaNestingOrder(unittest.TestCase):
     def test_append_invalid_type(self):
         element = ar_element.ExclusiveAreaNestingOrder("Order1")
         with self.assertRaises(ar_except.ElementTypeError):
-            element.append(123)
+            element.append(123)  # pyright: ignore[reportArgumentType]  # pyright: ignore[reportArgumentType]
         with self.assertRaises(TypeError):
-            ar_element.ExclusiveAreaNestingOrder("Order1", exclusive_area=123)
+            ar_element.ExclusiveAreaNestingOrder("Order1", exclusive_area=123)  # pyright: ignore[reportArgumentType]
 
 
 class TestSwcExclusiveAreaPolicy(unittest.TestCase):
@@ -352,8 +333,7 @@ class TestSwcExclusiveAreaPolicy(unittest.TestCase):
         xml = '<SWC-EXCLUSIVE-AREA-POLICY/>'
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcExclusiveAreaPolicy = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcExclusiveAreaPolicy)
+        elem = read_as(reader, xml, ar_element.SwcExclusiveAreaPolicy)
         self.assertIsNone(elem.api_principle)
         self.assertIsNone(elem.exclusive_area_ref)
 
@@ -368,8 +348,7 @@ class TestSwcExclusiveAreaPolicy(unittest.TestCase):
 </SWC-EXCLUSIVE-AREA-POLICY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcExclusiveAreaPolicy = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcExclusiveAreaPolicy)
+        elem = read_as(reader, xml, ar_element.SwcExclusiveAreaPolicy)
         self.assertEqual(elem.api_principle, ar_enum.ApiPrinciple.COMMON)
         self.assertEqual(str(elem.exclusive_area_ref), ref_str)
 
@@ -384,8 +363,7 @@ class TestSwcExclusiveAreaPolicy(unittest.TestCase):
 </SWC-EXCLUSIVE-AREA-POLICY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcExclusiveAreaPolicy = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcExclusiveAreaPolicy)
+        elem = read_as(reader, xml, ar_element.SwcExclusiveAreaPolicy)
         self.assertEqual(elem.api_principle, ar_enum.ApiPrinciple.PER_EXECUTABLE)
         self.assertEqual(str(elem.exclusive_area_ref), ref_str)
 
@@ -403,8 +381,7 @@ class TestAsynchronousServerCallPoint(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.AsynchronousServerCallPoint = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.AsynchronousServerCallPoint)
+        elem = read_as(reader, xml, ar_element.AsynchronousServerCallPoint)
         self.assertEqual(elem.name, 'MyName')
         self.assertEqual(elem.short_name, 'MyName')
 
@@ -418,7 +395,7 @@ class TestAsynchronousServerCallPoint(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.AsynchronousServerCallPoint = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.AsynchronousServerCallPoint)
         self.assertEqual(elem.return_value_provision, return_value_provision)
 
     def test_operation(self):
@@ -441,9 +418,9 @@ class TestAsynchronousServerCallPoint(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.AsynchronousServerCallPoint = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.AsynchronousServerCallPoint)
-        inner: ar_element.POperationInAtomicSwcInstanceRef = elem.operation
+        elem = read_as(reader, xml, ar_element.AsynchronousServerCallPoint)
+        inner = elem.operation
+        assert isinstance(inner, ar_element.ROperationInAtomicSwcInstanceRef)
         self.assertEqual(str(inner.context_port_ref), context_port_ref_str)
         self.assertEqual(str(inner.target_required_operation_ref), target_operation_ref_str)
 
@@ -456,7 +433,8 @@ class TestAsynchronousServerCallPoint(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.AsynchronousServerCallPoint = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.AsynchronousServerCallPoint)
+        assert elem.timeout is not None
         self.assertAlmostEqual(elem.timeout, 1.0)
 
     def test_timeout_from_float(self):
@@ -468,7 +446,8 @@ class TestAsynchronousServerCallPoint(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.AsynchronousServerCallPoint = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.AsynchronousServerCallPoint)
+        assert elem.timeout is not None
         self.assertAlmostEqual(elem.timeout, 2.5)
 
 
@@ -481,8 +460,7 @@ class SynchronousServerCallPoint(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SynchronousServerCallPoint = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SynchronousServerCallPoint)
+        elem = read_as(reader, xml, ar_element.SynchronousServerCallPoint)
         self.assertEqual(elem.name, 'MyName')
 
     def test_called_from_within_exclusive_area(self):
@@ -496,8 +474,7 @@ class SynchronousServerCallPoint(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SynchronousServerCallPoint = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SynchronousServerCallPoint)
+        elem = read_as(reader, xml, ar_element.SynchronousServerCallPoint)
         self.assertIsInstance(elem.called_from_within_exclusive_area_ref, ar_element.ExclusiveAreaNestingOrderRef)
         self.assertEqual(str(elem.called_from_within_exclusive_area_ref), ref_str)
 
@@ -509,8 +486,7 @@ class TestExternalTriggeringPoint(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<EXTERNAL-TRIGGERING-POINT/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.ExternalTriggeringPoint = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ExternalTriggeringPoint)
+        read_as(reader, xml, ar_element.ExternalTriggeringPoint)
 
     def test_ident(self):
         ident = ar_element.ExternalTriggeringPointIdent("MyName")
@@ -524,8 +500,8 @@ class TestExternalTriggeringPoint(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ExternalTriggeringPoint = reader.read_str_elem(xml)
-        self.assertIsInstance(elem.ident, ar_element.ExternalTriggeringPointIdent)
+        elem = read_as(reader, xml, ar_element.ExternalTriggeringPoint)
+        assert isinstance(elem.ident, ar_element.ExternalTriggeringPointIdent)
         self.assertEqual(elem.ident.name, "MyName")
 
 
@@ -539,8 +515,7 @@ class TestInternalTriggeringPoint(unittest.TestCase):
 </INTERNAL-TRIGGERING-POINT>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.InternalTriggeringPoint = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.InternalTriggeringPoint)
+        elem = read_as(reader, xml, ar_element.InternalTriggeringPoint)
         self.assertEqual(elem.name, 'MyName')
 
     def test_sw_impl_policy(self):
@@ -552,7 +527,7 @@ class TestInternalTriggeringPoint(unittest.TestCase):
 </INTERNAL-TRIGGERING-POINT>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.InternalTriggeringPoint = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.InternalTriggeringPoint)
         self.assertEqual(elem.sw_impl_policy, ar_enum.SwImplPolicy.QUEUED)
 
 
@@ -564,8 +539,7 @@ class TestModeAccessPoint(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<MODE-ACCESS-POINT/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeAccessPoint = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ModeAccessPoint)
+        read_as(reader, xml, ar_element.ModeAccessPoint)
 
     def test_ident(self):
         return_value_provision = ar_enum.RteApiReturnValueProvision.RETURN_VALUE_PROVIDED
@@ -582,8 +556,8 @@ class TestModeAccessPoint(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeAccessPoint = reader.read_str_elem(xml)
-        self.assertIsInstance(elem.ident, ar_element.ModeAccessPointIdent)
+        elem = read_as(reader, xml, ar_element.ModeAccessPoint)
+        assert isinstance(elem.ident, ar_element.ModeAccessPointIdent)
         self.assertEqual(elem.ident.name, "MyName")
         self.assertEqual(elem.ident.return_value_provision, return_value_provision)
 
@@ -607,9 +581,10 @@ class TestModeAccessPoint(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeAccessPoint = reader.read_str_elem(xml)
-        mode_group: ar_element.PModeGroupInAtomicSwcInstanceRef = elem.mode_group
-        self.assertIsInstance(mode_group, ar_element.PModeGroupInAtomicSwcInstanceRef)
+        elem = read_as(reader, xml, ar_element.ModeAccessPoint)
+        mode_group = elem.mode_group
+        assert isinstance(mode_group, ar_element.PModeGroupInAtomicSwcInstanceRef)
+        assert mode_group.context_port_ref is not None
         self.assertEqual(str(mode_group.context_port_ref), context_port_ref_str)
         self.assertEqual(mode_group.context_port_ref.dest, ar_enum.IdentifiableSubTypes.P_PORT_PROTOTYPE)
         self.assertEqual(str(mode_group.target_mode_group_ref), context_mode_decl_group_ref_str)
@@ -635,9 +610,10 @@ class TestModeAccessPoint(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeAccessPoint = reader.read_str_elem(xml)
-        mode_group: ar_element.RModeGroupInAtomicSwcInstanceRef = elem.mode_group
-        self.assertIsInstance(mode_group, ar_element.RModeGroupInAtomicSwcInstanceRef)
+        elem = read_as(reader, xml, ar_element.ModeAccessPoint)
+        mode_group = elem.mode_group
+        assert isinstance(mode_group, ar_element.RModeGroupInAtomicSwcInstanceRef)
+        assert mode_group.context_port_ref is not None
         self.assertEqual(str(mode_group.context_port_ref), context_port_ref_str)
         self.assertEqual(mode_group.context_port_ref.dest, ar_enum.IdentifiableSubTypes.R_PORT_PROTOTYPE)
         self.assertEqual(str(mode_group.target_mode_group_ref), target_mode_group_ref_str)
@@ -653,8 +629,7 @@ class TestModeSwitchPoint(unittest.TestCase):
 </MODE-SWITCH-POINT>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeSwitchPoint = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ModeSwitchPoint)
+        elem = read_as(reader, xml, ar_element.ModeSwitchPoint)
         self.assertEqual(elem.name, 'MyName')
 
     def test_mode_group(self):
@@ -676,9 +651,10 @@ class TestModeSwitchPoint(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeSwitchPoint = reader.read_str_elem(xml)
-        mode_group: ar_element.PModeGroupInAtomicSwcInstanceRef = elem.mode_group
-        self.assertIsInstance(mode_group, ar_element.PModeGroupInAtomicSwcInstanceRef)
+        elem = read_as(reader, xml, ar_element.ModeSwitchPoint)
+        mode_group = elem.mode_group
+        assert isinstance(mode_group, ar_element.PModeGroupInAtomicSwcInstanceRef)
+        assert mode_group.context_port_ref is not None
         self.assertEqual(str(mode_group.context_port_ref), context_port_ref_str)
         self.assertEqual(mode_group.context_port_ref.dest, ar_enum.IdentifiableSubTypes.P_PORT_PROTOTYPE)
         self.assertEqual(str(mode_group.target_mode_group_ref), context_mode_decl_group_ref_str)
@@ -692,8 +668,7 @@ class TestParameterInAtomicSwcTypeInstanceRef(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<AUTOSAR-PARAMETER-IREF/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.ParameterInAtomicSwcTypeInstanceRef = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ParameterInAtomicSwcTypeInstanceRef)
+        read_as(reader, xml, ar_element.ParameterInAtomicSwcTypeInstanceRef)
 
     def test_port_prototype(self):
         port_ref_str = "/ComponentTypes/MyComponent/ParameterPort"
@@ -705,7 +680,7 @@ class TestParameterInAtomicSwcTypeInstanceRef(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ParameterInAtomicSwcTypeInstanceRef = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.ParameterInAtomicSwcTypeInstanceRef)
         self.assertIsInstance(elem.port_prototype_ref, ar_element.PortPrototypeRef)
         self.assertEqual(str(elem.port_prototype_ref), port_ref_str)
 
@@ -720,7 +695,7 @@ class TestParameterInAtomicSwcTypeInstanceRef(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ParameterInAtomicSwcTypeInstanceRef = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.ParameterInAtomicSwcTypeInstanceRef)
         self.assertIsInstance(elem.root_parameter_data_prototype_ref, ar_element.DataPrototypeRef)
         self.assertEqual(str(elem.root_parameter_data_prototype_ref), ref_str)
 
@@ -735,7 +710,7 @@ class TestParameterInAtomicSwcTypeInstanceRef(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ParameterInAtomicSwcTypeInstanceRef = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.ParameterInAtomicSwcTypeInstanceRef)
         self.assertIsInstance(elem.context_data_prototype_ref, ar_element.ApplicationCompositeElementDataPrototypeRef)
         self.assertEqual(str(elem.context_data_prototype_ref), ref_str)
 
@@ -750,7 +725,7 @@ class TestParameterInAtomicSwcTypeInstanceRef(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ParameterInAtomicSwcTypeInstanceRef = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.ParameterInAtomicSwcTypeInstanceRef)
         self.assertIsInstance(elem.target_data_prototype_ref, ar_element.DataPrototypeRef)
         self.assertEqual(str(elem.target_data_prototype_ref), ref_str)
 
@@ -767,8 +742,7 @@ class TestAutosarParameterRef(unittest.TestCase):
         xml = writer.write_str_elem(element, self.xml_tag)
         self.assertEqual(xml, '<ACCESSED-PARAMETER/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.AutosarParameterRef = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.AutosarParameterRef)
+        read_as(reader, xml, ar_element.AutosarParameterRef)
 
     def test_autosar_parameter(self):
         port_ref_str = "/ComponentTypes/MyComponent/ParameterPort"
@@ -783,7 +757,7 @@ class TestAutosarParameterRef(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element, self.xml_tag), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.AutosarParameterRef = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.AutosarParameterRef)
         self.assertIsInstance(elem.autosar_parameter, ar_element.ParameterInAtomicSwcTypeInstanceRef)
 
     def test_local_parameter(self):
@@ -797,7 +771,7 @@ class TestAutosarParameterRef(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element, self.xml_tag), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.AutosarParameterRef = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.AutosarParameterRef)
         self.assertIsInstance(elem.local_parameter_ref, ar_element.DataPrototypeRef)
         self.assertEqual(str(elem.local_parameter_ref), ref_str)
 
@@ -812,8 +786,7 @@ class TestParameterAccess(unittest.TestCase):
 </PARAMETER-ACCESS>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ParameterAccess = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ParameterAccess)
+        elem = read_as(reader, xml, ar_element.ParameterAccess)
         self.assertEqual(elem.name, 'MyName')
 
     def test_accessed_parameter(self):
@@ -831,7 +804,7 @@ class TestParameterAccess(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ParameterAccess = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.ParameterAccess)
         self.assertIsInstance(elem.accessed_parameter, ar_element.AutosarParameterRef)
 
     def test_sw_data_def_props(self):
@@ -853,7 +826,7 @@ class TestParameterAccess(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ParameterAccess = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.ParameterAccess)
         self.assertIsInstance(elem.sw_data_def_props, ar_element.SwDataDefProps)
 
 
@@ -866,8 +839,7 @@ class TestAsynchronousServerCallResultPoint(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.AsynchronousServerCallResultPoint = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.AsynchronousServerCallResultPoint)
+        elem = read_as(reader, xml, ar_element.AsynchronousServerCallResultPoint)
         self.assertEqual(elem.name, 'MyName')
 
     def test_async_server_call_point(self):
@@ -881,8 +853,7 @@ class TestAsynchronousServerCallResultPoint(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.AsynchronousServerCallResultPoint = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.AsynchronousServerCallResultPoint)
+        elem = read_as(reader, xml, ar_element.AsynchronousServerCallResultPoint)
         self.assertIsInstance(elem.async_server_call_point_ref, ar_element.AsynchronousServerCallPointRef)
         self.assertEqual(str(elem.async_server_call_point_ref), ref_str)
 
@@ -897,8 +868,7 @@ class TestWaitPoint(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.WaitPoint = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.WaitPoint)
+        elem = read_as(reader, xml, ar_element.WaitPoint)
         self.assertEqual(elem.name, 'MyName')
 
     def test_timeout_from_int(self):
@@ -910,7 +880,8 @@ class TestWaitPoint(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.WaitPoint = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.WaitPoint)
+        assert elem.timeout is not None
         self.assertAlmostEqual(elem.timeout, 2.0)
 
     def test_timeout_from_float(self):
@@ -922,7 +893,8 @@ class TestWaitPoint(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.WaitPoint = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.WaitPoint)
+        assert elem.timeout is not None
         self.assertAlmostEqual(elem.timeout, 2.5)
 
     def test_trigger(self):
@@ -937,9 +909,8 @@ class TestWaitPoint(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.WaitPoint = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.WaitPoint)
-        self.assertIsInstance(elem.trigger_ref, ar_element.RteEventRef)
+        elem = read_as(reader, xml, ar_element.WaitPoint)
+        assert isinstance(elem.trigger_ref, ar_element.RteEventRef)
         self.assertEqual(elem.trigger_ref.value, ref_str)
         self.assertEqual(elem.trigger_ref.dest, ar_enum.IdentifiableSubTypes.INTERNAL_TRIGGER_OCCURRED_EVENT)
 
@@ -958,8 +929,7 @@ class TestExecutableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RunnableEntity)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(elem.name, 'MyName')
         self.assertEqual(elem.short_name, 'MyName')
 
@@ -979,8 +949,7 @@ class TestExecutableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RunnableEntity)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.activation_reasons), 1)
         activation_reason = elem.activation_reasons[0]
         self.assertIsInstance(activation_reason, ar_element.ExecutableEntityActivationReason)
@@ -1008,8 +977,7 @@ class TestExecutableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RunnableEntity)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.activation_reasons), 2)
         activation_reason = elem.activation_reasons[0]
         self.assertIsInstance(activation_reason, ar_element.ExecutableEntityActivationReason)
@@ -1034,8 +1002,7 @@ class TestExecutableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RunnableEntity)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.can_enter_leave), 1)
         conditional: ar_element.ExclusiveAreaRefConditional = elem.can_enter_leave[0]
         self.assertIsInstance(conditional, ar_element.ExclusiveAreaRefConditional)
@@ -1061,8 +1028,7 @@ class TestExecutableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RunnableEntity)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.can_enter_leave), 2)
         conditional: ar_element.ExclusiveAreaRefConditional = elem.can_enter_leave[0]
         self.assertIsInstance(conditional, ar_element.ExclusiveAreaRefConditional)
@@ -1085,8 +1051,7 @@ class TestExecutableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader(schema_version=49)
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RunnableEntity)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.can_enter_leave), 1)
         conditional: ar_element.ExclusiveAreaRefConditional = elem.can_enter_leave[0]
         self.assertIsInstance(conditional, ar_element.ExclusiveAreaRefConditional)
@@ -1110,8 +1075,7 @@ class TestExecutableEntity(unittest.TestCase):
         reader = autosar.xml.Reader(schema_version=49)
         # During XML reading, elements of type ExclusiveAreaRef are automatically wrapped
         # inside the newer ExclusiveAreaRefConditional element
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RunnableEntity)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.can_enter_leave), 2)
         conditional: ar_element.ExclusiveAreaRefConditional = elem.can_enter_leave[0]
         self.assertIsInstance(conditional, ar_element.ExclusiveAreaRefConditional)
@@ -1166,8 +1130,7 @@ class TestExecutableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RunnableEntity)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.exclusive_area_nesting_order), 1)
         nesting_order: ar_element.ExclusiveAreaNestingOrderRef = elem.exclusive_area_nesting_order[0]
         self.assertIsInstance(nesting_order, ar_element.ExclusiveAreaNestingOrderRef)
@@ -1189,8 +1152,7 @@ class TestExecutableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RunnableEntity)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.exclusive_area_nesting_order), 2)
         nesting_order: ar_element.ExclusiveAreaNestingOrderRef = elem.exclusive_area_nesting_order[0]
         self.assertIsInstance(nesting_order, ar_element.ExclusiveAreaNestingOrderRef)
@@ -1208,8 +1170,8 @@ class TestExecutableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RunnableEntity)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
+        assert elem.minimum_start_interval is not None
         self.assertAlmostEqual(elem.minimum_start_interval, 0.1)
 
     def test_minimum_start_interval_2s(self):
@@ -1221,8 +1183,7 @@ class TestExecutableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RunnableEntity)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(elem.minimum_start_interval, 2)
 
     def test_reentrancy_level(self):
@@ -1235,8 +1196,7 @@ class TestExecutableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RunnableEntity)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(elem.reentrancy_level, ar_enum.ReentrancyLevel.SINGLE_CORE_REENTRANT)
 
     def test_runs_insides_from_element(self):
@@ -1255,8 +1215,7 @@ class TestExecutableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RunnableEntity)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.runs_insides), 1)
         conditional: ar_element.ExclusiveAreaRefConditional = elem.runs_insides[0]
         self.assertIsInstance(conditional, ar_element.ExclusiveAreaRefConditional)
@@ -1282,8 +1241,7 @@ class TestExecutableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RunnableEntity)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.runs_insides), 2)
         conditional: ar_element.ExclusiveAreaRefConditional = elem.runs_insides[0]
         self.assertIsInstance(conditional, ar_element.ExclusiveAreaRefConditional)
@@ -1306,8 +1264,7 @@ class TestExecutableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader(schema_version=49)
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RunnableEntity)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.runs_insides), 1)
         conditional: ar_element.ExclusiveAreaRefConditional = elem.runs_insides[0]
         self.assertIsInstance(conditional, ar_element.ExclusiveAreaRefConditional)
@@ -1331,8 +1288,7 @@ class TestExecutableEntity(unittest.TestCase):
         reader = autosar.xml.Reader(schema_version=49)
         # During XML reading, elements of type ExclusiveAreaRef are automatically wrapped
         # inside the newer ExclusiveAreaRefConditional element
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RunnableEntity)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.runs_insides), 2)
         conditional: ar_element.ExclusiveAreaRefConditional = elem.runs_insides[0]
         self.assertIsInstance(conditional, ar_element.ExclusiveAreaRefConditional)
@@ -1352,9 +1308,9 @@ class TestExecutableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.RunnableEntity)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         ref = elem.sw_addr_method_ref
+        assert ref is not None
         self.assertEqual(ref.value, '/SwAddrMethods/DEFAULT')
         self.assertEqual(ref.dest, ar_enum.IdentifiableSubTypes.SW_ADDR_METHOD)
 
@@ -1362,6 +1318,7 @@ class TestExecutableEntity(unittest.TestCase):
         ref_str = '/SwAddrMethods/DEFAULT'
         element = ar_element.RunnableEntity('MyName', sw_addr_method_ref=ref_str)
         ref = element.sw_addr_method_ref
+        assert ref is not None
         self.assertEqual(ref.value, '/SwAddrMethods/DEFAULT')
         self.assertEqual(ref.dest, ar_enum.IdentifiableSubTypes.SW_ADDR_METHOD)
 
@@ -1396,7 +1353,7 @@ class TestRunnablePortAccess(unittest.TestCase):
             self.assertIs(item.parent, self.runnable)
         xml = autosar.xml.Writer().write_str_elem(self.runnable)
         self.assertIn('DEST="PARAMETER-DATA-PROTOTYPE"', xml)
-        restored = autosar.xml.Reader().read_str_elem(xml)
+        restored = read_as(autosar.xml.Reader(), xml, ar_element.RunnableEntity)
         self.assertEqual(len(restored.parameter_access), 2)
 
     def test_internal_trigger_port_access(self):
@@ -1565,7 +1522,7 @@ class TestRunnableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.argument), 1)
         child: ar_element.RunnableEntityArgument = elem.argument[0]
         self.assertEqual(child.symbol, symbol)
@@ -1590,7 +1547,7 @@ class TestRunnableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.argument), 2)
         child: ar_element.RunnableEntityArgument = elem.argument[0]
         self.assertEqual(child.symbol, symbol1)
@@ -1614,7 +1571,7 @@ class TestRunnableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.async_server_call_result_point), 1)
         child: ar_element.AsynchronousServerCallResultPoint = elem.async_server_call_result_point[0]
         self.assertEqual(child.name, "MyCallResultPoint")
@@ -1647,7 +1604,7 @@ class TestRunnableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.async_server_call_result_point), 2)
         child: ar_element.AsynchronousServerCallResultPoint = elem.async_server_call_result_point[0]
         self.assertEqual(child.name, "MyCallResultPoint1")
@@ -1665,7 +1622,7 @@ class TestRunnableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertTrue(elem.can_be_invoked_concurrently)
 
     def test_data_read_access_from_single_element(self):
@@ -1698,10 +1655,12 @@ class TestRunnableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.data_read_access), 1)
         child: ar_element.VariableAccess = elem.data_read_access[0]
         self.assertIsInstance(child, ar_element.VariableAccess)
+        assert child.accessed_variable is not None
+        assert child.accessed_variable.ar_variable_iref is not None
         self.assertEqual(str(child.accessed_variable.ar_variable_iref.port_prototype_ref), port_ref_str)
         self.assertEqual(str(child.accessed_variable.ar_variable_iref.target_data_prototype_ref), data_ref_str)
 
@@ -1753,14 +1712,18 @@ class TestRunnableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.data_read_access), 2)
         child: ar_element.VariableAccess = elem.data_read_access[0]
         self.assertIsInstance(child, ar_element.VariableAccess)
+        assert child.accessed_variable is not None
+        assert child.accessed_variable.ar_variable_iref is not None
         self.assertEqual(str(child.accessed_variable.ar_variable_iref.port_prototype_ref), port_ref_str1)
         self.assertEqual(str(child.accessed_variable.ar_variable_iref.target_data_prototype_ref), data_ref_str1)
         child = elem.data_read_access[1]
         self.assertIsInstance(child, ar_element.VariableAccess)
+        assert child.accessed_variable is not None
+        assert child.accessed_variable.ar_variable_iref is not None
         self.assertEqual(str(child.accessed_variable.ar_variable_iref.port_prototype_ref), port_ref_str2)
         self.assertEqual(str(child.accessed_variable.ar_variable_iref.target_data_prototype_ref), data_ref_str2)
 
@@ -1794,10 +1757,12 @@ class TestRunnableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.data_receive_point_by_argument), 1)
         child: ar_element.VariableAccess = elem.data_receive_point_by_argument[0]
         self.assertIsInstance(child, ar_element.VariableAccess)
+        assert child.accessed_variable is not None
+        assert child.accessed_variable.ar_variable_iref is not None
         self.assertEqual(str(child.accessed_variable.ar_variable_iref.port_prototype_ref), port_ref_str)
         self.assertEqual(str(child.accessed_variable.ar_variable_iref.target_data_prototype_ref), data_ref_str)
 
@@ -1850,14 +1815,18 @@ class TestRunnableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.data_receive_point_by_argument), 2)
         child: ar_element.VariableAccess = elem.data_receive_point_by_argument[0]
         self.assertIsInstance(child, ar_element.VariableAccess)
+        assert child.accessed_variable is not None
+        assert child.accessed_variable.ar_variable_iref is not None
         self.assertEqual(str(child.accessed_variable.ar_variable_iref.port_prototype_ref), port_ref_str1)
         self.assertEqual(str(child.accessed_variable.ar_variable_iref.target_data_prototype_ref), data_ref_str1)
         child = elem.data_receive_point_by_argument[1]
         self.assertIsInstance(child, ar_element.VariableAccess)
+        assert child.accessed_variable is not None
+        assert child.accessed_variable.ar_variable_iref is not None
         self.assertEqual(str(child.accessed_variable.ar_variable_iref.port_prototype_ref), port_ref_str2)
         self.assertEqual(str(child.accessed_variable.ar_variable_iref.target_data_prototype_ref), data_ref_str2)
 
@@ -1891,10 +1860,12 @@ class TestRunnableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.data_receive_point_by_value), 1)
         child: ar_element.VariableAccess = elem.data_receive_point_by_value[0]
         self.assertIsInstance(child, ar_element.VariableAccess)
+        assert child.accessed_variable is not None
+        assert child.accessed_variable.ar_variable_iref is not None
         self.assertEqual(str(child.accessed_variable.ar_variable_iref.port_prototype_ref), port_ref_str)
         self.assertEqual(str(child.accessed_variable.ar_variable_iref.target_data_prototype_ref), data_ref_str)
 
@@ -1947,14 +1918,18 @@ class TestRunnableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.data_receive_point_by_value), 2)
         child: ar_element.VariableAccess = elem.data_receive_point_by_value[0]
         self.assertIsInstance(child, ar_element.VariableAccess)
+        assert child.accessed_variable is not None
+        assert child.accessed_variable.ar_variable_iref is not None
         self.assertEqual(str(child.accessed_variable.ar_variable_iref.port_prototype_ref), port_ref_str1)
         self.assertEqual(str(child.accessed_variable.ar_variable_iref.target_data_prototype_ref), data_ref_str1)
         child = elem.data_receive_point_by_value[1]
         self.assertIsInstance(child, ar_element.VariableAccess)
+        assert child.accessed_variable is not None
+        assert child.accessed_variable.ar_variable_iref is not None
         self.assertEqual(str(child.accessed_variable.ar_variable_iref.port_prototype_ref), port_ref_str2)
         self.assertEqual(str(child.accessed_variable.ar_variable_iref.target_data_prototype_ref), data_ref_str2)
 
@@ -1988,10 +1963,12 @@ class TestRunnableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.data_send_point), 1)
         child: ar_element.VariableAccess = elem.data_send_point[0]
         self.assertIsInstance(child, ar_element.VariableAccess)
+        assert child.accessed_variable is not None
+        assert child.accessed_variable.ar_variable_iref is not None
         self.assertEqual(str(child.accessed_variable.ar_variable_iref.port_prototype_ref), port_ref_str)
         self.assertEqual(str(child.accessed_variable.ar_variable_iref.target_data_prototype_ref), data_ref_str)
 
@@ -2044,14 +2021,18 @@ class TestRunnableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.data_send_point), 2)
         child: ar_element.VariableAccess = elem.data_send_point[0]
         self.assertIsInstance(child, ar_element.VariableAccess)
+        assert child.accessed_variable is not None
+        assert child.accessed_variable.ar_variable_iref is not None
         self.assertEqual(str(child.accessed_variable.ar_variable_iref.port_prototype_ref), port_ref_str1)
         self.assertEqual(str(child.accessed_variable.ar_variable_iref.target_data_prototype_ref), data_ref_str1)
         child = elem.data_send_point[1]
         self.assertIsInstance(child, ar_element.VariableAccess)
+        assert child.accessed_variable is not None
+        assert child.accessed_variable.ar_variable_iref is not None
         self.assertEqual(str(child.accessed_variable.ar_variable_iref.port_prototype_ref), port_ref_str2)
         self.assertEqual(str(child.accessed_variable.ar_variable_iref.target_data_prototype_ref), data_ref_str2)
 
@@ -2085,10 +2066,12 @@ class TestRunnableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.data_write_access), 1)
         child: ar_element.VariableAccess = elem.data_write_access[0]
         self.assertIsInstance(child, ar_element.VariableAccess)
+        assert child.accessed_variable is not None
+        assert child.accessed_variable.ar_variable_iref is not None
         self.assertEqual(str(child.accessed_variable.ar_variable_iref.port_prototype_ref), port_ref_str)
         self.assertEqual(str(child.accessed_variable.ar_variable_iref.target_data_prototype_ref), data_ref_str)
 
@@ -2141,14 +2124,18 @@ class TestRunnableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.data_write_access), 2)
         child: ar_element.VariableAccess = elem.data_write_access[0]
         self.assertIsInstance(child, ar_element.VariableAccess)
+        assert child.accessed_variable is not None
+        assert child.accessed_variable.ar_variable_iref is not None
         self.assertEqual(str(child.accessed_variable.ar_variable_iref.port_prototype_ref), port_ref_str1)
         self.assertEqual(str(child.accessed_variable.ar_variable_iref.target_data_prototype_ref), data_ref_str1)
         child = elem.data_write_access[1]
         self.assertIsInstance(child, ar_element.VariableAccess)
+        assert child.accessed_variable is not None
+        assert child.accessed_variable.ar_variable_iref is not None
         self.assertEqual(str(child.accessed_variable.ar_variable_iref.port_prototype_ref), port_ref_str2)
         self.assertEqual(str(child.accessed_variable.ar_variable_iref.target_data_prototype_ref), data_ref_str2)
 
@@ -2181,10 +2168,11 @@ class TestRunnableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.external_triggering_point), 1)
         child: ar_element.ExternalTriggeringPoint = elem.external_triggering_point[0]
         self.assertIsInstance(child, ar_element.ExternalTriggeringPoint)
+        assert child.trigger is not None
         self.assertEqual(str(child.trigger.context_port_ref), port_ref_str)
         self.assertEqual(str(child.trigger.target_trigger_ref), trigger_ref_str)
 
@@ -2233,14 +2221,16 @@ class TestRunnableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.external_triggering_point), 2)
         child: ar_element.ExternalTriggeringPoint = elem.external_triggering_point[0]
         self.assertIsInstance(child, ar_element.ExternalTriggeringPoint)
+        assert child.trigger is not None
         self.assertEqual(str(child.trigger.context_port_ref), port_ref_str1)
         self.assertEqual(str(child.trigger.target_trigger_ref), trigger_ref_str1)
         child = elem.external_triggering_point[1]
         self.assertIsInstance(child, ar_element.ExternalTriggeringPoint)
+        assert child.trigger is not None
         self.assertEqual(str(child.trigger.context_port_ref), port_ref_str2)
         self.assertEqual(str(child.trigger.target_trigger_ref), trigger_ref_str2)
 
@@ -2258,7 +2248,7 @@ class TestRunnableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.internal_triggering_point), 1)
         child: ar_element.InternalTriggeringPoint = elem.internal_triggering_point[0]
         self.assertIsInstance(child, ar_element.InternalTriggeringPoint)
@@ -2282,7 +2272,7 @@ class TestRunnableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.internal_triggering_point), 2)
         child: ar_element.InternalTriggeringPoint = elem.internal_triggering_point[0]
         self.assertIsInstance(child, ar_element.InternalTriggeringPoint)
@@ -2319,10 +2309,11 @@ class TestRunnableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.mode_access_point), 1)
         child: ar_element.ModeAccessPoint = elem.mode_access_point[0]
         self.assertIsInstance(child, ar_element.ModeAccessPoint)
+        assert child.mode_group is not None
         self.assertEqual(str(child.mode_group.context_port_ref), port_ref_str)
         self.assertEqual(str(child.mode_group.target_mode_group_ref), mode_group_ref_str)
 
@@ -2372,16 +2363,17 @@ class TestRunnableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.mode_access_point), 2)
         child: ar_element.ModeAccessPoint = elem.mode_access_point[0]
         self.assertIsInstance(child, ar_element.ModeAccessPoint)
+        assert child.mode_group is not None
         self.assertEqual(str(child.mode_group.context_port_ref), port_ref_str1)
-        self.assertIsInstance(child.mode_group, ar_element.RModeGroupInAtomicSwcInstanceRef)
+        assert isinstance(child.mode_group, ar_element.RModeGroupInAtomicSwcInstanceRef)
         self.assertEqual(str(child.mode_group.target_mode_group_ref), mode_group_ref_str1)
         child = elem.mode_access_point[1]
         self.assertIsInstance(child, ar_element.ModeAccessPoint)
-        self.assertIsInstance(child.mode_group, ar_element.PModeGroupInAtomicSwcInstanceRef)
+        assert isinstance(child.mode_group, ar_element.PModeGroupInAtomicSwcInstanceRef)
         self.assertEqual(str(child.mode_group.context_port_ref), port_ref_str2)
         self.assertEqual(str(child.mode_group.target_mode_group_ref), mode_group_ref_str2)
 
@@ -2409,10 +2401,11 @@ class TestRunnableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.mode_switch_point), 1)
         child: ar_element.ModeSwitchPoint = elem.mode_switch_point[0]
         self.assertIsInstance(child, ar_element.ModeSwitchPoint)
+        assert child.mode_group is not None
         self.assertEqual(str(child.mode_group.context_port_ref), port_ref_str)
         self.assertEqual(str(child.mode_group.target_mode_group_ref), mode_group_ref_str)
 
@@ -2452,14 +2445,16 @@ class TestRunnableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.mode_switch_point), 2)
         child: ar_element.ModeSwitchPoint = elem.mode_switch_point[0]
         self.assertIsInstance(child, ar_element.ModeSwitchPoint)
+        assert child.mode_group is not None
         self.assertEqual(str(child.mode_group.context_port_ref), port_ref_str1)
         self.assertEqual(str(child.mode_group.target_mode_group_ref), mode_group_ref_str1)
         child = elem.mode_switch_point[1]
         self.assertIsInstance(child, ar_element.ModeSwitchPoint)
+        assert child.mode_group is not None
         self.assertEqual(str(child.mode_group.context_port_ref), port_ref_str2)
         self.assertEqual(str(child.mode_group.target_mode_group_ref), mode_group_ref_str2)
 
@@ -2492,10 +2487,12 @@ class TestRunnableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.parameter_access), 1)
         child: ar_element.ParameterAccess = elem.parameter_access[0]
         self.assertIsInstance(child, ar_element.ParameterAccess)
+        assert child.accessed_parameter is not None
+        assert child.accessed_parameter.autosar_parameter is not None
         self.assertEqual(str(child.accessed_parameter.autosar_parameter.port_prototype_ref), port_ref_str)
         self.assertEqual(str(child.accessed_parameter.autosar_parameter.target_data_prototype_ref), parameter_ref_str)
 
@@ -2545,14 +2542,18 @@ class TestRunnableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.parameter_access), 2)
         child: ar_element.ParameterAccess = elem.parameter_access[0]
         self.assertIsInstance(child, ar_element.ParameterAccess)
+        assert child.accessed_parameter is not None
+        assert child.accessed_parameter.autosar_parameter is not None
         self.assertEqual(str(child.accessed_parameter.autosar_parameter.port_prototype_ref), port_ref_str1)
         self.assertEqual(str(child.accessed_parameter.autosar_parameter.target_data_prototype_ref), parameter_ref_str1)
         child = elem.parameter_access[1]
         self.assertIsInstance(child, ar_element.ParameterAccess)
+        assert child.accessed_parameter is not None
+        assert child.accessed_parameter.autosar_parameter is not None
         self.assertEqual(str(child.accessed_parameter.autosar_parameter.port_prototype_ref), port_ref_str2)
         self.assertEqual(str(child.accessed_parameter.autosar_parameter.target_data_prototype_ref), parameter_ref_str2)
 
@@ -2577,10 +2578,11 @@ class TestRunnableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.read_local_variable), 1)
         child: ar_element.VariableAccess = elem.read_local_variable[0]
         self.assertIsInstance(child, ar_element.VariableAccess)
+        assert child.accessed_variable is not None
         self.assertEqual(str(child.accessed_variable.local_variable_ref), local_var_ref_str)
 
     def test_read_local_variable_from_list(self):
@@ -2614,13 +2616,15 @@ class TestRunnableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.read_local_variable), 2)
         child: ar_element.VariableAccess = elem.read_local_variable[0]
         self.assertIsInstance(child, ar_element.VariableAccess)
+        assert child.accessed_variable is not None
         self.assertEqual(str(child.accessed_variable.local_variable_ref), local_var_ref_str1)
         child = elem.read_local_variable[1]
         self.assertIsInstance(child, ar_element.VariableAccess)
+        assert child.accessed_variable is not None
         self.assertEqual(str(child.accessed_variable.local_variable_ref), local_var_ref_str2)
 
     def test_read_server_call_point_from_async_element(self):
@@ -2650,10 +2654,11 @@ class TestRunnableEntity(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.server_call_point), 1)
-        child: ar_element.AsynchronousServerCallPoint = elem.server_call_point[0]
-        self.assertIsInstance(child, ar_element.AsynchronousServerCallPoint)
+        child = elem.server_call_point[0]
+        assert isinstance(child, ar_element.AsynchronousServerCallPoint)
+        assert child.operation is not None
         self.assertEqual(str(child.operation.context_port_ref), port_ref_str)
         self.assertEqual(str(child.operation.target_required_operation_ref), operation_ref_str)
         self.assertEqual(child.timeout, 0.0)
@@ -2682,10 +2687,11 @@ class TestRunnableEntity(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.server_call_point), 1)
-        child: ar_element.SynchronousServerCallPoint = elem.server_call_point[0]
-        self.assertIsInstance(child, ar_element.SynchronousServerCallPoint)
+        child = elem.server_call_point[0]
+        assert isinstance(child, ar_element.SynchronousServerCallPoint)
+        assert child.operation is not None
         self.assertEqual(str(child.operation.context_port_ref), port_ref_str)
         self.assertEqual(str(child.operation.target_required_operation_ref), operation_ref_str)
 
@@ -2728,16 +2734,19 @@ class TestRunnableEntity(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.server_call_point), 2)
         child: ar_element.ServerCallPoint = elem.server_call_point[0]
-        self.assertIsInstance(child, ar_element.SynchronousServerCallPoint)
+        assert isinstance(child, ar_element.SynchronousServerCallPoint)
+        assert child.operation is not None
         self.assertEqual(str(child.operation.context_port_ref), port_ref_str1)
         self.assertEqual(str(child.operation.target_required_operation_ref), operation_ref_str1)
         child = elem.server_call_point[1]
-        self.assertIsInstance(child, ar_element.AsynchronousServerCallPoint)
+        assert isinstance(child, ar_element.AsynchronousServerCallPoint)
+        assert child.operation is not None
         self.assertEqual(str(child.operation.context_port_ref), port_ref_str2)
         self.assertEqual(str(child.operation.target_required_operation_ref), operation_ref_str2)
+        assert child.timeout is not None
         self.assertAlmostEqual(child.timeout, 1.0)
 
     def test_symbol(self):
@@ -2749,7 +2758,7 @@ class TestRunnableEntity(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(elem.symbol, "MySymbol")
 
     def test_wait_point_from_single_element(self):
@@ -2770,10 +2779,11 @@ class TestRunnableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.wait_point), 1)
         child: ar_element.WaitPoint = elem.wait_point[0]
         self.assertIsInstance(child, ar_element.WaitPoint)
+        assert child.trigger_ref is not None
         self.assertEqual(child.trigger_ref.value, event_ref_str)
         self.assertEqual(child.trigger_ref.dest, ar_enum.IdentifiableSubTypes.DATA_WRITE_COMPLETED_EVENT)
 
@@ -2803,14 +2813,16 @@ class TestRunnableEntity(unittest.TestCase):
 </RUNNABLE-ENTITY>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.wait_point), 2)
         child: ar_element.WaitPoint = elem.wait_point[0]
         self.assertIsInstance(child, ar_element.WaitPoint)
+        assert child.trigger_ref is not None
         self.assertEqual(child.trigger_ref.value, event_ref_str1)
         self.assertEqual(child.trigger_ref.dest, ar_enum.IdentifiableSubTypes.DATA_RECEIVED_EVENT)
         child: ar_element.WaitPoint = elem.wait_point[1]
         self.assertIsInstance(child, ar_element.WaitPoint)
+        assert child.trigger_ref is not None
         self.assertEqual(child.trigger_ref.value, event_ref_str2)
         self.assertEqual(child.trigger_ref.dest, ar_enum.IdentifiableSubTypes.DATA_RECEIVE_ERROR_EVENT)
 
@@ -2835,10 +2847,11 @@ class TestRunnableEntity(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.write_local_variable), 1)
         child: ar_element.VariableAccess = elem.write_local_variable[0]
         self.assertIsInstance(child, ar_element.VariableAccess)
+        assert child.accessed_variable is not None
         self.assertEqual(str(child.accessed_variable.local_variable_ref), local_var_ref_str)
 
     def test_write_local_variable_from_list(self):
@@ -2872,13 +2885,15 @@ class TestRunnableEntity(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.RunnableEntity = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.RunnableEntity)
         self.assertEqual(len(elem.write_local_variable), 2)
         child: ar_element.VariableAccess = elem.write_local_variable[0]
         self.assertIsInstance(child, ar_element.VariableAccess)
+        assert child.accessed_variable is not None
         self.assertEqual(str(child.accessed_variable.local_variable_ref), local_var_ref_str1)
         child = elem.write_local_variable[1]
         self.assertIsInstance(child, ar_element.VariableAccess)
+        assert child.accessed_variable is not None
         self.assertEqual(str(child.accessed_variable.local_variable_ref), local_var_ref_str2)
 
 
@@ -2897,8 +2912,7 @@ class TestInitEvent(unittest.TestCase):
 </INIT-EVENT>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.InitEvent = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.InitEvent)
+        elem = read_as(reader, xml, ar_element.InitEvent)
         self.assertEqual(elem.name, 'MyName')
         self.assertEqual(elem.short_name, 'MyName')
 
@@ -2929,8 +2943,7 @@ class TestInitEvent(unittest.TestCase):
 </INIT-EVENT>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.InitEvent = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.InitEvent)
+        elem = read_as(reader, xml, ar_element.InitEvent)
         self.assertEqual(len(elem.disabled_modes), 1)
         child = elem.disabled_modes[0]
         self.assertIsInstance(child, ar_element.RModeInAtomicSwcInstanceRef)
@@ -2981,8 +2994,7 @@ class TestInitEvent(unittest.TestCase):
 </INIT-EVENT>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.InitEvent = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.InitEvent)
+        elem = read_as(reader, xml, ar_element.InitEvent)
         self.assertEqual(len(elem.disabled_modes), 3)
         child = elem.disabled_modes[0]
         self.assertIsInstance(child, ar_element.RModeInAtomicSwcInstanceRef)
@@ -3005,8 +3017,7 @@ class TestInitEvent(unittest.TestCase):
 </INIT-EVENT>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.InitEvent = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.InitEvent)
+        elem = read_as(reader, xml, ar_element.InitEvent)
         self.assertEqual(str(elem.start_on_event_ref), ref_str)
 
 
@@ -3023,8 +3034,7 @@ class TestDataReceiveErrorEvent(unittest.TestCase):
 </DATA-RECEIVE-ERROR-EVENT>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DataReceiveErrorEvent = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DataReceiveErrorEvent)
+        elem = read_as(reader, xml, ar_element.DataReceiveErrorEvent)
         self.assertEqual(elem.name, 'MyName')
 
     def test_data_from_element(self):
@@ -3046,9 +3056,9 @@ class TestDataReceiveErrorEvent(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DataReceiveErrorEvent = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DataReceiveErrorEvent)
-        inner: ar_element.RVariableInAtomicSwcInstanceRef = elem.data
+        elem = read_as(reader, xml, ar_element.DataReceiveErrorEvent)
+        inner = elem.data
+        assert isinstance(inner, ar_element.RVariableInAtomicSwcInstanceRef)
         self.assertEqual(str(inner.context_port_ref), context_port_ref_str)
         self.assertEqual(str(inner.target_data_element_ref), target_data_element_str)
 
@@ -3072,10 +3082,11 @@ class TestDataReceiveErrorEvent(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DataReceiveErrorEvent = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.DataReceiveErrorEvent)
         self.assertEqual(str(elem.start_on_event_ref), start_on_event_ref_str)
         self.assertIsInstance(elem, ar_element.DataReceiveErrorEvent)
-        inner: ar_element.RVariableInAtomicSwcInstanceRef = elem.data
+        inner = elem.data
+        assert isinstance(inner, ar_element.RVariableInAtomicSwcInstanceRef)
         self.assertEqual(str(inner.context_port_ref), context_port_ref_str)
         self.assertEqual(str(inner.target_data_element_ref), target_data_element_str)
 
@@ -3090,8 +3101,7 @@ class TestDataReceivedEvent(unittest.TestCase):
 </DATA-RECEIVED-EVENT>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DataReceivedEvent = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DataReceivedEvent)
+        elem = read_as(reader, xml, ar_element.DataReceivedEvent)
         self.assertEqual(elem.name, 'MyName')
 
     def test_data_from_element(self):
@@ -3113,9 +3123,9 @@ class TestDataReceivedEvent(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DataReceivedEvent = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DataReceivedEvent)
-        inner: ar_element.RVariableInAtomicSwcInstanceRef = elem.data
+        elem = read_as(reader, xml, ar_element.DataReceivedEvent)
+        inner = elem.data
+        assert isinstance(inner, ar_element.RVariableInAtomicSwcInstanceRef)
         self.assertEqual(str(inner.context_port_ref), context_port_ref_str)
         self.assertEqual(str(inner.target_data_element_ref), target_data_element_str)
 
@@ -3139,10 +3149,11 @@ class TestDataReceivedEvent(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DataReceivedEvent = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.DataReceivedEvent)
         self.assertEqual(str(elem.start_on_event_ref), start_on_event_ref_str)
         self.assertIsInstance(elem, ar_element.DataReceivedEvent)
-        inner: ar_element.RVariableInAtomicSwcInstanceRef = elem.data
+        inner = elem.data
+        assert isinstance(inner, ar_element.RVariableInAtomicSwcInstanceRef)
         self.assertEqual(str(inner.context_port_ref), context_port_ref_str)
         self.assertEqual(str(inner.target_data_element_ref), target_data_element_str)
 
@@ -3157,8 +3168,7 @@ class TestDataSendCompletedEvent(unittest.TestCase):
 </DATA-SEND-COMPLETED-EVENT>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DataSendCompletedEvent = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DataSendCompletedEvent)
+        elem = read_as(reader, xml, ar_element.DataSendCompletedEvent)
         self.assertEqual(elem.name, 'MyName')
 
     def test_event_source(self):
@@ -3176,8 +3186,7 @@ class TestDataSendCompletedEvent(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DataSendCompletedEvent = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DataSendCompletedEvent)
+        elem = read_as(reader, xml, ar_element.DataSendCompletedEvent)
         self.assertEqual(str(elem.start_on_event_ref), runnable_ref_str)
         self.assertEqual(str(elem.event_source_ref), variable_access_ref_str)
 
@@ -3192,8 +3201,7 @@ class TestDataWriteCompletedEvent(unittest.TestCase):
 </DATA-WRITE-COMPLETED-EVENT>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DataWriteCompletedEvent = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DataWriteCompletedEvent)
+        elem = read_as(reader, xml, ar_element.DataWriteCompletedEvent)
         self.assertEqual(elem.name, 'MyName')
 
     def test_event_source(self):
@@ -3207,8 +3215,7 @@ class TestDataWriteCompletedEvent(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DataWriteCompletedEvent = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DataWriteCompletedEvent)
+        elem = read_as(reader, xml, ar_element.DataWriteCompletedEvent)
         self.assertEqual(str(elem.event_source_ref), variable_access_ref_str)
 
 
@@ -3222,8 +3229,7 @@ class TestModeSwitchedAckEvent(unittest.TestCase):
 </MODE-SWITCHED-ACK-EVENT>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeSwitchedAckEvent = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ModeSwitchedAckEvent)
+        elem = read_as(reader, xml, ar_element.ModeSwitchedAckEvent)
         self.assertEqual(elem.name, 'MyName')
 
     def test_event_source(self):
@@ -3238,8 +3244,7 @@ class TestModeSwitchedAckEvent(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ModeSwitchedAckEvent = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ModeSwitchedAckEvent)
+        elem = read_as(reader, xml, ar_element.ModeSwitchedAckEvent)
         self.assertEqual(str(elem.event_source_ref), mode_switch_point_ref_str)
 
 
@@ -3253,8 +3258,7 @@ class TestOperationInvokedEvent(unittest.TestCase):
 </OPERATION-INVOKED-EVENT>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.OperationInvokedEvent = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.OperationInvokedEvent)
+        elem = read_as(reader, xml, ar_element.OperationInvokedEvent)
         self.assertEqual(elem.name, 'MyName')
 
     def test_operation_from_element(self):
@@ -3277,9 +3281,9 @@ class TestOperationInvokedEvent(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.OperationInvokedEvent = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.OperationInvokedEvent)
-        inner: ar_element.POperationInAtomicSwcInstanceRef = elem.operation
+        elem = read_as(reader, xml, ar_element.OperationInvokedEvent)
+        inner = elem.operation
+        assert isinstance(inner, ar_element.POperationInAtomicSwcInstanceRef)
         self.assertEqual(str(inner.context_port_ref), context_port_ref_str)
         self.assertEqual(str(inner.target_provided_operation_ref), target_operation_ref_str)
 
@@ -3304,10 +3308,11 @@ class TestOperationInvokedEvent(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.OperationInvokedEvent = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.OperationInvokedEvent)
         self.assertEqual(str(elem.start_on_event_ref), start_on_event_ref_str)
         self.assertIsInstance(elem, ar_element.OperationInvokedEvent)
-        inner: ar_element.POperationInAtomicSwcInstanceRef = elem.operation
+        inner = elem.operation
+        assert isinstance(inner, ar_element.POperationInAtomicSwcInstanceRef)
         self.assertEqual(str(inner.context_port_ref), context_port_ref_str)
         self.assertEqual(str(inner.target_provided_operation_ref), target_operation_ref_str)
 
@@ -3322,8 +3327,7 @@ class TestSwcModeSwitchEvent(unittest.TestCase):
 </SWC-MODE-SWITCH-EVENT>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcModeSwitchEvent = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcModeSwitchEvent)
+        elem = read_as(reader, xml, ar_element.SwcModeSwitchEvent)
         self.assertEqual(elem.name, 'MyName')
 
     def test_activation(self):
@@ -3336,8 +3340,7 @@ class TestSwcModeSwitchEvent(unittest.TestCase):
 </SWC-MODE-SWITCH-EVENT>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcModeSwitchEvent = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcModeSwitchEvent)
+        elem = read_as(reader, xml, ar_element.SwcModeSwitchEvent)
         self.assertEqual(elem.activation, ar_enum.ModeActivationKind.ON_ENTRY)
 
     def test_mode_from_single_element(self):
@@ -3367,9 +3370,9 @@ class TestSwcModeSwitchEvent(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcModeSwitchEvent = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcModeSwitchEvent)
-        mode: ar_element.RModeInAtomicSwcInstanceRef = elem.mode
+        elem = read_as(reader, xml, ar_element.SwcModeSwitchEvent)
+        mode = elem.mode
+        assert isinstance(mode, ar_element.RModeInAtomicSwcInstanceRef)
         self.assertEqual(str(mode.context_port_ref), context_port_ref_str)
         self.assertEqual(str(mode.context_mode_declaration_group_prototype_ref), context_mode_decl_group_ref_str)
         self.assertEqual(str(mode.target_mode_declaration_ref), target_mode_decl_ref_str)
@@ -3413,9 +3416,9 @@ class TestSwcModeSwitchEvent(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcModeSwitchEvent = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcModeSwitchEvent)
-        mode: ar_element.RModeInAtomicSwcInstanceRef = elem.mode[0]
+        elem = read_as(reader, xml, ar_element.SwcModeSwitchEvent)
+        assert isinstance(elem.mode, tuple)
+        mode = elem.mode[0]
         self.assertEqual(str(mode.context_port_ref), context_port_ref_str)
         self.assertEqual(str(mode.context_mode_declaration_group_prototype_ref), context_mode_decl_group_ref_str)
         self.assertEqual(str(mode.target_mode_declaration_ref), target_mode_decl_ref_str1)
@@ -3454,9 +3457,9 @@ class TestSwcModeSwitchEvent(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcModeSwitchEvent = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcModeSwitchEvent)
-        mode: ar_element.RModeInAtomicSwcInstanceRef = elem.mode
+        elem = read_as(reader, xml, ar_element.SwcModeSwitchEvent)
+        mode = elem.mode
+        assert isinstance(mode, ar_element.RModeInAtomicSwcInstanceRef)
         self.assertEqual(str(mode.context_port_ref), context_port_ref_str)
         self.assertEqual(str(mode.context_mode_declaration_group_prototype_ref), context_mode_decl_group_ref_str)
         self.assertEqual(str(mode.target_mode_declaration_ref), target_mode_decl_ref_str)
@@ -3472,8 +3475,7 @@ class TestTimingEvent(unittest.TestCase):
 </TIMING-EVENT>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.TimingEvent = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.TimingEvent)
+        elem = read_as(reader, xml, ar_element.TimingEvent)
         self.assertEqual(elem.name, 'MyName')
 
     def test_offset_from_int(self):
@@ -3486,8 +3488,8 @@ class TestTimingEvent(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.TimingEvent = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.TimingEvent)
+        elem = read_as(reader, xml, ar_element.TimingEvent)
+        assert elem.offset is not None
         self.assertAlmostEqual(elem.offset, offset)
 
     def test_offset_from_float(self):
@@ -3500,8 +3502,8 @@ class TestTimingEvent(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.TimingEvent = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.TimingEvent)
+        elem = read_as(reader, xml, ar_element.TimingEvent)
+        assert elem.offset is not None
         self.assertAlmostEqual(elem.offset, offset)
 
     def test_period_from_int(self):
@@ -3514,8 +3516,8 @@ class TestTimingEvent(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.TimingEvent = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.TimingEvent)
+        elem = read_as(reader, xml, ar_element.TimingEvent)
+        assert elem.period is not None
         self.assertAlmostEqual(elem.period, period)
 
     def test_period_from_float(self):
@@ -3528,8 +3530,8 @@ class TestTimingEvent(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.TimingEvent = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.TimingEvent)
+        elem = read_as(reader, xml, ar_element.TimingEvent)
+        assert elem.period is not None
         self.assertAlmostEqual(elem.period, period)
 
 
@@ -3543,8 +3545,7 @@ class TestAsynchronousServerCallReturnsEvent(unittest.TestCase):
 </ASYNCHRONOUS-SERVER-CALL-RETURNS-EVENT>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.AsynchronousServerCallReturnsEvent = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.AsynchronousServerCallReturnsEvent)
+        elem = read_as(reader, xml, ar_element.AsynchronousServerCallReturnsEvent)
         self.assertEqual(elem.name, 'MyName')
 
     def test_event_source(self):
@@ -3559,8 +3560,7 @@ class TestAsynchronousServerCallReturnsEvent(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.AsynchronousServerCallReturnsEvent = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.AsynchronousServerCallReturnsEvent)
+        elem = read_as(reader, xml, ar_element.AsynchronousServerCallReturnsEvent)
         self.assertEqual(str(elem.event_source_ref), srv_call_result_point_ref_str)
 
 
@@ -3577,8 +3577,7 @@ class TestBackgroundEvent(unittest.TestCase):
 </BACKGROUND-EVENT>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.BackgroundEvent = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.BackgroundEvent)
+        elem = read_as(reader, xml, ar_element.BackgroundEvent)
         self.assertEqual(elem.name, 'MyName')
         self.assertEqual(elem.short_name, 'MyName')
 
@@ -3596,8 +3595,7 @@ class TestOsTaskExecutionEvent(unittest.TestCase):
 </OS-TASK-EXECUTION-EVENT>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.OsTaskExecutionEvent = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.OsTaskExecutionEvent)
+        elem = read_as(reader, xml, ar_element.OsTaskExecutionEvent)
         self.assertEqual(elem.name, 'MyName')
         self.assertEqual(elem.short_name, 'MyName')
 
@@ -3612,8 +3610,7 @@ class TestExternalTriggerOccurredEvent(unittest.TestCase):
 </EXTERNAL-TRIGGER-OCCURRED-EVENT>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ExternalTriggerOccurredEvent = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ExternalTriggerOccurredEvent)
+        elem = read_as(reader, xml, ar_element.ExternalTriggerOccurredEvent)
         self.assertEqual(elem.name, 'MyName')
         self.assertEqual(elem.short_name, 'MyName')
 
@@ -3636,9 +3633,9 @@ class TestExternalTriggerOccurredEvent(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ExternalTriggerOccurredEvent = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ExternalTriggerOccurredEvent)
-        inner: ar_element.RTriggerInAtomicSwcInstanceRef = elem.trigger
+        elem = read_as(reader, xml, ar_element.ExternalTriggerOccurredEvent)
+        inner = elem.trigger
+        assert isinstance(inner, ar_element.RTriggerInAtomicSwcInstanceRef)
         self.assertEqual(str(inner.context_port_ref), context_port_ref_str)
         self.assertEqual(str(inner.target_trigger_ref), target_trigger_ref_str)
 
@@ -3659,9 +3656,9 @@ class TestExternalTriggerOccurredEvent(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.ExternalTriggerOccurredEvent = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.ExternalTriggerOccurredEvent)
-        inner: ar_element.RTriggerInAtomicSwcInstanceRef = elem.trigger
+        elem = read_as(reader, xml, ar_element.ExternalTriggerOccurredEvent)
+        inner = elem.trigger
+        assert isinstance(inner, ar_element.RTriggerInAtomicSwcInstanceRef)
         self.assertEqual(str(inner.context_port_ref), context_port_ref_str)
         self.assertEqual(str(inner.target_trigger_ref), target_trigger_ref_str)
 
@@ -3676,8 +3673,7 @@ class TestInternalTriggerOccurredEvent(unittest.TestCase):
 </INTERNAL-TRIGGER-OCCURRED-EVENT>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.InternalTriggerOccurredEvent = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.InternalTriggerOccurredEvent)
+        elem = read_as(reader, xml, ar_element.InternalTriggerOccurredEvent)
         self.assertEqual(elem.name, 'MyName')
         self.assertEqual(elem.short_name, 'MyName')
 
@@ -3692,8 +3688,7 @@ class TestInternalTriggerOccurredEvent(unittest.TestCase):
 </INTERNAL-TRIGGER-OCCURRED-EVENT>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.InternalTriggerOccurredEvent = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.InternalTriggerOccurredEvent)
+        elem = read_as(reader, xml, ar_element.InternalTriggerOccurredEvent)
         self.assertEqual(elem.name, 'MyName')
         self.assertEqual(elem.short_name, 'MyName')
 
@@ -3708,8 +3703,7 @@ class TestSwcModeManagerErrorEvent(unittest.TestCase):
 </SWC-MODE-MANAGER-ERROR-EVENT>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcModeManagerErrorEvent = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcModeManagerErrorEvent)
+        elem = read_as(reader, xml, ar_element.SwcModeManagerErrorEvent)
         self.assertEqual(elem.name, 'MyName')
         self.assertEqual(elem.short_name, 'MyName')
 
@@ -3733,9 +3727,9 @@ class TestSwcModeManagerErrorEvent(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcModeManagerErrorEvent = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcModeManagerErrorEvent)
-        mode_group: ar_element.PModeGroupInAtomicSwcInstanceRef = elem.mode_group
+        elem = read_as(reader, xml, ar_element.SwcModeManagerErrorEvent)
+        mode_group = elem.mode_group
+        assert isinstance(mode_group, ar_element.PModeGroupInAtomicSwcInstanceRef)
         self.assertEqual(str(mode_group.context_port_ref), context_port_ref_str)
         self.assertEqual(str(mode_group.target_mode_group_ref), context_mode_decl_group_ref_str)
 
@@ -3760,10 +3754,10 @@ class TestSwcModeManagerErrorEvent(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcModeManagerErrorEvent = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcModeManagerErrorEvent)
+        elem = read_as(reader, xml, ar_element.SwcModeManagerErrorEvent)
         self.assertEqual(str(elem.start_on_event_ref), start_on_event_ref_str)
-        mode_group: ar_element.PModeGroupInAtomicSwcInstanceRef = elem.mode_group
+        mode_group = elem.mode_group
+        assert isinstance(mode_group, ar_element.PModeGroupInAtomicSwcInstanceRef)
         self.assertEqual(str(mode_group.context_port_ref), context_port_ref_str)
         self.assertEqual(str(mode_group.target_mode_group_ref), context_mode_decl_group_ref_str)
 
@@ -3777,8 +3771,7 @@ class TestTransformerHardErrorEvent(unittest.TestCase):
 </TRANSFORMER-HARD-ERROR-EVENT>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.TransformerHardErrorEvent = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.TransformerHardErrorEvent)
+        elem = read_as(reader, xml, ar_element.TransformerHardErrorEvent)
         self.assertEqual(elem.name, 'MyName')
         self.assertEqual(elem.short_name, 'MyName')
 
@@ -3802,9 +3795,9 @@ class TestTransformerHardErrorEvent(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.TransformerHardErrorEvent = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.TransformerHardErrorEvent)
-        inner: ar_element.POperationInAtomicSwcInstanceRef = elem.operation
+        elem = read_as(reader, xml, ar_element.TransformerHardErrorEvent)
+        inner = elem.operation
+        assert isinstance(inner, ar_element.POperationInAtomicSwcInstanceRef)
         self.assertEqual(str(inner.context_port_ref), context_port_ref_str)
         self.assertEqual(str(inner.target_provided_operation_ref), target_operation_ref_str)
 
@@ -3827,9 +3820,9 @@ class TestTransformerHardErrorEvent(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.TransformerHardErrorEvent = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.TransformerHardErrorEvent)
-        inner: ar_element.RTriggerInAtomicSwcInstanceRef = elem.required_trigger
+        elem = read_as(reader, xml, ar_element.TransformerHardErrorEvent)
+        inner = elem.required_trigger
+        assert isinstance(inner, ar_element.RTriggerInAtomicSwcInstanceRef)
         self.assertEqual(str(inner.context_port_ref), context_port_ref_str)
         self.assertEqual(str(inner.target_trigger_ref), target_trigger_ref_str)
 
@@ -3844,8 +3837,7 @@ class TestTransformerHardErrorEvent(unittest.TestCase):
   </TRIGGER-IREF>
 </TRANSFORMER-HARD-ERROR-EVENT>'''
         reader = autosar.xml.Reader()
-        elem: ar_element.TransformerHardErrorEvent = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.TransformerHardErrorEvent)
+        elem = read_as(reader, xml, ar_element.TransformerHardErrorEvent)
         self.assertEqual(elem.name, 'MyName')
 
 
@@ -3856,8 +3848,7 @@ class TestPortDefinedArgumentValue(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<PORT-DEFINED-ARGUMENT-VALUE/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.PortDefinedArgumentValue = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.PortDefinedArgumentValue)
+        read_as(reader, xml, ar_element.PortDefinedArgumentValue)
 
     def test_value(self):
         value = ar_element.NumericalValueSpecification(value=10)
@@ -3872,8 +3863,8 @@ class TestPortDefinedArgumentValue(unittest.TestCase):
 </PORT-DEFINED-ARGUMENT-VALUE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.PortDefinedArgumentValue = reader.read_str_elem(xml)
-        self.assertIsInstance(elem.value, ar_element.NumericalValueSpecification)
+        elem = read_as(reader, xml, ar_element.PortDefinedArgumentValue)
+        assert isinstance(elem.value, ar_element.NumericalValueSpecification)
         self.assertEqual(elem.value.value, 10)
 
     def test_value_type(self):
@@ -3886,7 +3877,7 @@ class TestPortDefinedArgumentValue(unittest.TestCase):
 </PORT-DEFINED-ARGUMENT-VALUE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.PortDefinedArgumentValue = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.PortDefinedArgumentValue)
         self.assertIsInstance(elem.value_type, ar_element.ImplementationDataTypeRef)
         self.assertEqual(str(elem.value_type), ref_str)
 
@@ -3898,8 +3889,7 @@ class TestCommunicationBufferLocking(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<COMMUNICATION-BUFFER-LOCKING/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.CommunicationBufferLocking = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.CommunicationBufferLocking)
+        read_as(reader, xml, ar_element.CommunicationBufferLocking)
 
     def test_support_buffer_locking(self):
         buffer_locking = ar_enum.SupportBufferLocking.SUPPORTS_BUFFER_LOCKING
@@ -3910,7 +3900,7 @@ class TestCommunicationBufferLocking(unittest.TestCase):
 </COMMUNICATION-BUFFER-LOCKING>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.CommunicationBufferLocking = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.CommunicationBufferLocking)
         self.assertEqual(elem.support_buffer_locking, ar_enum.SupportBufferLocking.SUPPORTS_BUFFER_LOCKING)
 
 
@@ -3921,8 +3911,7 @@ class TestPortApiOption(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<PORT-API-OPTION/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.PortApiOption = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.PortApiOption)
+        read_as(reader, xml, ar_element.PortApiOption)
 
     def test_enable_take_address(self):
         element = ar_element.PortApiOption(enable_take_address=True)
@@ -3932,7 +3921,7 @@ class TestPortApiOption(unittest.TestCase):
 </PORT-API-OPTION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.PortApiOption = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.PortApiOption)
         self.assertTrue(elem.enable_take_address)
 
     def test_error_handling(self):
@@ -3944,7 +3933,7 @@ class TestPortApiOption(unittest.TestCase):
 </PORT-API-OPTION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.PortApiOption = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.PortApiOption)
         self.assertEqual(elem.error_handling, error_handling)
 
     def test_indirect_handling(self):
@@ -3955,7 +3944,7 @@ class TestPortApiOption(unittest.TestCase):
 </PORT-API-OPTION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.PortApiOption = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.PortApiOption)
         self.assertTrue(elem.indirect_api)
 
     def test_port_arg_value_from_single_element(self):
@@ -3978,9 +3967,10 @@ class TestPortApiOption(unittest.TestCase):
 </PORT-API-OPTION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.PortApiOption = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.PortApiOption)
         self.assertEqual(len(elem.port_arg_values), 1)
         child: ar_element.PortDefinedArgumentValue = elem.port_arg_values[0]
+        assert isinstance(child.value, ar_element.NumericalValueSpecification)
         self.assertEqual(child.value.value, 0)
         self.assertEqual(str(child.value_type), type_ref_str)
 
@@ -4017,12 +4007,14 @@ class TestPortApiOption(unittest.TestCase):
 </PORT-API-OPTION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.PortApiOption = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.PortApiOption)
         self.assertEqual(len(elem.port_arg_values), 2)
         child: ar_element.PortDefinedArgumentValue = elem.port_arg_values[0]
+        assert isinstance(child.value, ar_element.NumericalValueSpecification)
         self.assertEqual(child.value.value, 1)
         self.assertEqual(str(child.value_type), type_ref_str1)
         child = elem.port_arg_values[1]
+        assert isinstance(child.value, ar_element.NumericalValueSpecification)
         self.assertEqual(child.value.value, 2)
         self.assertEqual(str(child.value_type), type_ref_str2)
 
@@ -4036,7 +4028,7 @@ class TestPortApiOption(unittest.TestCase):
 </PORT-API-OPTION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.PortApiOption = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.PortApiOption)
         self.assertEqual(str(elem.port_ref), port_ref_str)
 
     def test_supported_features_from_single_element(self):
@@ -4053,9 +4045,10 @@ class TestPortApiOption(unittest.TestCase):
 </PORT-API-OPTION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.PortApiOption = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.PortApiOption)
         self.assertEqual(len(elem.supported_features), 1)
-        child: ar_element.CommunicationBufferLocking = elem.supported_features[0]
+        child = elem.supported_features[0]
+        assert isinstance(child, ar_element.CommunicationBufferLocking)
         self.assertEqual(child.support_buffer_locking, ar_enum.SupportBufferLocking.DOES_NOT_SUPPORT_BUFFER_LOCKING)
 
     def test_supported_features_from_list(self):
@@ -4072,9 +4065,10 @@ class TestPortApiOption(unittest.TestCase):
 </PORT-API-OPTION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.PortApiOption = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.PortApiOption)
         self.assertEqual(len(elem.supported_features), 1)
-        child: ar_element.CommunicationBufferLocking = elem.supported_features[0]
+        child = elem.supported_features[0]
+        assert isinstance(child, ar_element.CommunicationBufferLocking)
         self.assertEqual(child.support_buffer_locking, ar_enum.SupportBufferLocking.DOES_NOT_SUPPORT_BUFFER_LOCKING)
 
     def test_transformer_status_forwarding(self):
@@ -4086,7 +4080,7 @@ class TestPortApiOption(unittest.TestCase):
 </PORT-API-OPTION>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.PortApiOption = reader.read_str_elem(xml)
+        elem = read_as(reader, xml, ar_element.PortApiOption)
         self.assertEqual(elem.transformer_status_forwarding, status_forwarding)
 
 
@@ -4098,8 +4092,7 @@ class TestIncludedDataTypeSet(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<INCLUDED-DATA-TYPE-SET/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.IncludedDataTypeSet = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.IncludedDataTypeSet)
+        elem = read_as(reader, xml, ar_element.IncludedDataTypeSet)
         self.assertEqual(elem.data_type, [])
         self.assertIsNone(elem.literal_prefix)
 
@@ -4111,8 +4104,7 @@ class TestIncludedDataTypeSet(unittest.TestCase):
 </INCLUDED-DATA-TYPE-SET>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.IncludedDataTypeSet = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.IncludedDataTypeSet)
+        elem = read_as(reader, xml, ar_element.IncludedDataTypeSet)
         self.assertEqual(elem.literal_prefix, "Prefix_")
 
     def test_data_type_from_str(self):
@@ -4126,8 +4118,7 @@ class TestIncludedDataTypeSet(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.IncludedDataTypeSet = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.IncludedDataTypeSet)
+        elem = read_as(reader, xml, ar_element.IncludedDataTypeSet)
         self.assertEqual(len(elem.data_type), 1)
         self.assertIsInstance(elem.data_type[0], ar_element.AutosarDataTypeRef)
         self.assertEqual(str(elem.data_type[0]), "/DataTypes/MyType")
@@ -4146,8 +4137,7 @@ class TestIncludedDataTypeSet(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.IncludedDataTypeSet = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.IncludedDataTypeSet)
+        elem = read_as(reader, xml, ar_element.IncludedDataTypeSet)
         self.assertEqual(len(elem.data_type), 2)
         self.assertEqual(str(elem.data_type[0]), "/DataTypes/Type1")
         self.assertEqual(str(elem.data_type[1]), "/DataTypes/Type2")
@@ -4159,13 +4149,13 @@ class TestIncludedDataTypeSet(unittest.TestCase):
                                                      ar_enum.IdentifiableSubTypes.AUTOSAR_DATA_TYPE))
         self.assertEqual(len(element.data_type), 2)
         with self.assertRaises(ar_except.ElementTypeError):
-            element.append(123)
+            element.append(123)  # pyright: ignore[reportArgumentType]
 
     def test_invalid_types(self):
         with self.assertRaises(ar_except.AssignmentTypeError):
-            ar_element.IncludedDataTypeSet(literal_prefix=123)
+            ar_element.IncludedDataTypeSet(literal_prefix=123)  # pyright: ignore[reportArgumentType]
         with self.assertRaises(TypeError):
-            ar_element.IncludedDataTypeSet(data_type=123)
+            ar_element.IncludedDataTypeSet(data_type=123)  # pyright: ignore[reportArgumentType]
 
 
 class TestIncludedModeDeclarationGroupSet(unittest.TestCase):
@@ -4176,8 +4166,7 @@ class TestIncludedModeDeclarationGroupSet(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<INCLUDED-MODE-DECLARATION-GROUP-SET/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.IncludedModeDeclarationGroupSet = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.IncludedModeDeclarationGroupSet)
+        elem = read_as(reader, xml, ar_element.IncludedModeDeclarationGroupSet)
         self.assertEqual(elem.mode_declaration_group, [])
         self.assertIsNone(elem.prefix)
 
@@ -4189,8 +4178,7 @@ class TestIncludedModeDeclarationGroupSet(unittest.TestCase):
 </INCLUDED-MODE-DECLARATION-GROUP-SET>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.IncludedModeDeclarationGroupSet = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.IncludedModeDeclarationGroupSet)
+        elem = read_as(reader, xml, ar_element.IncludedModeDeclarationGroupSet)
         self.assertEqual(elem.prefix, "Prefix_")
 
     def test_mode_declaration_group_from_str(self):
@@ -4205,8 +4193,7 @@ class TestIncludedModeDeclarationGroupSet(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.IncludedModeDeclarationGroupSet = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.IncludedModeDeclarationGroupSet)
+        elem = read_as(reader, xml, ar_element.IncludedModeDeclarationGroupSet)
         self.assertEqual(len(elem.mode_declaration_group), 1)
         self.assertIsInstance(elem.mode_declaration_group[0], ar_element.ModeDeclarationGroupRef)
         self.assertEqual(str(elem.mode_declaration_group[0]), "/ModeDeclarations/MyModes")
@@ -4225,8 +4212,7 @@ class TestIncludedModeDeclarationGroupSet(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.IncludedModeDeclarationGroupSet = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.IncludedModeDeclarationGroupSet)
+        elem = read_as(reader, xml, ar_element.IncludedModeDeclarationGroupSet)
         self.assertEqual(len(elem.mode_declaration_group), 2)
         self.assertEqual(str(elem.mode_declaration_group[0]), "/ModeDeclarations/Mode1")
         self.assertEqual(str(elem.mode_declaration_group[1]), "/ModeDeclarations/Mode2")
@@ -4237,13 +4223,15 @@ class TestIncludedModeDeclarationGroupSet(unittest.TestCase):
         element.append(ar_element.ModeDeclarationGroupRef("/ModeDeclarations/Mode2"))
         self.assertEqual(len(element.mode_declaration_group), 2)
         with self.assertRaises(ar_except.ElementTypeError):
-            element.append(123)
+            element.append(123)  # pyright: ignore[reportArgumentType]
 
     def test_invalid_types(self):
         with self.assertRaises(ar_except.AssignmentTypeError):
-            ar_element.IncludedModeDeclarationGroupSet(prefix=123)
+            ar_element.IncludedModeDeclarationGroupSet(prefix=123)  # pyright: ignore[reportArgumentType]
         with self.assertRaises(TypeError):
-            ar_element.IncludedModeDeclarationGroupSet(mode_declaration_group=123)
+            ar_element.IncludedModeDeclarationGroupSet(
+                mode_declaration_group=123  # pyright: ignore[reportArgumentType]
+            )
 
 
 class TestInstantiationDataDefProps(unittest.TestCase):
@@ -4254,8 +4242,7 @@ class TestInstantiationDataDefProps(unittest.TestCase):
         xml = writer.write_str_elem(element)
         self.assertEqual(xml, '<INSTANTIATION-DATA-DEF-PROPS/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.InstantiationDataDefProps = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.InstantiationDataDefProps)
+        elem = read_as(reader, xml, ar_element.InstantiationDataDefProps)
         self.assertIsNone(elem.parameter_instance)
         self.assertIsNone(elem.sw_data_def_props)
         self.assertIsNone(elem.variable_instance)
@@ -4275,10 +4262,9 @@ class TestInstantiationDataDefProps(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.InstantiationDataDefProps = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.InstantiationDataDefProps)
-        self.assertIsNotNone(elem.parameter_instance)
-        self.assertIsNotNone(elem.parameter_instance.autosar_parameter)
+        elem = read_as(reader, xml, ar_element.InstantiationDataDefProps)
+        assert elem.parameter_instance is not None
+        assert elem.parameter_instance.autosar_parameter is not None
         self.assertEqual(str(elem.parameter_instance.autosar_parameter.port_prototype_ref), "/Port1")
 
     def test_sw_data_def_props(self):
@@ -4297,9 +4283,8 @@ class TestInstantiationDataDefProps(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.InstantiationDataDefProps = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.InstantiationDataDefProps)
-        self.assertIsNotNone(elem.sw_data_def_props)
+        elem = read_as(reader, xml, ar_element.InstantiationDataDefProps)
+        assert elem.sw_data_def_props is not None
         self.assertEqual(elem.sw_data_def_props.variants[0].calibration_access, ar_enum.SwCalibrationAccess.READ_ONLY)
 
     def test_variable_instance(self):
@@ -4317,10 +4302,9 @@ class TestInstantiationDataDefProps(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.InstantiationDataDefProps = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.InstantiationDataDefProps)
-        self.assertIsNotNone(elem.variable_instance)
-        self.assertIsNotNone(elem.variable_instance.ar_variable_iref)
+        elem = read_as(reader, xml, ar_element.InstantiationDataDefProps)
+        assert elem.variable_instance is not None
+        assert elem.variable_instance.ar_variable_iref is not None
         self.assertEqual(str(elem.variable_instance.ar_variable_iref.port_prototype_ref), "/Port1")
 
     def test_all_properties(self):
@@ -4352,19 +4336,21 @@ class TestInstantiationDataDefProps(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.InstantiationDataDefProps = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.InstantiationDataDefProps)
+        elem = read_as(reader, xml, ar_element.InstantiationDataDefProps)
+        assert elem.parameter_instance is not None
+        assert elem.sw_data_def_props is not None
+        assert elem.variable_instance is not None
         self.assertEqual(str(elem.parameter_instance.local_parameter_ref), "/Data1")
         self.assertEqual(elem.sw_data_def_props.variants[0].calibration_access, ar_enum.SwCalibrationAccess.READ_ONLY)
         self.assertEqual(str(elem.variable_instance.local_variable_ref), "/Var1")
 
     def test_invalid_types(self):
         with self.assertRaises(ar_except.AssignmentTypeError):
-            ar_element.InstantiationDataDefProps(parameter_instance="invalid")
+            ar_element.InstantiationDataDefProps(parameter_instance="invalid")  # pyright: ignore[reportArgumentType]
         with self.assertRaises(TypeError):
-            ar_element.InstantiationDataDefProps(sw_data_def_props="invalid")
+            ar_element.InstantiationDataDefProps(sw_data_def_props="invalid")  # pyright: ignore[reportArgumentType]
         with self.assertRaises(ar_except.AssignmentTypeError):
-            ar_element.InstantiationDataDefProps(variable_instance="invalid")
+            ar_element.InstantiationDataDefProps(variable_instance="invalid")  # pyright: ignore[reportArgumentType]
 
 
 class TestPerInstanceMemory(unittest.TestCase):
@@ -4377,8 +4363,7 @@ class TestPerInstanceMemory(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.PerInstanceMemory = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.PerInstanceMemory)
+        elem = read_as(reader, xml, ar_element.PerInstanceMemory)
         self.assertEqual(elem.name, "Pim1")
         self.assertIsNone(elem.init_value)
         self.assertIsNone(elem.sw_data_def_props)
@@ -4408,24 +4393,23 @@ class TestPerInstanceMemory(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.PerInstanceMemory = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.PerInstanceMemory)
+        elem = read_as(reader, xml, ar_element.PerInstanceMemory)
         self.assertEqual(elem.name, "Pim1")
         self.assertEqual(elem.init_value, "0")
-        self.assertIsInstance(elem.sw_data_def_props, ar_element.SwDataDefProps)
+        assert isinstance(elem.sw_data_def_props, ar_element.SwDataDefProps)
         self.assertEqual(str(elem.sw_data_def_props[0].sw_addr_method_ref), "/Mode/SwAddrMethod")
         self.assertEqual(elem.type, "uint32")
         self.assertEqual(elem.type_definition, "typedef uint32 my_uint32;")
 
     def test_invalid_types(self):
         with self.assertRaises(TypeError):
-            ar_element.PerInstanceMemory("Pim1", sw_data_def_props=123)
+            ar_element.PerInstanceMemory("Pim1", sw_data_def_props=123)  # pyright: ignore[reportArgumentType]
         with self.assertRaises(ar_except.AssignmentTypeError):
-            ar_element.PerInstanceMemory("Pim1", init_value=123)
+            ar_element.PerInstanceMemory("Pim1", init_value=123)  # pyright: ignore[reportArgumentType]
         with self.assertRaises(ar_except.AssignmentTypeError):
-            ar_element.PerInstanceMemory("Pim1", type=123)
+            ar_element.PerInstanceMemory("Pim1", type=123)  # pyright: ignore[reportArgumentType]
         with self.assertRaises(ar_except.AssignmentTypeError):
-            ar_element.PerInstanceMemory("Pim1", type_definition=123)
+            ar_element.PerInstanceMemory("Pim1", type_definition=123)  # pyright: ignore[reportArgumentType]
 
 
 class TestInternalBehavior(unittest.TestCase):
@@ -4447,8 +4431,7 @@ class TestInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.constant_memory), 1)
         param_elem = elem.constant_memory[0]
         self.assertIsInstance(param_elem, ar_element.ParameterDataPrototype)
@@ -4473,8 +4456,7 @@ class TestInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.constant_memory), 2)
         self.assertEqual(elem.constant_memory[0].name, "Const1")
         self.assertEqual(elem.constant_memory[1].name, "Const2")
@@ -4493,22 +4475,22 @@ class TestInternalBehavior(unittest.TestCase):
     def test_append_constant_memory_invalid_type(self):
         element = ar_element.SwcInternalBehavior("MyName")
         with self.assertRaises(ar_except.ElementTypeError):
-            element.append_constant_memory("InvalidType")
+            element.append_constant_memory("InvalidType")  # pyright: ignore[reportArgumentType]
 
     def test_append_data_type_mapping_invalid_type(self):
         element = ar_element.SwcInternalBehavior("MyName")
         with self.assertRaises(ar_except.ElementTypeError):
-            element.append_data_type_mapping(123)
+            element.append_data_type_mapping(123)  # pyright: ignore[reportArgumentType]
 
     def test_append_exclusive_area_invalid_type(self):
         element = ar_element.SwcInternalBehavior("MyName")
         with self.assertRaises(ar_except.ElementTypeError):
-            element.append_exclusive_area("NotAnExclusiveArea")
+            element.append_exclusive_area("NotAnExclusiveArea")  # pyright: ignore[reportArgumentType]
 
     def test_append_exclusive_area_nesting_order_invalid_type(self):
         element = ar_element.SwcInternalBehavior("MyName")
         with self.assertRaises(ar_except.ElementTypeError):
-            element.append_exclusive_area_nesting_order("NotAnOrder")
+            element.append_exclusive_area_nesting_order("NotAnOrder")  # pyright: ignore[reportArgumentType]
 
     def test_exclusive_area_nesting_orders_from_element(self):
         order = ar_element.ExclusiveAreaNestingOrder("Order1", exclusive_area="/Swc/Area1")
@@ -4527,8 +4509,7 @@ class TestInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.exclusive_area_nesting_order), 1)
         order_elem = elem.exclusive_area_nesting_order[0]
         self.assertIsInstance(order_elem, ar_element.ExclusiveAreaNestingOrder)
@@ -4553,8 +4534,7 @@ class TestInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.exclusive_area_nesting_order), 2)
         self.assertEqual(elem.exclusive_area_nesting_order[0].name, "Order1")
         self.assertEqual(elem.exclusive_area_nesting_order[1].name, "Order2")
@@ -4584,8 +4564,7 @@ class TestInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.static_memory), 1)
         var_elem = elem.static_memory[0]
         self.assertIsInstance(var_elem, ar_element.VariableDataPrototype)
@@ -4610,8 +4589,7 @@ class TestInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.static_memory), 2)
         self.assertEqual(elem.static_memory[0].name, "Static1")
         self.assertEqual(elem.static_memory[1].name, "Static2")
@@ -4630,7 +4608,7 @@ class TestInternalBehavior(unittest.TestCase):
     def test_append_static_memory_invalid_type(self):
         element = ar_element.SwcInternalBehavior("MyName")
         with self.assertRaises(ar_except.ElementTypeError):
-            element.append_static_memory("InvalidType")
+            element.append_static_memory("InvalidType")  # pyright: ignore[reportArgumentType]
 
     def test_ar_typed_per_instance_memory_from_element(self):
         var = ar_element.VariableDataPrototype("MyPim")
@@ -4646,8 +4624,7 @@ class TestInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.ar_typed_per_instance_memory), 1)
         var_elem = elem.ar_typed_per_instance_memory[0]
         self.assertIsInstance(var_elem, ar_element.VariableDataPrototype)
@@ -4672,8 +4649,7 @@ class TestInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.ar_typed_per_instance_memory), 2)
         self.assertEqual(elem.ar_typed_per_instance_memory[0].name, "Pim1")
         self.assertEqual(elem.ar_typed_per_instance_memory[1].name, "Pim2")
@@ -4692,7 +4668,7 @@ class TestInternalBehavior(unittest.TestCase):
     def test_append_ar_typed_per_instance_memory_invalid_type(self):
         element = ar_element.SwcInternalBehavior("MyName")
         with self.assertRaises(ar_except.ElementTypeError):
-            element.append_ar_typed_per_instance_memory("InvalidType")
+            element.append_ar_typed_per_instance_memory("InvalidType")  # pyright: ignore[reportArgumentType]
 
     def test_exclusive_area_policy_from_element(self):
         policy = ar_element.SwcExclusiveAreaPolicy(exclusive_area_ref="/Swc/Area1",
@@ -4710,8 +4686,7 @@ class TestInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.exclusive_area_policy), 1)
         policy_elem = elem.exclusive_area_policy[0]
         self.assertIsInstance(policy_elem, ar_element.SwcExclusiveAreaPolicy)
@@ -4740,8 +4715,7 @@ class TestInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.exclusive_area_policy), 2)
         self.assertEqual(elem.exclusive_area_policy[0].api_principle, ar_enum.ApiPrinciple.COMMON)
         self.assertEqual(elem.exclusive_area_policy[1].api_principle, ar_enum.ApiPrinciple.PER_EXECUTABLE)
@@ -4759,7 +4733,7 @@ class TestInternalBehavior(unittest.TestCase):
     def test_append_exclusive_area_policy_invalid_type(self):
         element = ar_element.SwcInternalBehavior("MyName")
         with self.assertRaises(ar_except.ElementTypeError):
-            element.append_exclusive_area_policy("InvalidType")
+            element.append_exclusive_area_policy("InvalidType")  # pyright: ignore[reportArgumentType]
 
     def test_explicit_inter_runnable_variable_from_element(self):
         var = ar_element.VariableDataPrototype("MyVar")
@@ -4775,8 +4749,7 @@ class TestInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.explicit_inter_runnable_variable), 1)
         var_elem = elem.explicit_inter_runnable_variable[0]
         self.assertIsInstance(var_elem, ar_element.VariableDataPrototype)
@@ -4801,8 +4774,7 @@ class TestInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.explicit_inter_runnable_variable), 2)
         self.assertEqual(elem.explicit_inter_runnable_variable[0].name, "Var1")
         self.assertEqual(elem.explicit_inter_runnable_variable[1].name, "Var2")
@@ -4821,7 +4793,7 @@ class TestInternalBehavior(unittest.TestCase):
     def test_append_explicit_inter_runnable_variable_invalid_type(self):
         element = ar_element.SwcInternalBehavior("MyName")
         with self.assertRaises(ar_except.ElementTypeError):
-            element.append_explicit_inter_runnable_variable("InvalidType")
+            element.append_explicit_inter_runnable_variable("InvalidType")  # pyright: ignore[reportArgumentType]
 
     def test_handle_termination_and_restart_can_be_restarted(self):
         element = ar_element.SwcInternalBehavior(
@@ -4834,8 +4806,7 @@ class TestInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(elem.handle_termination_and_restart,
                          ar_enum.HandleTerminationAndRestart.CAN_BE_TERMINATED_AND_RESTARTED)
 
@@ -4850,8 +4821,7 @@ class TestInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(elem.handle_termination_and_restart,
                          ar_enum.HandleTerminationAndRestart.CAN_BE_TERMINATED)
 
@@ -4866,14 +4836,16 @@ class TestInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(elem.handle_termination_and_restart,
                          ar_enum.HandleTerminationAndRestart.NO_SUPPORT)
 
     def test_handle_termination_and_restart_invalid_type(self):
         with self.assertRaises(ar_except.AssignmentTypeError):
-            ar_element.SwcInternalBehavior("MyName", handle_termination_and_restart=123)
+            ar_element.SwcInternalBehavior(
+                "MyName",
+                handle_termination_and_restart=123,  # pyright: ignore[reportArgumentType]
+            )
 
     def test_implicit_inter_runnable_variable_from_element(self):
         var = ar_element.VariableDataPrototype("MyVar")
@@ -4889,8 +4861,7 @@ class TestInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.implicit_inter_runnable_variable), 1)
         var_elem = elem.implicit_inter_runnable_variable[0]
         self.assertIsInstance(var_elem, ar_element.VariableDataPrototype)
@@ -4915,8 +4886,7 @@ class TestInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.implicit_inter_runnable_variable), 2)
         self.assertEqual(elem.implicit_inter_runnable_variable[0].name, "Var1")
         self.assertEqual(elem.implicit_inter_runnable_variable[1].name, "Var2")
@@ -4935,7 +4905,7 @@ class TestInternalBehavior(unittest.TestCase):
     def test_append_implicit_inter_runnable_variable_invalid_type(self):
         element = ar_element.SwcInternalBehavior("MyName")
         with self.assertRaises(ar_except.ElementTypeError):
-            element.append_implicit_inter_runnable_variable("InvalidType")
+            element.append_implicit_inter_runnable_variable("InvalidType")  # pyright: ignore[reportArgumentType]
 
     def test_included_data_type_sets_from_element(self):
         data_type_set = ar_element.IncludedDataTypeSet(data_type="/DataTypes/MyType", literal_prefix="Prefix_")
@@ -4954,8 +4924,7 @@ class TestInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.included_data_type_set), 1)
         child = elem.included_data_type_set[0]
         self.assertIsInstance(child, ar_element.IncludedDataTypeSet)
@@ -4987,8 +4956,7 @@ class TestInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.included_data_type_set), 2)
         self.assertEqual(elem.included_data_type_set[0].literal_prefix, "P1_")
         self.assertEqual(elem.included_data_type_set[1].literal_prefix, "P2_")
@@ -5006,7 +4974,7 @@ class TestInternalBehavior(unittest.TestCase):
     def test_append_included_data_type_set_invalid_type(self):
         element = ar_element.SwcInternalBehavior("MyName")
         with self.assertRaises(ar_except.ElementTypeError):
-            element.append_included_data_type_set("InvalidType")
+            element.append_included_data_type_set("InvalidType")  # pyright: ignore[reportArgumentType]
 
     def test_included_mode_declaration_group_sets_from_element(self):
         mdg_set = ar_element.IncludedModeDeclarationGroupSet(
@@ -5026,8 +4994,7 @@ class TestInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.included_mode_declaration_group_set), 1)
         child = elem.included_mode_declaration_group_set[0]
         self.assertIsInstance(child, ar_element.IncludedModeDeclarationGroupSet)
@@ -5061,8 +5028,7 @@ class TestInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.included_mode_declaration_group_set), 2)
         self.assertEqual(elem.included_mode_declaration_group_set[0].prefix, "P1_")
         self.assertEqual(elem.included_mode_declaration_group_set[1].prefix, "P2_")
@@ -5081,7 +5047,7 @@ class TestInternalBehavior(unittest.TestCase):
     def test_append_included_mode_declaration_group_set_invalid_type(self):
         element = ar_element.SwcInternalBehavior("MyName")
         with self.assertRaises(ar_except.ElementTypeError):
-            element.append_included_mode_declaration_group_set("InvalidType")
+            element.append_included_mode_declaration_group_set("InvalidType")  # pyright: ignore[reportArgumentType]
 
     def test_shared_parameter_from_element(self):
         param = ar_element.ParameterDataPrototype("MySharedParam")
@@ -5097,8 +5063,7 @@ class TestInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.shared_parameter), 1)
         self.assertIsInstance(elem.shared_parameter[0], ar_element.ParameterDataPrototype)
         self.assertEqual(elem.shared_parameter[0].name, "MySharedParam")
@@ -5121,8 +5086,7 @@ class TestInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.shared_parameter), 2)
         self.assertEqual(elem.shared_parameter[0].name, "P1")
         self.assertEqual(elem.shared_parameter[1].name, "P2")
@@ -5138,7 +5102,7 @@ class TestInternalBehavior(unittest.TestCase):
     def test_append_shared_parameter_invalid_type(self):
         element = ar_element.SwcInternalBehavior("MyName")
         with self.assertRaises(ar_except.ElementTypeError):
-            element.append_shared_parameter("InvalidType")
+            element.append_shared_parameter("InvalidType")  # pyright: ignore[reportArgumentType]
 
     def test_supports_multiple_instantiation_true(self):
         element = ar_element.SwcInternalBehavior("MyName", supports_multiple_instantiation=True)
@@ -5149,8 +5113,7 @@ class TestInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertIs(elem.supports_multiple_instantiation, True)
 
     def test_supports_multiple_instantiation_false(self):
@@ -5162,8 +5125,7 @@ class TestInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertIs(elem.supports_multiple_instantiation, False)
 
     def test_per_instance_memory_from_element(self):
@@ -5181,8 +5143,7 @@ class TestInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.per_instance_memory), 1)
         self.assertIsInstance(elem.per_instance_memory[0], ar_element.PerInstanceMemory)
         self.assertEqual(elem.per_instance_memory[0].name, "Pim1")
@@ -5208,8 +5169,7 @@ class TestInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.per_instance_memory), 2)
         self.assertEqual(elem.per_instance_memory[0].name, "Pim1")
         self.assertEqual(elem.per_instance_memory[1].name, "Pim2")
@@ -5226,12 +5186,12 @@ class TestInternalBehavior(unittest.TestCase):
     def test_append_per_instance_memory_invalid_type(self):
         element = ar_element.SwcInternalBehavior("MyName")
         with self.assertRaises(ar_except.ElementTypeError):
-            element.append_per_instance_memory("InvalidType")
+            element.append_per_instance_memory("InvalidType")  # pyright: ignore[reportArgumentType]
 
     def test_append_constant_value_mapping_invalid_type(self):
         element = ar_element.SwcInternalBehavior("MyName")
         with self.assertRaises(ar_except.ElementTypeError):
-            element.append_constant_value_mapping(123)
+            element.append_constant_value_mapping(123)  # pyright: ignore[reportArgumentType]
 
     def test_constant_value_mapping_refs_from_str(self):
         dest_str = "CONSTANT-SPECIFICATION-MAPPING-SET"
@@ -5246,8 +5206,7 @@ class TestInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.constant_value_mapping), 1)
         mapping_set = elem.constant_value_mapping[0]
         self.assertIsInstance(mapping_set, ar_element.ConstantSpecificationMappingSetRef)
@@ -5267,8 +5226,7 @@ class TestInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.constant_value_mapping), 1)
         mapping_set = elem.constant_value_mapping[0]
         self.assertIsInstance(mapping_set, ar_element.ConstantSpecificationMappingSetRef)
@@ -5291,8 +5249,7 @@ class TestInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.constant_value_mapping), 2)
         self.assertEqual(str(elem.constant_value_mapping[0]), ref_str1)
         self.assertEqual(str(elem.constant_value_mapping[1]), ref_str2)
@@ -5310,8 +5267,7 @@ class TestInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.data_type_mapping), 1)
         mapping_set = elem.data_type_mapping[0]
         self.assertIsInstance(mapping_set, ar_element.DataTypeMappingSetRef)
@@ -5331,8 +5287,7 @@ class TestInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.data_type_mapping), 1)
         mapping_set = elem.data_type_mapping[0]
         self.assertIsInstance(mapping_set, ar_element.DataTypeMappingSetRef)
@@ -5355,8 +5310,7 @@ class TestInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.data_type_mapping), 2)
         mapping_set = elem.data_type_mapping[0]
         self.assertIsInstance(mapping_set, ar_element.DataTypeMappingSetRef)
@@ -5379,8 +5333,7 @@ class TestInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.exclusive_area), 1)
         exclusive_area = elem.exclusive_area[0]
         self.assertIsInstance(exclusive_area, ar_element.ExclusiveArea)
@@ -5404,8 +5357,7 @@ class TestInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.exclusive_area), 2)
         exclusive_area = elem.exclusive_area[0]
         self.assertIsInstance(exclusive_area, ar_element.ExclusiveArea)
@@ -5431,8 +5383,7 @@ class TestSwcInternalBehavior(unittest.TestCase):
 </SWC-INTERNAL-BEHAVIOR>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(elem.name, 'MyName')
         self.assertEqual(elem.short_name, 'MyName')
 
@@ -5453,8 +5404,7 @@ class TestSwcInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.event), 1)
         event = elem.event[0]
         self.assertIsInstance(event, ar_element.InitEvent)
@@ -5474,8 +5424,7 @@ class TestSwcInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.event), 1)
         event = elem.event[0]
         self.assertIsInstance(event, ar_element.OsTaskExecutionEvent)
@@ -5494,8 +5443,7 @@ class TestSwcInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.event), 1)
         event = elem.event[0]
         self.assertIsInstance(event, ar_element.TimingEvent)
@@ -5525,8 +5473,7 @@ class TestSwcInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.event), 3)
         self.assertIsInstance(elem.event[0], ar_element.SwcModeSwitchEvent)
         self.assertEqual(elem.event[0].name, "InitEvent")
@@ -5563,8 +5510,7 @@ class TestSwcInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.port_api_option), 1)
         child: ar_element.PortApiOption = elem.port_api_option["MyPortName"]
         self.assertIsInstance(child, ar_element.PortApiOption)
@@ -5598,8 +5544,7 @@ class TestSwcInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.port_api_option), 2)
         items = list(elem.port_api_option.values())
         child: ar_element.PortApiOption = items[0]
@@ -5627,8 +5572,7 @@ class TestSwcInternalBehavior(unittest.TestCase):
 </SWC-INTERNAL-BEHAVIOR>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.runnable), 1)
         runnable = elem.runnable[0]
         self.assertIsInstance(runnable, ar_element.RunnableEntity)
@@ -5657,8 +5601,7 @@ class TestSwcInternalBehavior(unittest.TestCase):
 </SWC-INTERNAL-BEHAVIOR>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.runnable), 3)
         runnable = elem.runnable[0]
         self.assertIsInstance(runnable, ar_element.RunnableEntity)
@@ -5690,11 +5633,11 @@ class TestSwcInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.instantiation_data_def_props), 1)
         child = elem.instantiation_data_def_props[0]
         self.assertIsInstance(child, ar_element.InstantiationDataDefProps)
+        assert child.variable_instance is not None
         self.assertEqual(str(child.variable_instance.local_variable_ref), "/Var1")
 
     def test_instantiation_data_def_props_from_list(self):
@@ -5724,9 +5667,10 @@ class TestSwcInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.instantiation_data_def_props), 2)
+        assert elem.instantiation_data_def_props[0].variable_instance is not None
+        assert elem.instantiation_data_def_props[1].parameter_instance is not None
         self.assertEqual(str(elem.instantiation_data_def_props[0].variable_instance.local_variable_ref), "/Var1")
         self.assertEqual(str(elem.instantiation_data_def_props[1].parameter_instance.local_parameter_ref), "/Param1")
 
@@ -5742,7 +5686,7 @@ class TestSwcInternalBehavior(unittest.TestCase):
     def test_append_instantiation_data_def_props_invalid(self):
         element = ar_element.SwcInternalBehavior('MyBehavior')
         with self.assertRaises(ar_except.ElementTypeError):
-            element.append_instantiation_data_def_props("invalid")
+            element.append_instantiation_data_def_props("invalid")  # pyright: ignore[reportArgumentType]
 
     # PER-INSTANCE-PARAMETERS
 
@@ -5760,8 +5704,7 @@ class TestSwcInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.per_instance_parameter), 1)
         self.assertIsInstance(elem.per_instance_parameter[0], ar_element.ParameterDataPrototype)
         self.assertEqual(elem.per_instance_parameter[0].name, "MyPerInstanceParam")
@@ -5784,8 +5727,7 @@ class TestSwcInternalBehavior(unittest.TestCase):
         writer = autosar.xml.Writer()
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.SwcInternalBehavior = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.SwcInternalBehavior)
+        elem = read_as(reader, xml, ar_element.SwcInternalBehavior)
         self.assertEqual(len(elem.per_instance_parameter), 2)
         self.assertEqual(elem.per_instance_parameter[0].name, "P1")
         self.assertEqual(elem.per_instance_parameter[1].name, "P2")
@@ -5801,7 +5743,7 @@ class TestSwcInternalBehavior(unittest.TestCase):
     def test_append_per_instance_parameter_invalid_type(self):
         element = ar_element.SwcInternalBehavior("MyName")
         with self.assertRaises(ar_except.ElementTypeError):
-            element.append_per_instance_parameter("InvalidType")
+            element.append_per_instance_parameter("InvalidType")  # pyright: ignore[reportArgumentType]
 
     # IMPLEMENT LATER: SERVICE-DEPENDENCYS"
     # IMPLEMENT LATER: SHARED-PARAMETERS
