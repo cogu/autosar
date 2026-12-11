@@ -79,7 +79,9 @@ class Workspace(ar_element.PackageCollection):
     """
 
     def __init__(self, config_file_path: str | None = None, document_root: str | None = None) -> None:
-        super().__init__(behavior_settings=ar_element.BehaviorSettings())
+        behavior_settings = ar_element.BehaviorSettings()
+        super().__init__(behavior_settings=behavior_settings)
+        self.behavior_settings: ar_element.BehaviorSettings = behavior_settings
         self.namespaces: dict[str, Namespace] = {}
         self.documents: list[DocumentConfig] = []
         self.document_mappings: list[PackageToDocumentMapping] = []

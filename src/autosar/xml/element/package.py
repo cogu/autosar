@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterator
 import re
 import sys
+from typing import overload
 
 if sys.version_info >= (3, 11):
     from typing import Unpack
@@ -253,6 +254,22 @@ class PackageCollection:
         package = Package(name, **kwargs)
         self.append(package)
         return package
+
+    @overload
+    def make_packages(self, ref: str, /) -> Package:
+        ...
+
+    @overload
+    def make_packages(self, /) -> list[Package]:
+        ...
+
+    @overload
+    def make_packages(self, ref1: str, ref2: str, /, *refs: str) -> list[Package]:
+        ...
+
+    @overload
+    def make_packages(self, *refs: str) -> Package | list[Package]:
+        ...
 
     def make_packages(self, *refs: str) -> Package | list[Package]:
         """

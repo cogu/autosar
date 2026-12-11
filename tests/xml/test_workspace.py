@@ -77,23 +77,25 @@ class WorkspaceTests(unittest.TestCase):
         self.assertEqual(len(packages), 2)
         self.assertIsInstance(packages[0], ar_element.Package)
         self.assertEqual(packages[0].name, "BaseTypes")
+        assert isinstance(packages[0].parent, ar_element.Package)
         self.assertEqual(packages[0].parent.name, "DataTypes")
         self.assertIsInstance(packages[1], ar_element.Package)
         self.assertEqual(packages[1].name, "ImplementationDataTypes")
+        assert isinstance(packages[1].parent, ar_element.Package)
         self.assertEqual(packages[1].parent.name, "DataTypes")
 
     def test_find_package_depth1(self):
         workspace = ar_workspace.Workspace()
         workspace.make_packages("/AUTOSAR_Platform/BaseTypes")
         package = workspace.find("/AUTOSAR_Platform")
-        self.assertIsInstance(package, ar_element.Package)
+        assert isinstance(package, ar_element.Package)
         self.assertEqual(package.name, "AUTOSAR_Platform")
 
     def test_find_package_depth2(self):
         workspace = ar_workspace.Workspace()
         workspace.make_packages("/AUTOSAR_Platform/BaseTypes")
         package = workspace.find("/AUTOSAR_Platform/BaseTypes")
-        self.assertIsInstance(package, ar_element.Package)
+        assert isinstance(package, ar_element.Package)
         self.assertEqual(package.name, "BaseTypes")
 
     def test_create_namespace(self):
