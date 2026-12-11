@@ -4,10 +4,12 @@
 import os
 import sys
 import unittest
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../src')))
-import autosar.xml.enumeration as ar_enum # noqa E402
-import autosar.xml.element as ar_element # noqa E402
-import autosar # noqa E402
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
+sys.path[:0] = [os.path.join(REPO_ROOT, 'src'), REPO_ROOT]
+import autosar.xml.enumeration as ar_enum  # noqa E402
+import autosar.xml.element as ar_element  # noqa E402
+import autosar.xml  # noqa E402
+from tests.xml.utils import read_as  # noqa E402
 
 
 class TestDataFilter(unittest.TestCase):
@@ -18,8 +20,7 @@ class TestDataFilter(unittest.TestCase):
         xml = writer.write_str_elem(element, "DATA-FILTER")
         self.assertEqual(xml, '<DATA-FILTER/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.DataFilter = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DataFilter)
+        read_as(reader, xml, ar_element.DataFilter)
 
     def test_data_filter_type(self):
         element = ar_element.DataFilter(ar_enum.DataFilterType.ONE_EVERY_N)
@@ -29,8 +30,7 @@ class TestDataFilter(unittest.TestCase):
 </DATA-FILTER>'''
         self.assertEqual(writer.write_str_elem(element, "DATA-FILTER"), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DataFilter = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DataFilter)
+        elem = read_as(reader, xml, ar_element.DataFilter)
         self.assertEqual(elem.data_filter_type, ar_enum.DataFilterType.ONE_EVERY_N)
 
     def test_mask(self):
@@ -41,8 +41,7 @@ class TestDataFilter(unittest.TestCase):
 </DATA-FILTER>'''
         self.assertEqual(writer.write_str_elem(element, "DATA-FILTER"), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DataFilter = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DataFilter)
+        elem = read_as(reader, xml, ar_element.DataFilter)
         self.assertEqual(elem.mask, 0xFF00)
 
     def test_max(self):
@@ -53,8 +52,7 @@ class TestDataFilter(unittest.TestCase):
 </DATA-FILTER>'''
         self.assertEqual(writer.write_str_elem(element, "DATA-FILTER"), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DataFilter = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DataFilter)
+        elem = read_as(reader, xml, ar_element.DataFilter)
         self.assertEqual(elem.max_val, 100)
 
     def test_min(self):
@@ -65,8 +63,7 @@ class TestDataFilter(unittest.TestCase):
 </DATA-FILTER>'''
         self.assertEqual(writer.write_str_elem(element, "DATA-FILTER"), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DataFilter = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DataFilter)
+        elem = read_as(reader, xml, ar_element.DataFilter)
         self.assertEqual(elem.min_val, 0)
 
     def test_offset(self):
@@ -77,8 +74,7 @@ class TestDataFilter(unittest.TestCase):
 </DATA-FILTER>'''
         self.assertEqual(writer.write_str_elem(element, "DATA-FILTER"), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DataFilter = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DataFilter)
+        elem = read_as(reader, xml, ar_element.DataFilter)
         self.assertEqual(elem.offset, 1)
 
     def test_period(self):
@@ -89,8 +85,7 @@ class TestDataFilter(unittest.TestCase):
 </DATA-FILTER>'''
         self.assertEqual(writer.write_str_elem(element, "DATA-FILTER"), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DataFilter = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DataFilter)
+        elem = read_as(reader, xml, ar_element.DataFilter)
         self.assertEqual(elem.period, 10)
 
     def test_x(self):
@@ -101,8 +96,7 @@ class TestDataFilter(unittest.TestCase):
 </DATA-FILTER>'''
         self.assertEqual(writer.write_str_elem(element, "DATA-FILTER"), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.DataFilter = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.DataFilter)
+        elem = read_as(reader, xml, ar_element.DataFilter)
         self.assertEqual(elem.x, 2)
 
 
@@ -117,8 +111,7 @@ class TestAutosarEngineeringObject(unittest.TestCase):
         xml = writer.write_str_elem(element, "AUTOSAR-ENGINEERING-OBJECT")
         self.assertEqual(xml, '<AUTOSAR-ENGINEERING-OBJECT/>')
         reader = autosar.xml.Reader()
-        elem: ar_element.AutosarEngineeringObject = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.AutosarEngineeringObject)
+        read_as(reader, xml, ar_element.AutosarEngineeringObject)
 
     def test_data_filter_type(self):
         element = ar_element.AutosarEngineeringObject(label="MyLabel")
@@ -128,8 +121,7 @@ class TestAutosarEngineeringObject(unittest.TestCase):
 </AUTOSAR-ENGINEERING-OBJECT>'''
         self.assertEqual(writer.write_str_elem(element, "AUTOSAR-ENGINEERING-OBJECT"), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.AutosarEngineeringObject = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.AutosarEngineeringObject)
+        elem = read_as(reader, xml, ar_element.AutosarEngineeringObject)
         self.assertEqual(elem.label, "MyLabel")
 
 
@@ -143,8 +135,7 @@ class TestCode(unittest.TestCase):
 </CODE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.Code = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.Code)
+        elem = read_as(reader, xml, ar_element.Code)
         self.assertEqual(elem.name, "Default")
 
     def test_artifact_descriptor(self):
@@ -162,8 +153,7 @@ class TestCode(unittest.TestCase):
 </CODE>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.Code = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.Code)
+        elem = read_as(reader, xml, ar_element.Code)
         self.assertEqual(len(elem.artifact_descriptors), 1)
         artifact_descriptor = elem.artifact_descriptors[0]
         self.assertEqual(artifact_descriptor.label, "Default")
@@ -178,8 +168,7 @@ class TestMultidimensionalTime(unittest.TestCase):
         xml = '''<TRIGGER-PERIOD/>'''
         self.assertEqual(writer.write_str_elem(element, "TRIGGER-PERIOD"), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.Code = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.MultidimensionalTime)
+        read_as(reader, xml, ar_element.MultidimensionalTime)
 
     def test_time_base(self):
         element = ar_element.MultidimensionalTime(time_base=10)
@@ -189,8 +178,7 @@ class TestMultidimensionalTime(unittest.TestCase):
 </TRIGGER-PERIOD>'''
         self.assertEqual(writer.write_str_elem(element, "TRIGGER-PERIOD"), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.MultidimensionalTime = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.MultidimensionalTime)
+        elem = read_as(reader, xml, ar_element.MultidimensionalTime)
         self.assertEqual(elem.time_base, 10)
 
     def test_scaling_factor(self):
@@ -201,8 +189,7 @@ class TestMultidimensionalTime(unittest.TestCase):
 </TRIGGER-PERIOD>'''
         self.assertEqual(writer.write_str_elem(element, "TRIGGER-PERIOD"), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.MultidimensionalTime = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.MultidimensionalTime)
+        elem = read_as(reader, xml, ar_element.MultidimensionalTime)
         self.assertEqual(elem.scaling_factor, 2)
 
 
@@ -216,8 +203,7 @@ class TestTrigger(unittest.TestCase):
 </TRIGGER>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.Trigger = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.Trigger)
+        elem = read_as(reader, xml, ar_element.Trigger)
         self.assertEqual(elem.name, "MyTrigger")
 
     def test_sw_impl_policy(self):
@@ -230,8 +216,7 @@ class TestTrigger(unittest.TestCase):
 </TRIGGER>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.Trigger = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.Trigger)
+        elem = read_as(reader, xml, ar_element.Trigger)
         self.assertEqual(elem.sw_impl_policy, ar_enum.SwImplPolicy.QUEUED)
 
     def test_trigger_period(self):
@@ -248,9 +233,8 @@ class TestTrigger(unittest.TestCase):
 </TRIGGER>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.Trigger = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.Trigger)
-        self.assertIsInstance(elem.trigger_period, ar_element.MultidimensionalTime)
+        elem = read_as(reader, xml, ar_element.Trigger)
+        assert isinstance(elem.trigger_period, ar_element.MultidimensionalTime)
         self.assertEqual(elem.trigger_period.time_base, 10)
         self.assertEqual(elem.trigger_period.scaling_factor, 2)
 
@@ -268,10 +252,10 @@ class TestTrigger(unittest.TestCase):
 </TRIGGER>'''
         self.assertEqual(writer.write_str_elem(element), xml)
         reader = autosar.xml.Reader()
-        elem: ar_element.Trigger = reader.read_str_elem(xml)
-        self.assertIsInstance(elem, ar_element.Trigger)
+        elem = read_as(reader, xml, ar_element.Trigger)
         self.assertEqual(elem.name, "MyTrigger")
         self.assertEqual(elem.sw_impl_policy, ar_enum.SwImplPolicy.STANDARD)
+        assert elem.trigger_period is not None
         self.assertEqual(elem.trigger_period.time_base, 5)
 
 
