@@ -9,6 +9,7 @@ Non-collectable elements are various sub-elements to collectable elements.
 
 ### Added
 
+* Added package version attribute `autosar.__version__`.
 * Added a `dev` extra for installing build, Flake8, Pylint, Pyright, and Twine.
 * Constraint constructors and factories accept a single `ScaleConstraint` or a list via `scale_constrs=`.
 
