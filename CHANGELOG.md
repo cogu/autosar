@@ -34,6 +34,13 @@ Non-collectable elements are various sub-elements to collectable elements.
   availability metadata.
 * Added `autosar.generator.AppTypeGenerator` for generating AUTOSAR R22-11 Application Types Header
   Files (`Rte_<SWC>_Type.h`, SWS_RTE Section 5.3.6 and Sections 5.5.3–5.5.6).
+* Extended `ComponentModel` with resolved runnable entities, data/server/mode/parameter/IRV/trigger
+  access points, exclusive areas, AR/C-typed PIMs, CData calibration parameters, scalar init values
+  (`[SWS_Rte_05078]`), client-server application errors (`[SWS_Rte_02575]`), and implicit data
+  handles (`[SWS_Rte_07920]`).
+* Added `autosar.generator.DataHandleGenerator` (`Rte_DataHandleType.h`), `AppHeaderGenerator`
+  (single-instantiation `Rte_<SWC>.h` with `RTE_RUNNABLEAPI_<rn>` scoping and multi-inclusion
+  guards), and `ContractPhaseGenerator` facade.
 
 ### Changed
 

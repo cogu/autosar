@@ -158,7 +158,7 @@ class OptionalMemberMacro:
 
 
 @dataclass
-class ResolvedDataElement:
+class ResolvedDataElement:  # pylint: disable=too-many-instance-attributes
     """Resolved VariableDataPrototype or ParameterDataPrototype on a port."""
 
     name: str
@@ -168,6 +168,10 @@ class ResolvedDataElement:
     is_queued: bool = False
     queue_length: int | None = None
     sw_impl_policy: ar_enum.SwImplPolicy | None = None
+    enable_update: bool = False
+    handle_data_status: bool = False
+    has_transmission_ack: bool = False
+    has_invalidation: bool = False
 
 
 @dataclass
@@ -190,7 +194,7 @@ class ResolvedOperation:
 
 
 @dataclass
-class ResolvedPort:
+class ResolvedPort:  # pylint: disable=too-many-instance-attributes
     """Resolved port on an AtomicSoftwareComponentType."""
 
     name: str
@@ -201,7 +205,151 @@ class ResolvedPort:
     operations: list[ResolvedOperation] = field(default_factory=list)
     mode_group: ResolvedModeGroup | None = None
     mode_group_prototype_name: str | None = None
+    has_mode_switched_ack: bool = False
     triggers: list[str] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class ResolvedInitValue:
+    """Resolved scalar init value macro for Rte_<SWC>.h ([SWS_Rte_05078])."""
+
+    port_name: str
+    data_element_name: str
+    value: int | float
+    suffix: str
+
+    @property
+    def macro_name(self) -> str:
+        """Init value macro name (Rte_InitValue_<Port>_<DE>)."""
+        return f"Rte_InitValue_{self.port_name}_{self.data_element_name}"
+
+
+@dataclass(frozen=True)
+class ResolvedApplicationError:
+    """Resolved Client-Server ApplicationError macro ([SWS_Rte_02575], [SWS_Rte_02576])."""
+
+    interface_name: str
+    error_name: str
+    error_code: int
+
+    @property
+    def macro_name(self) -> str:
+        """Application error macro name (RTE_E_<Interface>_<Error>)."""
+        return f"RTE_E_{self.interface_name}_{self.error_name}"
+
+
+@dataclass
+class ResolvedPim:
+    """Resolved PerInstanceMemory (AR-typed or C-typed) ([SWS_Rte_01299], [SWS_Rte_03782])."""
+
+    name: str
+    is_ar_typed: bool
+    impl_type: rte_element.ImplementationType | None = None
+    c_type_name: str | None = None
+    c_rte_type_name: str | None = None
+
+
+@dataclass
+class ResolvedCData:
+    """Resolved component calibration parameter (shared, per-instance, or constant memory)."""
+
+    name: str
+    impl_type: rte_element.ImplementationType
+    app_type: ar_element.ApplicationDataType | None = None
+    kind: str = "SHARED"  # "SHARED", "PER_INSTANCE", or "CONSTANT"
+
+
+@dataclass
+class ResolvedIrv:
+    """Resolved Inter-Runnable Variable (implicit or explicit)."""
+
+    name: str
+    impl_type: rte_element.ImplementationType
+    app_type: ar_element.ApplicationDataType | None = None
+    is_implicit: bool = False
+    init_value: Any = None
+
+
+@dataclass
+class ResolvedVariableAccess:  # pylint: disable=too-many-instance-attributes
+    """Resolved runnable data access point on a S/R or NV port."""
+
+    access_kind: str  # "READ", "DREAD", "RECEIVE", "WRITE", "SEND", "IREAD", "IWRITE"
+    port_name: str
+    data_element_name: str
+    impl_type: rte_element.ImplementationType
+    is_queued: bool = False
+    enable_update: bool = False
+    has_invalidation: bool = False
+    has_status: bool = False
+    has_feedback: bool = False
+
+
+@dataclass
+class ResolvedServerCall:
+    """Resolved runnable Client-Server call point (sync or async)."""
+
+    port_name: str
+    operation_name: str
+    operation: ResolvedOperation
+    is_async: bool = False
+    has_result_point: bool = False
+
+
+@dataclass
+class ResolvedModeAccess:
+    """Resolved runnable ModeSwitch access or switch point."""
+
+    access_kind: str  # "MODE" or "SWITCH"
+    port_name: str
+    mode_group_prototype_name: str
+    mode_group: ResolvedModeGroup
+    has_ack: bool = False
+
+
+@dataclass
+class ResolvedParamAccess:
+    """Resolved runnable parameter access (port or local CData)."""
+
+    port_name: str | None
+    param_name: str
+    impl_type: rte_element.ImplementationType
+    is_local: bool = False
+
+
+@dataclass
+class ResolvedIrvAccess:
+    """Resolved runnable IRV access."""
+
+    irv_name: str
+    impl_type: rte_element.ImplementationType
+    is_implicit: bool
+    direction: str  # "READ" or "WRITE"
+
+
+@dataclass(frozen=True)
+class ResolvedTriggerAccess:
+    """Resolved runnable external triggering point."""
+
+    port_name: str
+    trigger_name: str
+
+
+@dataclass
+class ResolvedRunnable:  # pylint: disable=too-many-instance-attributes
+    """Resolved RunnableEntity and all of its RTE API access points."""
+
+    name: str
+    symbol: str
+    can_be_invoked_concurrently: bool = False
+    server_operation: ResolvedOperation | None = None
+    data_accesses: list[ResolvedVariableAccess] = field(default_factory=list)
+    server_calls: list[ResolvedServerCall] = field(default_factory=list)
+    mode_accesses: list[ResolvedModeAccess] = field(default_factory=list)
+    param_accesses: list[ResolvedParamAccess] = field(default_factory=list)
+    irv_accesses: list[ResolvedIrvAccess] = field(default_factory=list)
+    exclusive_areas: list[str] = field(default_factory=list)
+    triggers: list[ResolvedTriggerAccess] = field(default_factory=list)
 
 
 def _get_first_cond(
@@ -283,6 +431,16 @@ class ComponentModel:  # pylint: disable=too-many-instance-attributes
         self.mode_groups: list[ResolvedModeGroup] = []
         self.optional_member_macros: list[OptionalMemberMacro] = []
 
+        # Artifacts for Rte_DataHandleType.h and Rte_<SWC>.h (Section 5.3.3 / 5.3.5)
+        self.init_values: list[ResolvedInitValue] = []
+        self.application_errors: list[ResolvedApplicationError] = []
+        self.pims: list[ResolvedPim] = []
+        self.cdata_params: list[ResolvedCData] = []
+        self.irvs: list[ResolvedIrv] = []
+        self.exclusive_areas: list[str] = []
+        self.runnables: list[ResolvedRunnable] = []
+        self.implicit_data_handles: list[tuple[rte_element.ImplementationType, bool]] = []
+
         self._resolve()
 
     @classmethod
@@ -299,9 +457,12 @@ class ComponentModel:  # pylint: disable=too-many-instance-attributes
         self._load_data_type_mappings()
         self._resolve_ports()
         self._resolve_internal_behavior_data()
+        self._resolve_runnables()
         self._extract_symbol_remaps()
         self._extract_compu_and_range_constants()
         self._extract_optional_member_macros()
+        self._extract_init_values_and_errors()
+        self._extract_implicit_data_handles()
 
     def _load_data_type_mappings(self) -> None:
         if self.internal_behavior is None:
@@ -467,10 +628,15 @@ class ComponentModel:  # pylint: disable=too-many-instance-attributes
 
             if isinstance(iface, (ar_element.SenderReceiverInterface, ar_element.NvDataInterface)):
                 kind = "SENDER_RECEIVER" if isinstance(iface, ar_element.SenderReceiverInterface) else "NV_DATA"
-                resolved_elems = self._resolve_data_elements(port.name, iface.data_elements, com_specs)
+                inv_policies = (
+                    iface.invalidation_policies
+                    if isinstance(iface, ar_element.SenderReceiverInterface)
+                    else []
+                )
+                resolved_elems = self._resolve_data_elements(port.name, iface.data_elements, com_specs, inv_policies)
                 self.ports.append(ResolvedPort(port.name, direction, iface.name, kind, data_elements=resolved_elems))
             elif isinstance(iface, ar_element.ParameterInterface):
-                resolved_params = self._resolve_data_elements(port.name, iface.parameters, com_specs)
+                resolved_params = self._resolve_data_elements(port.name, iface.parameters, com_specs, [])
                 self.ports.append(
                     ResolvedPort(port.name, direction, iface.name, "PARAMETER", data_elements=resolved_params)
                 )
@@ -485,6 +651,10 @@ class ComponentModel:  # pylint: disable=too-many-instance-attributes
                 if iface.mode_group is not None and iface.mode_group.type_ref is not None:
                     mg_proto_name = iface.mode_group.name
                     resolved_mg = self._resolve_mode_group_ref(iface.mode_group.type_ref, prefix="")
+                has_mode_ack = any(
+                    isinstance(spec, ar_element.ModeSwitchSenderComSpec) and spec.mode_switched_ack is not None
+                    for spec in com_specs
+                )
                 self.ports.append(
                     ResolvedPort(
                         port.name,
@@ -493,6 +663,7 @@ class ComponentModel:  # pylint: disable=too-many-instance-attributes
                         "MODE_SWITCH",
                         mode_group=resolved_mg,
                         mode_group_prototype_name=mg_proto_name,
+                        has_mode_switched_ack=has_mode_ack,
                     )
                 )
             elif isinstance(iface, ar_element.TriggerInterface):
@@ -501,11 +672,12 @@ class ComponentModel:  # pylint: disable=too-many-instance-attributes
                     ResolvedPort(port.name, direction, iface.name, "TRIGGER", triggers=trigger_names)
                 )
 
-    def _resolve_data_elements(
+    def _resolve_data_elements(  # pylint: disable=too-many-locals
         self,
         port_name: str,
         prototypes: list[ar_element.VariableDataPrototype] | list[ar_element.ParameterDataPrototype],
         com_specs: list[Any],
+        invalidation_policies: list[ar_element.InvalidationPolicy],
     ) -> list[ResolvedDataElement]:
         result: list[ResolvedDataElement] = []
         for proto in prototypes:
@@ -516,6 +688,9 @@ class ComponentModel:  # pylint: disable=too-many-instance-attributes
             is_queued = sw_policy == ar_enum.SwImplPolicy.QUEUED
             queue_length: int | None = None
             init_value = proto.init_value
+            enable_update = False
+            handle_data_status = False
+            has_tx_ack = False
             proto_ref = str(proto.ref()) if proto.ref() is not None else None
             for spec in com_specs:
                 spec_target = getattr(spec, "data_element_ref", None) or getattr(spec, "parameter_ref", None)
@@ -526,6 +701,17 @@ class ComponentModel:  # pylint: disable=too-many-instance-attributes
                 if hasattr(spec, "queue_length") and spec.queue_length is not None:
                     is_queued = True
                     queue_length = spec.queue_length
+                if getattr(spec, "enable_update", False):
+                    enable_update = True
+                if getattr(spec, "handle_data_status", False):
+                    handle_data_status = True
+                if getattr(spec, "transmission_acknowledge", None) is not None:
+                    has_tx_ack = True
+            has_invalidation = any(
+                (pol.data_element_ref is None or proto_ref is None or str(pol.data_element_ref) == proto_ref)
+                and pol.handle_invalid != ar_enum.HandleInvalid.DONT_INVALIDATE
+                for pol in invalidation_policies
+            )
             result.append(
                 ResolvedDataElement(
                     name=proto.name,
@@ -535,6 +721,10 @@ class ComponentModel:  # pylint: disable=too-many-instance-attributes
                     is_queued=is_queued,
                     queue_length=queue_length,
                     sw_impl_policy=sw_policy,
+                    enable_update=enable_update,
+                    handle_data_status=handle_data_status,
+                    has_transmission_ack=has_tx_ack,
+                    has_invalidation=has_invalidation,
                 )
             )
         return result
@@ -567,24 +757,59 @@ class ComponentModel:  # pylint: disable=too-many-instance-attributes
         if ib is None:
             return
 
-        data_protos: list[ar_element.AutosarDataPrototype] = [
-            *ib.ar_typed_per_instance_memory,
-            *ib.explicit_inter_runnable_variable,
-            *ib.implicit_inter_runnable_variable,
-            *ib.per_instance_parameter,
-            *ib.shared_parameter,
-            *ib.constant_memory,
-            *ib.static_memory,
-        ]
-        for proto in data_protos:
+        for proto in ib.ar_typed_per_instance_memory:
+            _check_not_c_enum_qualifier(proto.sw_data_def_props, f"{self.name}.{proto.name}")
+            impl_type, _ = self._resolve_autosar_data_type(proto.type_ref, f"{self.name}.{proto.name}")
+            self.pims.append(ResolvedPim(name=proto.name, is_ar_typed=True, impl_type=impl_type))
+
+        for proto in ib.explicit_inter_runnable_variable:
+            _check_not_c_enum_qualifier(proto.sw_data_def_props, f"{self.name}.{proto.name}")
+            impl_type, app_type = self._resolve_autosar_data_type(proto.type_ref, f"{self.name}.{proto.name}")
+            self.irvs.append(
+                ResolvedIrv(proto.name, impl_type, app_type, is_implicit=False, init_value=proto.init_value)
+            )
+
+        for proto in ib.implicit_inter_runnable_variable:
+            _check_not_c_enum_qualifier(proto.sw_data_def_props, f"{self.name}.{proto.name}")
+            impl_type, app_type = self._resolve_autosar_data_type(proto.type_ref, f"{self.name}.{proto.name}")
+            self.irvs.append(
+                ResolvedIrv(proto.name, impl_type, app_type, is_implicit=True, init_value=proto.init_value)
+            )
+
+        for kind, params in (
+            ("PER_INSTANCE", ib.per_instance_parameter),
+            ("SHARED", ib.shared_parameter),
+            ("CONSTANT", ib.constant_memory),
+        ):
+            for proto in params:
+                _check_not_c_enum_qualifier(proto.sw_data_def_props, f"{self.name}.{proto.name}")
+                impl_type, app_type = self._resolve_autosar_data_type(proto.type_ref, f"{self.name}.{proto.name}")
+                self.cdata_params.append(ResolvedCData(proto.name, impl_type, app_type, kind=kind))
+
+        for proto in ib.static_memory:
             _check_not_c_enum_qualifier(proto.sw_data_def_props, f"{self.name}.{proto.name}")
             self._resolve_autosar_data_type(proto.type_ref, f"{self.name}.{proto.name}")
 
-        # Register C-typed PerInstanceMemory entries ([SWS_Rte_07133])
+        # Register C-typed PerInstanceMemory entries ([SWS_Rte_07133], [SWS_Rte_03782])
         for pim in ib.per_instance_memory:
             if pim.type and pim.type_definition:
                 pim_ref = str(pim.ref()) if pim.ref() is not None else ""
-                self.impl_model.add_pim_type(self.symbol_name, pim.type, pim.type_definition, xml_ref=pim_ref)
+                pim_model = self.impl_model.add_pim_type(
+                    self.symbol_name, pim.type, pim.type_definition, xml_ref=pim_ref
+                )
+                self.pims.append(
+                    ResolvedPim(
+                        name=pim.name,
+                        is_ar_typed=False,
+                        c_type_name=pim.type,
+                        c_rte_type_name=pim_model.rte_type_name,
+                    )
+                )
+
+        # Exclusive areas
+        for ea in ib.exclusive_area:
+            if ea.name not in self.exclusive_areas:
+                self.exclusive_areas.append(ea.name)
 
         # Resolve IncludedDataTypeSets with literal prefixes ([SWS_Rte_03810], [SWS_Rte_08401])
         for idts in ib.included_data_type_set:
@@ -859,3 +1084,322 @@ class ComponentModel:  # pylint: disable=too-many-instance-attributes
                 self.optional_member_macros.append(
                     OptionalMemberMacro(struct_name=impl_type.name, member_name=member.name, position=pos)
                 )
+
+    def _resolve_ref_name(self, ref: ar_element.BaseRef | str) -> str:
+        obj = self.workspace.find(str(ref))
+        if isinstance(obj, ar_element.Referrable):
+            return obj.name
+        return str(ref).rsplit("/", 1)[-1]
+
+    def _find_port(self, port_ref: ar_element.BaseRef | str | None) -> ResolvedPort | None:
+        if port_ref is None:
+            return None
+        port_name = self._resolve_ref_name(port_ref)
+        for port in self.ports:
+            if port.name == port_name:
+                return port
+        return None
+
+    def _resolve_var_access_target(
+        self,
+        var_access: ar_element.VariableAccess,
+    ) -> tuple[ResolvedPort, ResolvedDataElement] | None:
+        av = var_access.accessed_variable
+        if av is None or av.ar_variable_iref is None:
+            return None
+        iref = av.ar_variable_iref
+        port = self._find_port(iref.port_prototype_ref)
+        if port is None:
+            return None
+        target_ref = iref.target_data_prototype_ref or iref.root_variable_data_prototype_ref
+        if target_ref is None:
+            return None
+        de_name = self._resolve_ref_name(target_ref)
+        for de in port.data_elements:
+            if de.name == de_name:
+                return port, de
+        return None
+
+    def _resolve_runnables(self) -> None:
+        ib = self.internal_behavior
+        if ib is None:
+            return
+
+        # Map runnable ref/name -> server operation when triggered by OperationInvokedEvent
+        op_by_runnable: dict[str, ResolvedOperation] = {}
+        for event in ib.event:
+            if isinstance(event, ar_element.OperationInvokedEvent):
+                if event.start_on_event_ref is None or event.operation is None:
+                    continue
+                port = self._find_port(event.operation.context_port_ref)
+                op_ref = event.operation.target_provided_operation_ref
+                if port is None or op_ref is None:
+                    continue
+                op_name = self._resolve_ref_name(op_ref)
+                for op in port.operations:
+                    if op.name == op_name:
+                        run_name = self._resolve_ref_name(event.start_on_event_ref)
+                        op_by_runnable[run_name] = op
+                        break
+
+        # Index AsynchronousServerCallPoints by ref and name for AsynchronousServerCallResultPoint lookup
+        async_cp_map: dict[str, tuple[str, str, ResolvedOperation]] = {}
+        for runnable in ib.runnable:
+            for scp in runnable.server_call_point:
+                if isinstance(scp, ar_element.AsynchronousServerCallPoint) and scp.operation is not None:
+                    resolved = self._resolve_server_op(scp.operation)
+                    if resolved is not None:
+                        if scp.ref() is not None:
+                            async_cp_map[str(scp.ref())] = resolved
+                        async_cp_map[scp.name] = resolved
+
+        irv_by_name = {irv.name: irv for irv in self.irvs}
+        cdata_by_name = {p.name: p for p in self.cdata_params}
+
+        for runnable in ib.runnable:
+            resolved_run = ResolvedRunnable(
+                name=runnable.name,
+                symbol=runnable.symbol or runnable.name,
+                can_be_invoked_concurrently=bool(runnable.can_be_invoked_concurrently),
+                server_operation=op_by_runnable.get(runnable.name),
+            )
+            self._populate_runnable_data_accesses(runnable, resolved_run)
+            self._populate_runnable_server_calls(runnable, resolved_run, async_cp_map)
+            self._populate_runnable_modes_and_triggers(runnable, resolved_run)
+            self._populate_runnable_params_irvs_eas(runnable, resolved_run, irv_by_name, cdata_by_name)
+            self.runnables.append(resolved_run)
+
+    def _populate_runnable_data_accesses(
+        self,
+        runnable: ar_element.RunnableEntity,
+        resolved: ResolvedRunnable,
+    ) -> None:
+        access_groups: list[tuple[list[ar_element.VariableAccess], str]] = [
+            (runnable.data_receive_point_by_argument, "ARG_RX"),
+            (runnable.data_receive_point_by_value, "DREAD"),
+            (runnable.data_send_point, "TX"),
+            (runnable.data_read_access, "IREAD"),
+            (runnable.data_write_access, "IWRITE"),
+        ]
+        for access_list, group_kind in access_groups:
+            for va in access_list:
+                target = self._resolve_var_access_target(va)
+                if target is None:
+                    continue
+                port, de = target
+                if group_kind == "ARG_RX":
+                    kind = "RECEIVE" if de.is_queued else "READ"
+                elif group_kind == "TX":
+                    kind = "SEND" if de.is_queued else "WRITE"
+                else:
+                    kind = group_kind
+                resolved.data_accesses.append(
+                    ResolvedVariableAccess(
+                        access_kind=kind,
+                        port_name=port.name,
+                        data_element_name=de.name,
+                        impl_type=de.impl_type,
+                        is_queued=de.is_queued,
+                        enable_update=de.enable_update,
+                        has_invalidation=de.has_invalidation,
+                        has_status=de.handle_data_status,
+                        has_feedback=de.has_transmission_ack,
+                    )
+                )
+
+    def _resolve_server_op(
+        self,
+        iref: ar_element.ROperationInAtomicSwcInstanceRef,
+    ) -> tuple[str, str, ResolvedOperation] | None:
+        port = self._find_port(iref.context_port_ref)
+        if port is None or iref.target_required_operation_ref is None:
+            return None
+        op_name = self._resolve_ref_name(iref.target_required_operation_ref)
+        for op in port.operations:
+            if op.name == op_name:
+                return port.name, op.name, op
+        return None
+
+    def _populate_runnable_server_calls(
+        self,
+        runnable: ar_element.RunnableEntity,
+        resolved: ResolvedRunnable,
+        async_cp_map: dict[str, tuple[str, str, ResolvedOperation]],
+    ) -> None:
+        for scp in runnable.server_call_point:
+            if scp.operation is None:
+                continue
+            target = self._resolve_server_op(scp.operation)
+            if target is None:
+                continue
+            port_name, op_name, op = target
+            is_async = isinstance(scp, ar_element.AsynchronousServerCallPoint)
+            resolved.server_calls.append(
+                ResolvedServerCall(port_name=port_name, operation_name=op_name, operation=op, is_async=is_async)
+            )
+        for rp in runnable.async_server_call_result_point:
+            if rp.async_server_call_point_ref is None:
+                continue
+            ref_str = str(rp.async_server_call_point_ref)
+            target = async_cp_map.get(ref_str) or async_cp_map.get(ref_str.rsplit("/", 1)[-1])
+            if target is None:
+                continue
+            port_name, op_name, op = target
+            existing = next(
+                (c for c in resolved.server_calls if c.port_name == port_name and c.operation_name == op_name),
+                None,
+            )
+            if existing is not None:
+                existing.has_result_point = True
+            else:
+                resolved.server_calls.append(
+                    ResolvedServerCall(
+                        port_name=port_name,
+                        operation_name=op_name,
+                        operation=op,
+                        is_async=True,
+                        has_result_point=True,
+                    )
+                )
+
+    def _populate_runnable_modes_and_triggers(
+        self,
+        runnable: ar_element.RunnableEntity,
+        resolved: ResolvedRunnable,
+    ) -> None:
+        for map_pt in runnable.mode_access_point:
+            if map_pt.mode_group is None:
+                continue
+            port = self._find_port(map_pt.mode_group.context_port_ref)
+            if port is not None and port.mode_group is not None and port.mode_group_prototype_name is not None:
+                resolved.mode_accesses.append(
+                    ResolvedModeAccess(
+                        access_kind="MODE",
+                        port_name=port.name,
+                        mode_group_prototype_name=port.mode_group_prototype_name,
+                        mode_group=port.mode_group,
+                    )
+                )
+        for msp in runnable.mode_switch_point:
+            if msp.mode_group is None:
+                continue
+            port = self._find_port(msp.mode_group.context_port_ref)
+            if port is not None and port.mode_group is not None and port.mode_group_prototype_name is not None:
+                resolved.mode_accesses.append(
+                    ResolvedModeAccess(
+                        access_kind="SWITCH",
+                        port_name=port.name,
+                        mode_group_prototype_name=port.mode_group_prototype_name,
+                        mode_group=port.mode_group,
+                        has_ack=port.has_mode_switched_ack,
+                    )
+                )
+        for etp in runnable.external_triggering_point:
+            if etp.trigger is None:
+                continue
+            port = self._find_port(etp.trigger.context_port_ref)
+            if port is None or etp.trigger.target_trigger_ref is None:
+                continue
+            trig_name = self._resolve_ref_name(etp.trigger.target_trigger_ref)
+            resolved.triggers.append(ResolvedTriggerAccess(port.name, trig_name))
+
+    def _populate_runnable_params_irvs_eas(
+        self,
+        runnable: ar_element.RunnableEntity,
+        resolved: ResolvedRunnable,
+        irv_by_name: dict[str, ResolvedIrv],
+        cdata_by_name: dict[str, ResolvedCData],
+    ) -> None:
+        for pa in runnable.parameter_access:
+            ap = pa.accessed_parameter
+            if ap is None:
+                continue
+            if ap.autosar_parameter is not None:
+                port = self._find_port(ap.autosar_parameter.port_prototype_ref)
+                target_ref = (
+                    ap.autosar_parameter.target_data_prototype_ref
+                    or ap.autosar_parameter.root_parameter_data_prototype_ref
+                )
+                if port is not None and target_ref is not None:
+                    param_name = self._resolve_ref_name(target_ref)
+                    for de in port.data_elements:
+                        if de.name == param_name:
+                            resolved.param_accesses.append(
+                                ResolvedParamAccess(port.name, de.name, de.impl_type, is_local=False)
+                            )
+                            break
+            elif ap.local_parameter_ref is not None:
+                param_name = self._resolve_ref_name(ap.local_parameter_ref)
+                cdata = cdata_by_name.get(param_name)
+                if cdata is not None:
+                    resolved.param_accesses.append(
+                        ResolvedParamAccess(None, cdata.name, cdata.impl_type, is_local=True)
+                    )
+
+        for direction, va_list in (
+            ("READ", runnable.read_local_variable),
+            ("WRITE", runnable.write_local_variable),
+        ):
+            for va in va_list:
+                if va.accessed_variable is None or va.accessed_variable.local_variable_ref is None:
+                    continue
+                irv_name = self._resolve_ref_name(va.accessed_variable.local_variable_ref)
+                irv = irv_by_name.get(irv_name)
+                if irv is not None:
+                    resolved.irv_accesses.append(
+                        ResolvedIrvAccess(irv.name, irv.impl_type, irv.is_implicit, direction)
+                    )
+
+        for ea_cond in runnable.can_enter_leave:
+            if ea_cond.exclusive_area_ref is None:
+                continue
+            ea_name = self._resolve_ref_name(ea_cond.exclusive_area_ref)
+            if ea_name not in resolved.exclusive_areas:
+                resolved.exclusive_areas.append(ea_name)
+
+    def _extract_init_values_and_errors(self) -> None:
+        """Extract [SWS_Rte_05078] init value macros and [SWS_Rte_02575] application error macros."""
+        seen_inits: set[tuple[str, str]] = set()
+        seen_errors: set[tuple[str, str]] = set()
+        for port in self.ports:
+            if port.interface_kind in ("SENDER_RECEIVER", "NV_DATA"):
+                for de in port.data_elements:
+                    if de.is_queued or de.init_value is None:
+                        continue
+                    resolved_t = de.impl_type.resolve()
+                    if not isinstance(resolved_t, rte_element.ScalarType):
+                        continue
+                    compu_ref = de.impl_type.compu_method_ref
+                    if compu_ref is None and isinstance(de.app_type, ar_element.ApplicationPrimitiveDataType):
+                        cond = _get_first_cond(de.app_type.sw_data_def_props)
+                        compu_ref = str(cond.compu_method_ref) if (cond and cond.compu_method_ref) else None
+                    compu = self._lookup_compu_method(compu_ref)
+                    val = extract_scalar_value(de.init_value, self.workspace, compu, de.impl_type)
+                    if val is not None:
+                        key = (port.name, de.name)
+                        if key not in seen_inits:
+                            seen_inits.add(key)
+                            self.init_values.append(
+                                ResolvedInitValue(port.name, de.name, val, get_literal_suffix(de.impl_type))
+                            )
+            elif port.interface_kind == "CLIENT_SERVER":
+                for op in port.operations:
+                    for err_name, err_code in op.possible_errors:
+                        key = (port.interface_name, err_name)
+                        if key not in seen_errors:
+                            seen_errors.add(key)
+                            self.application_errors.append(
+                                ResolvedApplicationError(port.interface_name, err_name, err_code)
+                            )
+
+    def _extract_implicit_data_handles(self) -> None:
+        """Collect unique (ImplementationType, with_status) pairs for Rte_DataHandleType.h ([SWS_Rte_07920])."""
+        seen: set[tuple[str, bool]] = set()
+        for runnable in self.runnables:
+            for acc in runnable.data_accesses:
+                if acc.access_kind not in ("IREAD", "IWRITE"):
+                    continue
+                key = (acc.impl_type.symbol_name, acc.has_status)
+                if key not in seen:
+                    seen.add(key)
+                    self.implicit_data_handles.append((acc.impl_type, acc.has_status))

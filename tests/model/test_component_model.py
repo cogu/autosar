@@ -1031,6 +1031,102 @@ class TestComponentModelConstantsAndValidation(unittest.TestCase):
             ],
         )
 
+    def test_runnables_access_points_init_values_and_implicit_handles(self):
+        ws, pkgs, platform = _make_base_workspace()
+        de_in = ar_element.VariableDataPrototype(
+            "InputVal",
+            type_ref=platform["uint16"].ref(),
+            init_value=ar_element.NumericalValueSpecification(value=42),
+        )
+        de_out = ar_element.VariableDataPrototype("OutputVal", type_ref=platform["uint8"].ref())
+        sr_if = ar_element.SenderReceiverInterface("SR_IO", data_elements=[de_in, de_out])
+        pkgs["PortInterfaces"].append(sr_if)
+        de_out_ref = de_out.ref()
+        assert de_out_ref is not None
+        sr_if.create_invalidation_policy(de_out_ref, ar_enum.HandleInvalid.KEEP)
+
+        p_in = ar_element.RequirePortPrototype(
+            "R_IO",
+            port_interface_ref=sr_if.ref(),
+            com_spec=[
+                ar_element.NonqueuedReceiverComSpec(
+                    data_element_ref=de_in.ref(),
+                    enable_update=True,
+                    handle_data_status=True,
+                )
+            ],
+        )
+        p_out = ar_element.ProvidePortPrototype("P_IO", port_interface_ref=sr_if.ref())
+        irv_imp = ar_element.VariableDataPrototype("SharedVal", type_ref=platform["uint16"].ref())
+        cdata = ar_element.ParameterDataPrototype("CalGain", type_ref=platform["uint8"].ref())
+        swc = ar_element.ApplicationSoftwareComponentType("RunSwc", ports=[p_in, p_out])
+        pkgs["ComponentTypes"].append(swc)
+        ib = swc.create_internal_behavior("IB")
+        ib.implicit_inter_runnable_variable.append(irv_imp)
+        irv_imp.parent = ib
+        ib.shared_parameter.append(cdata)
+        cdata.parent = ib
+        ea = ib.create_exclusive_area("CritSec")
+
+        ea_ref = ea.ref()
+        assert ea_ref is not None
+        run = ar_element.RunnableEntity(
+            "MainRun",
+            symbol="MainRun_Sym",
+            can_enter_leave=[ar_element.ExclusiveAreaRefConditional(ea_ref)],
+            data_read_access=[
+                ar_element.VariableAccess(
+                    "IR_In",
+                    ar_element.AutosarVariableRef(
+                        ar_variable_iref=ar_element.VariableInAtomicSWCTypeInstanceRef(
+                            port_prototype_ref=p_in.ref(), target_data_prototype_ref=de_in.ref()
+                        )
+                    ),
+                )
+            ],
+            data_write_access=[
+                ar_element.VariableAccess(
+                    "IW_Out",
+                    ar_element.AutosarVariableRef(
+                        ar_variable_iref=ar_element.VariableInAtomicSWCTypeInstanceRef(
+                            port_prototype_ref=p_out.ref(), target_data_prototype_ref=de_out.ref()
+                        )
+                    ),
+                )
+            ],
+            write_local_variable=[
+                ar_element.VariableAccess(
+                    "W_Irv", ar_element.AutosarVariableRef(local_variable_ref=irv_imp.ref())
+                )
+            ],
+        )
+        ib.runnable.append(run)
+        run.parent = ib
+
+        model = ComponentModel.from_xml(ws, swc)
+        self.assertEqual([(iv.macro_name, iv.value, iv.suffix) for iv in model.init_values], [
+            ("Rte_InitValue_R_IO_InputVal", 42, "U"),
+            ("Rte_InitValue_P_IO_InputVal", 42, "U"),
+        ])
+        self.assertEqual(len(model.runnables), 1)
+        r = model.runnables[0]
+        self.assertEqual(r.name, "MainRun")
+        self.assertEqual(r.symbol, "MainRun_Sym")
+        self.assertEqual(r.exclusive_areas, ["CritSec"])
+        self.assertEqual([(a.access_kind, a.port_name, a.data_element_name, a.has_status, a.has_invalidation)
+                          for a in r.data_accesses], [
+            ("IREAD", "R_IO", "InputVal", True, False),
+            ("IWRITE", "P_IO", "OutputVal", False, True),
+        ])
+        self.assertEqual([(h[0].symbol_name, h[1]) for h in model.implicit_data_handles], [
+            ("uint16", True),
+            ("uint8", False),
+        ])
+        self.assertEqual([c.name for c in model.cdata_params], ["CalGain"])
+        self.assertEqual([(i.irv_name, i.is_implicit, i.direction) for i in r.irv_accesses], [
+            ("SharedVal", True, "WRITE"),
+        ])
+
 
 if __name__ == '__main__':
     unittest.main()
