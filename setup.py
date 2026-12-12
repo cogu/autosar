@@ -12,7 +12,6 @@ setup(name='autosar',
       long_description_content_type='text/markdown',
       classifiers=[
         'Development Status :: 3 - Alpha',
-        'License :: OSI Approved :: MIT License',
         'Programming Language :: Python :: 3.6',
         'Topic :: Text Processing :: Markup :: XML',
       ],
@@ -27,5 +26,4 @@ setup(name='autosar',
         'cfile<0.4.0',
       ],
       packages=['autosar','autosar.parser','autosar.writer','autosar.rte', 'autosar.bsw', 'autosar.util'],
-	  zip_safe=False,
-	  test_suite='tests.my_test_suite')
+	  zip_safe=False)
