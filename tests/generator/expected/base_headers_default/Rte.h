@@ -5,8 +5,7 @@
 #include "ComStack_Types.h"
 
 #ifdef __cplusplus
-extern "C"
-{
+extern "C" {
 #endif
 
 #define RTE_E_OK 0U
@@ -35,5 +34,6 @@ extern "C"
 
 #ifdef __cplusplus
 }
-#endif // __cplusplus
+#endif // extern "C"
+
 #endif // RTE_H

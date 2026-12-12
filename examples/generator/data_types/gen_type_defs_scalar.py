@@ -1,6 +1,6 @@
 """
 Example generation of RTE type header - Scalar type
-Requires cfile v0.5.0
+Requires cfile v0.5.1
 """
 import autosar
 import autosar.xml.element as ar_element
@@ -10,16 +10,15 @@ import autosar.generator
 EXPECTED_HEADER = """#ifndef RTE_TYPE_H_
 #define RTE_TYPE_H_
 
-#ifdef __cplusplus
-extern "C"
-{
-#endif
-
 /***********************************
 *             INCLUDES             *
 ************************************/
 #include "Rte.h"
 #include "Platform_Types.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 /***********************************
 *     CONSTANTS AND DATA TYPES     *
@@ -29,7 +28,8 @@ typedef uint8 InactiveActive_T;
 
 #ifdef __cplusplus
 }
-#endif // __cplusplus
+#endif // extern "C"
+
 #endif // RTE_TYPE_H_"""
 
 

@@ -1,12 +1,11 @@
 #ifndef RTE_MyAppSwc_TYPE_H
 #define RTE_MyAppSwc_TYPE_H
 
-#ifdef __cplusplus
-extern "C"
-{
-#endif
-
 #include "Rte_Type.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 #ifndef VendorByte_T
 #define VendorByte_T Acme_VendorByte_T
@@ -78,12 +77,19 @@ extern "C"
 #define RTE_MODE_DS_DiagSession_EXTENDED 3U
 #endif
 
-#define Rte_IsAvailable_SensorFrame_T_temperature(data) ((((data)->availabilityBitfield[0]) & (1U << 0U)) != 0U)
-#define Rte_SetAvailable_SensorFrame_T_temperature(data, available) ((data)->availabilityBitfield[0] = ((available) ? (uint8)((data)->availabilityBitfield[0] | (uint8)(1U << 0U)) : (uint8)((data)->availabilityBitfield[0] & (uint8)(~(1U << 0U)))))
-#define Rte_IsAvailable_SensorFrame_T_pressure(data) ((((data)->availabilityBitfield[0]) & (1U << 1U)) != 0U)
-#define Rte_SetAvailable_SensorFrame_T_pressure(data, available) ((data)->availabilityBitfield[0] = ((available) ? (uint8)((data)->availabilityBitfield[0] | (uint8)(1U << 1U)) : (uint8)((data)->availabilityBitfield[0] & (uint8)(~(1U << 1U)))))
+#define Rte_IsAvailable_SensorFrame_T_temperature(data) (((data)->availabilityBitfield[0] & (1U << 0U)) != 0U)
+#define Rte_SetAvailable_SensorFrame_T_temperature(data, available) \
+    ((data)->availabilityBitfield[0] = ((available) ? \
+        (uint8)((data)->availabilityBitfield[0] | (uint8)(1U << 0U)) : \
+        (uint8)((data)->availabilityBitfield[0] & (uint8)(~(1U << 0U)))))
+#define Rte_IsAvailable_SensorFrame_T_pressure(data) (((data)->availabilityBitfield[0] & (1U << 1U)) != 0U)
+#define Rte_SetAvailable_SensorFrame_T_pressure(data, available) \
+    ((data)->availabilityBitfield[0] = ((available) ? \
+        (uint8)((data)->availabilityBitfield[0] | (uint8)(1U << 1U)) : \
+        (uint8)((data)->availabilityBitfield[0] & (uint8)(~(1U << 1U)))))
 
 #ifdef __cplusplus
 }
-#endif // __cplusplus
+#endif // extern "C"
+
 #endif // RTE_MyAppSwc_TYPE_H

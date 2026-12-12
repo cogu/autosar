@@ -37,8 +37,10 @@ Non-collectable elements are various sub-elements to collectable elements.
 
 ### Changed
 
-* Upgraded `cfile` dependency to `>=0.5.0` and updated `TypeGenerator` for `cfile` v0.5.0
-  (`write_type_header_str()` and `write_type_defs_str()` no longer append a trailing newline).
+* Upgraded `cfile` dependency to `>=0.5.1` and refactored headers/type generators to use native
+  multi-dimensional arrays, `volatile` pointer qualifiers, `C.header_guard` / `C.extern_c_guard`,
+  and function-like / multi-line `#define` macros (`write_type_header_str()` and
+  `write_type_defs_str()` no longer append a trailing newline).
 * `TypeGenerator` now conforms to `[SWS_Rte_07104]` and `[SWS_Rte_06711]`: `SwBaseType` no longer emits
   its own typedef, primitive `VALUE` `ImplementationDataType`s emit `typedef <nativeDeclaration> <symbol>;`
   directly, and missing `nativeDeclaration` on emitted `VALUE` types raises `ModelValidationError`.

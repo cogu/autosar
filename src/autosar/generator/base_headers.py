@@ -42,18 +42,12 @@ class PlatformTypesGenerator(_BaseHeaderGeneratorBase):
         guard = "PLATFORM_TYPES_H"
         profile = self.config.platform
 
-        return C.sequence([
-            C.ifndef_directive(guard),
-            C.define_directive(guard),
-            C.blank(),
+        body = C.sequence([
             C.include_directive("stdbool.h", sys=True),
             C.include_directive("stdint.h", sys=True),
             C.blank(),
-            C.ifdef_directive("__cplusplus"),
-            C.line(C.extern("C")),
-            C.line("{"),
-            C.endif_directive(),
-            C.blank(),
+        ])
+        body.extend(C.extern_c_guard([
             C.define_directive("CPU_TYPE_8", 8),
             C.define_directive("CPU_TYPE_16", 16),
             C.define_directive("CPU_TYPE_32", 32),
@@ -99,12 +93,8 @@ class PlatformTypesGenerator(_BaseHeaderGeneratorBase):
             C.blank(),
             C.declaration_statement(C.typedef("VoidPtr", C.type("void", pointer=True))),
             C.declaration_statement(C.typedef("ConstVoidPtr", C.type("void", const=True, pointer=True))),
-            C.blank(),
-            C.ifdef_directive("__cplusplus"),
-            C.line("}"),
-            [C.endif_directive(), C.line_comment("__cplusplus")],
-            [C.endif_directive(), C.line_comment(guard)],
-        ])
+        ]))
+        return C.header_guard(guard, body)
 
 
 class StdTypesGenerator(_BaseHeaderGeneratorBase):
@@ -129,17 +119,11 @@ class StdTypesGenerator(_BaseHeaderGeneratorBase):
             C.struct_member("transformerClass", "Std_TransformerClass"),
         ])
 
-        return C.sequence([
-            C.ifndef_directive(guard),
-            C.define_directive(guard),
-            C.blank(),
+        body = C.sequence([
             C.include_directive("Platform_Types.h"),
             C.blank(),
-            C.ifdef_directive("__cplusplus"),
-            C.line(C.extern("C")),
-            C.line("{"),
-            C.endif_directive(),
-            C.blank(),
+        ])
+        body.extend(C.extern_c_guard([
             C.ifndef_directive("STATUSTYPEDEFINED"),
             C.define_directive("STATUSTYPEDEFINED"),
             C.define_directive("E_OK", "0x00u"),
@@ -186,12 +170,8 @@ class StdTypesGenerator(_BaseHeaderGeneratorBase):
             C.declaration_statement(C.typedef("Std_MessageResultType", "uint8")),
             C.define_directive("STD_MESSAGERESULT_OK", "0x00u"),
             C.define_directive("STD_MESSAGERESULT_ERROR", "0x01u"),
-            C.blank(),
-            C.ifdef_directive("__cplusplus"),
-            C.line("}"),
-            [C.endif_directive(), C.line_comment("__cplusplus")],
-            [C.endif_directive(), C.line_comment(guard)],
-        ])
+        ]))
+        return C.header_guard(guard, body)
 
 
 class ComStackTypesGenerator(_BaseHeaderGeneratorBase):
@@ -202,14 +182,7 @@ class ComStackTypesGenerator(_BaseHeaderGeneratorBase):
     def build_sequence(self) -> cfile.core.Sequence:
         """Build the ComStack_Types.h cfile Sequence."""
         guard = "COMSTACK_TYPES_H"
-        return C.sequence([
-            C.ifndef_directive(guard),
-            C.define_directive(guard),
-            C.blank(),
-            C.include_directive("Std_Types.h"),
-            C.blank(),
-            [C.endif_directive(), C.line_comment(guard)],
-        ])
+        return C.header_guard(guard, [C.include_directive("Std_Types.h")])
 
 
 class RteHeaderGenerator(_BaseHeaderGeneratorBase):
@@ -220,18 +193,12 @@ class RteHeaderGenerator(_BaseHeaderGeneratorBase):
     def build_sequence(self) -> cfile.core.Sequence:
         """Build the Rte.h cfile Sequence."""
         guard = "RTE_H"
-        return C.sequence([
-            C.ifndef_directive(guard),
-            C.define_directive(guard),
-            C.blank(),
+        body = C.sequence([
             C.include_directive("Std_Types.h"),
             C.include_directive("ComStack_Types.h"),
             C.blank(),
-            C.ifdef_directive("__cplusplus"),
-            C.line(C.extern("C")),
-            C.line("{"),
-            C.endif_directive(),
-            C.blank(),
+        ])
+        body.extend(C.extern_c_guard([
             C.define_directive("RTE_E_OK", "0U"),
             C.define_directive("RTE_E_INVALID", "1U"),
             C.blank(),
@@ -255,12 +222,8 @@ class RteHeaderGenerator(_BaseHeaderGeneratorBase):
             C.define_directive("RTE_E_SOFT_TRANSFORMER_ERROR", "140U"),
             C.define_directive("RTE_E_COM_BUSY", "141U"),
             C.define_directive("RTE_E_RAM_UNCHANGED", "142U"),
-            C.blank(),
-            C.ifdef_directive("__cplusplus"),
-            C.line("}"),
-            [C.endif_directive(), C.line_comment("__cplusplus")],
-            [C.endif_directive(), C.line_comment(guard)],
-        ])
+        ]))
+        return C.header_guard(guard, body)
 
 
 class BaseHeaderGenerator:

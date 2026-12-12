@@ -1,7 +1,7 @@
 """
 Application Types Header File generator (Rte_<SWC>_Type.h)
 Conforms to AUTOSAR R22-11 SWS_RTE Section 5.3.6 and Sections 5.5.3-5.5.6.
-Requires cfile v0.5.0
+Requires cfile v0.5.1
 """
 
 import os
@@ -53,34 +53,23 @@ class AppTypeGenerator:
         # [SWS_Rte_07678]: no additional capitalization applied to <SWC>.
         guard = f"RTE_{self.component.symbol_name}_TYPE_H"
 
-        code = C.sequence([
-            C.ifndef_directive(guard),
-            C.define_directive(guard),
-            C.blank(),
-            C.ifdef_directive("__cplusplus"),
-            C.line(C.extern("C")),
-            C.line("{"),
-            C.endif_directive(),
-            C.blank(),
-            C.include_directive("Rte_Type.h"),
-        ])
+        decls = C.sequence()
+        self._append_symbol_remaps(decls)
+        self._append_enum_literals(decls)
+        self._append_bitfield_constants(decls)
+        self._append_range_constants(decls)
+        self._append_invalid_value_constants(decls)
+        self._append_mode_groups(decls)
+        self._append_optional_member_macros(decls)
 
-        self._append_symbol_remaps(code)
-        self._append_enum_literals(code)
-        self._append_bitfield_constants(code)
-        self._append_range_constants(code)
-        self._append_invalid_value_constants(code)
-        self._append_mode_groups(code)
-        self._append_optional_member_macros(code)
-
-        code.extend(C.sequence([
-            C.blank(),
-            C.ifdef_directive("__cplusplus"),
-            C.line("}"),
-            [C.endif_directive(), C.line_comment("__cplusplus")],
-            [C.endif_directive(), C.line_comment(guard)],
-        ]))
-        return code
+        body = C.sequence([C.include_directive("Rte_Type.h")])
+        if len(decls) > 0:
+            # Drop leading section blank since extern_c_guard adds its own spacing.
+            if isinstance(decls.elements[0], cfile.core.Blank):
+                decls = C.sequence(decls.elements[1:])
+            body.append(C.blank())
+            body.extend(C.extern_c_guard(decls))
+        return C.header_guard(guard, body)
 
     def _append_symbol_remaps(self, code: cfile.core.Sequence) -> None:
         if not self.component.symbol_remaps:
@@ -182,14 +171,22 @@ class AppTypeGenerator:
         for opt in self.component.optional_member_macros:
             byte_idx = opt.position // 8
             bit_idx = opt.position % 8
-            is_avail_lhs = f"Rte_IsAvailable_{opt.struct_name}_{opt.member_name}(data)"
-            is_avail_rhs = f"((((data)->availabilityBitfield[{byte_idx}]) & (1U << {bit_idx}U)) != 0U)"
-            set_avail_lhs = f"Rte_SetAvailable_{opt.struct_name}_{opt.member_name}(data, available)"
             field_expr = f"(data)->availabilityBitfield[{byte_idx}]"
-            set_avail_rhs = (
-                f"({field_expr} = ((available) ? "
-                f"(uint8)({field_expr} | (uint8)(1U << {bit_idx}U)) : "
-                f"(uint8)({field_expr} & (uint8)(~(1U << {bit_idx}U)))))"
+            code.append(
+                C.define_directive(
+                    f"Rte_IsAvailable_{opt.struct_name}_{opt.member_name}",
+                    f"(({field_expr} & (1U << {bit_idx}U)) != 0U)",
+                    params=["data"],
+                )
             )
-            code.append(C.define_directive(is_avail_lhs, is_avail_rhs))
-            code.append(C.define_directive(set_avail_lhs, set_avail_rhs))
+            code.append(
+                C.define_directive(
+                    f"Rte_SetAvailable_{opt.struct_name}_{opt.member_name}",
+                    [
+                        f"({field_expr} = ((available) ?",
+                        f"    (uint8)({field_expr} | (uint8)(1U << {bit_idx}U)) :",
+                        f"    (uint8)({field_expr} & (uint8)(~(1U << {bit_idx}U)))))",
+                    ],
+                    params=["data", "available"],
+                )
+            )

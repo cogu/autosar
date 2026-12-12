@@ -4,8 +4,7 @@
 #include "Platform_Types.h"
 
 #ifdef __cplusplus
-extern "C"
-{
+extern "C" {
 #endif
 
 #ifndef STATUSTYPEDEFINED
@@ -68,5 +67,6 @@ typedef uint8 Std_MessageResultType;
 
 #ifdef __cplusplus
 }
-#endif // __cplusplus
+#endif // extern "C"
+
 #endif // STD_TYPES_H

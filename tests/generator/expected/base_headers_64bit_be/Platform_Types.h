@@ -5,8 +5,7 @@
 #include <stdint.h>
 
 #ifdef __cplusplus
-extern "C"
-{
+extern "C" {
 #endif
 
 #define CPU_TYPE_8 8
@@ -57,5 +56,6 @@ typedef const void* ConstVoidPtr;
 
 #ifdef __cplusplus
 }
-#endif // __cplusplus
+#endif // extern "C"
+
 #endif // PLATFORM_TYPES_H

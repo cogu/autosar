@@ -1,16 +1,15 @@
 #ifndef RTE_TYPE_H_
 #define RTE_TYPE_H_
 
-#ifdef __cplusplus
-extern "C"
-{
-#endif
-
 /***********************************
 *             INCLUDES             *
 ************************************/
 #include "Rte.h"
 #include "Platform_Types.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 /***********************************
 *     CONSTANTS AND DATA TYPES     *
@@ -61,5 +60,6 @@ typedef struct
 
 #ifdef __cplusplus
 }
-#endif // __cplusplus
+#endif // extern "C"
+
 #endif // RTE_TYPE_H_

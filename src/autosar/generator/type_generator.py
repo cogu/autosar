@@ -1,7 +1,7 @@
 """
 RTE type generator (Rte_Type.h)
 Conforms to AUTOSAR R22-11 SWS_RTE Section 5.3.4.
-Requires cfile v0.5.0
+Requires cfile v0.5.1
 """
 import os
 from typing import Iterable
@@ -27,13 +27,6 @@ def _is_header_emitter(type_emitter: str | None) -> bool:
 
 def _should_skip_symbol(symbol_name: str) -> bool:
     return symbol_name.startswith(("Rte_", "SchM_"))
-
-
-def _format_dims_name(name: str, dims: list[int]) -> tuple[str, int | None]:
-    if len(dims) == 1:
-        return name, dims[0]
-    suffix = "".join(f"[{size}]" for size in dims)
-    return f"{name}{suffix}", None
 
 
 def _require_native_declaration(base_type: rte_element.BaseType, context_name: str) -> str:
@@ -112,31 +105,20 @@ class TypeGenerator:
         type_defs = self._gen_type_defs(self.gen_data_type_creation_order())
         extra_includes = [C.include_directive(header) for header in self._collect_header_includes()]
 
-        code = C.sequence([
-            C.ifndef_directive(include_guard),
-            C.define_directive(include_guard),
-            C.blank(),
-            C.ifdef_directive("__cplusplus"),
-            C.line(C.extern("C")),
-            C.line("{"),
-            C.endif_directive(),
-            C.blank(),
+        body = C.sequence([
             C.block_comment("*             INCLUDES             *", width=35),
             C.include_directive("Rte.h"),
             *extra_includes,
             C.blank(),
-            C.block_comment("*     CONSTANTS AND DATA TYPES     *", width=35),
-            C.blank(),
         ])
-        code.extend(type_defs)
-        code.extend(C.sequence([
-            C.blank(),
-            C.ifdef_directive("__cplusplus"),
-            C.line("}"),
-            [C.endif_directive(), C.line_comment("__cplusplus")],
-            [C.endif_directive(), C.line_comment(include_guard)],
-        ]))
-        return code
+        section = C.sequence([
+            C.block_comment("*     CONSTANTS AND DATA TYPES     *", width=35),
+        ])
+        if len(type_defs) > 0:
+            section.append(C.blank())
+            section.extend(type_defs)
+        body.extend(C.extern_c_guard(section))
+        return C.header_guard(include_guard, body)
 
     def _validate_and_resolve_emitters(self) -> set[str]:
         """
@@ -305,11 +287,9 @@ class TypeGenerator:
             const=ptr_type.target_const,
             additional_qualifier=ptr_type.target_additional_native_type_qualifier,
         )
-        array_size: int | None = None
+        ptr_volatile = ptr_type.additional_native_type_qualifier == "volatile"
         decl_name = typedef_name
-        if dims:
-            decl_name, array_size = _format_dims_name(typedef_name, dims)
-        if ptr_type.additional_native_type_qualifier:
+        if ptr_type.additional_native_type_qualifier and not ptr_volatile:
             decl_name = f"{ptr_type.additional_native_type_qualifier} {decl_name}"
 
         return C.declaration_statement(
@@ -317,8 +297,9 @@ class TypeGenerator:
                 decl_name,
                 target_c_type,
                 const=ptr_type.const,
+                volatile=ptr_volatile,
                 pointer=True,
-                array=array_size,
+                array=tuple(dims) if dims else None,
             )
         )
 
@@ -340,8 +321,7 @@ class TypeGenerator:
             if data_type.is_pointer_to_array:
                 stmt = C.declaration_statement(C.typedef(data_type.symbol_name, target_type, pointer=True))
             else:
-                decl_name, array_size = _format_dims_name(data_type.symbol_name, dims)
-                stmt = C.declaration_statement(C.typedef(decl_name, target_type, array=array_size))
+                stmt = C.declaration_statement(C.typedef(data_type.symbol_name, target_type, array=tuple(dims)))
             return C.sequence([stmt])
 
         if isinstance(leaf_type, (rte_element.RecordType, rte_element.UnionType)):
@@ -350,10 +330,9 @@ class TypeGenerator:
             anon_composite = (
                 C.struct(None, members) if isinstance(leaf_type, rte_element.RecordType) else C.union(None, members)
             )
-            decl_name, array_size = _format_dims_name(data_type.symbol_name, dims)
             return C.sequence([
                 C.declaration_statement(C.typedef(leaf_elem.name, C.declaration(anon_composite))),
-                C.declaration_statement(C.typedef(decl_name, C.type(leaf_elem.name), array=array_size)),
+                C.declaration_statement(C.typedef(data_type.symbol_name, C.type(leaf_elem.name), array=tuple(dims))),
             ])
 
         if isinstance(leaf_type, rte_element.PointerType):
@@ -364,8 +343,8 @@ class TypeGenerator:
     def _build_composite_members(
         self,
         sub_elements: list[rte_element.RecordTypeElement],
-    ) -> list[cfile.core.StructMember]:
-        members: list[cfile.core.StructMember] = []
+    ) -> list[cfile.core.StructMember | cfile.core.FunctionPointer]:
+        members: list[cfile.core.StructMember | cfile.core.FunctionPointer] = []
         for element in sub_elements:
             assert element.name is not None
             member_type = element.data_type
@@ -404,8 +383,7 @@ class TypeGenerator:
 
         if array_type.is_pointer_to_array:
             return C.struct_member(member_name, target_type, pointer=True)
-        decl_name, array_size = _format_dims_name(member_name, dims)
-        return C.struct_member(decl_name, target_type, array=array_size)
+        return C.struct_member(member_name, target_type, array=tuple(dims))
 
     def _build_pointer_member(
         self,
@@ -424,10 +402,17 @@ class TypeGenerator:
             const=ptr_type.target_const,
             additional_qualifier=ptr_type.target_additional_native_type_qualifier,
         )
+        ptr_volatile = ptr_type.additional_native_type_qualifier == "volatile"
         decl_name = member_name
-        if ptr_type.additional_native_type_qualifier:
+        if ptr_type.additional_native_type_qualifier and not ptr_volatile:
             decl_name = f"{ptr_type.additional_native_type_qualifier} {member_name}"
-        return C.struct_member(decl_name, target_c_type, const=ptr_type.const, pointer=True)
+        return C.struct_member(
+            decl_name,
+            target_c_type,
+            const=ptr_type.const,
+            volatile=ptr_volatile,
+            pointer=True,
+        )
 
     def _gen_record_type_def(
         self,
