@@ -9,8 +9,10 @@ Non-collectable elements are various sub-elements to collectable elements.
 
 ### Added
 
-* `TypeGenerator` now accepts an optional `style: cfile.StyleOptions` argument for customizing
-  generated C code formatting.
+* Added `GeneratorConfig`, `PlatformProfile`, `BaseHeaderGenerator`, and optional AUTOSAR R22-11
+  base header generators (`Platform_Types.h`, `Std_Types.h`, `ComStack_Types.h`, `Rte.h`).
+* `TypeGenerator` now accepts an optional `style: cfile.StyleOptions` or `config: GeneratorConfig`
+  argument for customizing generated C code formatting.
 
 ### Changed
 

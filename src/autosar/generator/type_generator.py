@@ -7,6 +7,7 @@ from typing import Iterable
 import cfile
 import cfile.core
 import autosar.model.element as rte_element
+from autosar.generator.config import GeneratorConfig
 from autosar.model.implementation import ImplementationModel, Node
 
 C = cfile.CFactory()
@@ -17,9 +18,19 @@ class TypeGenerator:
     RTE type generator class
     """
 
-    def __init__(self, implementation: ImplementationModel, style: cfile.StyleOptions | None = None) -> None:
+    def __init__(
+        self,
+        implementation: ImplementationModel,
+        style: cfile.StyleOptions | None = None,
+        config: GeneratorConfig | None = None,
+    ) -> None:
         self.implementation = implementation
-        self.style = style if style is not None else cfile.StyleOptions()
+        if config is not None:
+            self.config = config
+            self.style = style if style is not None else config.style
+        else:
+            self.style = style if style is not None else cfile.StyleOptions()
+            self.config = GeneratorConfig(style=self.style)
         self.writer = cfile.Writer(self.style)
 
     def write_type_header_str(self) -> str:

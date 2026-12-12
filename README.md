@@ -312,7 +312,7 @@ Below is a rough roadmap of planned releases.
 
 **v0.5.9:** Generator
 
-* RTE header generator improvements
+* SWC RTE contract-phase generator
 * Upgrade cfile dependency to v0.5.x
 
 **v0.5.10:** Documentation
@@ -321,9 +321,9 @@ Below is a rough roadmap of planned releases.
 
 **v0.6.0:** Stable version, publish to PyPI.
 
-**v0.7.0:** RTE-generator
+**v0.7.0:** RTE generator
 
-* Contract-phase RTE generator
+* RTE generator
 
 **v0.8.0:** Stable version, publish to PyPI.
 
