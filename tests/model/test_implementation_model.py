@@ -7,9 +7,11 @@ import unittest
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../src')))
 from autosar.xml import Workspace  # noqa E402
 import autosar.xml.element as ar_element  # noqa E402
+import autosar.xml.enumeration as ar_enum  # noqa E402
 from autosar.xml.exception import InvalidReferenceError  # noqa E402
 import autosar.model.element as rte_element  # noqa E402
-from autosar.model import ImplementationModel # noqa E402
+import autosar.model.enumeration as rte_enum  # noqa E402
+from autosar.model import ImplementationModel, ModelValidationError  # noqa E402
 
 
 class TestBaseType(unittest.TestCase):
@@ -514,6 +516,218 @@ class TestPointerType(unittest.TestCase):
         self.assertEqual(elem.name, "dataPtr_T")
         assert isinstance(elem.target_type, rte_element.BaseType)
         self.assertEqual(elem.target_type.name, "uint8")
+
+    def test_pointer_qualifiers(self):
+        workspace = Workspace()
+        packages = dict(zip(["BaseTypes", "ImplementationDataTypes"],
+                            workspace.make_packages("DataTypes/BaseTypes",
+                                                    "DataTypes/ImplementationDataTypes")))
+        uint8_base = ar_element.SwBaseType("uint8", size=8, encoding="NONE")
+        packages["BaseTypes"].append(uint8_base)
+        uint8_impl = ar_element.ImplementationDataType(
+            "uint8",
+            category="VALUE",
+            sw_data_def_props=ar_element.SwDataDefPropsConditional(base_type_ref=uint8_base.ref()),
+            type_emitter="Platform_Types.h",
+        )
+        packages["ImplementationDataTypes"].append(uint8_impl)
+        target_props = ar_element.SwPointerTargetProps(
+            "TYPE_REFERENCE",
+            ar_element.SwDataDefPropsConditional(
+                impl_data_type_ref=uint8_impl.ref(),
+                impl_policy=ar_enum.SwImplPolicy.CONST,
+                additional_native_type_qualifier="volatile",
+            ),
+        )
+        ptr_type = ar_element.ImplementationDataType(
+            "ConstVolatilePtr_T",
+            category="DATA_REFERENCE",
+            sw_data_def_props=ar_element.SwDataDefPropsConditional(
+                ptr_target_props=target_props,
+                impl_policy=ar_enum.SwImplPolicy.CONST,
+            ),
+        )
+        packages["ImplementationDataTypes"].append(ptr_type)
+
+        implementation = ImplementationModel(workspace)
+        elem: rte_element.PointerType = implementation.create_from_element(ptr_type)
+        self.assertTrue(elem.target_const)
+        self.assertEqual(elem.target_additional_native_type_qualifier, "volatile")
+        self.assertTrue(elem.const)
+        self.assertEqual(elem.target_category, "TYPE_REFERENCE")
+
+
+class TestModelPhase2Features(unittest.TestCase):
+
+    def test_base_type_metadata_for_downstream_tools(self):
+        workspace = Workspace()
+        pkg = workspace.make_packages("DataTypes/BaseTypes")
+        base_type = ar_element.SwBaseType(
+            "sint16",
+            size=16,
+            encoding="2C",
+            alignment=16,
+            byte_order=ar_enum.ByteOrder.LITTLE_ENDIAN,
+            native_declaration="short",
+        )
+        pkg.append(base_type)
+
+        implementation = ImplementationModel(workspace)
+        elem: rte_element.BaseType = implementation.create_from_element(base_type)
+        self.assertEqual(elem.size, 16)
+        self.assertEqual(elem.encoding, "2C")
+        self.assertEqual(elem.alignment, 16)
+        self.assertEqual(elem.byte_order, ar_enum.ByteOrder.LITTLE_ENDIAN)
+        self.assertEqual(elem.native_declaration, "short")
+
+    def test_ref_type_resolve_chain(self):
+        workspace = Workspace()
+        base_pkg, impl_pkg = workspace.make_packages("DataTypes/BaseTypes", "DataTypes/ImplementationDataTypes")
+        base_type = ar_element.SwBaseType("uint8", size=8, encoding="NONE")
+        base_pkg.append(base_type)
+        t1 = ar_element.ImplementationDataType(
+            "uint8",
+            category="VALUE",
+            sw_data_def_props=ar_element.SwDataDefPropsConditional(base_type_ref=base_type.ref()),
+            type_emitter="Platform_Types.h",
+        )
+        impl_pkg.append(t1)
+        t2 = ar_element.ImplementationDataType(
+            "Alias1_T",
+            category="TYPE_REFERENCE",
+            sw_data_def_props=ar_element.SwDataDefPropsConditional(impl_data_type_ref=t1.ref()),
+        )
+        impl_pkg.append(t2)
+        t3 = ar_element.ImplementationDataType(
+            "Alias2_T",
+            category="TYPE_REFERENCE",
+            sw_data_def_props=ar_element.SwDataDefPropsConditional(impl_data_type_ref=t2.ref()),
+        )
+        impl_pkg.append(t3)
+
+        implementation = ImplementationModel(workspace)
+        ref_elem: rte_element.RefType = implementation.create_from_element(t3)
+        resolved = ref_elem.resolve()
+        self.assertIsInstance(resolved, rte_element.ScalarType)
+        self.assertEqual(resolved.name, "uint8")
+
+    def test_multidimensional_array_and_policies(self):
+        workspace = Workspace()
+        base_pkg, impl_pkg = workspace.make_packages("DataTypes/BaseTypes", "DataTypes/ImplementationDataTypes")
+        base_type = ar_element.SwBaseType("uint8", size=8, encoding="NONE")
+        base_pkg.append(base_type)
+        uint8_impl = ar_element.ImplementationDataType(
+            "uint8",
+            category="VALUE",
+            sw_data_def_props=ar_element.SwDataDefPropsConditional(base_type_ref=base_type.ref()),
+            type_emitter="Platform_Types.h",
+        )
+        impl_pkg.append(uint8_impl)
+        second_dim = ar_element.ImplementationDataTypeElement(
+            "SecondDim",
+            category="TYPE_REFERENCE",
+            array_size=10,
+            array_impl_policy=ar_enum.ArrayImplPolicy.PAYLOAD_AS_ARRAY,
+            array_size_semantics=ar_enum.ArraySizeSemantics.VARIABLE_SIZE,
+            sw_data_def_props=ar_element.SwDataDefPropsConditional(impl_data_type_ref=uint8_impl.ref()),
+        )
+        first_dim = ar_element.ImplementationDataTypeElement(
+            "FirstDim",
+            category="ARRAY",
+            array_size=15,
+            sub_elements=[second_dim],
+        )
+        arr = ar_element.ImplementationDataType("Matrix_T", category="ARRAY", sub_elements=[first_dim])
+        impl_pkg.append(arr)
+
+        implementation = ImplementationModel(workspace)
+        elem: rte_element.ArrayType = implementation.create_from_element(arr)
+        self.assertEqual(elem.dimensions, [15, 10])
+        self.assertFalse(elem.is_pointer_to_array)
+        self.assertTrue(elem.is_variable_size)
+        self.assertEqual(elem.leaf_element.impl_policy, rte_enum.ArrayImplPolicy.PAYLOAD_AS_ARRAY)
+        self.assertEqual(elem.leaf_element.size_semantics, rte_enum.ArraySizeSemantics.VARIABLE_SIZE)
+
+    def test_union_type_and_validation(self):
+        workspace = Workspace()
+        base_pkg, impl_pkg = workspace.make_packages("DataTypes/BaseTypes", "DataTypes/ImplementationDataTypes")
+        u8_base = ar_element.SwBaseType("u8", native_declaration="unsigned char")
+        u16_base = ar_element.SwBaseType("u16", native_declaration="unsigned short")
+        base_pkg.append(u8_base)
+        base_pkg.append(u16_base)
+        m1 = ar_element.ImplementationDataTypeElement(
+            "TheWord",
+            category="VALUE",
+            sw_data_def_props=ar_element.SwDataDefPropsConditional(base_type_ref=u16_base.ref()),
+        )
+        m2 = ar_element.ImplementationDataTypeElement(
+            "LowByte",
+            category="VALUE",
+            sw_data_def_props=ar_element.SwDataDefPropsConditional(base_type_ref=u8_base.ref()),
+        )
+        union_xml = ar_element.ImplementationDataType("UnionFoo", category="UNION", sub_elements=[m1, m2])
+        impl_pkg.append(union_xml)
+        bad_union = ar_element.ImplementationDataType("BadUnion", category="UNION", sub_elements=[m1])
+        impl_pkg.append(bad_union)
+        bad_struct = ar_element.ImplementationDataType("BadStruct", category="STRUCTURE")
+        impl_pkg.append(bad_struct)
+
+        implementation = ImplementationModel(workspace)
+        union_elem: rte_element.UnionType = implementation.create_from_element(union_xml)
+        self.assertIsInstance(union_elem, rte_element.UnionType)
+        self.assertEqual(len(union_elem.sub_elements), 2)
+
+        with self.assertRaises(ModelValidationError):
+            implementation.create_from_element(bad_union)
+        with self.assertRaises(ModelValidationError):
+            implementation.create_from_element(bad_struct)
+
+    def test_self_referential_struct_marks_forward_declaration(self):
+        workspace = Workspace()
+        base_pkg, impl_pkg = workspace.make_packages("DataTypes/BaseTypes", "DataTypes/ImplementationDataTypes")
+        u32_base = ar_element.SwBaseType("uint32", size=32, encoding="NONE")
+        base_pkg.append(u32_base)
+        u32_impl = ar_element.ImplementationDataType(
+            "uint32",
+            category="VALUE",
+            sw_data_def_props=ar_element.SwDataDefPropsConditional(base_type_ref=u32_base.ref()),
+            type_emitter="Platform_Types.h",
+        )
+        impl_pkg.append(u32_impl)
+
+        data_set = ar_element.ImplementationDataType("DataSet", category="STRUCTURE")
+        impl_pkg.append(data_set)
+        data_set.append(ar_element.ImplementationDataTypeElement(
+            "data1",
+            category="TYPE_REFERENCE",
+            sw_data_def_props=ar_element.SwDataDefPropsConditional(impl_data_type_ref=u32_impl.ref()),
+        ))
+        data_set.append(ar_element.ImplementationDataTypeElement(
+            "next",
+            category="DATA_REFERENCE",
+            sw_data_def_props=ar_element.SwDataDefPropsConditional(
+                ptr_target_props=ar_element.SwPointerTargetProps(
+                    "TYPE_REFERENCE",
+                    ar_element.SwDataDefPropsConditional(impl_data_type_ref=data_set.ref()),
+                )
+            ),
+        ))
+
+        implementation = ImplementationModel(workspace)
+        rec = implementation.create_from_element(data_set)
+        trees = implementation.gen_type_dependency_trees()
+        self.assertEqual(len(trees), 1)
+        self.assertIn(rec.ref, implementation.forward_declared_refs)
+
+    def test_pim_deduplication_and_conflict(self):
+        workspace = Workspace()
+        implementation = ImplementationModel(workspace)
+        pim1 = implementation.add_pim_type("MySwc", "StateType", "uint32")
+        pim2 = implementation.add_pim_type("MySwc", "StateType", "uint32")
+        self.assertIs(pim1, pim2)
+        self.assertEqual(pim1.rte_type_name, "Rte_PimType_MySwc_StateType")
+        with self.assertRaises(ModelValidationError):
+            implementation.add_pim_type("MySwc", "StateType", "uint16")
 
 
 if __name__ == '__main__':

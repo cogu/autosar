@@ -11,6 +11,14 @@ Non-collectable elements are various sub-elements to collectable elements.
 
 * Added `GeneratorConfig`, `PlatformProfile`, `BaseHeaderGenerator`, and optional AUTOSAR R22-11
   base header generators (`Platform_Types.h`, `Std_Types.h`, `ComStack_Types.h`, `Rte.h`).
+* Added `autosar.model.ModelError` and `ModelValidationError`, `BaseType` metadata (`size`, `encoding`,
+  `alignment`, `byte_order`), `RefType.resolve()`, `UnionType`, `PimType`, and full `ArrayType`/
+  `RecordType`/`PointerType` semantic attributes for code generators and downstream tools.
+* Added full AUTOSAR R22-11 SWS_RTE Section 5.3.4 support in `TypeGenerator`: multi-dimensional arrays,
+  `payloadAsPointerToArray`, arrays of struct/union/pointer, unions, nested struct/union/array/pointer
+  members, qualified pointers (`const` and `additionalNativeTypeQualifier`), `SymbolProps.symbol`,
+  `typeEmitter` `.h` includes and conflict checks, symbol-based deduplication, forward-declared
+  self/mutually-referential structs, C-typed PIMs, and `Rte_Cs_TransactionHandleType`.
 * `TypeGenerator` now accepts an optional `style: cfile.StyleOptions` or `config: GeneratorConfig`
   argument for customizing generated C code formatting.
 
@@ -18,6 +26,13 @@ Non-collectable elements are various sub-elements to collectable elements.
 
 * Upgraded `cfile` dependency to `>=0.5.0` and updated `TypeGenerator` for `cfile` v0.5.0
   (`write_type_header_str()` and `write_type_defs_str()` no longer append a trailing newline).
+* `TypeGenerator` now conforms to `[SWS_Rte_07104]` and `[SWS_Rte_06711]`: `SwBaseType` no longer emits
+  its own typedef, primitive `VALUE` `ImplementationDataType`s emit `typedef <nativeDeclaration> <symbol>;`
+  directly, and missing `nativeDeclaration` on emitted `VALUE` types raises `ModelValidationError`.
+
+### Fixed
+
+* Fixed enum conversion and multi-dimensional array extraction bugs in `ImplementationModel`.
 
 ## [v0.5.8] - 2026-12-12
 

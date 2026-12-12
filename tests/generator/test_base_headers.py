@@ -132,10 +132,17 @@ int check_profile(void)
         ))
         uint8_base = ar_element.SwBaseType("uint8")
         packages["BaseTypes"].append(uint8_base)
-        sw_props = ar_element.SwDataDefPropsConditional(base_type_ref=uint8_base.ref())
+        uint8_impl = ar_element.ImplementationDataType(
+            "uint8",
+            category="VALUE",
+            sw_data_def_props=ar_element.SwDataDefPropsConditional(base_type_ref=uint8_base.ref()),
+            type_emitter="Platform_Types.h",
+        )
+        packages["ImplementationDataTypes"].append(uint8_impl)
+        sw_props = ar_element.SwDataDefPropsConditional(impl_data_type_ref=uint8_impl.ref())
         inactive_active = ar_element.ImplementationDataType(
             "InactiveActive_T",
-            category="VALUE",
+            category="TYPE_REFERENCE",
             sw_data_def_props=sw_props,
         )
         packages["ImplementationDataTypes"].append(inactive_active)

@@ -19,6 +19,7 @@ extern "C"
 *             INCLUDES             *
 ************************************/
 #include "Rte.h"
+#include "Platform_Types.h"
 
 /***********************************
 *     CONSTANTS AND DATA TYPES     *
@@ -50,14 +51,23 @@ def main():
     packages["BaseTypes"].append(uint8_base_type)
     uint32_base_type = ar_element.SwBaseType("uint32")
     packages["BaseTypes"].append(uint32_base_type)
-    sw_data_def_props = ar_element.SwDataDefPropsConditional(base_type_ref=uint8_base_type.ref())
-    uint32_impl_type = ar_element.ImplementationDataType("uint32",
-                                                         category="VALUE",
-                                                         sw_data_def_props=sw_data_def_props,
-                                                         type_emitter="Platform_Types")
+    uint8_impl_type = ar_element.ImplementationDataType(
+        "uint8",
+        category="VALUE",
+        sw_data_def_props=ar_element.SwDataDefPropsConditional(base_type_ref=uint8_base_type.ref()),
+        type_emitter="Platform_Types.h",
+    )
+    packages["ImplementationDataTypes"].append(uint8_impl_type)
+    uint32_impl_type = ar_element.ImplementationDataType(
+        "uint32",
+        category="VALUE",
+        sw_data_def_props=ar_element.SwDataDefPropsConditional(base_type_ref=uint32_base_type.ref()),
+        type_emitter="Platform_Types.h",
+    )
     packages["ImplementationDataTypes"].append(uint32_impl_type)
+    sw_data_def_props = ar_element.SwDataDefPropsConditional(impl_data_type_ref=uint8_impl_type.ref())
     inactive_active_t = ar_element.ImplementationDataType("InactiveActive_T",
-                                                          category="VALUE",
+                                                          category="TYPE_REFERENCE",
                                                           sw_data_def_props=sw_data_def_props)
     packages["ImplementationDataTypes"].append(inactive_active_t)
 
