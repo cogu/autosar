@@ -21,6 +21,15 @@ Non-collectable elements are various sub-elements to collectable elements.
   self/mutually-referential structs, C-typed PIMs, and `Rte_Cs_TransactionHandleType`.
 * `TypeGenerator` now accepts an optional `style: cfile.StyleOptions` or `config: GeneratorConfig`
   argument for customizing generated C code formatting.
+* Added `autosar.model.value_evaluator` (C literal suffixes per `[SWS_Rte_03619]`, `CompuMethod`
+  physical-to-internal conversion per `[SWS_Rte_07038]`, closed-interval `DataConstraint` extraction
+  per `[SWS_Rte_05052]`, and bitfield mask metrics per `[SWS_Rte_07411]`/`[SWS_Rte_07412]`).
+* Added `autosar.model.ComponentModel` for resolving `AtomicSoftwareComponentType` ports across all
+  six interface kinds, `DataTypeMappingSet` mappings, used-type closure, `SymbolProps` remaps,
+  enumeration and bitfield constants, range limits, mode declaration groups, C-typed PIMs, and
+  optional structure member availability metadata.
+* Added `autosar.generator.AppTypeGenerator` for generating AUTOSAR R22-11 Application Types Header
+  Files (`Rte_<SWC>_Type.h`, SWS_RTE Section 5.3.6 and Sections 5.5.3–5.5.6).
 
 ### Changed
 

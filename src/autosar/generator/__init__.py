@@ -1,6 +1,7 @@
 """
 Generators
 """
+from autosar.generator.app_type_generator import AppTypeGenerator
 from autosar.generator.base_headers import (
     BaseHeaderGenerator,
     ComStackTypesGenerator,
@@ -18,6 +19,7 @@ from autosar.generator.config import (
 from autosar.generator.type_generator import TypeGenerator
 
 __all__ = [
+    "AppTypeGenerator",
     "BaseHeaderGenerator",
     "ComStackTypesGenerator",
     "CpuBitOrder",
