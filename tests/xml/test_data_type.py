@@ -713,6 +713,45 @@ class TestDataDefPropsConditional(unittest.TestCase):
         assert isinstance(props, ar_element.SwPointerTargetProps)
         self.assertEqual(props.target_category, "MY-CATEGORY")
 
+    def test_read_write_invalid_value(self):
+        writer = autosar.xml.Writer()
+        reader = autosar.xml.Reader()
+        inv_num = ar_element.NumericalValueSpecification(value=255)
+        element = ar_element.SwDataDefPropsConditional(
+            interpolation_method="LINEAR",
+            invalid_value=inv_num,
+            is_virtual=False,
+        )
+        xml = '''<SW-DATA-DEF-PROPS-CONDITIONAL>
+  <SW-INTERPOLATION-METHOD>LINEAR</SW-INTERPOLATION-METHOD>
+  <INVALID-VALUE>
+    <NUMERICAL-VALUE-SPECIFICATION>
+      <VALUE>255</VALUE>
+    </NUMERICAL-VALUE-SPECIFICATION>
+  </INVALID-VALUE>
+  <SW-IS-VIRTUAL>false</SW-IS-VIRTUAL>
+</SW-DATA-DEF-PROPS-CONDITIONAL>'''
+        self.assertEqual(writer.write_str_elem(element), xml)
+        elem = read_as(reader, xml, ar_element.SwDataDefPropsConditional)
+        self.assertIsInstance(elem.invalid_value, ar_element.NumericalValueSpecification)
+        assert isinstance(elem.invalid_value, ar_element.NumericalValueSpecification)
+        self.assertEqual(elem.invalid_value.value, 255)
+
+        inv_ref = ar_element.ConstantReference("/Constants/InvalidConst")
+        element_ref = ar_element.SwDataDefPropsConditional(invalid_value=inv_ref)
+        xml_ref = '''<SW-DATA-DEF-PROPS-CONDITIONAL>
+  <INVALID-VALUE>
+    <CONSTANT-REFERENCE>
+      <CONSTANT-REF DEST="CONSTANT-SPECIFICATION">/Constants/InvalidConst</CONSTANT-REF>
+    </CONSTANT-REFERENCE>
+  </INVALID-VALUE>
+</SW-DATA-DEF-PROPS-CONDITIONAL>'''
+        self.assertEqual(writer.write_str_elem(element_ref), xml_ref)
+        elem_ref = read_as(reader, xml_ref, ar_element.SwDataDefPropsConditional)
+        self.assertIsInstance(elem_ref.invalid_value, ar_element.ConstantReference)
+        assert isinstance(elem_ref.invalid_value, ar_element.ConstantReference)
+        self.assertEqual(str(elem_ref.invalid_value.constant_ref), "/Constants/InvalidConst")
+
 
 class TestSymbolProps(unittest.TestCase):
 

@@ -1781,6 +1781,10 @@ class Writer(_XMLWriter):
                               self._format_number(elem.intended_resolution))
         if elem.interpolation_method is not None:
             self._add_content('SW-INTERPOLATION-METHOD', str(elem.interpolation_method))
+        if elem.invalid_value is not None:
+            self._add_child('INVALID-VALUE')
+            self._write_value_specification_element(elem.invalid_value)
+            self._leave_child()
         if elem.is_virtual is not None:
             self._add_content('SW-IS-VIRTUAL', self._format_boolean(elem.is_virtual))
         if elem.ptr_target_props is not None:

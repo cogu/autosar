@@ -19,6 +19,7 @@ from autosar.model import (  # noqa E402
 from autosar.model.value_evaluator import (  # noqa E402
     extract_bitfield_metrics,
     extract_closed_limits,
+    extract_scalar_value,
     format_c_literal,
     get_literal_suffix,
     is_valid_c_identifier,
@@ -226,6 +227,52 @@ class TestValueEvaluator(unittest.TestCase):
         self.assertIsNone(extract_bitfield_metrics(0x00))
         self.assertIsNone(extract_bitfield_metrics(0x05))  # non-contiguous 0b0101
         self.assertIsNone(extract_bitfield_metrics(0xA0))  # non-contiguous 0b10100000
+
+    def test_extract_scalar_value(self):
+        ws, _, platform = _make_base_workspace()
+        const_pkg = ws.make_packages("Constants")
+        impl_model = ImplementationModel(ws)
+        u8_type = impl_model.create_from_element(platform["uint8"])
+
+        # NumericalValueSpecification
+        self.assertEqual(
+            extract_scalar_value(ar_element.NumericalValueSpecification(value=255), ws, impl_type=u8_type),
+            255,
+        )
+
+        # TextValueSpecification via TEXTTABLE CompuMethod
+        cm_tt = ar_element.CompuMethod(
+            "CM_TT",
+            category="TEXTTABLE",
+            int_to_phys=ar_element.Computation(
+                compu_scales=[ar_element.CompuScale(ar_element.CompuConst("INVALID"), lower_limit=255, upper_limit=255)]
+            ),
+        )
+        self.assertEqual(
+            extract_scalar_value(ar_element.TextValueSpecification(value="INVALID"), ws, cm_tt, u8_type),
+            255,
+        )
+
+        # ApplicationValueSpecification with physical-to-internal linear CompuMethod
+        cm_lin = ar_element.CompuMethod(
+            "CM_Lin",
+            category="LINEAR",
+            int_to_phys=ar_element.Computation(
+                compu_scales=[ar_element.CompuScale(ar_element.CompuRational((-40, 0.5), (1,)))]
+            ),
+        )
+        app_val = ar_element.ApplicationValueSpecification(
+            sw_value_cont=ar_element.SwValueCont(sw_values_phys=ar_element.SwValues(values=[87.5]))
+        )
+        self.assertEqual(extract_scalar_value(app_val, ws, cm_lin, u8_type), 255)
+
+        # ConstantReference
+        cs = ar_element.ConstantSpecification("C_Inv", value=ar_element.NumericalValueSpecification(value=0xFE))
+        const_pkg.append(cs)
+        self.assertEqual(
+            extract_scalar_value(ar_element.ConstantReference(cs.ref()), ws, impl_type=u8_type),
+            0xFE,
+        )
 
 
 class TestComponentModelPortsAndTypes(unittest.TestCase):
@@ -931,6 +978,56 @@ class TestComponentModelConstantsAndValidation(unittest.TestCase):
             [
                 ("OptionalPacket_T", "optTemp", 0),
                 ("OptionalPacket_T", "optPressure", 1),
+            ],
+        )
+
+    def test_invalid_value_constants_sws_rte_08403_08416(self):
+        ws, pkgs, platform = _make_base_workspace()
+        impl_inv = ar_element.ImplementationDataType(
+            "RawSensor_T",
+            category="TYPE_REFERENCE",
+            sw_data_def_props=ar_element.SwDataDefPropsConditional(
+                impl_data_type_ref=platform["uint16"].ref(),
+                invalid_value=ar_element.NumericalValueSpecification(value=0xFFFF),
+            ),
+        )
+        pkgs["ImplementationDataTypes"].append(impl_inv)
+
+        app_inv = ar_element.ApplicationPrimitiveDataType(
+            "VehicleSpeed_T",
+            category="VALUE",
+            sw_data_def_props=ar_element.SwDataDefPropsConditional(
+                invalid_value=ar_element.NumericalValueSpecification(value=65535),
+            ),
+        )
+        pkgs["ApplicationDataTypes"].append(app_inv)
+
+        dtms = ar_element.DataTypeMappingSet(
+            "DTMS_Inv",
+            data_type_maps=[ar_element.DataTypeMap(app_inv.ref(), platform["uint16"].ref())],
+        )
+        pkgs["DataTypeMappingSets"].append(dtms)
+        dtms_ref = dtms.ref()
+        assert dtms_ref is not None
+
+        swc = ar_element.ApplicationSoftwareComponentType(
+            "InvSwc",
+            internal_behavior=ar_element.SwcInternalBehavior(
+                "IB",
+                data_type_mapping=[dtms_ref],
+                included_data_type_set=[
+                    ar_element.IncludedDataTypeSet([str(impl_inv.ref())]),
+                    ar_element.IncludedDataTypeSet([str(app_inv.ref())], literal_prefix="APP_"),
+                ],
+            ),
+        )
+        pkgs["ComponentTypes"].append(swc)
+        model = ComponentModel.from_xml(ws, swc)
+        self.assertEqual(
+            [(c.macro_name, c.value, c.suffix) for c in model.invalid_value_constants],
+            [
+                ("InvalidValue_RawSensor_T", 65535, "U"),
+                ("InvalidValue_APP_VehicleSpeed_T", 65535, "U"),
             ],
         )
 

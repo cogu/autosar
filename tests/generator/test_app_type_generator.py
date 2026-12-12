@@ -90,7 +90,9 @@ def _build_comprehensive_swc() -> tuple[Workspace, ar_element.ApplicationSoftwar
         "GearState_T",
         category="TYPE_REFERENCE",
         sw_data_def_props=ar_element.SwDataDefPropsConditional(
-            impl_data_type_ref=platform["uint8"].ref(), compu_method_ref=cm_gear.ref()
+            impl_data_type_ref=platform["uint8"].ref(),
+            compu_method_ref=cm_gear.ref(),
+            invalid_value=ar_element.NumericalValueSpecification(value=255),
         ),
     )
     impl_pkg.append(gear_t)
@@ -157,7 +159,9 @@ def _build_comprehensive_swc() -> tuple[Workspace, ar_element.ApplicationSoftwar
         "CoolantTemp_T",
         category="VALUE",
         sw_data_def_props=ar_element.SwDataDefPropsConditional(
-            compu_method_ref=cm_temp.ref(), data_constraint_ref=dc_temp.ref()
+            compu_method_ref=cm_temp.ref(),
+            data_constraint_ref=dc_temp.ref(),
+            invalid_value=ar_element.NumericalValueSpecification(value=255),
         ),
     )
     app_pkg.append(app_temp)
@@ -350,6 +354,8 @@ void verify_app_types(void)
     uint8 sparse = (uint8)(ST_SPARSE_ACTIVE & ST_SparseMask_BflMask);
     uint8 t_lo = CoolantTemp_T_LowerLimit;
     uint8 t_hi = CoolantTemp_T_UpperLimit;
+    uint8 t_inv = InvalidValue_CoolantTemp_T;
+    GearState_T gear_inv = InvalidValue_GearState_T;
     sint32 off_lo = TrimOffset_T_LowerLimit;
     sint32 off_hi = TrimOffset_T_UpperLimit;
     uint8 m_tr = RTE_TRANSITION_EcuMode;
@@ -366,7 +372,7 @@ void verify_app_types(void)
     boolean has_temp = Rte_IsAvailable_SensorFrame_T_temperature(&frame) ? TRUE : FALSE;
     boolean has_pres = Rte_IsAvailable_SensorFrame_T_pressure(&frame) ? TRUE : FALSE;
     (void)vb; (void)gear; (void)status; (void)pn; (void)ln; (void)sparse;
-    (void)t_lo; (void)t_hi; (void)off_lo; (void)off_hi;
+    (void)t_lo; (void)t_hi; (void)t_inv; (void)gear_inv; (void)off_lo; (void)off_hi;
     (void)m_tr; (void)m_run; (void)ds_tr; (void)ds_ext;
     (void)has_temp; (void)has_pres;
 }

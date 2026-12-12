@@ -5,6 +5,7 @@ This is the resolved semantic model used by RTE/BSW code generators and downstre
 such as py-apx. For the XML model see the autosar.xml modules.
 """
 
+from typing import Any
 import autosar.model.enumeration as rte_enumeration
 from autosar.model.exception import ModelValidationError
 import autosar.xml.enumeration as ar_enum
@@ -64,6 +65,7 @@ class ImplementationType(DataType):  # pylint: disable=too-many-instance-attribu
         additional_native_type_qualifier: str | None = None,
         compu_method_ref: str | None = None,
         data_constraint_ref: str | None = None,
+        invalid_value: Any = None,
     ) -> None:
         super().__init__(xml_ref)
         self.name = name
@@ -73,6 +75,7 @@ class ImplementationType(DataType):  # pylint: disable=too-many-instance-attribu
         self.additional_native_type_qualifier = additional_native_type_qualifier
         self.compu_method_ref = compu_method_ref
         self.data_constraint_ref = data_constraint_ref
+        self.invalid_value = invalid_value
 
     def resolve(self) -> "ImplementationType":
         """Follow TYPE_REFERENCE chains to the underlying concrete ImplementationType."""
@@ -95,6 +98,7 @@ class ScalarType(ImplementationType):
         additional_native_type_qualifier: str | None = None,
         compu_method_ref: str | None = None,
         data_constraint_ref: str | None = None,
+        invalid_value: Any = None,
     ) -> None:
         super().__init__(
             xml_ref,
@@ -105,6 +109,7 @@ class ScalarType(ImplementationType):
             additional_native_type_qualifier,
             compu_method_ref,
             data_constraint_ref,
+            invalid_value,
         )
         self.base_type = base_type
 
@@ -145,6 +150,7 @@ class ArrayType(ImplementationType):
         additional_native_type_qualifier: str | None = None,
         compu_method_ref: str | None = None,
         data_constraint_ref: str | None = None,
+        invalid_value: Any = None,
     ) -> None:
         super().__init__(
             xml_ref,
@@ -155,6 +161,7 @@ class ArrayType(ImplementationType):
             additional_native_type_qualifier,
             compu_method_ref,
             data_constraint_ref,
+            invalid_value,
         )
         self.sub_elements: list[ArrayTypeElement] = []
 
@@ -205,6 +212,7 @@ class RefType(ImplementationType):
         additional_native_type_qualifier: str | None = None,
         compu_method_ref: str | None = None,
         data_constraint_ref: str | None = None,
+        invalid_value: Any = None,
     ) -> None:
         super().__init__(
             xml_ref,
@@ -215,6 +223,7 @@ class RefType(ImplementationType):
             additional_native_type_qualifier,
             compu_method_ref,
             data_constraint_ref,
+            invalid_value,
         )
         self.impl_type = impl_type
 

@@ -2,8 +2,10 @@
 
 import math
 import re
+from typing import Any
 import autosar.model.element as rte_element
 from autosar.model.exception import ModelValidationError
+from autosar.xml import Workspace
 import autosar.xml.element as ar_element
 import autosar.xml.enumeration as ar_enum
 
@@ -202,3 +204,44 @@ def extract_bitfield_metrics(mask: int) -> tuple[int, int] | None:
     if (shifted & (shifted + 1)) != 0:
         return None
     return start_bit, shifted.bit_length()
+
+
+def extract_scalar_value(
+    value_spec: Any,
+    workspace: Workspace,
+    compu_method: ar_element.CompuMethod | None = None,
+    impl_type: rte_element.ImplementationType | None = None,
+) -> int | float | None:
+    """
+    Extract a scalar numeric internal value from a ValueSpecification
+    (e.g., invalidValue or initValue), applying CompuMethod conversion when physical.
+    """
+    base_type = get_base_type(impl_type)
+    is_float = base_type is not None and (base_type.encoding or "").upper() == "IEEE754"
+    prefer_int = not is_float
+
+    if isinstance(value_spec, ar_element.ConstantReference) and value_spec.constant_ref is not None:
+        const_spec = workspace.find(str(value_spec.constant_ref))
+        if isinstance(const_spec, ar_element.ConstantSpecification):
+            return extract_scalar_value(const_spec.value, workspace, compu_method, impl_type)
+        return None
+
+    result: int | float | None = None
+    if isinstance(value_spec, ar_element.NumericalValueSpecification):
+        if isinstance(value_spec.value, (int, float)):
+            result = value_spec.value
+    elif isinstance(value_spec, ar_element.TextValueSpecification):
+        if isinstance(value_spec.value, str):
+            result = phys_to_internal(value_spec.value, compu_method, prefer_int=prefer_int)
+    elif isinstance(value_spec, ar_element.ApplicationValueSpecification):
+        cont = value_spec.sw_value_cont
+        if cont is not None and cont.sw_values_phys is not None and cont.sw_values_phys.values:
+            first = cont.sw_values_phys.values[0]
+            raw: Any = first
+            if isinstance(first, ar_element.NumericalOrText):
+                raw = first.vf if first.vf is not None else first.vt
+            if isinstance(raw, ar_element.NumericalValue):
+                raw = raw.value
+            if isinstance(raw, (int, float, str)):
+                result = phys_to_internal(raw, compu_method, prefer_int=prefer_int)
+    return result

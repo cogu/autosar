@@ -1992,6 +1992,14 @@ class Reader:
         xml_child = child_elements.get('SW-INTERPOLATION-METHOD')
         if xml_child is not None:
             data['interpolation_method'] = xml_child.text
+        xml_child = child_elements.get('INVALID-VALUE')
+        if xml_child is not None:
+            try:
+                xml_grand_child = xml_child.find("./*")
+                if xml_grand_child is not None:
+                    data['invalid_value'] = self._read_value_specification_element(xml_grand_child)
+            except KeyError:
+                pass
         xml_child = child_elements.get('SW-IS-VIRTUAL')
         if xml_child is not None:
             data['is_virtual'] = self._read_boolean(xml_child.text)

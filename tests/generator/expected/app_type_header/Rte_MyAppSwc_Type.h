@@ -52,6 +52,9 @@ extern "C"
 #define TrimOffset_T_LowerLimit (-999L)
 #define TrimOffset_T_UpperLimit 1000L
 
+#define InvalidValue_GearState_T 255U
+#define InvalidValue_CoolantTemp_T 255U
+
 #ifndef RTE_TRANSITION_EcuMode
 #define RTE_TRANSITION_EcuMode 3U
 #endif

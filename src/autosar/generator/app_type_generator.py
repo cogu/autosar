@@ -69,6 +69,7 @@ class AppTypeGenerator:
         self._append_enum_literals(code)
         self._append_bitfield_constants(code)
         self._append_range_constants(code)
+        self._append_invalid_value_constants(code)
         self._append_mode_groups(code)
         self._append_optional_member_macros(code)
 
@@ -144,6 +145,18 @@ class AppTypeGenerator:
                         format_c_literal(rng.upper_limit, rng.suffix, parenthesize_negative=True),
                     )
                 )
+
+    def _append_invalid_value_constants(self, code: cfile.core.Sequence) -> None:
+        if not self.component.invalid_value_constants:
+            return
+        code.append(C.blank())
+        for inv in self.component.invalid_value_constants:
+            code.append(
+                C.define_directive(
+                    inv.macro_name,
+                    format_c_literal(inv.value, inv.suffix, parenthesize_negative=True),
+                )
+            )
 
     def _append_mode_groups(self, code: cfile.core.Sequence) -> None:
         if not self.component.mode_groups:

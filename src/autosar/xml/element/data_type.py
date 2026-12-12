@@ -183,7 +183,8 @@ class SwDataDefPropsConditional(ARObject):
                  intended_resolution: int | float | None = None,
                  interpolation_method: str | None = None,
                  is_virtual: bool | None = None,
-                 ptr_target_props: SwPointerTargetProps | None = None
+                 ptr_target_props: SwPointerTargetProps | None = None,
+                 invalid_value: ValueSpecificationElement | None = None
                  ) -> None:
         # .DISPLAY-PRESENTATION
         self.display_presentation: ar_enum.DisplayPresentation | None = None
@@ -209,7 +210,7 @@ class SwDataDefPropsConditional(ARObject):
         self.additional_native_type_qualifier: str | None = None  # .ADDITIONAL-NATIVE-TYPE-QUALIFIER
         self.intended_resolution: int | float | None = None  # .SW-INTENDED-RESOLUTION
         self.interpolation_method: str | None = None  # .SW-INTERPOLATION-METHOD
-        # .INVALID-VALUE not yet supported.
+        self.invalid_value: ValueSpecificationElement | None = None  # .INVALID-VALUE
         # .MC-FUNCTION not yet supported. Low on priority list.
         self.is_virtual: bool | None = None  # .IS-VIRTUAL
         self.ptr_target_props: SwPointerTargetProps | None = None  # .SW-POINTER-TARGET-PROPS
@@ -264,6 +265,8 @@ class SwDataDefPropsConditional(ARObject):
         self._assign_optional_strict('is_virtual', is_virtual, bool)
         if ptr_target_props is not None:
             self._set_attr_with_strict_type('ptr_target_props', ptr_target_props, SwPointerTargetProps)
+        if invalid_value is not None:
+            self._assign_optional_strict('invalid_value', invalid_value, ValueSpecification)
 
     @property
     def is_queued(self) -> bool:

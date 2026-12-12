@@ -17,6 +17,7 @@ from autosar.model.implementation import ImplementationModel
 from autosar.model.value_evaluator import (
     extract_bitfield_metrics,
     extract_closed_limits,
+    extract_scalar_value,
     get_literal_suffix,
     is_valid_c_identifier,
 )
@@ -89,6 +90,21 @@ class RangeConstant:
     def upper_macro_name(self) -> str:
         """Upper limit macro name (<prefix><DataType>_UpperLimit)."""
         return f"{self.prefix}{self.type_name}_UpperLimit"
+
+
+@dataclass(frozen=True)
+class InvalidValueConstant:
+    """Resolved invalid value constant ([SWS_Rte_08403], [SWS_Rte_08416])."""
+
+    type_name: str
+    value: int | float
+    suffix: str
+    prefix: str = ""
+
+    @property
+    def macro_name(self) -> str:
+        """Invalid value macro name (InvalidValue_<prefix><DataType>)."""
+        return f"InvalidValue_{self.prefix}{self.type_name}"
 
 
 @dataclass(frozen=True)
@@ -263,6 +279,7 @@ class ComponentModel:  # pylint: disable=too-many-instance-attributes
         self.enum_literals: list[EnumLiteral] = []
         self.bitfield_constants: list[BitfieldConstant] = []
         self.range_constants: list[RangeConstant] = []
+        self.invalid_value_constants: list[InvalidValueConstant] = []
         self.mode_groups: list[ResolvedModeGroup] = []
         self.optional_member_macros: list[OptionalMemberMacro] = []
 
@@ -666,16 +683,32 @@ class ComponentModel:  # pylint: disable=too-many-instance-attributes
                     self.symbol_remaps.append(remap)
 
     def _extract_compu_and_range_constants(self) -> None:
-        """Extract enumeration literals ([SWS_Rte_03810]), bitfield macros ([SWS_Rte_07410..12]), and ranges."""
+        """
+        Extract enumeration literals ([SWS_Rte_03810]), bitfield macros ([SWS_Rte_07410..12]),
+        range limits ([SWS_Rte_05052]), and invalid values ([SWS_Rte_08403]).
+        """
         seen_enum_values: dict[str, tuple[int | float, str]] = {}
         seen_bitfields: set[tuple[str, str, int]] = set()
         seen_ranges: set[tuple[str, str]] = set()
+        seen_invalids: set[tuple[str, str]] = set()
 
         # 1. From used ImplementationTypes (and their inline sub-elements)
         for impl_ref, impl_type in self.used_impl_types.items():
             prefixes = self.type_prefixes.get(impl_ref, [""])
             for prefix in prefixes:
                 self._extract_compu_from_impl_type(impl_type, prefix, seen_enum_values, seen_bitfields)
+            if impl_type.invalid_value is not None:
+                compu = self._lookup_compu_method(impl_type.compu_method_ref)
+                inv_val = extract_scalar_value(impl_type.invalid_value, self.workspace, compu, impl_type)
+                if inv_val is not None:
+                    suffix = get_literal_suffix(impl_type)
+                    for prefix in prefixes:
+                        key = (prefix, impl_type.name)
+                        if key not in seen_invalids:
+                            seen_invalids.add(key)
+                            self.invalid_value_constants.append(
+                                InvalidValueConstant(impl_type.name, inv_val, suffix, prefix)
+                            )
 
         # 2. From used ApplicationPrimitiveDataTypes
         for app_ref, app_type in self.used_app_types.items():
@@ -691,22 +724,34 @@ class ComponentModel:  # pylint: disable=too-many-instance-attributes
                 if compu_method is not None:
                     self._collect_compu_constants(compu_method, mapped_impl, prefix, seen_enum_values, seen_bitfields)
 
-            # [SWS_Rte_05052] & [SWS_Rte_08402]: range prefix may come from either app_type or mapped impl_type.
-            range_prefixes = list(app_prefixes)
+            # [SWS_Rte_05052], [SWS_Rte_08402], [SWS_Rte_08416]: non-empty prefix may come from
+            # either app_type or mapped impl_type via IncludedDataTypeSet.
+            combined_prefixes = list(app_prefixes)
             if impl_ref is not None:
                 for p in self.type_prefixes.get(impl_ref, []):
-                    if p not in range_prefixes:
-                        range_prefixes.append(p)
+                    if p and p not in combined_prefixes:
+                        combined_prefixes.append(p)
             data_constr = self._lookup_data_constraint(cond.data_constraint_ref if cond is not None else None)
             if data_constr is not None:
                 lower, upper = extract_closed_limits(data_constr, compu_method, mapped_impl)
                 if lower is not None or upper is not None:
                     suffix = get_literal_suffix(mapped_impl)
-                    for prefix in range_prefixes:
+                    for prefix in combined_prefixes:
                         key = (prefix, app_type.name)
                         if key not in seen_ranges:
                             seen_ranges.add(key)
                             self.range_constants.append(RangeConstant(app_type.name, lower, upper, suffix, prefix))
+            if cond is not None and cond.invalid_value is not None:
+                inv_val = extract_scalar_value(cond.invalid_value, self.workspace, compu_method, mapped_impl)
+                if inv_val is not None:
+                    suffix = get_literal_suffix(mapped_impl)
+                    for prefix in combined_prefixes:
+                        key = (prefix, app_type.name)
+                        if key not in seen_invalids:
+                            seen_invalids.add(key)
+                            self.invalid_value_constants.append(
+                                InvalidValueConstant(app_type.name, inv_val, suffix, prefix)
+                            )
 
     def _extract_compu_from_impl_type(
         self,

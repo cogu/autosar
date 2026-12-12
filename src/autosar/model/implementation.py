@@ -41,13 +41,13 @@ def _get_sw_data_def_props_cond(
 
 def _extract_common_props(
     cond: ar_element.SwDataDefPropsConditional | None,
-) -> tuple[bool, str | None, str | None, str | None]:
+) -> tuple[bool, str | None, str | None, str | None, Any]:
     if cond is None:
-        return False, None, None, None
+        return False, None, None, None, None
     is_const = cond.impl_policy == ar_enum.SwImplPolicy.CONST
     compu_ref = str(cond.compu_method_ref) if cond.compu_method_ref is not None else None
     constr_ref = str(cond.data_constraint_ref) if cond.data_constraint_ref is not None else None
-    return is_const, cond.additional_native_type_qualifier, compu_ref, constr_ref
+    return is_const, cond.additional_native_type_qualifier, compu_ref, constr_ref, cond.invalid_value
 
 
 class ImplementationModel:
@@ -180,7 +180,7 @@ class ImplementationModel:
             raise ModelValidationError(f"VALUE ImplementationDataType '{element.name}' is missing baseTypeRef")
         base_type = self.create_from_ref(cond.base_type_ref, False)
         symbol = element.symbol_props.symbol if element.symbol_props is not None else None
-        is_const, add_tql, compu_ref, constr_ref = _extract_common_props(cond)
+        is_const, add_tql, compu_ref, constr_ref, invalid_val = _extract_common_props(cond)
         scalar_type = rte_element.ScalarType(
             elem_ref,
             element.name,
@@ -191,6 +191,7 @@ class ImplementationModel:
             additional_native_type_qualifier=add_tql,
             compu_method_ref=compu_ref,
             data_constraint_ref=constr_ref,
+            invalid_value=invalid_val,
         )
         self.data_types[elem_ref] = scalar_type
         return scalar_type
@@ -206,7 +207,7 @@ class ImplementationModel:
             raise ModelValidationError(f"Cyclic TYPE_REFERENCE detected for '{elem_ref}'")
         impl_type = self.create_from_ref(cond.impl_data_type_ref, False)
         symbol = element.symbol_props.symbol if element.symbol_props is not None else None
-        is_const, add_tql, compu_ref, constr_ref = _extract_common_props(cond)
+        is_const, add_tql, compu_ref, constr_ref, invalid_val = _extract_common_props(cond)
         ref_type = rte_element.RefType(
             elem_ref,
             element.name,
@@ -217,6 +218,7 @@ class ImplementationModel:
             additional_native_type_qualifier=add_tql,
             compu_method_ref=compu_ref,
             data_constraint_ref=constr_ref,
+            invalid_value=invalid_val,
         )
         self.data_types[elem_ref] = ref_type
         return ref_type
@@ -225,7 +227,7 @@ class ImplementationModel:
         elem_ref = str(element.ref())
         symbol = element.symbol_props.symbol if element.symbol_props is not None else None
         cond = _get_sw_data_def_props_cond(element)
-        _, add_tql, compu_ref, constr_ref = _extract_common_props(cond)
+        _, add_tql, compu_ref, constr_ref, invalid_val = _extract_common_props(cond)
         data_type = rte_element.ArrayType(
             elem_ref,
             element.name,
@@ -234,6 +236,7 @@ class ImplementationModel:
             additional_native_type_qualifier=add_tql,
             compu_method_ref=compu_ref,
             data_constraint_ref=constr_ref,
+            invalid_value=invalid_val,
         )
         self._populate_array_sub_elements(data_type, elem_ref, element.sub_elements)
         self.data_types[elem_ref] = data_type
@@ -294,7 +297,7 @@ class ImplementationModel:
             if cond is None or cond.base_type_ref is None:
                 raise ModelValidationError(f"VALUE element '{element.name}' is missing baseTypeRef")
             base_type = self.create_from_ref(cond.base_type_ref, False)
-            is_const, add_tql, compu_ref, constr_ref = _extract_common_props(cond)
+            is_const, add_tql, compu_ref, constr_ref, invalid_val = _extract_common_props(cond)
             return rte_element.ScalarType(
                 element_ref,
                 element.name,
@@ -303,6 +306,7 @@ class ImplementationModel:
                 additional_native_type_qualifier=add_tql,
                 compu_method_ref=compu_ref,
                 data_constraint_ref=constr_ref,
+                invalid_value=invalid_val,
             )
         if category == "TYPE_REFERENCE":
             cond = _get_sw_data_def_props_cond(element)
@@ -311,7 +315,7 @@ class ImplementationModel:
                     f"TYPE_REFERENCE element '{element.name}' is missing implementationDataTypeRef"
                 )
             impl_type = self.create_from_ref(cond.impl_data_type_ref, False)
-            is_const, add_tql, compu_ref, constr_ref = _extract_common_props(cond)
+            is_const, add_tql, compu_ref, constr_ref, invalid_val = _extract_common_props(cond)
             return rte_element.RefType(
                 element_ref,
                 element.name,
@@ -320,6 +324,7 @@ class ImplementationModel:
                 additional_native_type_qualifier=add_tql,
                 compu_method_ref=compu_ref,
                 data_constraint_ref=constr_ref,
+                invalid_value=invalid_val,
             )
         if category == "ARRAY":
             arr_type = rte_element.ArrayType(element_ref, element.name)
@@ -462,8 +467,8 @@ class ImplementationModel:
         else:
             raise NotImplementedError(f"Unsupported SwPointerTargetProps target_category: {target_category}")
 
-        ptr_const, ptr_add_tql, _, _ = _extract_common_props(cond)
-        target_const, target_add_tql, _, _ = _extract_common_props(target_cond)
+        ptr_const, ptr_add_tql, _, _, _ = _extract_common_props(cond)
+        target_const, target_add_tql, _, _, _ = _extract_common_props(target_cond)
         return rte_element.PointerType(
             elem_ref,
             name,
