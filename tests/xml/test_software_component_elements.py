@@ -579,6 +579,35 @@ class TestVariableAccess(unittest.TestCase):
         elem = read_as(reader, xml, ar_element.VariableAccess)
         self.assertEqual(elem.scope, ar_enum.VariableAccessScope.INTER_PARTITION_INTRA_ECU)
 
+    def test_return_value_provision(self):
+        element = ar_element.VariableAccess(
+            "ShortName",
+            return_value_provision=ar_enum.RteApiReturnValueProvision.NO_RETURN_VALUE_PROVIDED,
+            scope=ar_enum.VariableAccessScope.COMMUNICATION_INTER_ECU,
+        )
+        writer = autosar.xml.Writer()
+        xml = '''<VARIABLE-ACCESS>
+  <SHORT-NAME>ShortName</SHORT-NAME>
+  <RETURN-VALUE-PROVISION>NO-RETURN-VALUE-PROVIDED</RETURN-VALUE-PROVISION>
+  <SCOPE>COMMUNICATION-INTER-ECU</SCOPE>
+</VARIABLE-ACCESS>'''
+        self.assertEqual(writer.write_str_elem(element, "VARIABLE-ACCESS"), xml)
+        reader = autosar.xml.Reader()
+        elem = read_as(reader, xml, ar_element.VariableAccess)
+        self.assertEqual(elem.return_value_provision, ar_enum.RteApiReturnValueProvision.NO_RETURN_VALUE_PROVIDED)
+        self.assertEqual(elem.scope, ar_enum.VariableAccessScope.COMMUNICATION_INTER_ECU)
+
+    def test_internal_behavior_constructor_sets_parent(self):
+        ws = autosar.xml.Workspace()
+        pkg = ws.make_packages("Components")
+        ea = ar_element.ExclusiveArea("Lock")
+        ib = ar_element.SwcInternalBehavior("IB", exclusive_area=[ea])
+        swc = ar_element.ApplicationSoftwareComponentType("MySwc", internal_behavior=ib)
+        pkg.append(swc)
+        self.assertIs(ib.parent, swc)
+        self.assertEqual(str(ib.ref()), "/Components/MySwc/IB")
+        self.assertEqual(str(ea.ref()), "/Components/MySwc/IB/Lock")
+
 
 class TestQueuedReceiverComSpec(unittest.TestCase):
     """

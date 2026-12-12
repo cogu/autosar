@@ -4754,6 +4754,7 @@ class Writer(_XMLWriter):
         self._write_referrable(elem)
         self._write_multilanguage_referrable(elem)
         self._write_identifiable(elem)
+        self._write_abstract_access_point(elem)
         if elem.accessed_variable is not None:
             self._write_autosar_variable_ref(elem.accessed_variable, "ACCESSED-VARIABLE")
         if elem.scope is not None:

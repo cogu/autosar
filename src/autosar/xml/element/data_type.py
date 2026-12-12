@@ -628,6 +628,16 @@ class ApplicationDataType(AutosarDataType):
     Group AR:APPLICATION-DATA-TYPE
     """
 
+    def ref(self) -> ApplicationDataTypeRef | None:
+        """
+        Returns a reference to this element or
+        None if the element is not yet part of a package
+        """
+        ref_str = self._calc_ref_string()
+        if ref_str is None:
+            return None
+        return ApplicationDataTypeRef(ref_str, ar_enum.IdentifiableSubTypes.APPLICATION_DATA_TYPE)
+
 
 class ApplicationCompositeDataType(ApplicationDataType):
     """

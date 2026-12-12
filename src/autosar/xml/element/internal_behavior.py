@@ -75,6 +75,7 @@ import autosar.xml.exception as ar_except
 from autosar.xml.reference import (
     AbstractProvidedPortPrototypeRef,
     AbstractRequiredPortPrototypeRef,
+    ApplicationDataTypeRef,
     AsynchronousServerCallPointRef,
     AsynchronousServerCallResultPointRef,
     AutosarDataTypeRef,
@@ -104,11 +105,31 @@ from autosar.xml.reference import (
 )
 
 
-class _VariableAccessKwargs(_IdentifiableKwargs, total=False):
+class _AccessPointKwargs(_IdentifiableKwargs, total=False):
+    return_value_provision: ar_enum.RteApiReturnValueProvision | None
+
+
+class AbstractAccessPoint(Identifiable):
+    """
+    Group AR:ABSTRACT-ACCESS-POINT
+    """
+
+    def __init__(self,
+                 name: str,
+                 return_value_provision: ar_enum.RteApiReturnValueProvision | None = None,
+                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
+        super().__init__(name, **kwargs)
+        # .RETURN-VALUE-PROVISION
+        self.return_value_provision: ar_enum.RteApiReturnValueProvision | None = None
+
+        self._assign_optional("return_value_provision", return_value_provision, ar_enum.RteApiReturnValueProvision)
+
+
+class _VariableAccessKwargs(_AccessPointKwargs, total=False):
     scope: ar_enum.VariableAccessScope | None
 
 
-class VariableAccess(Identifiable):
+class VariableAccess(AbstractAccessPoint):
     """
     Complex type AR:VARIABLE-ACCESS
     Tag variants: 'REPLACE-WITH' | 'VARIABLE-ACCESS'
@@ -118,7 +139,7 @@ class VariableAccess(Identifiable):
                  name: str,
                  accessed_variable: AutosarVariableRef | None = None,
                  scope: ar_enum.VariableAccessScope | None = None,
-                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
+                 **kwargs: Unpack[_AccessPointKwargs]) -> None:
         super().__init__(name, **kwargs)
         # .ACCESSED-VARIABLE
         self.accessed_variable: AutosarVariableRef | None = None
@@ -369,26 +390,6 @@ class RunnableEntityArgument(ARObject):
         # .SYMBOL
         self.symbol: str | None = None
         self._assign_optional_strict("symbol", symbol, str)
-
-
-class _AccessPointKwargs(_IdentifiableKwargs, total=False):
-    return_value_provision: ar_enum.RteApiReturnValueProvision | None
-
-
-class AbstractAccessPoint(Identifiable):
-    """
-    Group AR:ABSTRACT-ACCESS-POINT
-    """
-
-    def __init__(self,
-                 name: str,
-                 return_value_provision: ar_enum.RteApiReturnValueProvision | None = None,
-                 **kwargs: Unpack[_IdentifiableKwargs]) -> None:
-        super().__init__(name, **kwargs)
-        # .RETURN-VALUE-PROVISION
-        self.return_value_provision: ar_enum.RteApiReturnValueProvision | None = None
-
-        self._assign_optional("return_value_provision", return_value_provision, ar_enum.RteApiReturnValueProvision)
 
 
 class _ServerCallPointKwargs(_AccessPointKwargs, total=False):
@@ -2267,7 +2268,9 @@ class IncludedDataTypeSet(ARObject):
     """
 
     def __init__(self,
-                 data_type: AutosarDataTypeRef | str | Iterable[AutosarDataTypeRef | str] | None = None,
+                 data_type: (AutosarDataTypeRef | ImplementationDataTypeRef | ApplicationDataTypeRef | str |
+                             Iterable[AutosarDataTypeRef | ImplementationDataTypeRef |
+                                      ApplicationDataTypeRef | str] | None) = None,
                  literal_prefix: str | None = None) -> None:
         super().__init__()
         # .DATA-TYPE-REFS
@@ -2278,7 +2281,7 @@ class IncludedDataTypeSet(ARObject):
         self._assign_optional_strict("literal_prefix", literal_prefix, str)
 
         if data_type is not None:
-            if isinstance(data_type, (AutosarDataTypeRef, str)):
+            if isinstance(data_type, (AutosarDataTypeRef, ImplementationDataTypeRef, ApplicationDataTypeRef, str)):
                 self.append(data_type)
             elif isinstance(data_type, Iterable):
                 for item in data_type:
@@ -2286,7 +2289,8 @@ class IncludedDataTypeSet(ARObject):
             else:
                 raise TypeError(f"data_type: Invalid type {str(type(data_type))}")
 
-    def append(self, data_type: AutosarDataTypeRef | str) -> None:
+    def append(self,
+               data_type: AutosarDataTypeRef | ImplementationDataTypeRef | ApplicationDataTypeRef | str) -> None:
         """
         Adds AutosarDataTypeRef to internal list
         """
@@ -2294,8 +2298,14 @@ class IncludedDataTypeSet(ARObject):
             self.data_type.append(AutosarDataTypeRef(data_type, ar_enum.IdentifiableSubTypes.AUTOSAR_DATA_TYPE))
         elif isinstance(data_type, AutosarDataTypeRef):
             self.data_type.append(data_type)
+        elif isinstance(data_type, (ImplementationDataTypeRef, ApplicationDataTypeRef)):
+            self.data_type.append(AutosarDataTypeRef(data_type.value, data_type.dest))
         else:
-            raise ar_except.ElementTypeError("data_type", ("AutosarDataTypeRef", "str"), data_type)
+            raise ar_except.ElementTypeError(
+                "data_type",
+                ("AutosarDataTypeRef", "ImplementationDataTypeRef", "ApplicationDataTypeRef", "str"),
+                data_type,
+            )
 
 
 class IncludedModeDeclarationGroupSet(ARObject):

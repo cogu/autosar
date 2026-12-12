@@ -536,7 +536,7 @@ class ComponentModel:  # pylint: disable=too-many-instance-attributes
             return impl_type, None
 
         if isinstance(xml_type, ar_element.ApplicationDataType):
-            app_ref = self._app_type_ref_str(xml_type, str(type_ref))
+            app_ref = str(xml_type.ref()) if xml_type.ref() is not None else str(type_ref)
             self.used_app_types[app_ref] = xml_type
             self._record_type_prefix(app_ref, prefix)
 
@@ -567,26 +567,11 @@ class ComponentModel:  # pylint: disable=too-many-instance-attributes
 
         raise ModelValidationError(f"Unsupported data type '{type(xml_type).__name__}' on '{context_name}'")
 
-    @staticmethod
-    def _app_type_ref_str(app_type: ar_element.ApplicationDataType, fallback: str) -> str:
-        if isinstance(
-            app_type,
-            (
-                ar_element.ApplicationPrimitiveDataType,
-                ar_element.ApplicationRecordDataType,
-                ar_element.ApplicationArrayDataType,
-            ),
-        ):
-            ref = app_type.ref()
-            if ref is not None:
-                return str(ref)
-        return fallback
-
     def _register_used_app_sub_type(self, type_ref: ar_element.BaseRef) -> None:
         xml_type = self.workspace.find(str(type_ref))
         if not isinstance(xml_type, ar_element.ApplicationDataType):
             return
-        app_ref = self._app_type_ref_str(xml_type, str(type_ref))
+        app_ref = str(xml_type.ref()) if xml_type.ref() is not None else str(type_ref)
         if app_ref in self.used_app_types:
             return
         self.used_app_types[app_ref] = xml_type

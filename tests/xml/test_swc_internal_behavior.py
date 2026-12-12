@@ -4142,6 +4142,26 @@ class TestIncludedDataTypeSet(unittest.TestCase):
         self.assertEqual(str(elem.data_type[0]), "/DataTypes/Type1")
         self.assertEqual(str(elem.data_type[1]), "/DataTypes/Type2")
 
+    def test_data_type_from_impl_and_app_refs(self):
+        impl_ref = ar_element.ImplementationDataTypeRef("/DataTypes/ImplT")
+        app_ref = ar_element.ApplicationDataTypeRef(
+            "/DataTypes/AppT", ar_enum.IdentifiableSubTypes.APPLICATION_PRIMITIVE_DATA_TYPE
+        )
+        element = ar_element.IncludedDataTypeSet(data_type=[impl_ref, app_ref])
+        xml = '''<INCLUDED-DATA-TYPE-SET>
+  <DATA-TYPE-REFS>
+    <DATA-TYPE-REF DEST="IMPLEMENTATION-DATA-TYPE">/DataTypes/ImplT</DATA-TYPE-REF>
+    <DATA-TYPE-REF DEST="APPLICATION-PRIMITIVE-DATA-TYPE">/DataTypes/AppT</DATA-TYPE-REF>
+  </DATA-TYPE-REFS>
+</INCLUDED-DATA-TYPE-SET>'''
+        writer = autosar.xml.Writer()
+        self.assertEqual(writer.write_str_elem(element), xml)
+        reader = autosar.xml.Reader()
+        elem = read_as(reader, xml, ar_element.IncludedDataTypeSet)
+        self.assertEqual(len(elem.data_type), 2)
+        self.assertEqual(elem.data_type[0].dest, ar_enum.IdentifiableSubTypes.IMPLEMENTATION_DATA_TYPE)
+        self.assertEqual(elem.data_type[1].dest, ar_enum.IdentifiableSubTypes.APPLICATION_PRIMITIVE_DATA_TYPE)
+
     def test_append(self):
         element = ar_element.IncludedDataTypeSet()
         element.append("/DataTypes/Type1")

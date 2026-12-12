@@ -23,6 +23,9 @@ Non-collectable elements are various sub-elements to collectable elements.
   argument for customizing generated C code formatting.
 * Added `SwDataDefPropsConditional.invalid_value` (`<INVALID-VALUE>`) support in `autosar.xml`
   (element, reader, and writer).
+* Added `VariableAccess.return_value_provision` (`<RETURN-VALUE-PROVISION>`) via `AbstractAccessPoint`
+  inheritance, `ApplicationDataType.ref()`, and `ImplementationDataTypeRef`/`ApplicationDataTypeRef`
+  support in `IncludedDataTypeSet`.
 * Added `autosar.model.value_evaluator` (C literal suffixes per `[SWS_Rte_03619]`, `CompuMethod`
   physical-to-internal conversion per `[SWS_Rte_07038]`, closed-interval `DataConstraint` extraction
   per `[SWS_Rte_05052]`, scalar `ValueSpecification` extraction, and bitfield mask metrics per
@@ -55,6 +58,8 @@ Non-collectable elements are various sub-elements to collectable elements.
 ### Fixed
 
 * Fixed enum conversion and multi-dimensional array extraction bugs in `ImplementationModel`.
+* Fixed `AtomicSoftwareComponentType.__init__` not assigning `parent` on a constructor-supplied
+  `SwcInternalBehavior`.
 
 ## [v0.5.8] - 2026-12-12
 

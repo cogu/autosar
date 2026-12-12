@@ -5392,6 +5392,7 @@ class Reader:
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
         self._read_identifiable(child_elements, xml_element.attrib, data)
+        self._read_abstract_access_point(child_elements, data)
         self._read_variable_access_group(child_elements, data)
         self._report_unprocessed_elements(child_elements)
         return ar_element.VariableAccess(**data)
