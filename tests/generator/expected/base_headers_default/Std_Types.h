@@ -4,7 +4,8 @@
 #include "Platform_Types.h"
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 #ifndef STATUSTYPEDEFINED

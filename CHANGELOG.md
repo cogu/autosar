@@ -37,7 +37,7 @@ Non-collectable elements are various sub-elements to collectable elements.
 
 ### Changed
 
-* Upgraded `cfile` dependency to `>=0.5.1` and refactored headers/type generators to use native
+* Upgraded `cfile` dependency to `>=0.5.2` and refactored headers/type generators to use native
   multi-dimensional arrays, `volatile` pointer qualifiers, `C.header_guard` / `C.extern_c_guard`,
   and function-like / multi-line `#define` macros (`write_type_header_str()` and
   `write_type_defs_str()` no longer append a trailing newline).

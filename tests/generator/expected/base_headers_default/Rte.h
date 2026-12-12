@@ -5,7 +5,8 @@
 #include "ComStack_Types.h"
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 #define RTE_E_OK 0U

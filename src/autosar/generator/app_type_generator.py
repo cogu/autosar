@@ -1,7 +1,7 @@
 """
 Application Types Header File generator (Rte_<SWC>_Type.h)
 Conforms to AUTOSAR R22-11 SWS_RTE Section 5.3.6 and Sections 5.5.3-5.5.6.
-Requires cfile v0.5.1
+Requires cfile v0.5.2
 """
 
 import os
@@ -62,14 +62,14 @@ class AppTypeGenerator:
         self._append_mode_groups(decls)
         self._append_optional_member_macros(decls)
 
-        body = C.sequence([C.include_directive("Rte_Type.h")])
-        if len(decls) > 0:
-            # Drop leading section blank since extern_c_guard adds its own spacing.
-            if isinstance(decls.elements[0], cfile.core.Blank):
-                decls = C.sequence(decls.elements[1:])
-            body.append(C.blank())
-            body.extend(C.extern_c_guard(decls))
-        return C.header_guard(guard, body)
+        if len(decls) > 0 and isinstance(decls.elements[0], cfile.core.Blank):
+            decls = C.sequence(decls.elements[1:])
+        return C.header_guard(
+            guard,
+            decls,
+            extern_c=len(decls) > 0,
+            includes=[C.include_directive("Rte_Type.h")],
+        )
 
     def _append_symbol_remaps(self, code: cfile.core.Sequence) -> None:
         if not self.component.symbol_remaps:

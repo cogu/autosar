@@ -4,7 +4,8 @@
 #include "Rte_Type.h"
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 #ifndef VendorByte_T

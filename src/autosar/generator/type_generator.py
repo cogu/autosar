@@ -1,7 +1,7 @@
 """
 RTE type generator (Rte_Type.h)
 Conforms to AUTOSAR R22-11 SWS_RTE Section 5.3.4.
-Requires cfile v0.5.1
+Requires cfile v0.5.2
 """
 import os
 from typing import Iterable
@@ -105,20 +105,18 @@ class TypeGenerator:
         type_defs = self._gen_type_defs(self.gen_data_type_creation_order())
         extra_includes = [C.include_directive(header) for header in self._collect_header_includes()]
 
-        body = C.sequence([
+        includes = [
             C.block_comment("*             INCLUDES             *", width=35),
             C.include_directive("Rte.h"),
             *extra_includes,
-            C.blank(),
-        ])
+        ]
         section = C.sequence([
             C.block_comment("*     CONSTANTS AND DATA TYPES     *", width=35),
         ])
         if len(type_defs) > 0:
             section.append(C.blank())
             section.extend(type_defs)
-        body.extend(C.extern_c_guard(section))
-        return C.header_guard(include_guard, body)
+        return C.header_guard(include_guard, section, extern_c=True, includes=includes)
 
     def _validate_and_resolve_emitters(self) -> set[str]:
         """
@@ -225,18 +223,14 @@ class TypeGenerator:
             code.extend(type_seq)
 
         for pim in self.implementation.pim_types:
-            code.append(C.declaration_statement(C.typedef(pim.rte_type_name, pim.type_definition)))
+            code.append(C.typedef_statement(pim.rte_type_name, pim.type_definition))
 
         if self.include_cs_transaction_handle:
             cs_handle_struct = C.struct(None, [
                 C.struct_member("clientId", "uint16"),
                 C.struct_member("sequenceCounter", "uint16"),
             ])
-            code.append(
-                C.declaration_statement(
-                    C.typedef("Rte_Cs_TransactionHandleType", C.declaration(cs_handle_struct))
-                )
-            )
+            code.append(C.typedef_statement("Rte_Cs_TransactionHandleType", cs_handle_struct))
 
         return code
 
@@ -245,7 +239,7 @@ class TypeGenerator:
             tag = C.struct("Rte_struct_" + data_type.symbol_name)
         else:
             tag = C.union("Rte_union_" + data_type.symbol_name)
-        return C.declaration_statement(C.typedef(data_type.symbol_name, tag))
+        return C.typedef_statement(data_type.symbol_name, tag)
 
     def _gen_single_type_def(
         self,
@@ -254,11 +248,9 @@ class TypeGenerator:
     ) -> cfile.core.Sequence:
         if isinstance(data_type, rte_element.ScalarType):
             native_decl = _require_native_declaration(data_type.base_type, data_type.name)
-            return C.sequence([C.declaration_statement(C.typedef(data_type.symbol_name, native_decl))])
+            return C.sequence([C.typedef_statement(data_type.symbol_name, native_decl)])
         if isinstance(data_type, rte_element.RefType):
-            return C.sequence([
-                C.declaration_statement(C.typedef(data_type.symbol_name, data_type.impl_type.symbol_name))
-            ])
+            return C.sequence([C.typedef_statement(data_type.symbol_name, data_type.impl_type.symbol_name)])
         if isinstance(data_type, rte_element.ArrayType):
             return self._gen_array_type_def(data_type)
         if isinstance(data_type, rte_element.RecordType):
@@ -292,15 +284,13 @@ class TypeGenerator:
         if ptr_type.additional_native_type_qualifier and not ptr_volatile:
             decl_name = f"{ptr_type.additional_native_type_qualifier} {decl_name}"
 
-        return C.declaration_statement(
-            C.typedef(
-                decl_name,
-                target_c_type,
-                const=ptr_type.const,
-                volatile=ptr_volatile,
-                pointer=True,
-                array=tuple(dims) if dims else None,
-            )
+        return C.typedef_statement(
+            decl_name,
+            target_c_type,
+            const=ptr_type.const,
+            volatile=ptr_volatile,
+            pointer=True,
+            array=dims if dims else None,
         )
 
     def _gen_pointer_type_def(self, data_type: rte_element.PointerType) -> cfile.core.Statement:
@@ -319,9 +309,9 @@ class TypeGenerator:
             )
             target_type = C.type(target_name)
             if data_type.is_pointer_to_array:
-                stmt = C.declaration_statement(C.typedef(data_type.symbol_name, target_type, pointer=True))
+                stmt = C.typedef_statement(data_type.symbol_name, target_type, pointer=True)
             else:
-                stmt = C.declaration_statement(C.typedef(data_type.symbol_name, target_type, array=tuple(dims)))
+                stmt = C.typedef_statement(data_type.symbol_name, target_type, array=dims)
             return C.sequence([stmt])
 
         if isinstance(leaf_type, (rte_element.RecordType, rte_element.UnionType)):
@@ -331,8 +321,8 @@ class TypeGenerator:
                 C.struct(None, members) if isinstance(leaf_type, rte_element.RecordType) else C.union(None, members)
             )
             return C.sequence([
-                C.declaration_statement(C.typedef(leaf_elem.name, C.declaration(anon_composite))),
-                C.declaration_statement(C.typedef(data_type.symbol_name, C.type(leaf_elem.name), array=tuple(dims))),
+                C.typedef_statement(leaf_elem.name, anon_composite),
+                C.typedef_statement(data_type.symbol_name, C.type(leaf_elem.name), array=dims),
             ])
 
         if isinstance(leaf_type, rte_element.PointerType):
@@ -343,8 +333,8 @@ class TypeGenerator:
     def _build_composite_members(
         self,
         sub_elements: list[rte_element.RecordTypeElement],
-    ) -> list[cfile.core.StructMember | cfile.core.FunctionPointer]:
-        members: list[cfile.core.StructMember | cfile.core.FunctionPointer] = []
+    ) -> list[cfile.core.StructMember]:
+        members: list[cfile.core.StructMember] = []
         for element in sub_elements:
             assert element.name is not None
             member_type = element.data_type
@@ -383,7 +373,7 @@ class TypeGenerator:
 
         if array_type.is_pointer_to_array:
             return C.struct_member(member_name, target_type, pointer=True)
-        return C.struct_member(member_name, target_type, array=tuple(dims))
+        return C.struct_member(member_name, target_type, array=dims)
 
     def _build_pointer_member(
         self,
@@ -423,7 +413,7 @@ class TypeGenerator:
         struct = C.struct("Rte_struct_" + data_type.symbol_name, members)
         stmts: list[cfile.core.Statement] = [C.declaration_statement(struct)]
         if emit_trailing_typedef:
-            stmts.append(C.declaration_statement(C.typedef(data_type.symbol_name, struct)))
+            stmts.append(C.typedef_statement(data_type.symbol_name, struct))
         return C.sequence(stmts)
 
     def _gen_union_type_def(
@@ -435,5 +425,5 @@ class TypeGenerator:
         union = C.union("Rte_union_" + data_type.symbol_name, members)
         stmts: list[cfile.core.Statement] = [C.declaration_statement(union)]
         if emit_trailing_typedef:
-            stmts.append(C.declaration_statement(C.typedef(data_type.symbol_name, union)))
+            stmts.append(C.typedef_statement(data_type.symbol_name, union))
         return C.sequence(stmts)

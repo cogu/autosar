@@ -1,2 +1,2 @@
 lxml
-cfile >= 0.5.1
+cfile >= 0.5.2

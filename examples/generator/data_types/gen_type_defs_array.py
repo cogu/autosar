@@ -1,6 +1,6 @@
 """
 Example generation of RTE type header - Array type
-Requires cfile v0.5.1
+Requires cfile v0.5.2
 """
 import autosar
 import autosar.xml.element as ar_element
@@ -17,7 +17,8 @@ EXPECTED_HEADER = """#ifndef RTE_TYPE_H_
 #include "Platform_Types.h"
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 /***********************************
