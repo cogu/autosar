@@ -27,6 +27,7 @@ jobs:
         python-version: ${{ matrix.python-version }}
     - name: Install dependencies
       run: |
+        pip install "cfile @ git+https://github.com/cogu/cfile.git@v0.5.2"
         if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
     - name: Run unit tests
       run: |
