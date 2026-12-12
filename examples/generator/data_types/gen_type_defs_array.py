@@ -1,6 +1,6 @@
 """
 Example generation of RTE type header - Array type
-Requires cfile v0.3.2
+Requires cfile v0.5.0
 """
 import autosar
 import autosar.xml.element as ar_element
@@ -30,8 +30,7 @@ typedef InactiveActive_T InactiveActiveArray_T[3];
 #ifdef __cplusplus
 }
 #endif // __cplusplus
-#endif // RTE_TYPE_H_
-"""
+#endif // RTE_TYPE_H_"""
 
 
 def main():

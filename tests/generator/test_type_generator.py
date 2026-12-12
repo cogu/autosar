@@ -3,7 +3,9 @@
 # pylint: disable=missing-class-docstring, missing-function-docstring
 import os
 import sys
+import tempfile
 import unittest
+import cfile
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../src')))
 import autosar.xml  # noqa E402
 import autosar.xml.element as ar_element  # noqa E402
@@ -320,8 +322,7 @@ class TestTypeGenerator(unittest.TestCase):
         implementation = ImplementationModel(workspace)
         implementation.create_from_element(base_type)
         type_generator = autosar.generator.TypeGenerator(implementation)
-        expected = '''typedef unsigned char MyUInt8Base;
-'''
+        expected = 'typedef unsigned char MyUInt8Base;'
         self.assertEqual(type_generator.write_type_defs_str(), expected)
 
     def test_base_type_without_native_declaration(self):
@@ -356,8 +357,7 @@ class TestTypeGenerator(unittest.TestCase):
         implementation.create_from_element(impl_type)
         type_generator = autosar.generator.TypeGenerator(implementation)
         expected = '''typedef unsigned char MyUInt8Base;
-typedef MyUInt8Base MyUInt8;
-'''
+typedef MyUInt8Base MyUInt8;'''
         self.assertEqual(type_generator.write_type_defs_str(), expected)
 
     def test_scalar_type_of_platform_type(self):
@@ -378,7 +378,7 @@ typedef MyUInt8Base MyUInt8;
         implementation = ImplementationModel(workspace)
         implementation.create_from_element(impl_type)
         type_generator = autosar.generator.TypeGenerator(implementation)
-        expected = 'typedef uint8 InactiveActive_T;\n'
+        expected = 'typedef uint8 InactiveActive_T;'
         self.assertEqual(type_generator.write_type_defs_str(), expected)
 
     def test_type_reference(self):
@@ -416,7 +416,7 @@ typedef MyUInt8Base MyUInt8;
         implementation.create_from_element(inactive_active_t)
         implementation.create_from_element(platform_alias)
         type_generator = autosar.generator.TypeGenerator(implementation)
-        expected = 'typedef uint8 InactiveActive_T;\n'
+        expected = 'typedef uint8 InactiveActive_T;'
         self.assertEqual(type_generator.write_type_defs_str(), expected)
 
     def test_array_of_platform_base_type(self):
@@ -441,7 +441,7 @@ typedef MyUInt8Base MyUInt8;
         implementation = ImplementationModel(workspace)
         implementation.create_from_element(array_type)
         type_generator = autosar.generator.TypeGenerator(implementation)
-        expected = 'typedef uint8 Array_T[8];\n'
+        expected = 'typedef uint8 Array_T[8];'
         self.assertEqual(type_generator.write_type_defs_str(), expected)
 
     def test_array_of_custom_base_type(self):
@@ -466,7 +466,7 @@ typedef MyUInt8Base MyUInt8;
         implementation = ImplementationModel(workspace)
         implementation.create_from_element(array_type)
         type_generator = autosar.generator.TypeGenerator(implementation)
-        expected = 'typedef unsigned char Array_T[8];\n'
+        expected = 'typedef unsigned char Array_T[8];'
         self.assertEqual(type_generator.write_type_defs_str(), expected)
 
     def test_array_of_type_reference(self):
@@ -501,8 +501,7 @@ typedef MyUInt8Base MyUInt8;
         implementation.create_from_element(array_type)
         type_generator = autosar.generator.TypeGenerator(implementation)
         expected = '''typedef uint8 InactiveActive_T;
-typedef InactiveActive_T Array_T[3];
-'''
+typedef InactiveActive_T Array_T[3];'''
         self.assertEqual(type_generator.write_type_defs_str(), expected)
 
     def test_record_with_platform_base_type_member(self):
@@ -530,8 +529,7 @@ typedef InactiveActive_T Array_T[3];
 {
     uint8 First;
 };
-typedef struct Rte_struct_Record_T Record_T;
-'''
+typedef struct Rte_struct_Record_T Record_T;'''
         self.assertEqual(expected, type_generator.write_type_defs_str())
 
     def test_record_with_base_type_member(self):
@@ -559,8 +557,7 @@ typedef struct Rte_struct_Record_T Record_T;
 {
     unsigned char First;
 };
-typedef struct Rte_struct_Record_T Record_T;
-'''
+typedef struct Rte_struct_Record_T Record_T;'''
         self.assertEqual(expected, type_generator.write_type_defs_str())
 
     def test_record_with_type_reference_members(self):
@@ -608,9 +605,115 @@ struct Rte_struct_Record_T
     InactiveActive_T First;
     uint32 Second;
 };
-typedef struct Rte_struct_Record_T Record_T;
-'''
+typedef struct Rte_struct_Record_T Record_T;'''
         self.assertEqual(expected, type_generator.write_type_defs_str())
+
+    def test_write_type_header(self):
+        # Setup
+        workspace = autosar.xml.Workspace()
+        packages = dict(zip(["BaseTypes", "ImplementationDataTypes"],
+                            workspace.make_packages("DataTypes/BaseTypes",
+                                                    "DataTypes/ImplementationDataTypes")))
+        base_type = ar_element.SwBaseType("uint8")
+        packages["BaseTypes"].append(base_type)
+        sw_data_def_props = ar_element.SwDataDefPropsConditional(base_type_ref=base_type.ref())
+        impl_type = ar_element.ImplementationDataType("InactiveActive_T",
+                                                      category="VALUE",
+                                                      sw_data_def_props=sw_data_def_props)
+        packages["ImplementationDataTypes"].append(impl_type)
+
+        # Test
+        implementation = ImplementationModel(workspace)
+        implementation.create_from_element(impl_type)
+        type_generator = autosar.generator.TypeGenerator(implementation)
+        expected = """#ifndef RTE_TYPE_H_
+#define RTE_TYPE_H_
+
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+
+/***********************************
+*             INCLUDES             *
+************************************/
+#include "Rte.h"
+
+/***********************************
+*     CONSTANTS AND DATA TYPES     *
+************************************/
+
+typedef uint8 InactiveActive_T;
+
+#ifdef __cplusplus
+}
+#endif // __cplusplus
+#endif // RTE_TYPE_H_"""
+        self.assertEqual(type_generator.write_type_header_str(), expected)
+        with tempfile.TemporaryDirectory() as tmpdir:
+            type_generator.write_type_header(tmpdir)
+            with open(os.path.join(tmpdir, "Rte_Type.h"), "r", encoding="utf-8") as fp:
+                self.assertEqual(fp.read(), expected + "\n")
+
+    def test_custom_style_options(self):
+        # Setup
+        workspace = autosar.xml.Workspace()
+        packages = dict(zip(["BaseTypes", "ImplementationDataTypes"],
+                            workspace.make_packages("DataTypes/BaseTypes",
+                                                    "DataTypes/ImplementationDataTypes")))
+        base_type = ar_element.SwBaseType("uint8")
+        packages["BaseTypes"].append(base_type)
+        sw_data_def_props = ar_element.SwDataDefPropsConditional(base_type_ref=base_type.ref())
+        sub_element = ar_element.ImplementationDataTypeElement("First",
+                                                               category="VALUE",
+                                                               sw_data_def_props=sw_data_def_props)
+        record_type = ar_element.ImplementationDataType("Record_T",
+                                                        category="STRUCTURE",
+                                                        sub_elements=[sub_element])
+        packages["ImplementationDataTypes"].append(record_type)
+
+        # Test
+        implementation = ImplementationModel(workspace)
+        implementation.create_from_element(record_type)
+        style = cfile.StyleOptions(
+            break_before_braces=cfile.BreakBeforeBraces.ATTACH,
+            indent_width=2,
+            indent_pp_directives=cfile.PPDirectiveIndent.AFTER_HASH,
+            pp_indent_width=2,
+        )
+        type_generator = autosar.generator.TypeGenerator(implementation, style=style)
+        expected_defs = '''struct Rte_struct_Record_T {
+  uint8 First;
+};
+typedef struct Rte_struct_Record_T Record_T;'''
+        self.assertEqual(type_generator.write_type_defs_str(), expected_defs)
+        expected_header = """#ifndef RTE_TYPE_H_
+#define RTE_TYPE_H_
+
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+
+/***********************************
+*             INCLUDES             *
+************************************/
+#include "Rte.h"
+
+/***********************************
+*     CONSTANTS AND DATA TYPES     *
+************************************/
+
+struct Rte_struct_Record_T {
+  uint8 First;
+};
+typedef struct Rte_struct_Record_T Record_T;
+
+#ifdef __cplusplus
+}
+#endif // __cplusplus
+#endif // RTE_TYPE_H_"""
+        self.assertEqual(type_generator.write_type_header_str(), expected_header)
 
 
 if __name__ == '__main__':

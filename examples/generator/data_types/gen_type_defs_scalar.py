@@ -1,6 +1,6 @@
 """
 Example generation of RTE type header - Scalar type
-Requires cfile v0.3.2
+Requires cfile v0.5.0
 """
 import autosar
 import autosar.xml.element as ar_element
@@ -29,8 +29,7 @@ typedef uint8 InactiveActive_T;
 #ifdef __cplusplus
 }
 #endif // __cplusplus
-#endif // RTE_TYPE_H_
-"""
+#endif // RTE_TYPE_H_"""
 
 
 def main():

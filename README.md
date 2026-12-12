@@ -84,7 +84,7 @@ workspace.write_documents()
 
 * Python 3.11+
 * lxml
-* [cfile](https://github.com/cogu/cfile) v0.4.0+
+* [cfile](https://github.com/cogu/cfile) v0.5.0+
 
 ## Installation
 

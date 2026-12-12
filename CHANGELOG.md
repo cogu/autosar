@@ -5,6 +5,18 @@ The first name in a bullet point below is the Python class name while the second
 Elements marked as `collectable` means that they are allowed to be added as sub-elements in a package.
 Non-collectable elements are various sub-elements to collectable elements.
 
+## [Unreleased]
+
+### Added
+
+* `TypeGenerator` now accepts an optional `style: cfile.StyleOptions` argument for customizing
+  generated C code formatting.
+
+### Changed
+
+* Upgraded `cfile` dependency to `>=0.5.0` and updated `TypeGenerator` for `cfile` v0.5.0
+  (`write_type_header_str()` and `write_type_defs_str()` no longer append a trailing newline).
+
 ## [v0.5.8] - 2026-12-12
 
 ### Added
