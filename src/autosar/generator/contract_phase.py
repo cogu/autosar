@@ -11,6 +11,7 @@ from autosar.generator.app_type_generator import AppTypeGenerator
 from autosar.generator.base_headers import BaseHeaderGenerator
 from autosar.generator.config import GeneratorConfig
 from autosar.generator.data_handle_generator import DataHandleGenerator
+from autosar.generator.memmap_generator import MemMapGenerator
 from autosar.generator.type_generator import TypeGenerator
 from autosar.model.component import ComponentModel
 from autosar.model.implementation import ImplementationModel
@@ -74,5 +75,13 @@ class ContractPhaseGenerator:
         for comp in self.components:
             written.append(AppTypeGenerator(comp, config=self.config).write_file(dest_dir))
             written.append(AppHeaderGenerator(comp, config=self.config).write_file(dest_dir))
+
+        # 5. Optional MemMap stubs (Rte_MemMap.h and <SWC>_MemMap.h)
+        if self.config.generate_memmap_stubs:
+            memmap_gen = MemMapGenerator(config=self.config)
+            if any(not comp.supports_multiple_instantiation for comp in self.components):
+                written.append(memmap_gen.write_rte_memmap(dest_dir))
+            for comp in self.components:
+                written.append(memmap_gen.write_swc_memmap(comp, dest_dir))
 
         return written

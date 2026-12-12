@@ -42,8 +42,11 @@ Non-collectable elements are various sub-elements to collectable elements.
   (`[SWS_Rte_05078]`), client-server application errors (`[SWS_Rte_02575]`), and implicit data
   handles (`[SWS_Rte_07920]`).
 * Added `autosar.generator.DataHandleGenerator` (`Rte_DataHandleType.h`), `AppHeaderGenerator`
-  (single-instantiation `Rte_<SWC>.h` with `RTE_RUNNABLEAPI_<rn>` scoping and multi-inclusion
-  guards), and `ContractPhaseGenerator` facade.
+  (single- and multi-instantiation `Rte_<SWC>.h` with populated `Rte_CDS_<SWC>` function-pointer
+  tables, `PortAPIOption` support for `enableTakeAddress`, `indirectAPI`, `portArgValues`, and
+  `transformerErrorHandling`, `return_value_provision`, `RTE_RUNNABLEAPI_<rn>` scoping,
+  multi-inclusion guards, and optional MemMap wrapping), `MemMapGenerator` (`<SWC>_MemMap.h` /
+  `Rte_MemMap.h` stubs), and `ContractPhaseGenerator` facade.
 
 ### Changed
 

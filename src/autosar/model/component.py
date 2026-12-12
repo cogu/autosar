@@ -194,6 +194,14 @@ class ResolvedOperation:
 
 
 @dataclass
+class ResolvedPortArgValue:
+    """Resolved PortDefinedArgumentValue on a PortApiOption ([SWS_Rte_01362])."""
+
+    impl_type: rte_element.ImplementationType
+    value: Any = None
+
+
+@dataclass
 class ResolvedPort:  # pylint: disable=too-many-instance-attributes
     """Resolved port on an AtomicSoftwareComponentType."""
 
@@ -207,6 +215,10 @@ class ResolvedPort:  # pylint: disable=too-many-instance-attributes
     mode_group_prototype_name: str | None = None
     has_mode_switched_ack: bool = False
     triggers: list[str] = field(default_factory=list)
+    enable_take_address: bool = False
+    indirect_api: bool = False
+    transformer_error_handling: bool = False
+    port_arg_values: list[ResolvedPortArgValue] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -283,6 +295,7 @@ class ResolvedVariableAccess:  # pylint: disable=too-many-instance-attributes
     has_invalidation: bool = False
     has_status: bool = False
     has_feedback: bool = False
+    no_return_value: bool = False
 
 
 @dataclass
@@ -294,6 +307,7 @@ class ResolvedServerCall:
     operation: ResolvedOperation
     is_async: bool = False
     has_result_point: bool = False
+    no_return_value: bool = False
 
 
 @dataclass
@@ -305,6 +319,7 @@ class ResolvedModeAccess:
     mode_group_prototype_name: str
     mode_group: ResolvedModeGroup
     has_ack: bool = False
+    no_return_value: bool = False
 
 
 @dataclass
@@ -343,6 +358,8 @@ class ResolvedRunnable:  # pylint: disable=too-many-instance-attributes
     symbol: str
     can_be_invoked_concurrently: bool = False
     server_operation: ResolvedOperation | None = None
+    server_port_name: str | None = None
+    sw_addr_method: str | None = None
     data_accesses: list[ResolvedVariableAccess] = field(default_factory=list)
     server_calls: list[ResolvedServerCall] = field(default_factory=list)
     mode_accesses: list[ResolvedModeAccess] = field(default_factory=list)
@@ -456,6 +473,7 @@ class ComponentModel:  # pylint: disable=too-many-instance-attributes
     def _resolve(self) -> None:
         self._load_data_type_mappings()
         self._resolve_ports()
+        self._resolve_port_api_options()
         self._resolve_internal_behavior_data()
         self._resolve_runnables()
         self._extract_symbol_remaps()
@@ -463,6 +481,27 @@ class ComponentModel:  # pylint: disable=too-many-instance-attributes
         self._extract_optional_member_macros()
         self._extract_init_values_and_errors()
         self._extract_implicit_data_handles()
+
+    def _resolve_port_api_options(self) -> None:
+        ib = self.internal_behavior
+        if ib is None:
+            return
+        for opt in ib.port_api_option.values():
+            port = self._find_port(opt.port_ref)
+            if port is None:
+                continue
+            if opt.enable_take_address:
+                port.enable_take_address = True
+            if opt.indirect_api:
+                port.indirect_api = True
+            if opt.error_handling == ar_enum.DataTransformationErrorHandling.TRANSFORMER_ERROR_HANDLING:
+                port.transformer_error_handling = True
+            for pdav in opt.port_arg_values:
+                if pdav.value_type is not None:
+                    impl_type, _ = self._resolve_autosar_data_type(
+                        pdav.value_type, f"{port.name}.PortDefinedArgumentValue"
+                    )
+                    port.port_arg_values.append(ResolvedPortArgValue(impl_type=impl_type, value=pdav.value))
 
     def _load_data_type_mappings(self) -> None:
         if self.internal_behavior is None:
@@ -1110,8 +1149,8 @@ class ComponentModel:  # pylint: disable=too-many-instance-attributes
         if ib is None:
             return
 
-        # Map runnable ref/name -> server operation when triggered by OperationInvokedEvent
-        op_by_runnable: dict[str, ResolvedOperation] = {}
+        # Map runnable ref/name -> (port_name, server operation) when triggered by OperationInvokedEvent
+        op_by_runnable: dict[str, tuple[str, ResolvedOperation]] = {}
         for event in ib.event:
             if isinstance(event, ar_element.OperationInvokedEvent):
                 if event.start_on_event_ref is None or event.operation is None:
@@ -1124,7 +1163,7 @@ class ComponentModel:  # pylint: disable=too-many-instance-attributes
                 for op in port.operations:
                     if op.name == op_name:
                         run_name = self._resolve_ref_name(event.start_on_event_ref)
-                        op_by_runnable[run_name] = op
+                        op_by_runnable[run_name] = (port.name, op)
                         break
 
         # Index AsynchronousServerCallPoints by ref and name for AsynchronousServerCallResultPoint lookup
@@ -1142,11 +1181,19 @@ class ComponentModel:  # pylint: disable=too-many-instance-attributes
         cdata_by_name = {p.name: p for p in self.cdata_params}
 
         for runnable in ib.runnable:
+            srv_entry = op_by_runnable.get(runnable.name)
+            sadm = (
+                self._resolve_ref_name(runnable.sw_addr_method_ref)
+                if runnable.sw_addr_method_ref is not None
+                else None
+            )
             resolved_run = ResolvedRunnable(
                 name=runnable.name,
                 symbol=runnable.symbol or runnable.name,
                 can_be_invoked_concurrently=bool(runnable.can_be_invoked_concurrently),
-                server_operation=op_by_runnable.get(runnable.name),
+                server_operation=srv_entry[1] if srv_entry is not None else None,
+                server_port_name=srv_entry[0] if srv_entry is not None else None,
+                sw_addr_method=sadm,
             )
             self._populate_runnable_data_accesses(runnable, resolved_run)
             self._populate_runnable_server_calls(runnable, resolved_run, async_cp_map)
@@ -1178,6 +1225,9 @@ class ComponentModel:  # pylint: disable=too-many-instance-attributes
                     kind = "SEND" if de.is_queued else "WRITE"
                 else:
                     kind = group_kind
+                no_ret = (
+                    va.return_value_provision == ar_enum.RteApiReturnValueProvision.NO_RETURN_VALUE_PROVIDED
+                )
                 resolved.data_accesses.append(
                     ResolvedVariableAccess(
                         access_kind=kind,
@@ -1189,6 +1239,7 @@ class ComponentModel:  # pylint: disable=too-many-instance-attributes
                         has_invalidation=de.has_invalidation,
                         has_status=de.handle_data_status,
                         has_feedback=de.has_transmission_ack,
+                        no_return_value=no_ret,
                     )
                 )
 
@@ -1219,8 +1270,15 @@ class ComponentModel:  # pylint: disable=too-many-instance-attributes
                 continue
             port_name, op_name, op = target
             is_async = isinstance(scp, ar_element.AsynchronousServerCallPoint)
+            no_ret = scp.return_value_provision == ar_enum.RteApiReturnValueProvision.NO_RETURN_VALUE_PROVIDED
             resolved.server_calls.append(
-                ResolvedServerCall(port_name=port_name, operation_name=op_name, operation=op, is_async=is_async)
+                ResolvedServerCall(
+                    port_name=port_name,
+                    operation_name=op_name,
+                    operation=op,
+                    is_async=is_async,
+                    no_return_value=no_ret,
+                )
             )
         for rp in runnable.async_server_call_result_point:
             if rp.async_server_call_point_ref is None:
@@ -1270,6 +1328,7 @@ class ComponentModel:  # pylint: disable=too-many-instance-attributes
                 continue
             port = self._find_port(msp.mode_group.context_port_ref)
             if port is not None and port.mode_group is not None and port.mode_group_prototype_name is not None:
+                no_ret = msp.return_value_provision == ar_enum.RteApiReturnValueProvision.NO_RETURN_VALUE_PROVIDED
                 resolved.mode_accesses.append(
                     ResolvedModeAccess(
                         access_kind="SWITCH",
@@ -1277,6 +1336,7 @@ class ComponentModel:  # pylint: disable=too-many-instance-attributes
                         mode_group_prototype_name=port.mode_group_prototype_name,
                         mode_group=port.mode_group,
                         has_ack=port.has_mode_switched_ack,
+                        no_return_value=no_ret,
                     )
                 )
         for etp in runnable.external_triggering_point:

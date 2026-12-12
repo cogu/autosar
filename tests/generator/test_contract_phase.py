@@ -556,7 +556,7 @@ Std_ReturnType EngineCtrl_SetLimit_Impl(uint16 maxRpm, uint16* prevRpm)
     return RTE_E_OK;
 }
 """
-            self.assert_compiles_c(
+            self.assert_compiles_c_object(
                 compile_dir,
                 headers=["Rte_EngineCtrl.h"],
                 c_body=mock_swc_c,
@@ -605,6 +605,268 @@ int ok_symbol(void);
             )
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("Multiple application header files included.", result.stderr)
+
+    def test_single_instantiation_with_memmap_stubs_compiles(self):
+        ws, swc = _build_engine_ctrl_swc()
+        cfg = autosar.generator.GeneratorConfig.standalone()
+        cfg.use_memmap = True
+        cfg.generate_memmap_stubs = True
+        with tempfile.TemporaryDirectory() as d:
+            written = autosar.generator.ContractPhaseGenerator(ws, swc, config=cfg).generate(d)
+            names = {os.path.basename(p) for p in written}
+            self.assertIn("Rte_MemMap.h", names)
+            self.assertIn("EngineCtrl_MemMap.h", names)
+            self.assert_compiles_c_object(
+                d,
+                headers=["Rte_EngineCtrl.h"],
+                c_body="void EngineCtrl_Init(void) { (void)Rte_DRead_R_In_PedalPos(); }",
+            )
+
+    def test_multi_instantiation_port_api_options_memmap_snapshot_and_object_compile(self):
+        ws = Workspace()
+        base_pkg, impl_pkg, sadm_pkg, if_pkg, swc_pkg = ws.make_packages(
+            "DataTypes/BaseTypes",
+            "DataTypes/ImplementationDataTypes",
+            "SwAddrMethods",
+            "PortInterfaces",
+            "ComponentTypes",
+        )
+        platform: dict[str, ar_element.ImplementationDataType] = {}
+        for name, bits, enc in [("boolean", 8, "BOOLEAN"), ("uint8", 8, "NONE"), ("uint16", 16, "NONE")]:
+            bt = ar_element.SwBaseType(name, size=bits, encoding=enc)
+            base_pkg.append(bt)
+            it = ar_element.ImplementationDataType(
+                name,
+                category="VALUE",
+                sw_data_def_props=ar_element.SwDataDefPropsConditional(base_type_ref=bt.ref()),
+                type_emitter="Platform_Types.h",
+            )
+            impl_pkg.append(it)
+            platform[name] = it
+
+        sadm_fast = ar_element.SwAddrMethod("FAST_CODE")
+        sadm_pkg.append(sadm_fast)
+
+        de_speed = ar_element.VariableDataPrototype("Speed", type_ref=platform["uint16"].ref())
+        sr_speed = ar_element.SenderReceiverInterface("SR_Speed", data_elements=[de_speed])
+        de_duty = ar_element.VariableDataPrototype("Duty", type_ref=platform["uint8"].ref())
+        sr_ch = ar_element.SenderReceiverInterface("SR_Channel", data_elements=[de_duty])
+
+        err_fault = ar_element.ApplicationError("E_FAULT", error_code=5)
+        op_set = ar_element.ClientServerOperation(
+            "SetSetpoint",
+            arguments=[
+                ar_element.ArgumentDataPrototype(
+                    "setpoint", direction=ar_enum.ArgumentDirection.IN, type_ref=platform["uint16"].ref()
+                ),
+                ar_element.ArgumentDataPrototype(
+                    "actual", direction=ar_enum.ArgumentDirection.OUT, type_ref=platform["uint16"].ref()
+                ),
+            ],
+        )
+        cs_ctrl = ar_element.ClientServerInterface("CS_Motor", operations=[op_set], possible_errors=[err_fault])
+        for iface in (sr_speed, sr_ch, cs_ctrl):
+            if_pkg.append(iface)
+        err_fault_ref = err_fault.ref()
+        assert err_fault_ref is not None
+        op_set.possible_error_refs.append(err_fault_ref)
+
+        p_in = ar_element.RequirePortPrototype(
+            "R_Speed",
+            port_interface_ref=sr_speed.ref(),
+            com_spec=[
+                ar_element.NonqueuedReceiverComSpec(data_element_ref=de_speed.ref(), handle_data_status=True),
+            ],
+        )
+        p_addr = ar_element.RequirePortPrototype("R_Addr", port_interface_ref=sr_speed.ref())
+        p_tx = ar_element.ProvidePortPrototype("P_TxErr", port_interface_ref=sr_ch.ref())
+        p_ch1 = ar_element.ProvidePortPrototype("P_Ch1", port_interface_ref=sr_ch.ref())
+        p_ch2 = ar_element.ProvidePortPrototype("P_Ch2", port_interface_ref=sr_ch.ref())
+        p_srv = ar_element.ProvidePortPrototype("P_Motor", port_interface_ref=cs_ctrl.ref())
+
+        ar_pim = ar_element.VariableDataPrototype("LastDuty", type_ref=platform["uint8"].ref())
+        c_pim = ar_element.PerInstanceMemory("HwReg", type="RegWord_T", type_definition="unsigned short")
+        irv_exp = ar_element.VariableDataPrototype("TargetDuty", type_ref=platform["uint8"].ref())
+        cdata_scale = ar_element.ParameterDataPrototype("Scale", type_ref=platform["uint8"].ref())
+        ea_hw = ar_element.ExclusiveArea("HwLock")
+
+        ib = ar_element.SwcInternalBehavior(
+            "MotorDriver_IB",
+            supports_multiple_instantiation=True,
+            ar_typed_per_instance_memory=[ar_pim],
+            per_instance_memory=[c_pim],
+            explicit_inter_runnable_variable=[irv_exp],
+            shared_parameter=[cdata_scale],
+            exclusive_area=[ea_hw],
+        )
+        swc = ar_element.ApplicationSoftwareComponentType(
+            "MotorDriver",
+            ports=[p_in, p_addr, p_tx, p_ch1, p_ch2, p_srv],
+            internal_behavior=ib,
+        )
+        swc_pkg.append(swc)
+
+        # PortApiOptions: enableTakeAddress, transformerErrorHandling, indirectAPI, portArgValues
+        ib.append_port_api_option(ar_element.PortApiOption(port_ref=p_addr.ref(), enable_take_address=True))
+        ib.append_port_api_option(
+            ar_element.PortApiOption(
+                port_ref=p_tx.ref(),
+                error_handling=ar_enum.DataTransformationErrorHandling.TRANSFORMER_ERROR_HANDLING,
+            )
+        )
+        ib.append_port_api_option(ar_element.PortApiOption(port_ref=p_ch1.ref(), indirect_api=True))
+        ib.append_port_api_option(ar_element.PortApiOption(port_ref=p_ch2.ref(), indirect_api=True))
+        ib.append_port_api_option(
+            ar_element.PortApiOption(
+                port_ref=p_srv.ref(),
+                port_arg_values=[
+                    ar_element.PortDefinedArgumentValue(
+                        value=ar_element.NumericalValueSpecification(value=1),
+                        value_type=platform["uint8"].ref(),
+                    )
+                ],
+            )
+        )
+
+        ea_ref = ea_hw.ref()
+        assert ea_ref is not None
+        run_cyclic = ar_element.RunnableEntity(
+            "MotorDriver_Cyclic",
+            symbol="MotorDriver_Cyclic",
+            sw_addr_method_ref=sadm_fast.ref(),
+            can_enter_leave=[ar_element.ExclusiveAreaRefConditional(ea_ref)],
+            data_read_access=[
+                ar_element.VariableAccess(
+                    "IR_Speed",
+                    ar_element.AutosarVariableRef(
+                        ar_variable_iref=ar_element.VariableInAtomicSWCTypeInstanceRef(
+                            port_prototype_ref=p_in.ref(), target_data_prototype_ref=de_speed.ref()
+                        )
+                    ),
+                )
+            ],
+            data_receive_point_by_argument=[
+                ar_element.VariableAccess(
+                    "R_Addr_Speed",
+                    ar_element.AutosarVariableRef(
+                        ar_variable_iref=ar_element.VariableInAtomicSWCTypeInstanceRef(
+                            port_prototype_ref=p_addr.ref(), target_data_prototype_ref=de_speed.ref()
+                        )
+                    ),
+                )
+            ],
+            data_send_point=[
+                ar_element.VariableAccess(
+                    "W_TxErr_Duty",
+                    ar_element.AutosarVariableRef(
+                        ar_variable_iref=ar_element.VariableInAtomicSWCTypeInstanceRef(
+                            port_prototype_ref=p_tx.ref(), target_data_prototype_ref=de_duty.ref()
+                        )
+                    ),
+                    return_value_provision=ar_enum.RteApiReturnValueProvision.NO_RETURN_VALUE_PROVIDED,
+                )
+            ],
+            read_local_variable=[
+                ar_element.VariableAccess(
+                    "R_Irv_Duty", ar_element.AutosarVariableRef(local_variable_ref=irv_exp.ref())
+                )
+            ],
+            write_local_variable=[
+                ar_element.VariableAccess(
+                    "W_Irv_Duty", ar_element.AutosarVariableRef(local_variable_ref=irv_exp.ref())
+                )
+            ],
+        )
+        run_srv = ar_element.RunnableEntity("MotorDriver_SetSetpoint", symbol="MotorDriver_SetSetpoint")
+        ib.append_runnable(run_cyclic)
+        ib.append_runnable(run_srv)
+        ib.append_event(
+            ar_element.OperationInvokedEvent(
+                "OIE_SetSetpoint",
+                start_on_event_ref=run_srv.ref(),
+                operation=ar_element.POperationInAtomicSwcInstanceRef(p_srv.ref(), op_set.ref()),
+            )
+        )
+
+        # 1. Verify exact 5-file multi-instantiation snapshot bundle (vendor_bsw + use_memmap + memmap stubs)
+        snap_cfg = autosar.generator.GeneratorConfig.vendor_bsw()
+        snap_cfg.use_memmap = True
+        snap_cfg.generate_memmap_stubs = True
+        with tempfile.TemporaryDirectory() as snap_dir:
+            written = autosar.generator.ContractPhaseGenerator(ws, swc, config=snap_cfg).generate(snap_dir)
+            self.assertEqual(
+                sorted(os.path.basename(p) for p in written),
+                [
+                    "MotorDriver_MemMap.h",
+                    "Rte_DataHandleType.h",
+                    "Rte_MotorDriver.h",
+                    "Rte_MotorDriver_Type.h",
+                    "Rte_Type.h",
+                ],
+            )
+            self.assert_generated_dir(snap_dir, "contract_phase_multi")
+
+        # 2. Generate standalone + MemMap bundle and compile mock multi-instantiated SWC to real .o object
+        compile_cfg = autosar.generator.GeneratorConfig.standalone()
+        compile_cfg.use_memmap = True
+        compile_cfg.generate_memmap_stubs = True
+        with tempfile.TemporaryDirectory() as compile_dir:
+            autosar.generator.ContractPhaseGenerator(ws, swc, config=compile_cfg).generate(compile_dir)
+            mock_multi_c = """
+void MotorDriver_Cyclic(Rte_Instance self)
+{
+    uint16 speed = Rte_IRead_MotorDriver_Cyclic_R_Speed_Speed(self);
+    const uint16* speed_ref = Rte_IReadRef_MotorDriver_Cyclic_R_Speed_Speed(self);
+    Std_ReturnType speed_st = Rte_IStatus_MotorDriver_Cyclic_R_Speed_Speed(self);
+
+    /* enableTakeAddress: take address of Rte_Read_R_Addr_Speed */
+    Std_ReturnType (*read_fn)(Rte_Instance, uint16*) = &Rte_Read_R_Addr_Speed;
+    uint16 addr_speed = 0U;
+    (void)read_fn(self, &addr_speed);
+
+    /* transformerErrorHandling + NO_RETURN_VALUE_PROVIDED (void return) */
+    Std_TransformerError tx_err;
+    tx_err.errorCode = 0U;
+    tx_err.transformerClass = STD_TRANSFORMER_UNSPECIFIED;
+    Rte_Write_P_TxErr_Duty(self, 50U, &tx_err);
+
+    /* indirectAPI: Rte_Port, Rte_Ports, Rte_NPorts */
+    Rte_PortHandle_SR_Channel_P p1 = Rte_Port_P_Ch1(self);
+    (void)p1->Write_Duty(25U);
+    Rte_PortHandle_SR_Channel_P ports = Rte_Ports_SR_Channel_P(self);
+    uint8 idx;
+    for (idx = 0U; idx < Rte_NPorts_SR_Channel_P(self); idx++) {
+        (void)ports[idx].Write_Duty((uint8)(idx + 10U));
+    }
+
+    /* PIMs, CData, IRV, ExclusiveArea */
+    uint8* pim_duty = Rte_Pim_LastDuty(self);
+    RegWord_T* hw_reg = Rte_Pim_HwReg(self);
+    uint8 scale = Rte_CData_Scale(self);
+    uint8 cur_irv = Rte_IrvRead_MotorDriver_Cyclic_TargetDuty(self);
+    Rte_Enter_HwLock(self);
+    *pim_duty = (uint8)(cur_irv + scale);
+    *hw_reg = (RegWord_T)speed;
+    Rte_IrvWrite_MotorDriver_Cyclic_TargetDuty(self, *pim_duty);
+    Rte_Exit_HwLock(self);
+
+    (void)speed_ref; (void)speed_st;
+}
+
+Std_ReturnType MotorDriver_SetSetpoint(Rte_Instance self, uint8 portArg0, uint16 setpoint, uint16* actual)
+{
+    if (portArg0 == 0U) {
+        return RTE_E_CS_Motor_E_FAULT;
+    }
+    *actual = (uint16)(setpoint + Rte_CData_Scale(self));
+    return RTE_E_OK;
+}
+"""
+            self.assert_compiles_c_object(
+                compile_dir,
+                headers=["Rte_MotorDriver.h"],
+                c_body=mock_multi_c,
+            )
 
 
 if __name__ == '__main__':

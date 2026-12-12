@@ -118,3 +118,50 @@ class GeneratorTestCase(TestCase):
                     f"{result.stderr}\n"
                     f"--- Source ---\n{source_text}"
                 )
+
+    def assert_compiles_c_object(
+        self,
+        include_dir: str | Path,
+        headers: list[str] | None = None,
+        c_body: str = "",
+    ) -> None:
+        """Compile generated headers + C source to a real .o object file under strict C99."""
+        compiler = shutil.which("gcc")
+        if compiler is None:
+            return
+
+        lines: list[str] = [f'#include "{header}"' for header in (headers or [])]
+        if c_body:
+            lines.append("")
+            lines.append(c_body)
+        source_text = "\n".join(lines) + "\n"
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            src_path = Path(tmpdir) / "swc.c"
+            obj_path = Path(tmpdir) / "swc.o"
+            src_path.write_text(source_text, encoding="utf-8")
+            result = subprocess.run(
+                [
+                    compiler,
+                    "-std=c99",
+                    "-Wall",
+                    "-Wextra",
+                    "-Werror",
+                    "-pedantic",
+                    "-c",
+                    f"-I{include_dir}",
+                    "-o",
+                    str(obj_path),
+                    str(src_path),
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            if result.returncode != 0:
+                self.fail(
+                    f"C99 object compilation failed (exit {result.returncode}):\n"
+                    f"{result.stderr}\n"
+                    f"--- Source ---\n{source_text}"
+                )
+            self.assertTrue(obj_path.is_file() and obj_path.stat().st_size > 0)
