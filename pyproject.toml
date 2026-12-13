@@ -13,8 +13,10 @@ dependencies = [
 dev = [
     "build",
     "flake8",
+    "jinja2",
     "pylint",
     "pyright",
+    "tabulate",
     "twine",
 ]
 
