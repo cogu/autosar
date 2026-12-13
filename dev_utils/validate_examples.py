@@ -22,7 +22,8 @@ def discover_example_scripts(examples_dir: str) -> List[str]:
             if f.endswith(".py") and not f.startswith("__"):
                 rel_path = os.path.relpath(os.path.join(root, f), examples_dir)
                 # Skip package internal helper modules
-                if "demo_system" in rel_path:
+                rel_parts = rel_path.replace("\\", "/").split("/")
+                if "model" in rel_parts:
                     continue
                 scripts.append(os.path.join(root, f))
     scripts.sort()

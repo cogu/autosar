@@ -30,6 +30,11 @@
                   <SHORT-NAME>IT_TimerComponent_Init</SHORT-NAME>
                   <START-ON-EVENT-REF DEST="RUNNABLE-ENTITY">/ComponentTypes/TimerComponent/TimerComponent_InternalBehavior/TimerComponent_Init</START-ON-EVENT-REF>
                 </INIT-EVENT>
+                <TIMING-EVENT>
+                  <SHORT-NAME>TMT_TimerComponent_Tick</SHORT-NAME>
+                  <START-ON-EVENT-REF DEST="RUNNABLE-ENTITY">/ComponentTypes/TimerComponent/TimerComponent_InternalBehavior/TimerComponent_Tick</START-ON-EVENT-REF>
+                  <PERIOD>0.01</PERIOD>
+                </TIMING-EVENT>
                 <OPERATION-INVOKED-EVENT>
                   <SHORT-NAME>OIT_TimerComponent_GetTime_FreeRunningTimer_GetTime</SHORT-NAME>
                   <START-ON-EVENT-REF DEST="RUNNABLE-ENTITY">/ComponentTypes/TimerComponent/TimerComponent_InternalBehavior/TimerComponent_GetTime</START-ON-EVENT-REF>
@@ -62,15 +67,21 @@
                   <SYMBOL>TimerComponent_Init</SYMBOL>
                 </RUNNABLE-ENTITY>
                 <RUNNABLE-ENTITY>
-                  <SHORT-NAME>TimerComponent_GetTime</SHORT-NAME>
+                  <SHORT-NAME>TimerComponent_Tick</SHORT-NAME>
                   <MINIMUM-START-INTERVAL>0</MINIMUM-START-INTERVAL>
                   <CAN-BE-INVOKED-CONCURRENTLY>false</CAN-BE-INVOKED-CONCURRENTLY>
+                  <SYMBOL>TimerComponent_Tick</SYMBOL>
+                </RUNNABLE-ENTITY>
+                <RUNNABLE-ENTITY>
+                  <SHORT-NAME>TimerComponent_GetTime</SHORT-NAME>
+                  <MINIMUM-START-INTERVAL>0</MINIMUM-START-INTERVAL>
+                  <CAN-BE-INVOKED-CONCURRENTLY>true</CAN-BE-INVOKED-CONCURRENTLY>
                   <SYMBOL>TimerComponent_GetTime</SYMBOL>
                 </RUNNABLE-ENTITY>
                 <RUNNABLE-ENTITY>
                   <SHORT-NAME>TimerComponent_IsTimerElapsed</SHORT-NAME>
                   <MINIMUM-START-INTERVAL>0</MINIMUM-START-INTERVAL>
-                  <CAN-BE-INVOKED-CONCURRENTLY>false</CAN-BE-INVOKED-CONCURRENTLY>
+                  <CAN-BE-INVOKED-CONCURRENTLY>true</CAN-BE-INVOKED-CONCURRENTLY>
                   <SYMBOL>TimerComponent_IsTimerElapsed</SYMBOL>
                 </RUNNABLE-ENTITY>
               </RUNNABLES>

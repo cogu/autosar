@@ -47,6 +47,10 @@ Non-collectable elements are various sub-elements to collectable elements.
   `transformerErrorHandling`, `return_value_provision`, `RTE_RUNNABLEAPI_<rn>` scoping,
   multi-inclusion guards, and optional MemMap wrapping), `MemMapGenerator` (`<SWC>_MemMap.h` /
   `Rte_MemMap.h` stubs), and `ContractPhaseGenerator` facade.
+* Replaced `examples/template` with an upgraded `examples/demo_system` example featuring a complete
+  AUTOSAR `Platform_Types` template model and two end-to-end workflows: `arxml_export/`
+  (ARXML export for commercial toolchains) and `contract_phase/` (direct RTE contract-phase header
+  generation with compilable ISO C99 SWC implementations and a CMake build).
 
 ### Changed
 

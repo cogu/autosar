@@ -71,7 +71,7 @@ Validates generated `*.arxml` files across all target schemas in [`doc/schema/`]
 
 ### Usage
 ```bash
-# Validate default directories (examples/xml and examples/template/generated) silently
+# Validate default directories (examples/xml and examples/demo_system/arxml_export/output) silently
 validate_xml.cmd               # Windows
 ./validate_xml.sh              # Linux
 

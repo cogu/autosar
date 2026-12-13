@@ -253,7 +253,7 @@ def main():
     else:
         target_paths = [
             os.path.join(repo_root, 'examples', 'xml'),
-            os.path.join(repo_root, 'examples', 'template', 'generated')
+            os.path.join(repo_root, 'examples', 'demo_system', 'arxml_export', 'output')
         ]
 
     xml_files = find_xml_files(target_paths, repo_root)

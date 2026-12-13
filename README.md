@@ -173,7 +173,7 @@ Methods in the advanced API:
 
 It can be quite powerful when used the right way but requires some setting up.
 
-There's no user guide yet. See the files under [examples/template](examples/template/) for reference.
+There's no user guide yet. See the files under [examples/demo_system](examples/demo_system/) for reference.
 
 #### Common methods
 
