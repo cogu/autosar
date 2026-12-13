@@ -5,6 +5,8 @@ For legacy `v0.4.x` releases, see the `maintenance/0.4` branch.
 
 ## [Unreleased]
 
+## [v0.5.10] - 2026-12-13
+
 ### Added
 
 * Component template helpers in `autosar.xml.template`:
@@ -37,8 +39,8 @@ For legacy `v0.4.x` releases, see the `maintenance/0.4` branch.
 * Refactored `examples/demo_system/model/` (including new `ports.py`) to showcase
   the new template API.
 * Migrated XML enumerations in `autosar.xml.enumeration` and `autosar.model.enumeration`
-  to `StrEnum`, removing ~1,000+ lines of `xml_to_enum_map` / `enum_to_xml_map` tables
-  and adding typed `@overload` support on `xml_to_enum`.
+  to `StrEnum`, removing ~1,000+ lines of `xml_to_enum_map` / `enum_to_xml_map` /
+  `str_to_enum_map` tables and adding typed `@overload` support on `xml_to_enum`.
 
 ### Fixed
 

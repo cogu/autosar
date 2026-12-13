@@ -317,7 +317,7 @@ Below is a rough roadmap of planned releases.
 
 **v0.5.10:** Refactoring and improvements
 
-* Migrate XML enumerations to `StrEnum` and simplify the template mechanism (see [BACKLOG.md](BACKLOG.md)).
+* Migrate XML enumerations to `StrEnum` and simplify the template mechanism.
 
 **v0.5.11:** Documentation
 
