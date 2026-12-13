@@ -1049,29 +1049,27 @@ def enum_to_xml(enum_item: StrEnum, schema_version: int = ar_base.DEFAULT_SCHEMA
     return enum_item.value
 
 
-str_to_enum_map = {
-    "PackageRole": {
-        "APPLICATION_DATA_TYPE": PackageRole.APPLICATION_DATA_TYPE,
-        "ApplicationDataType": PackageRole.APPLICATION_DATA_TYPE,
-        "BASE_TYPE": PackageRole.BASE_TYPE,
-        "BaseType": PackageRole.BASE_TYPE,
-        "COMPONENT_TYPE": PackageRole.COMPONENT_TYPE,
-        "ComponentType": PackageRole.COMPONENT_TYPE,
-        "COMPU_METHOD": PackageRole.COMPU_METHOD,
-        "CompuMethod": PackageRole.COMPU_METHOD,
-        "DATA_CONSTRAINT": PackageRole.DATA_CONSTRAINT,
-        "DataConstraint": PackageRole.DATA_CONSTRAINT,
-        "IMPLEMENTATION_DATA_TYPE": PackageRole.IMPLEMENTATION_DATA_TYPE,
-        "ImplementationDataType": PackageRole.IMPLEMENTATION_DATA_TYPE,
-        "MODE_DECLARATION": PackageRole.MODE_DECLARATION,
-        "ModeDeclaration": PackageRole.MODE_DECLARATION,
-        "PORT_INTERFACE": PackageRole.PORT_INTERFACE,
-        "PortInterface": PackageRole.PORT_INTERFACE,
-        "Unit": PackageRole.UNIT,
-        "UNIT": PackageRole.UNIT,
-        "CONSTANT": PackageRole.CONSTANT,
-        "Constant": PackageRole.CONSTANT,
-    }
+_PACKAGE_ROLE_MAP: dict[str, PackageRole] = {
+    "APPLICATION_DATA_TYPE": PackageRole.APPLICATION_DATA_TYPE,
+    "ApplicationDataType": PackageRole.APPLICATION_DATA_TYPE,
+    "BASE_TYPE": PackageRole.BASE_TYPE,
+    "BaseType": PackageRole.BASE_TYPE,
+    "COMPONENT_TYPE": PackageRole.COMPONENT_TYPE,
+    "ComponentType": PackageRole.COMPONENT_TYPE,
+    "COMPU_METHOD": PackageRole.COMPU_METHOD,
+    "CompuMethod": PackageRole.COMPU_METHOD,
+    "DATA_CONSTRAINT": PackageRole.DATA_CONSTRAINT,
+    "DataConstraint": PackageRole.DATA_CONSTRAINT,
+    "IMPLEMENTATION_DATA_TYPE": PackageRole.IMPLEMENTATION_DATA_TYPE,
+    "ImplementationDataType": PackageRole.IMPLEMENTATION_DATA_TYPE,
+    "MODE_DECLARATION": PackageRole.MODE_DECLARATION,
+    "ModeDeclaration": PackageRole.MODE_DECLARATION,
+    "PORT_INTERFACE": PackageRole.PORT_INTERFACE,
+    "PortInterface": PackageRole.PORT_INTERFACE,
+    "Unit": PackageRole.UNIT,
+    "UNIT": PackageRole.UNIT,
+    "CONSTANT": PackageRole.CONSTANT,
+    "Constant": PackageRole.CONSTANT,
 }
 
 
@@ -1079,4 +1077,4 @@ def str_to_package_role(name: str) -> PackageRole:
     """
     Convert string to PackageRole Enum
     """
-    return str_to_enum_map["PackageRole"][name]
+    return _PACKAGE_ROLE_MAP[name]
