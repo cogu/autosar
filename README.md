@@ -315,13 +315,17 @@ Below is a rough roadmap of planned releases.
 * SWC RTE contract-phase generator
 * Upgrade cfile dependency to v0.5.x
 
-**v0.5.10:** Enumeration refactoring
+**v0.5.10:** Refactoring and improvements
 
-* Migrate XML enumerations in `autosar.xml.enumeration` to `StrEnum` and remove redundant mapping tables.
+* Migrate XML enumerations to `StrEnum` and simplify the template mechanism (see [BACKLOG.md](BACKLOG.md)).
 
 **v0.5.11:** Documentation
 
 * Start documentation work.
+
+**v0.5.12:** AUTOSAR R23-11 support
+
+* Add AUTOSAR R23-11 (`00052`) schema and spec support.
 
 **v0.6.0:** Stable version, publish to PyPI.
 
