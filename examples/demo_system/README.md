@@ -16,6 +16,7 @@ examples/demo_system/
 │   ├── constants.py       # Init value ConstantSpecifications (scalar & record)
 │   ├── mode.py            # EcuM_Mode ModeDeclarationGroup
 │   ├── portinterface.py   # ModeSwitch, ClientServer, SenderReceiver, Parameter interfaces
+│   ├── ports.py           # Reusable PortTemplate and SignalTemplate definitions
 │   ├── component.py       # TimerComponent, VehicleMonitor, CompositionComponent
 │   └── workspace.py       # Shared namespace & behavior-settings builder
 ├── arxml_export/          # Use Case 1: Template model -> ARXML files (output/)

@@ -4,29 +4,22 @@ PortInterface templates for the demo_system model.
 # pylint: disable=C0103
 
 import autosar.xml.element as ar_element
+import autosar.xml.enumeration as ar_enum
+import autosar.xml.template as ar_template
 import autosar.xml.workspace as ar_workspace
 from . import datatype, factory, mode, platform
 
-NAMESPACE = "Default"
 
-
-def create_free_running_timer_interface(
-    package: ar_element.Package,
-    workspace: ar_workspace.Workspace,
-    deps: dict[str, ar_element.ARElement] | None,
-    **_kwargs,
-) -> ar_element.ClientServerInterface:
+@ar_template.element_template(ar_enum.PackageRole.PORT_INTERFACE)
+def FreeRunningTimer_I(workspace: ar_workspace.Workspace) -> ar_element.ClientServerInterface:
     """Create ClientServerInterface FreeRunningTimer_I."""
-    assert deps is not None
-    uint32_impl_type = deps[platform.ImplementationTypes.uint32.ref(workspace)]
-    boolean_impl_type = deps[platform.ImplementationTypes.boolean.ref(workspace)]
-    assert isinstance(uint32_impl_type, ar_element.ImplementationDataType)
-    assert isinstance(boolean_impl_type, ar_element.ImplementationDataType)
+    uint32_impl_type = workspace.apply(platform.ImplementationTypes.uint32)
+    boolean_impl_type = workspace.apply(platform.ImplementationTypes.boolean)
 
     port_interface = ar_element.ClientServerInterface("FreeRunningTimer_I")
     err_not_init = port_interface.create_possible_error("E_NOT_INITIALIZED", 1)
     err_ref = ar_element.ApplicationErrorRef(
-        f"{package.ref()}/{port_interface.name}/{err_not_init.name}"
+        f"{FreeRunningTimer_I.ref(workspace)}/{err_not_init.name}"
     )
 
     op_get_time = port_interface.create_operation("GetTime", possible_error_refs=err_ref)
@@ -41,43 +34,29 @@ def create_free_running_timer_interface(
 
 EcuM_CurrentMode_I = factory.ModeSwitchInterfaceTemplate(
     "EcuM_CurrentMode_I",
-    NAMESPACE,
     mode.EcuM_Mode,
     "currentMode",
     is_service=True,
 )
 
-FreeRunningTimer_I = factory.GenericPortInterfaceTemplate(
-    "FreeRunningTimer_I",
-    NAMESPACE,
-    create_free_running_timer_interface,
-    depends=[
-        platform.ImplementationTypes.uint32,
-        platform.ImplementationTypes.boolean,
-    ],
-)
-
 EngineSpeed_I = factory.SenderReceiverInterfaceTemplate(
-    "EngineSpeed_I", NAMESPACE, datatype.EngineSpeed_T
+    "EngineSpeed_I", datatype.EngineSpeed_T
 )
 VehicleSpeed_I = factory.SenderReceiverInterfaceTemplate(
-    "VehicleSpeed_I", NAMESPACE, datatype.VehicleSpeed_T
+    "VehicleSpeed_I", datatype.VehicleSpeed_T
 )
 OverSpeedWarning_I = factory.SenderReceiverInterfaceTemplate(
     "OverSpeedWarning_I",
-    NAMESPACE,
     datatype.InactiveActive_T,
     data_element_name="WarningState",
 )
 VehicleStatus_I = factory.SenderReceiverInterfaceTemplate(
     "VehicleStatus_I",
-    NAMESPACE,
     datatype.VehicleStatus_T,
     data_element_name="Status",
 )
 MonitorConfig_I = factory.ParameterInterfaceTemplate(
     "MonitorConfig_I",
-    NAMESPACE,
     datatype.VehicleSpeed_T,
     parameter_name="OverSpeedThreshold",
     init_value=120,

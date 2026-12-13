@@ -1,17 +1,19 @@
 """
 AUTOSAR XML Workspace
 """
-from collections.abc import Sequence
 import posixpath
 import os
 import tomllib
-from typing import Any
+from typing import Any, TypeVar, cast, overload
 import autosar.base as ar_base
 import autosar.xml.element as ar_element
 import autosar.xml.enumeration as ar_enum
 import autosar.xml.template as ar_template
 import autosar.xml.document as ar_document
 from autosar.xml.writer import Writer
+
+_ElementT = TypeVar("_ElementT", bound=ar_element.ARElement)
+_ResultT = TypeVar("_ResultT")
 
 
 class DocumentConfig:
@@ -178,16 +180,32 @@ class Workspace(ar_element.PackageCollection):
             raise RuntimeError("Internal package map not initialized")
         return self.package_map[package_key]
 
-    def apply(self, template: Any, **kwargs) -> Any:
+    @overload
+    def apply(self, template: ar_template.ElementTemplate[_ElementT]) -> _ElementT:
+        ...
+
+    @overload
+    def apply(self, template: ar_template.GenericTemplate[_ResultT], **kwargs: Any) -> _ResultT:
+        ...
+
+    @overload
+    def apply(self, template: ar_template.TemplateBase, **kwargs: Any) -> Any:
+        ...
+
+    def apply(self, template: ar_template.TemplateBase, **kwargs: Any) -> Any:
         """
-        Applies template oject in this workspace
+        Apply a template object in this workspace.
         """
         if isinstance(template, ar_template.ElementTemplate):
-            return self._apply_element_template(template, kwargs)
-        elif isinstance(template, ar_template.GenericTemplate):
+            if kwargs:
+                raise TypeError(
+                    f"ElementTemplate '{template.element_name}' does not accept keyword arguments: "
+                    f"{', '.join(kwargs)}"
+                )
+            return self._apply_element_template(template)
+        if isinstance(template, ar_template.GenericTemplate):
             return template.apply(self, **kwargs)
-        else:
-            raise NotImplementedError(f"Unknown template type: {str(type(template))}")
+        raise NotImplementedError(f"Unknown template type: {str(type(template))}")
 
     def create_document(self, file_path: str, packages: str | list[str] | None = None) -> None:
         """
@@ -349,50 +367,31 @@ class Workspace(ar_element.PackageCollection):
                 raise ValueError(f"suffix_filters: Invalid type '{str(type(value))}'")
         self.create_document_mapping(package_ref, tuple(element_types), suffix_filters)
 
-    def _apply_element_template(self, template: ar_template.ElementTemplate, kwargs: dict) -> ar_element.ARElement:
+    def _apply_element_template(
+        self,
+        template: ar_template.ElementTemplate[_ElementT],
+    ) -> _ElementT:
         """
         Wrapper for element templates.
 
-        Before create-method is called:
-        * Make sure dependencies have been created
-        * Make sure the necessary package has been created
-        * Make sure the element doesn't already exists in the package
+        Before creation:
+        * Applies any optional ``template.depends`` templates
+        * Ensures the target package for ``(namespace_name, package_role)`` exists
+        * Returns the existing element if ``element_name`` is already in the package
 
-        After create-method is called:
-          if template.append_to_package is True (default):
-            Adds the created element to the given package
+        Otherwise delegates creation and package attachment to
+        ``template.apply_to_package(package, self)``.
         """
         if template.depends is not None:
-            depends_map = self._create_dependencies(template.depends)
-        else:
-            depends_map = None
+            for dependency in template.depends:
+                self.apply(dependency)
         package_ref = self.get_package_ref_by_role(template.namespace_name, template.package_role)
         package: ar_element.Package = self.make_packages(package_ref)
         if isinstance(package, ar_element.Package):
             elem = package.find(template.element_name)
             if elem is None:
-                elem = template.create(package, self, depends_map, **kwargs)
-                if elem is None:
-                    raise TypeError(f"{template.element_name}: Create-method did not return an element")
-                if not isinstance(elem, ar_element.ARElement):
-                    raise TypeError(f"{str(type(elem))}: Class is not an ARElement")
-                if template.append_to_package:
-                    package.append(elem)
-            elif not isinstance(elem, ar_element.ARElement):
-                raise TypeError(f"{str(type(elem))}: Class is not an ARElement")
-            return elem
-        else:
-            raise TypeError(f"Expected Package, got {str(type(package))}")
-
-    def _create_dependencies(self, dependencies: Sequence[ar_template.TemplateBase]
-                             ) -> dict[str, ar_element.ARElement]:
-        item_map = {}
-        for dependency in dependencies:
-            elem = self.apply(dependency)
+                return template.apply_to_package(package, self)
             if not isinstance(elem, ar_element.ARElement):
                 raise TypeError(f"{str(type(elem))}: Class is not an ARElement")
-            ref_fn = getattr(elem, "ref", None)
-            if ref_fn is None:
-                raise NotImplementedError(f"{str(type(elem))}: Class is missing its ref method")
-            item_map[str(ref_fn())] = elem
-        return item_map
+            return cast(_ElementT, elem)
+        raise TypeError(f"Expected Package, got {str(type(package))}")

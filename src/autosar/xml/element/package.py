@@ -49,6 +49,19 @@ class Package(CollectableElement):
         else:
             raise TypeError(f"Invalid type {str(type(item))}")
 
+    def remove(self, item: CollectableElement) -> None:
+        """Remove a previously appended element or sub-package."""
+        if item.name not in self._collection_map or self._collection_map[item.name] is not item:
+            raise ValueError(f"Item '{item.name}' not found in package '{self.name}'")
+        if isinstance(item, Package):
+            self.packages.remove(item)
+        elif isinstance(item, ARElement):
+            self.elements.remove(item)
+        else:
+            raise TypeError(f"Invalid type {str(type(item))}")
+        del self._collection_map[item.name]
+        item.parent = None
+
     def make_packages(self, ref: str) -> "Package":
         """
         Recursively creates sub-packages

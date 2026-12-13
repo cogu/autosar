@@ -33,6 +33,14 @@
     <AR-PACKAGE>
       <SHORT-NAME>PortInterfaces</SHORT-NAME>
       <ELEMENTS>
+        <MODE-SWITCH-INTERFACE>
+          <SHORT-NAME>EcuM_CurrentMode_I</SHORT-NAME>
+          <IS-SERVICE>true</IS-SERVICE>
+          <MODE-GROUP>
+            <SHORT-NAME>currentMode</SHORT-NAME>
+            <TYPE-TREF DEST="MODE-DECLARATION-GROUP">/ModeDclrGroups/EcuM_Mode</TYPE-TREF>
+          </MODE-GROUP>
+        </MODE-SWITCH-INTERFACE>
         <SENDER-RECEIVER-INTERFACE>
           <SHORT-NAME>EngineSpeed_I</SHORT-NAME>
           <DATA-ELEMENTS>
@@ -51,46 +59,6 @@
             </VARIABLE-DATA-PROTOTYPE>
           </DATA-ELEMENTS>
         </SENDER-RECEIVER-INTERFACE>
-        <SENDER-RECEIVER-INTERFACE>
-          <SHORT-NAME>OverSpeedWarning_I</SHORT-NAME>
-          <DATA-ELEMENTS>
-            <VARIABLE-DATA-PROTOTYPE>
-              <SHORT-NAME>WarningState</SHORT-NAME>
-              <TYPE-TREF DEST="IMPLEMENTATION-DATA-TYPE">/DataTypes/ImplementationDataTypes/InactiveActive_T</TYPE-TREF>
-            </VARIABLE-DATA-PROTOTYPE>
-          </DATA-ELEMENTS>
-        </SENDER-RECEIVER-INTERFACE>
-        <SENDER-RECEIVER-INTERFACE>
-          <SHORT-NAME>VehicleStatus_I</SHORT-NAME>
-          <DATA-ELEMENTS>
-            <VARIABLE-DATA-PROTOTYPE>
-              <SHORT-NAME>Status</SHORT-NAME>
-              <TYPE-TREF DEST="IMPLEMENTATION-DATA-TYPE">/DataTypes/ImplementationDataTypes/VehicleStatus_T</TYPE-TREF>
-            </VARIABLE-DATA-PROTOTYPE>
-          </DATA-ELEMENTS>
-        </SENDER-RECEIVER-INTERFACE>
-        <PARAMETER-INTERFACE>
-          <SHORT-NAME>MonitorConfig_I</SHORT-NAME>
-          <PARAMETERS>
-            <PARAMETER-DATA-PROTOTYPE>
-              <SHORT-NAME>OverSpeedThreshold</SHORT-NAME>
-              <TYPE-TREF DEST="IMPLEMENTATION-DATA-TYPE">/DataTypes/ImplementationDataTypes/VehicleSpeed_T</TYPE-TREF>
-              <INIT-VALUE>
-                <NUMERICAL-VALUE-SPECIFICATION>
-                  <VALUE>120</VALUE>
-                </NUMERICAL-VALUE-SPECIFICATION>
-              </INIT-VALUE>
-            </PARAMETER-DATA-PROTOTYPE>
-          </PARAMETERS>
-        </PARAMETER-INTERFACE>
-        <MODE-SWITCH-INTERFACE>
-          <SHORT-NAME>EcuM_CurrentMode_I</SHORT-NAME>
-          <IS-SERVICE>true</IS-SERVICE>
-          <MODE-GROUP>
-            <SHORT-NAME>currentMode</SHORT-NAME>
-            <TYPE-TREF DEST="MODE-DECLARATION-GROUP">/ModeDclrGroups/EcuM_Mode</TYPE-TREF>
-          </MODE-GROUP>
-        </MODE-SWITCH-INTERFACE>
         <CLIENT-SERVER-INTERFACE>
           <SHORT-NAME>FreeRunningTimer_I</SHORT-NAME>
           <OPERATIONS>
@@ -138,6 +106,38 @@
             </APPLICATION-ERROR>
           </POSSIBLE-ERRORS>
         </CLIENT-SERVER-INTERFACE>
+        <PARAMETER-INTERFACE>
+          <SHORT-NAME>MonitorConfig_I</SHORT-NAME>
+          <PARAMETERS>
+            <PARAMETER-DATA-PROTOTYPE>
+              <SHORT-NAME>OverSpeedThreshold</SHORT-NAME>
+              <TYPE-TREF DEST="IMPLEMENTATION-DATA-TYPE">/DataTypes/ImplementationDataTypes/VehicleSpeed_T</TYPE-TREF>
+              <INIT-VALUE>
+                <NUMERICAL-VALUE-SPECIFICATION>
+                  <VALUE>120</VALUE>
+                </NUMERICAL-VALUE-SPECIFICATION>
+              </INIT-VALUE>
+            </PARAMETER-DATA-PROTOTYPE>
+          </PARAMETERS>
+        </PARAMETER-INTERFACE>
+        <SENDER-RECEIVER-INTERFACE>
+          <SHORT-NAME>OverSpeedWarning_I</SHORT-NAME>
+          <DATA-ELEMENTS>
+            <VARIABLE-DATA-PROTOTYPE>
+              <SHORT-NAME>WarningState</SHORT-NAME>
+              <TYPE-TREF DEST="IMPLEMENTATION-DATA-TYPE">/DataTypes/ImplementationDataTypes/InactiveActive_T</TYPE-TREF>
+            </VARIABLE-DATA-PROTOTYPE>
+          </DATA-ELEMENTS>
+        </SENDER-RECEIVER-INTERFACE>
+        <SENDER-RECEIVER-INTERFACE>
+          <SHORT-NAME>VehicleStatus_I</SHORT-NAME>
+          <DATA-ELEMENTS>
+            <VARIABLE-DATA-PROTOTYPE>
+              <SHORT-NAME>Status</SHORT-NAME>
+              <TYPE-TREF DEST="IMPLEMENTATION-DATA-TYPE">/DataTypes/ImplementationDataTypes/VehicleStatus_T</TYPE-TREF>
+            </VARIABLE-DATA-PROTOTYPE>
+          </DATA-ELEMENTS>
+        </SENDER-RECEIVER-INTERFACE>
       </ELEMENTS>
     </AR-PACKAGE>
   </AR-PACKAGES>

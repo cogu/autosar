@@ -17,16 +17,16 @@ Replace the ~1,000+ lines of hand-maintained `xml_to_enum_map` and `enum_to_xml_
 * [x] Update `xml_to_enum` and `src/autosar/xml/reader.py` to return concrete enum types instead of generic `Enum`, resolving the related `pyright` type errors in `reader.py`.
 * [x] Verify full round-trip compatibility across all existing XML unit tests and `./validate_xml.sh`.
 
-### 2. Template Mechanism Improvements (`autosar.xml.template`)
+### 2. Template Mechanism Improvements (`autosar.xml.template`) (Completed)
 
 Streamline `ElementTemplate` and bring the most ergonomic patterns from production `vap_template` workflows into the namespace-based architecture:
 
-* [ ] **Generic `ElementTemplate[T]`**: Parameterize `ElementTemplate` by its created `ARElement` type so `workspace.apply(tpl)` returns `T` directly with full IDE autocomplete and static type checking.
-* [ ] **Single-argument `create()` & on-demand dependencies**: Replace the 4-argument `create(package, workspace, dependencies, **kwargs)` signature with a single argument (`workspace` or `TemplateContext`), resolving dependencies on demand via `workspace.apply(dep)` instead of maintaining duplicate `depends=[...]` lists and `deps[tpl.ref(ws)]` lookups.
-* [ ] **Default namespace**: Default `namespace_name` to `"Default"` to eliminate repetitive `NAMESPACE` boilerplate across model files.
-* [ ] **Eliminate the `append_to_package=False` footgun**: Provide component template base classes (`ApplicationSwcTemplate`, `CompositionSwcTemplate`) and/or a `@swc_template` decorator that creates and attaches the SWC to its package automatically before populating ports, behavior, and connectors.
-* [ ] **Reusable Port / Signal templates**: Add `PortTemplate` / `SignalTemplate` abstractions bundling port name, port interface, init value, and `com_spec` defaults into `.Send`/`.Receive` or `.Provide`/`.Require` helpers so large teams don't duplicate `com_spec` dicts across SWCs.
-* [ ] **Upgrade `examples/demo_system/`**: Refactor `examples/demo_system/model/` to showcase the improved template API while keeping both `arxml_export/` and `contract_phase/` outputs clean and validated.
+* [x] **Generic `ElementTemplate[T]`**: Parameterize `ElementTemplate` by its created `ARElement` type so `workspace.apply(tpl)` returns `T` directly with full IDE autocomplete and static type checking.
+* [x] **Single-argument `create()` & on-demand dependencies**: Replace the 4-argument `create(package, workspace, dependencies, **kwargs)` signature with a single argument (`workspace`), resolving dependencies on demand via `workspace.apply(dep)` instead of maintaining duplicate `depends=[...]` lists and `deps[tpl.ref(ws)]` lookups.
+* [x] **Default namespace**: Default `namespace_name` to `"Default"` to eliminate repetitive `NAMESPACE` boilerplate across model files.
+* [x] **Eliminate the `append_to_package=False` footgun**: Provide component template base classes (`SwComponentTemplate`, `ApplicationSwcTemplate`, `CompositionSwcTemplate`) and `@swc_template` / `@composition_swc_template` decorators that create and attach the SWC to its package automatically before populating ports, behavior, and connectors.
+* [x] **Reusable Port / Signal templates**: Add `PortTemplate` / `SignalTemplate` abstractions bundling port name, port interface, init value, and `com_spec` defaults into `.Send`/`.Receive` or `.Provide`/`.Require` helpers so large teams don't duplicate `com_spec` dicts across SWCs.
+* [x] **Upgrade `examples/demo_system/`**: Refactor `examples/demo_system/model/` to showcase the improved template API while keeping both `arxml_export/` and `contract_phase/` outputs clean and validated.
 
 ---
 

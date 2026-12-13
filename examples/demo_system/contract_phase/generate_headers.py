@@ -11,7 +11,6 @@ CMake and any standard C99 compiler.
 import os
 import sys
 import autosar.generator as ar_gen
-import autosar.xml.element as ar_element
 
 
 def main() -> None:
@@ -24,10 +23,8 @@ def main() -> None:
 
     workspace = model_workspace.build_workspace()
 
-    timer_swc = workspace.find(component.TimerComponent.ref(workspace))
-    monitor_swc = workspace.find(component.VehicleMonitor.ref(workspace))
-    assert isinstance(timer_swc, ar_element.AtomicSoftwareComponentType)
-    assert isinstance(monitor_swc, ar_element.AtomicSoftwareComponentType)
+    timer_swc = workspace.apply(component.TimerComponent)
+    monitor_swc = workspace.apply(component.VehicleMonitor)
 
     include_dir = os.path.join(os.path.dirname(__file__), "include")
     config = ar_gen.GeneratorConfig.standalone()

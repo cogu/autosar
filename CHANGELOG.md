@@ -5,8 +5,30 @@ For legacy `v0.4.x` releases, see the `maintenance/0.4` branch.
 
 ## [Unreleased]
 
+### Added
+
+* Added `SwComponentTemplate`, `ApplicationSwcTemplate`, `CompositionSwcTemplate`, and
+  `@element_template`, `@swc_template`, and `@composition_swc_template` decorators in
+  `autosar.xml.template`, automatically attaching SWCs to their target package before populating
+  ports, behavior, and connectors (with rollback on failure via `Package.remove`).
+* Added reusable `PortTemplate`, `SignalTemplate`, `ProvidePortEndpoint`, `RequirePortEndpoint`,
+  and `apply_ports` in `autosar.xml.template` bundling port names, port interfaces, init constants,
+  and default `com_spec` options (`.Provide`/`.Require`, `.Send`/`.Receive`, `.provide()`/`.require()`,
+  `.send()`/`.receive()`).
+* Added `ElementTemplate.package(workspace)` and `Package.remove(item)` helpers.
+* Added Pyrefly type checking (`./run_pyrefly.sh`) and integrated it into GitHub Actions CI.
+
 ### Changed
 
+* Overhauled `autosar.xml.template` and `Workspace.apply` (breaking change):
+  * Parameterized `ElementTemplate[T]` and `GenericTemplate[T]` with typed `Workspace.apply`
+    overloads so `workspace.apply(tpl)` returns `T` directly.
+  * Simplified `ElementTemplate.create(workspace)` to a single argument and removed
+    `append_to_package`; dependencies are now resolved on demand via `workspace.apply(dep)`
+    (with optional `depends=[...]` retained for side-effect templates).
+  * Reordered `ElementTemplate.__init__(element_name, package_role, namespace_name="Default", depends=None)`
+    with `DEFAULT_NAMESPACE = "Default"`.
+* Refactored `examples/demo_system/model/` (including new `ports.py`) to showcase the new template API.
 * Migrated XML enumerations in `autosar.xml.enumeration` (and `autosar.model.enumeration`) to
   `StrEnum`, removing the redundant `xml_to_enum_map` and `enum_to_xml_map` tables (~1,000+ lines)
   and adding typed `@overload` support on `xml_to_enum` accepting enum classes directly.
@@ -14,7 +36,7 @@ For legacy `v0.4.x` releases, see the `maintenance/0.4` branch.
 ### Fixed
 
 * Fixed missing `ServiceKind` XML mapping support (now serialized/deserialized natively as `StrEnum`).
-* Fixed latent type and runtime bugs uncovered by Pyright across `autosar.xml`.
+* Fixed latent type and runtime bugs uncovered by Pyright/Pyrefly across `autosar.xml`.
 
 ## [v0.5.9] - 2026-12-13
 

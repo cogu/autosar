@@ -2,15 +2,14 @@
 Reusable AUTOSAR XML template factory classes for the demo_system model.
 """
 
-from typing import Any, Callable
+from typing import Any
 import autosar.xml.element as ar_element
 import autosar.xml.enumeration as ar_enum
 import autosar.xml.template as ar_template
-from autosar.xml.template import TemplateBase
 import autosar.xml.workspace as ar_workspace
 
 
-class SwBaseTypeTemplate(ar_template.ElementTemplate):
+class SwBaseTypeTemplate(ar_template.ElementTemplate[ar_element.SwBaseType]):
     """
     Template class for SwBaseType elements.
     """
@@ -18,25 +17,22 @@ class SwBaseTypeTemplate(ar_template.ElementTemplate):
     def __init__(
         self,
         element_name: str,
-        namespace_name: str,
         bit_size: int | None = None,
         encoding: ar_enum.BaseTypeEncoding | str | None = None,
         native_declaration: str | None = None,
+        *,
         category: str = "FIXED_LENGTH",
+        namespace_name: str = ar_template.DEFAULT_NAMESPACE,
     ) -> None:
-        super().__init__(element_name, namespace_name, ar_enum.PackageRole.BASE_TYPE)
+        super().__init__(
+            element_name, ar_enum.PackageRole.BASE_TYPE, namespace_name=namespace_name
+        )
         self.category = category
         self.bit_size = bit_size
         self.encoding = encoding
         self.native_declaration = native_declaration
 
-    def create(
-        self,
-        package: ar_element.Package,
-        workspace: ar_workspace.Workspace,
-        dependencies: dict[str, ar_element.ARElement] | None,
-        **kwargs,
-    ) -> ar_element.SwBaseType:
+    def create(self, workspace: ar_workspace.Workspace) -> ar_element.SwBaseType:
         """Factory method for SwBaseType."""
         return ar_element.SwBaseType(
             name=self.element_name,
@@ -47,7 +43,7 @@ class SwBaseTypeTemplate(ar_template.ElementTemplate):
         )
 
 
-class DataConstraintInternalTemplate(ar_template.ElementTemplate):
+class DataConstraintInternalTemplate(ar_template.ElementTemplate[ar_element.DataConstraint]):
     """
     Template class for internal DataConstraint elements.
     """
@@ -55,28 +51,25 @@ class DataConstraintInternalTemplate(ar_template.ElementTemplate):
     def __init__(
         self,
         element_name: str,
-        namespace_name: str,
         lower_limit: int | float,
         upper_limit: int | float,
+        *,
+        namespace_name: str = ar_template.DEFAULT_NAMESPACE,
     ) -> None:
-        super().__init__(element_name, namespace_name, ar_enum.PackageRole.DATA_CONSTRAINT)
+        super().__init__(
+            element_name, ar_enum.PackageRole.DATA_CONSTRAINT, namespace_name=namespace_name
+        )
         self.lower_limit = lower_limit
         self.upper_limit = upper_limit
 
-    def create(
-        self,
-        package: ar_element.Package,
-        workspace: ar_workspace.Workspace,
-        dependencies: dict[str, ar_element.ARElement] | None,
-        **kwargs,
-    ) -> ar_element.DataConstraint:
+    def create(self, workspace: ar_workspace.Workspace) -> ar_element.DataConstraint:
         """Factory method for DataConstraint."""
         return ar_element.DataConstraint.make_internal(
             self.element_name, self.lower_limit, self.upper_limit
         )
 
 
-class CompuMethodEnumTemplate(ar_template.ElementTemplate):
+class CompuMethodEnumTemplate(ar_template.ElementTemplate[ar_element.CompuMethod]):
     """
     Template class for TEXTTABLE CompuMethod elements.
     """
@@ -84,22 +77,19 @@ class CompuMethodEnumTemplate(ar_template.ElementTemplate):
     def __init__(
         self,
         element_name: str,
-        namespace_name: str,
         value_table: list[str] | list[tuple],
+        *,
         desc: str | None = None,
+        namespace_name: str = ar_template.DEFAULT_NAMESPACE,
     ) -> None:
-        super().__init__(element_name, namespace_name, ar_enum.PackageRole.COMPU_METHOD)
+        super().__init__(
+            element_name, ar_enum.PackageRole.COMPU_METHOD, namespace_name=namespace_name
+        )
         self.category = "TEXTTABLE"
         self.value_table = value_table
         self.desc = desc
 
-    def create(
-        self,
-        package: ar_element.Package,
-        workspace: ar_workspace.Workspace,
-        dependencies: dict[str, ar_element.ARElement] | None,
-        **kwargs,
-    ) -> ar_element.CompuMethod:
+    def create(self, workspace: ar_workspace.Workspace) -> ar_element.CompuMethod:
         """Factory method for CompuMethod."""
         computation = ar_element.Computation.make_value_table(self.value_table)
         return ar_element.CompuMethod(
@@ -110,7 +100,7 @@ class CompuMethodEnumTemplate(ar_template.ElementTemplate):
         )
 
 
-class ImplementationValueTypeTemplate(ar_template.ElementTemplate):
+class ImplementationValueTypeTemplate(ar_template.ElementTemplate[ar_element.ImplementationDataType]):
     """
     Template class for VALUE ImplementationDataType referencing a SwBaseType.
     Intended for platform primitive types (with type_emitter='Platform_Types.h').
@@ -119,21 +109,19 @@ class ImplementationValueTypeTemplate(ar_template.ElementTemplate):
     def __init__(
         self,
         element_name: str,
-        namespace_name: str,
-        base_type: ar_template.ElementTemplate,
-        data_constraint: ar_template.ElementTemplate | None = None,
-        compu_method: ar_template.ElementTemplate | None = None,
+        base_type: ar_template.ElementTemplate[ar_element.SwBaseType],
+        data_constraint: ar_template.ElementTemplate[ar_element.DataConstraint] | None = None,
+        compu_method: ar_template.ElementTemplate[ar_element.CompuMethod] | None = None,
+        *,
         desc: str | None = None,
         calibration_access: ar_enum.SwCalibrationAccess | None = None,
         type_emitter: str | None = None,
+        namespace_name: str = ar_template.DEFAULT_NAMESPACE,
     ) -> None:
-        dependencies: list[TemplateBase] = [base_type]
-        if data_constraint is not None:
-            dependencies.append(data_constraint)
-        if compu_method is not None:
-            dependencies.append(compu_method)
         super().__init__(
-            element_name, namespace_name, ar_enum.PackageRole.IMPLEMENTATION_DATA_TYPE, dependencies
+            element_name,
+            ar_enum.PackageRole.IMPLEMENTATION_DATA_TYPE,
+            namespace_name=namespace_name,
         )
         self.category = "VALUE"
         self.desc = desc
@@ -143,18 +131,14 @@ class ImplementationValueTypeTemplate(ar_template.ElementTemplate):
         self.calibration_access = calibration_access
         self.type_emitter = type_emitter
 
-    def create(
-        self,
-        package: ar_element.Package,
-        workspace: ar_workspace.Workspace,
-        dependencies: dict[str, ar_element.ARElement] | None,
-        **kwargs,
-    ) -> ar_element.ImplementationDataType:
+    def create(self, workspace: ar_workspace.Workspace) -> ar_element.ImplementationDataType:
         """Factory method for VALUE ImplementationDataType."""
-        base_type_ref = self.base_type.ref(workspace)
-        compu_method_ref = None if self.compu_method is None else self.compu_method.ref(workspace)
+        base_type_ref = workspace.apply(self.base_type).ref()
         data_constraint_ref = (
-            None if self.data_constraint is None else self.data_constraint.ref(workspace)
+            None if self.data_constraint is None else workspace.apply(self.data_constraint).ref()
+        )
+        compu_method_ref = (
+            None if self.compu_method is None else workspace.apply(self.compu_method).ref()
         )
         sw_data_def_props = ar_element.SwDataDefPropsConditional(
             base_type_ref=base_type_ref,
@@ -171,7 +155,7 @@ class ImplementationValueTypeTemplate(ar_template.ElementTemplate):
         )
 
 
-class ImplementationPointerTypeTemplate(ar_template.ElementTemplate):
+class ImplementationPointerTypeTemplate(ar_template.ElementTemplate[ar_element.ImplementationDataType]):
     """
     Template class for DATA_REFERENCE ImplementationDataType (e.g. VoidPtr, ConstVoidPtr).
     """
@@ -179,33 +163,27 @@ class ImplementationPointerTypeTemplate(ar_template.ElementTemplate):
     def __init__(
         self,
         element_name: str,
-        namespace_name: str,
-        target_base_type: ar_template.ElementTemplate,
+        target_base_type: ar_template.ElementTemplate[ar_element.SwBaseType],
+        *,
         is_const: bool = False,
         type_emitter: str | None = None,
         desc: str | None = None,
+        namespace_name: str = ar_template.DEFAULT_NAMESPACE,
     ) -> None:
         super().__init__(
             element_name,
-            namespace_name,
             ar_enum.PackageRole.IMPLEMENTATION_DATA_TYPE,
-            [target_base_type],
+            namespace_name=namespace_name,
         )
         self.target_base_type = target_base_type
         self.is_const = is_const
         self.type_emitter = type_emitter
         self.desc = desc
 
-    def create(
-        self,
-        package: ar_element.Package,
-        workspace: ar_workspace.Workspace,
-        dependencies: dict[str, ar_element.ARElement] | None,
-        **kwargs,
-    ) -> ar_element.ImplementationDataType:
+    def create(self, workspace: ar_workspace.Workspace) -> ar_element.ImplementationDataType:
         """Factory method for DATA_REFERENCE ImplementationDataType."""
         target_props = ar_element.SwDataDefPropsConditional(
-            base_type_ref=self.target_base_type.ref(workspace),
+            base_type_ref=workspace.apply(self.target_base_type).ref(),
             impl_policy=ar_enum.SwImplPolicy.CONST if self.is_const else None,
         )
         ptr_props = ar_element.SwPointerTargetProps(
@@ -224,7 +202,7 @@ class ImplementationPointerTypeTemplate(ar_template.ElementTemplate):
         )
 
 
-class ImplementationTypeRefTemplate(ar_template.ElementTemplate):
+class ImplementationTypeRefTemplate(ar_template.ElementTemplate[ar_element.ImplementationDataType]):
     """
     Template class for TYPE_REFERENCE ImplementationDataType referencing another
     ImplementationDataType (conforming to [SWS_Rte_06711]), with optional range
@@ -234,44 +212,39 @@ class ImplementationTypeRefTemplate(ar_template.ElementTemplate):
     def __init__(
         self,
         element_name: str,
-        namespace_name: str,
-        referenced_type: ar_template.ElementTemplate,
+        referenced_type: ar_template.ElementTemplate[ar_element.ImplementationDataType],
+        *,
         lower_limit: int | float | None = None,
         upper_limit: int | float | None = None,
         invalid_value: int | float | None = None,
         desc: str | None = None,
         calibration_access: ar_enum.SwCalibrationAccess | None = None,
         data_constraint_suffix: str = "_DataConstr",
+        namespace_name: str = ar_template.DEFAULT_NAMESPACE,
     ) -> None:
-        dependencies: list[TemplateBase] = [referenced_type]
+        super().__init__(
+            element_name,
+            ar_enum.PackageRole.IMPLEMENTATION_DATA_TYPE,
+            namespace_name=namespace_name,
+        )
+        self.referenced_type = referenced_type
         self.data_constraint: DataConstraintInternalTemplate | None = None
         if lower_limit is not None and upper_limit is not None:
             self.data_constraint = DataConstraintInternalTemplate(
                 element_name + data_constraint_suffix,
-                namespace_name,
                 lower_limit,
                 upper_limit,
+                namespace_name=namespace_name,
             )
-            dependencies.append(self.data_constraint)
-        super().__init__(
-            element_name, namespace_name, ar_enum.PackageRole.IMPLEMENTATION_DATA_TYPE, dependencies
-        )
-        self.referenced_type = referenced_type
         self.invalid_value = invalid_value
         self.desc = desc
         self.calibration_access = calibration_access
 
-    def create(
-        self,
-        package: ar_element.Package,
-        workspace: ar_workspace.Workspace,
-        dependencies: dict[str, ar_element.ARElement] | None,
-        **kwargs,
-    ) -> ar_element.ImplementationDataType:
+    def create(self, workspace: ar_workspace.Workspace) -> ar_element.ImplementationDataType:
         """Factory method for TYPE_REFERENCE ImplementationDataType."""
-        impl_type_ref = self.referenced_type.ref(workspace)
+        impl_type_ref = workspace.apply(self.referenced_type).ref()
         data_constraint_ref = (
-            None if self.data_constraint is None else self.data_constraint.ref(workspace)
+            None if self.data_constraint is None else workspace.apply(self.data_constraint).ref()
         )
         invalid_spec = (
             None
@@ -292,7 +265,7 @@ class ImplementationTypeRefTemplate(ar_template.ElementTemplate):
         )
 
 
-class ImplementationEnumDataTypeTemplate(ar_template.ElementTemplate):
+class ImplementationEnumDataTypeTemplate(ar_template.ElementTemplate[ar_element.ImplementationDataType]):
     """
     Template class for enumeration ImplementationDataType using TYPE_REFERENCE
     to a platform integer ImplementationDataType (e.g. uint8) per [SWS_Rte_06711].
@@ -301,42 +274,41 @@ class ImplementationEnumDataTypeTemplate(ar_template.ElementTemplate):
     def __init__(
         self,
         element_name: str,
-        namespace_name: str,
-        referenced_type: ar_template.ElementTemplate,
+        referenced_type: ar_template.ElementTemplate[ar_element.ImplementationDataType],
         value_table: list[str] | list[tuple],
+        *,
         desc: str | None = None,
         calibration_access: ar_enum.SwCalibrationAccess | None = None,
         data_constraint_suffix: str = "_DataConstr",
         compu_method_suffix: str = "",
+        namespace_name: str = ar_template.DEFAULT_NAMESPACE,
     ) -> None:
-        data_constraint = DataConstraintInternalTemplate(
-            element_name + data_constraint_suffix, namespace_name, 0, len(value_table) - 1
-        )
-        compu_method = CompuMethodEnumTemplate(
-            element_name + compu_method_suffix, namespace_name, value_table
-        )
-        dependencies: list[TemplateBase] = [referenced_type, data_constraint, compu_method]
         super().__init__(
-            element_name, namespace_name, ar_enum.PackageRole.IMPLEMENTATION_DATA_TYPE, dependencies
+            element_name,
+            ar_enum.PackageRole.IMPLEMENTATION_DATA_TYPE,
+            namespace_name=namespace_name,
         )
         self.referenced_type = referenced_type
-        self.data_constraint = data_constraint
-        self.compu_method = compu_method
+        self.data_constraint = DataConstraintInternalTemplate(
+            element_name + data_constraint_suffix,
+            0,
+            len(value_table) - 1,
+            namespace_name=namespace_name,
+        )
+        self.compu_method = CompuMethodEnumTemplate(
+            element_name + compu_method_suffix,
+            value_table,
+            namespace_name=namespace_name,
+        )
         self.desc = desc
         self.calibration_access = calibration_access
 
-    def create(
-        self,
-        package: ar_element.Package,
-        workspace: ar_workspace.Workspace,
-        dependencies: dict[str, ar_element.ARElement] | None,
-        **kwargs,
-    ) -> ar_element.ImplementationDataType:
+    def create(self, workspace: ar_workspace.Workspace) -> ar_element.ImplementationDataType:
         """Factory method for enumeration ImplementationDataType."""
         sw_data_def_props = ar_element.SwDataDefPropsConditional(
-            impl_data_type_ref=self.referenced_type.ref(workspace),
-            compu_method_ref=self.compu_method.ref(workspace),
-            data_constraint_ref=self.data_constraint.ref(workspace),
+            impl_data_type_ref=workspace.apply(self.referenced_type).ref(),
+            compu_method_ref=workspace.apply(self.compu_method).ref(),
+            data_constraint_ref=workspace.apply(self.data_constraint).ref(),
             calibration_access=self.calibration_access,
         )
         return ar_element.ImplementationDataType(
@@ -347,7 +319,7 @@ class ImplementationEnumDataTypeTemplate(ar_template.ElementTemplate):
         )
 
 
-class ImplementationArrayTypeTemplate(ar_template.ElementTemplate):
+class ImplementationArrayTypeTemplate(ar_template.ElementTemplate[ar_element.ImplementationDataType]):
     """
     Template class for 1D fixed-size ARRAY ImplementationDataType.
     """
@@ -355,30 +327,24 @@ class ImplementationArrayTypeTemplate(ar_template.ElementTemplate):
     def __init__(
         self,
         element_name: str,
-        namespace_name: str,
-        element_type: ar_template.ElementTemplate,
+        element_type: ar_template.ElementTemplate[ar_element.ImplementationDataType],
         array_size: int,
+        *,
         sub_element_name: str = "Element",
         desc: str | None = None,
+        namespace_name: str = ar_template.DEFAULT_NAMESPACE,
     ) -> None:
         super().__init__(
             element_name,
-            namespace_name,
             ar_enum.PackageRole.IMPLEMENTATION_DATA_TYPE,
-            [element_type],
+            namespace_name=namespace_name,
         )
         self.element_type = element_type
         self.array_size = array_size
         self.sub_element_name = sub_element_name
         self.desc = desc
 
-    def create(
-        self,
-        package: ar_element.Package,
-        workspace: ar_workspace.Workspace,
-        dependencies: dict[str, ar_element.ARElement] | None,
-        **kwargs,
-    ) -> ar_element.ImplementationDataType:
+    def create(self, workspace: ar_workspace.Workspace) -> ar_element.ImplementationDataType:
         """Factory method for ARRAY ImplementationDataType."""
         sub_elem = ar_element.ImplementationDataTypeElement(
             name=self.sub_element_name,
@@ -386,7 +352,7 @@ class ImplementationArrayTypeTemplate(ar_template.ElementTemplate):
             array_size=self.array_size,
             array_size_semantics=ar_enum.ArraySizeSemantics.FIXED_SIZE,
             sw_data_def_props=ar_element.SwDataDefPropsConditional(
-                impl_data_type_ref=self.element_type.ref(workspace),
+                impl_data_type_ref=workspace.apply(self.element_type).ref(),
             ),
         )
         return ar_element.ImplementationDataType(
@@ -397,7 +363,7 @@ class ImplementationArrayTypeTemplate(ar_template.ElementTemplate):
         )
 
 
-class ImplementationStructTypeTemplate(ar_template.ElementTemplate):
+class ImplementationStructTypeTemplate(ar_template.ElementTemplate[ar_element.ImplementationDataType]):
     """
     Template class for STRUCTURE ImplementationDataType.
     """
@@ -405,31 +371,27 @@ class ImplementationStructTypeTemplate(ar_template.ElementTemplate):
     def __init__(
         self,
         element_name: str,
-        namespace_name: str,
-        members: list[tuple[str, ar_template.ElementTemplate]],
+        members: list[tuple[str, ar_template.ElementTemplate[ar_element.ImplementationDataType]]],
+        *,
         desc: str | None = None,
+        namespace_name: str = ar_template.DEFAULT_NAMESPACE,
     ) -> None:
-        dependencies: list[TemplateBase] = list({m_type for _, m_type in members})
         super().__init__(
-            element_name, namespace_name, ar_enum.PackageRole.IMPLEMENTATION_DATA_TYPE, dependencies
+            element_name,
+            ar_enum.PackageRole.IMPLEMENTATION_DATA_TYPE,
+            namespace_name=namespace_name,
         )
         self.members = list(members)
         self.desc = desc
 
-    def create(
-        self,
-        package: ar_element.Package,
-        workspace: ar_workspace.Workspace,
-        dependencies: dict[str, ar_element.ARElement] | None,
-        **kwargs,
-    ) -> ar_element.ImplementationDataType:
+    def create(self, workspace: ar_workspace.Workspace) -> ar_element.ImplementationDataType:
         """Factory method for STRUCTURE ImplementationDataType."""
         sub_elements = [
             ar_element.ImplementationDataTypeElement(
                 name=member_name,
                 category="TYPE_REFERENCE",
                 sw_data_def_props=ar_element.SwDataDefPropsConditional(
-                    impl_data_type_ref=member_type.ref(workspace),
+                    impl_data_type_ref=workspace.apply(member_type).ref(),
                 ),
             )
             for member_name, member_type in self.members
@@ -442,7 +404,7 @@ class ImplementationStructTypeTemplate(ar_template.ElementTemplate):
         )
 
 
-class ModeDeclarationGroupTemplate(ar_template.ElementTemplate):
+class ModeDeclarationGroupTemplate(ar_template.ElementTemplate[ar_element.ModeDeclarationGroup]):
     """
     Template class for ModeDeclarationGroup elements.
     """
@@ -450,25 +412,24 @@ class ModeDeclarationGroupTemplate(ar_template.ElementTemplate):
     def __init__(
         self,
         element_name: str,
-        namespace_name: str,
         mode_declarations: list[str],
         initial_mode_name: str | None = None,
+        *,
+        namespace_name: str = ar_template.DEFAULT_NAMESPACE,
     ) -> None:
-        super().__init__(element_name, namespace_name, ar_enum.PackageRole.MODE_DECLARATION)
+        super().__init__(
+            element_name, ar_enum.PackageRole.MODE_DECLARATION, namespace_name=namespace_name
+        )
         self.mode_declarations = list(mode_declarations)
         self.initial_mode_name = initial_mode_name
 
-    def create(
-        self,
-        package: ar_element.Package,
-        workspace: ar_workspace.Workspace,
-        dependencies: dict[str, ar_element.ARElement] | None,
-        **kwargs,
-    ) -> ar_element.ModeDeclarationGroup:
+    def create(self, workspace: ar_workspace.Workspace) -> ar_element.ModeDeclarationGroup:
         """Factory method for ModeDeclarationGroup."""
-        initial_mode_ref = None
-        if self.initial_mode_name is not None:
-            initial_mode_ref = "/".join([str(package.ref()), self.element_name, self.initial_mode_name])
+        initial_mode_ref = (
+            None
+            if self.initial_mode_name is None
+            else f"{self.ref(workspace)}/{self.initial_mode_name}"
+        )
         return ar_element.ModeDeclarationGroup(
             name=self.element_name,
             mode_declarations=self.mode_declarations,
@@ -476,7 +437,7 @@ class ModeDeclarationGroupTemplate(ar_template.ElementTemplate):
         )
 
 
-class ModeSwitchInterfaceTemplate(ar_template.ElementTemplate):
+class ModeSwitchInterfaceTemplate(ar_template.ElementTemplate[ar_element.ModeSwitchInterface]):
     """
     Template class for ModeSwitchInterface elements.
     """
@@ -484,69 +445,28 @@ class ModeSwitchInterfaceTemplate(ar_template.ElementTemplate):
     def __init__(
         self,
         element_name: str,
-        namespace_name: str,
         mode_declaration_group: ModeDeclarationGroupTemplate,
         mode_group_name: str,
+        *,
         is_service: bool = False,
+        namespace_name: str = ar_template.DEFAULT_NAMESPACE,
     ) -> None:
         super().__init__(
-            element_name,
-            namespace_name,
-            ar_enum.PackageRole.PORT_INTERFACE,
-            [mode_declaration_group],
+            element_name, ar_enum.PackageRole.PORT_INTERFACE, namespace_name=namespace_name
         )
         self.mode_group_name = mode_group_name
         self.mode_declaration_group = mode_declaration_group
         self.is_service = is_service
 
-    def create(
-        self,
-        package: ar_element.Package,
-        workspace: ar_workspace.Workspace,
-        dependencies: dict[str, ar_element.ARElement] | None,
-        **kwargs,
-    ) -> ar_element.ModeSwitchInterface:
+    def create(self, workspace: ar_workspace.Workspace) -> ar_element.ModeSwitchInterface:
         """Factory method for ModeSwitchInterface."""
+        mode_group = workspace.apply(self.mode_declaration_group)
         elem = ar_element.ModeSwitchInterface(self.element_name, is_service=self.is_service)
-        elem.create_mode_group(self.mode_group_name, self.mode_declaration_group.ref(workspace))
+        elem.create_mode_group(self.mode_group_name, mode_group.ref())
         return elem
 
 
-CreateFuncType = Callable[
-    [ar_element.Package, ar_workspace.Workspace, dict[str, ar_element.ARElement] | None],
-    ar_element.ARElement,
-]
-
-
-class GenericPortInterfaceTemplate(ar_template.ElementTemplate):
-    """
-    Generic PortInterface element template.
-    """
-
-    def __init__(
-        self,
-        element_name: str,
-        namespace_name: str,
-        create_func: CreateFuncType,
-        depends: list[TemplateBase] | None = None,
-    ) -> None:
-        super().__init__(element_name, namespace_name, ar_enum.PackageRole.PORT_INTERFACE, depends)
-        self.create_func = create_func
-
-    def create(
-        self,
-        package: ar_element.Package,
-        workspace: ar_workspace.Workspace,
-        dependencies: dict[str, ar_element.ARElement] | None,
-        **kwargs,
-    ) -> ar_element.PortInterface:
-        """Factory method for PortInterface."""
-        elem = self.create_func(package, workspace, dependencies, **kwargs)
-        assert isinstance(elem, ar_element.PortInterface)
-        return elem
-
-
-class SenderReceiverInterfaceTemplate(ar_template.ElementTemplate):
+class SenderReceiverInterfaceTemplate(ar_template.ElementTemplate[ar_element.SenderReceiverInterface]):
     """
     Single-element SenderReceiverInterface template.
     If data_element_name is omitted and element_name ends with '_I', the suffix is stripped.
@@ -555,30 +475,22 @@ class SenderReceiverInterfaceTemplate(ar_template.ElementTemplate):
     def __init__(
         self,
         element_name: str,
-        namespace_name: str,
-        data_element_template: ar_template.ElementTemplate,
+        data_element_template: ar_template.ElementTemplate[
+            ar_element.ImplementationDataType | ar_element.ApplicationDataType
+        ],
+        *,
         data_element_name: str | None = None,
+        namespace_name: str = ar_template.DEFAULT_NAMESPACE,
     ) -> None:
         super().__init__(
-            element_name,
-            namespace_name,
-            ar_enum.PackageRole.PORT_INTERFACE,
-            [data_element_template],
+            element_name, ar_enum.PackageRole.PORT_INTERFACE, namespace_name=namespace_name
         )
         self.data_element_template = data_element_template
         self.data_element_name = data_element_name
 
-    def create(
-        self,
-        package: ar_element.Package,
-        workspace: ar_workspace.Workspace,
-        dependencies: dict[str, ar_element.ARElement] | None,
-        **kwargs,
-    ) -> ar_element.SenderReceiverInterface:
+    def create(self, workspace: ar_workspace.Workspace) -> ar_element.SenderReceiverInterface:
         """Factory method for SenderReceiverInterface."""
-        assert dependencies is not None
-        elem_type = dependencies[self.data_element_template.ref(workspace)]
-        assert isinstance(elem_type, (ar_element.ImplementationDataType, ar_element.ApplicationDataType))
+        elem_type = workspace.apply(self.data_element_template)
         port_interface = ar_element.SenderReceiverInterface(self.element_name)
         elem_name = self.data_element_name
         if elem_name is None:
@@ -587,7 +499,7 @@ class SenderReceiverInterfaceTemplate(ar_template.ElementTemplate):
         return port_interface
 
 
-class ParameterInterfaceTemplate(ar_template.ElementTemplate):
+class ParameterInterfaceTemplate(ar_template.ElementTemplate[ar_element.ParameterInterface]):
     """
     Single-parameter ParameterInterface template.
     """
@@ -595,32 +507,24 @@ class ParameterInterfaceTemplate(ar_template.ElementTemplate):
     def __init__(
         self,
         element_name: str,
-        namespace_name: str,
-        parameter_type: ar_template.ElementTemplate,
+        parameter_type: ar_template.ElementTemplate[
+            ar_element.ImplementationDataType | ar_element.ApplicationDataType
+        ],
+        *,
         parameter_name: str,
         init_value: Any = None,
+        namespace_name: str = ar_template.DEFAULT_NAMESPACE,
     ) -> None:
         super().__init__(
-            element_name,
-            namespace_name,
-            ar_enum.PackageRole.PORT_INTERFACE,
-            [parameter_type],
+            element_name, ar_enum.PackageRole.PORT_INTERFACE, namespace_name=namespace_name
         )
         self.parameter_type = parameter_type
         self.parameter_name = parameter_name
         self.init_value = init_value
 
-    def create(
-        self,
-        package: ar_element.Package,
-        workspace: ar_workspace.Workspace,
-        dependencies: dict[str, ar_element.ARElement] | None,
-        **kwargs,
-    ) -> ar_element.ParameterInterface:
+    def create(self, workspace: ar_workspace.Workspace) -> ar_element.ParameterInterface:
         """Factory method for ParameterInterface."""
-        assert dependencies is not None
-        param_type = dependencies[self.parameter_type.ref(workspace)]
-        assert isinstance(param_type, (ar_element.ImplementationDataType, ar_element.ApplicationDataType))
+        param_type = workspace.apply(self.parameter_type)
         init_spec = (
             None
             if self.init_value is None
@@ -634,42 +538,7 @@ class ParameterInterfaceTemplate(ar_template.ElementTemplate):
         return ar_element.ParameterInterface(self.element_name, parameters=[param])
 
 
-class GenericComponentTypeTemplate(ar_template.ElementTemplate):
-    """
-    Generic SwComponentType element template.
-    """
-
-    def __init__(
-        self,
-        element_name: str,
-        namespace_name: str,
-        create_func: CreateFuncType,
-        depends: list[TemplateBase] | None = None,
-        append_to_package: bool = False,
-    ) -> None:
-        super().__init__(
-            element_name,
-            namespace_name,
-            ar_enum.PackageRole.COMPONENT_TYPE,
-            depends,
-            append_to_package,
-        )
-        self.create_func = create_func
-
-    def create(
-        self,
-        package: ar_element.Package,
-        workspace: ar_workspace.Workspace,
-        dependencies: dict[str, ar_element.ARElement] | None,
-        **kwargs,
-    ) -> ar_element.SwComponentType:
-        """Factory method for SwComponentType."""
-        elem = self.create_func(package, workspace, dependencies, **kwargs)
-        assert isinstance(elem, ar_element.SwComponentType)
-        return elem
-
-
-class SwcImplementationTemplate(ar_template.ElementTemplate):
+class SwcImplementationTemplate(ar_template.ElementTemplate[ar_element.SwcImplementation]):
     """
     Template class for SwcImplementation elements.
     """
@@ -677,28 +546,18 @@ class SwcImplementationTemplate(ar_template.ElementTemplate):
     def __init__(
         self,
         element_name: str,
-        namespace_name: str,
-        component_type: ar_template.ElementTemplate,
+        component_type: ar_template.ElementTemplate[ar_element.AtomicSoftwareComponentType],
+        *,
+        namespace_name: str = ar_template.DEFAULT_NAMESPACE,
     ) -> None:
         super().__init__(
-            element_name,
-            namespace_name,
-            ar_enum.PackageRole.COMPONENT_TYPE,
-            [component_type],
+            element_name, ar_enum.PackageRole.COMPONENT_TYPE, namespace_name=namespace_name
         )
         self.component_type = component_type
 
-    def create(
-        self,
-        package: ar_element.Package,
-        workspace: ar_workspace.Workspace,
-        dependencies: dict[str, ar_element.ARElement] | None,
-        **kwargs,
-    ) -> ar_element.SwcImplementation:
+    def create(self, workspace: ar_workspace.Workspace) -> ar_element.SwcImplementation:
         """Factory method for SwcImplementation."""
-        assert dependencies is not None
-        swc_type = dependencies[self.component_type.ref(workspace)]
-        assert isinstance(swc_type, ar_element.AtomicSoftwareComponentType)
+        swc_type = workspace.apply(self.component_type)
         assert swc_type.internal_behavior is not None
         return ar_element.SwcImplementation(
             self.element_name,
@@ -706,7 +565,7 @@ class SwcImplementationTemplate(ar_template.ElementTemplate):
         )
 
 
-class ConstantTemplate(ar_template.ElementTemplate):
+class ConstantTemplate(ar_template.ElementTemplate[ar_element.ConstantSpecification]):
     """
     Template class for ConstantSpecification elements.
     """
@@ -714,18 +573,15 @@ class ConstantTemplate(ar_template.ElementTemplate):
     def __init__(
         self,
         element_name: str,
-        namespace_name: str,
         value: Any,
+        *,
+        namespace_name: str = ar_template.DEFAULT_NAMESPACE,
     ) -> None:
-        super().__init__(element_name, namespace_name, ar_enum.PackageRole.CONSTANT)
+        super().__init__(
+            element_name, ar_enum.PackageRole.CONSTANT, namespace_name=namespace_name
+        )
         self.value = value
 
-    def create(
-        self,
-        package: ar_element.Package,
-        workspace: ar_workspace.Workspace,
-        dependencies: dict[str, ar_element.ARElement] | None,
-        **kwargs,
-    ) -> ar_element.ConstantSpecification:
+    def create(self, workspace: ar_workspace.Workspace) -> ar_element.ConstantSpecification:
         """Factory method for ConstantSpecification."""
         return ar_element.ConstantSpecification.make_constant(self.element_name, self.value)
