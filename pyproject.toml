@@ -16,7 +16,6 @@ dev = [
     "jinja2",
     "pylint",
     "pyrefly",
-    "pyright",
     "tabulate",
     "twine",
 ]
@@ -34,10 +33,6 @@ version = {attr = "autosar.__version__"}
 [project.urls]
 Homepage = "https://github.com/cogu/autosar"
 Issues = "https://github.com/cogu/autosar/issues"
-
-[tool.pyright]
-extraPaths = ["src", "dev_utils"]
-typeCheckingMode = "standard"
 
 [tool.pyrefly]
 search-path = ["src", ".", "dev_utils", "tests/generator", "examples/demo_system"]

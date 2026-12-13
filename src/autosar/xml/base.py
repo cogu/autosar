@@ -25,7 +25,7 @@ def convenience_function(func: F) -> F:
         setattr(func.__func__, "_is_convenience", True)
     else:
         setattr(func, "_is_convenience", True)
-    return func  # pyright: ignore[reportReturnType]
+    return func  # type: ignore
 
 
 class ARObject:

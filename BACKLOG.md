@@ -51,5 +51,5 @@ Streamline `ElementTemplate` and bring the most ergonomic patterns from producti
 ## v0.6.0 — Stable Release (PyPI)
 
 * [ ] Upgrade `cfile` dependency to stable `cfile>=0.6.0` on PyPI and remove the temporary git-tag install workaround in `.github/workflows/python-package.yml`.
-* [ ] Run full verification pass (unit tests, `flake8`, `pylint`, `pyright`, `./validate_examples.sh`, `./validate_xml.sh`, CMake C99 builds).
+* [ ] Run full verification pass (unit tests, `flake8`, `pylint`, `pyrefly`, `./validate_examples.sh`, `./validate_xml.sh`, CMake C99 builds).
 * [ ] Finalize `CHANGELOG.md`, bump version to `0.6.0`, tag, and publish to PyPI.

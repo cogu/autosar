@@ -23,6 +23,12 @@ Running pylint:
 pylint src
 ```
 
+Running type checks (Pyrefly):
+
+```bash
+./run_pyrefly.sh
+```
+
 Validating examples:
 
 ```bash
