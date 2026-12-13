@@ -15,6 +15,10 @@ For legacy `v0.4.x` releases, see the `maintenance/0.4` branch.
   `RequirePortEndpoint`, and `apply_ports` in `autosar.xml.template` bundling port names, port
   interfaces, init constants, default `com_spec` options, and declarative per-port
   `PortApiOption` settings (e.g. `enable_take_address`, `indirect_api`).
+* Added `GeneratorConfig.emit_impl_type_limits` (default `False`, preserving strict `[SWS_Rte_05051]`/
+  `[SWS_Rte_05052]` behavior) and `ComponentModel.impl_range_constants` to optionally emit
+  `<Type>_LowerLimit` / `<Type>_UpperLimit` macros in `Rte_<SWC>_Type.h` for non-platform
+  `ImplementationDataType`s referencing a `DataConstraint`.
 * Added `ElementTemplate.package(workspace)` and `Package.remove(item)` helpers.
 * Added Pyrefly type checking (`./run_pyrefly.sh`) and integrated it into GitHub Actions CI.
 

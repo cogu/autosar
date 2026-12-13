@@ -444,6 +444,7 @@ class ComponentModel:  # pylint: disable=too-many-instance-attributes
         self.enum_literals: list[EnumLiteral] = []
         self.bitfield_constants: list[BitfieldConstant] = []
         self.range_constants: list[RangeConstant] = []
+        self.impl_range_constants: list[RangeConstant] = []
         self.invalid_value_constants: list[InvalidValueConstant] = []
         self.mode_groups: list[ResolvedModeGroup] = []
         self.optional_member_macros: list[OptionalMemberMacro] = []
@@ -939,6 +940,7 @@ class ComponentModel:  # pylint: disable=too-many-instance-attributes
         seen_enum_values: dict[str, tuple[int | float, str]] = {}
         seen_bitfields: set[tuple[str, str, int]] = set()
         seen_ranges: set[tuple[str, str]] = set()
+        seen_impl_ranges: set[tuple[str, str]] = set()
         seen_invalids: set[tuple[str, str]] = set()
 
         # 1. From used ImplementationTypes (and their inline sub-elements)
@@ -946,6 +948,7 @@ class ComponentModel:  # pylint: disable=too-many-instance-attributes
             prefixes = self.type_prefixes.get(impl_ref, [""])
             for prefix in prefixes:
                 self._extract_compu_from_impl_type(impl_type, prefix, seen_enum_values, seen_bitfields)
+            self._extract_impl_range_constants(impl_type, prefixes, seen_impl_ranges)
             if impl_type.invalid_value is not None:
                 compu = self._lookup_compu_method(impl_type.compu_method_ref)
                 inv_val = extract_scalar_value(impl_type.invalid_value, self.workspace, compu, impl_type)
@@ -1020,6 +1023,32 @@ class ComponentModel:  # pylint: disable=too-many-instance-attributes
                     self._extract_compu_from_impl_type(member.data_type, "", seen_enum_values, seen_bitfields)
         elif isinstance(impl_type, rte_element.ArrayType) and impl_type.element_type is not None:
             self._extract_compu_from_impl_type(impl_type.element_type, "", seen_enum_values, seen_bitfields)
+
+    def _extract_impl_range_constants(
+        self,
+        impl_type: rte_element.ImplementationType,
+        prefixes: list[str],
+        seen_impl_ranges: set[tuple[str, str]],
+    ) -> None:
+        if impl_type.data_constraint_ref is None:
+            return
+        if impl_type.type_emitter is not None and impl_type.type_emitter.upper() != "RTE":
+            return
+        data_constr = self._lookup_data_constraint(impl_type.data_constraint_ref)
+        if data_constr is None:
+            return
+        compu = self._lookup_compu_method(impl_type.compu_method_ref)
+        lower, upper = extract_closed_limits(data_constr, compu, impl_type)
+        if lower is None and upper is None:
+            return
+        suffix = get_literal_suffix(impl_type)
+        for prefix in prefixes:
+            key = (prefix, impl_type.name)
+            if key not in seen_impl_ranges:
+                seen_impl_ranges.add(key)
+                self.impl_range_constants.append(
+                    RangeConstant(impl_type.name, lower, upper, suffix, prefix)
+                )
 
     def _lookup_compu_method(self, ref: ar_element.BaseRef | str | None) -> ar_element.CompuMethod | None:
         if ref is None:

@@ -383,6 +383,69 @@ void verify_app_types(void)
                 c_body=c_body,
             )
 
+    def test_emit_impl_type_limits_option(self):
+        ws = Workspace()
+        base_pkg, impl_pkg, constr_pkg, if_pkg, swc_pkg = ws.make_packages(
+            "DataTypes/BaseTypes",
+            "DataTypes/ImplementationDataTypes",
+            "DataTypes/DataConstrs",
+            "PortInterfaces",
+            "ComponentTypes",
+        )
+        bt_u16 = ar_element.SwBaseType("uint16", size=16, encoding="NONE")
+        base_pkg.append(bt_u16)
+        dc_u16 = ar_element.DataConstraint.make_internal("uint16_DC", 0, 65535)
+        dc_rpm = ar_element.DataConstraint.make_internal("Rpm_DC", 0, 10000)
+        constr_pkg.append(dc_u16)
+        constr_pkg.append(dc_rpm)
+
+        plat_u16 = ar_element.ImplementationDataType(
+            "uint16",
+            category="VALUE",
+            sw_data_def_props=ar_element.SwDataDefPropsConditional(
+                base_type_ref=bt_u16.ref(),
+                data_constraint_ref=dc_u16.ref(),
+            ),
+            type_emitter="Platform_Types.h",
+        )
+        impl_pkg.append(plat_u16)
+        rpm_t = ar_element.ImplementationDataType(
+            "Rpm_T",
+            category="TYPE_REFERENCE",
+            sw_data_def_props=ar_element.SwDataDefPropsConditional(
+                impl_data_type_ref=plat_u16.ref(),
+                data_constraint_ref=dc_rpm.ref(),
+            ),
+        )
+        impl_pkg.append(rpm_t)
+
+        sr_if = ar_element.SenderReceiverInterface(
+            "SR_Rpm",
+            data_elements=[ar_element.VariableDataPrototype("Rpm", type_ref=rpm_t.ref())],
+        )
+        if_pkg.append(sr_if)
+        swc = ar_element.ApplicationSoftwareComponentType(
+            "RpmSwc",
+            ports=[ar_element.RequirePortPrototype("R_Rpm", port_interface_ref=sr_if.ref())],
+            internal_behavior=ar_element.SwcInternalBehavior("RpmSwc_IB"),
+        )
+        swc_pkg.append(swc)
+
+        comp = ComponentModel.from_xml(ws, swc)
+
+        # Default (strict AUTOSAR): no ImplementationDataType range macros
+        default_hdr = autosar.generator.AppTypeGenerator(comp).write_str()
+        self.assertNotIn("Rpm_T_LowerLimit", default_hdr)
+        self.assertNotIn("Rpm_T_UpperLimit", default_hdr)
+
+        # Opt-in: emits Rpm_T limits, but still skips Platform_Types.h uint16 limits
+        opt_in_cfg = autosar.generator.GeneratorConfig.standalone(emit_impl_type_limits=True)
+        opt_in_hdr = autosar.generator.AppTypeGenerator(comp, config=opt_in_cfg).write_str()
+        self.assertIn("#define Rpm_T_LowerLimit 0U", opt_in_hdr)
+        self.assertIn("#define Rpm_T_UpperLimit 10000U", opt_in_hdr)
+        self.assertNotIn("uint16_LowerLimit", opt_in_hdr)
+        self.assertNotIn("uint16_UpperLimit", opt_in_hdr)
+
 
 if __name__ == '__main__':
     unittest.main()

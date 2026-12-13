@@ -27,7 +27,7 @@ def main() -> None:
     monitor_swc = workspace.apply(component.VehicleMonitor)
 
     include_dir = os.path.join(os.path.dirname(__file__), "include")
-    config = ar_gen.GeneratorConfig.standalone()
+    config = ar_gen.GeneratorConfig.standalone(emit_impl_type_limits=True)
     generator = ar_gen.ContractPhaseGenerator(
         workspace,
         [timer_swc, monitor_swc],

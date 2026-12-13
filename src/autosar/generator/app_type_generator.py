@@ -116,10 +116,17 @@ class AppTypeGenerator:
                 ]))
 
     def _append_range_constants(self, code: cfile.core.Sequence) -> None:
-        if not self.component.range_constants:
+        ranges = list(self.component.range_constants)
+        if self.config.emit_impl_type_limits:
+            seen = {(r.prefix, r.type_name) for r in ranges}
+            for rng in self.component.impl_range_constants:
+                if (rng.prefix, rng.type_name) not in seen:
+                    seen.add((rng.prefix, rng.type_name))
+                    ranges.append(rng)
+        if not ranges:
             return
         code.append(C.blank())
-        for rng in self.component.range_constants:
+        for rng in ranges:
             if rng.lower_limit is not None:
                 code.append(
                     C.define_directive(

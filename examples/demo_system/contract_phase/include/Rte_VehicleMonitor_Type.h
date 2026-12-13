@@ -21,6 +21,13 @@ extern "C"
 #define InactiveActive_Active 1U
 #endif
 
+#define EngineSpeed_T_LowerLimit 0U
+#define EngineSpeed_T_UpperLimit 10000U
+#define VehicleSpeed_T_LowerLimit 0U
+#define VehicleSpeed_T_UpperLimit 300U
+#define InactiveActive_T_LowerLimit 0U
+#define InactiveActive_T_UpperLimit 1U
+
 #define InvalidValue_EngineSpeed_T 65535U
 #define InvalidValue_VehicleSpeed_T 65535U
 
