@@ -37,3 +37,8 @@ jobs:
       with:
         max-line-length: "120"
         path: "src"
+    - name: Type check with pyrefly
+      if: matrix.python-version == '3.12'
+      run: |
+        pip install --editable ".[dev]"
+        ./run_pyrefly.sh

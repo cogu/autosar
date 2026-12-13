@@ -8,6 +8,10 @@ if [ -x "$script_dir/.venv/bin/pyrefly" ]; then
 fi
 if [ -x "$script_dir/.venv/bin/python" ]; then
     extra_args+=(--python-interpreter-path "$script_dir/.venv/bin/python")
+elif command -v python >/dev/null 2>&1; then
+    extra_args+=(--python-interpreter-path "$(command -v python)")
+elif command -v python3 >/dev/null 2>&1; then
+    extra_args+=(--python-interpreter-path "$(command -v python3)")
 fi
 
 has_path=0
