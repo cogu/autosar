@@ -1153,7 +1153,7 @@ class Writer(_XMLWriter):
         if elem.label is not None:
             self._write_multi_language_long_name(elem.label, 'LABEL')
         if elem.origin is not None:
-            self._add_content('ANNOTATION-ORIGIN', str(elem.origin))
+            self._add_content('ANNOTATION-ORIGIN', elem.origin)
         if elem.text is not None:
             self._write_documentation_block(elem.text, 'ANNOTATION-TEXT')
 
@@ -1255,7 +1255,7 @@ class Writer(_XMLWriter):
         Writes group AR:COMPU-METHOD
         """
         if elem.display_format is not None:
-            self._add_content("DISPLAY-FORMAT", str(elem.display_format))
+            self._add_content("DISPLAY-FORMAT", elem.display_format)
         if elem.unit_ref is not None:
             self._write_unit_ref(elem.unit_ref)
         if elem.int_to_phys is not None:
@@ -1288,9 +1288,9 @@ class Writer(_XMLWriter):
             return
         self._add_child(tag)
         if elem.label is not None:
-            self._add_content("SHORT-LABEL", str(elem.label))
+            self._add_content("SHORT-LABEL", elem.label)
         if elem.symbol is not None:
-            self._add_content("SYMBOL", str(elem.symbol))
+            self._add_content("SYMBOL", elem.symbol)
         if elem.desc is not None:
             self._write_multi_language_overview_paragraph(elem.desc, "DESC")
         if elem.mask is not None:
@@ -1565,9 +1565,9 @@ class Writer(_XMLWriter):
         Writes group AR:ENGINEERING-OBJECT
         """
         if elem.label is not None:
-            self._add_content("SHORT-LABEL", str(elem.label))
+            self._add_content("SHORT-LABEL", elem.label)
         if elem.category is not None:
-            self._add_content("CATEGORY", str(elem.category))
+            self._add_content("CATEGORY", elem.category)
 
     def _write_autosar_engineering_object(self, elem: ar_element.AutosarEngineeringObject, tag: str) -> None:
         """
@@ -1710,7 +1710,7 @@ class Writer(_XMLWriter):
                 'BYTE-ORDER', ar_enum.enum_to_xml(elem.byte_order))
         if elem.native_declaration is not None:
             self._add_content('NATIVE-DECLARATION',
-                              str(elem.native_declaration))
+                              elem.native_declaration)
 
     def _write_sw_data_def_props(self, elem: ar_element.SwDataDefProps, tag: str) -> None:
         """
@@ -1780,12 +1780,12 @@ class Writer(_XMLWriter):
                               ar_enum.enum_to_xml(elem.impl_policy))
         if elem.additional_native_type_qualifier is not None:
             self._add_content('ADDITIONAL-NATIVE-TYPE-QUALIFIER',
-                              str(elem.additional_native_type_qualifier))
+                              elem.additional_native_type_qualifier)
         if elem.intended_resolution is not None:
             self._add_content('SW-INTENDED-RESOLUTION',
                               self._format_number(elem.intended_resolution))
         if elem.interpolation_method is not None:
-            self._add_content('SW-INTERPOLATION-METHOD', str(elem.interpolation_method))
+            self._add_content('SW-INTERPOLATION-METHOD', elem.interpolation_method)
         if elem.invalid_value is not None:
             self._add_child('INVALID-VALUE')
             self._write_value_specification_element(elem.invalid_value)
@@ -1841,7 +1841,7 @@ class Writer(_XMLWriter):
         else:
             self._add_child(tag)
             if elem.target_category is not None:
-                self._add_content("TARGET-CATEGORY", str(elem.target_category))
+                self._add_content("TARGET-CATEGORY", elem.target_category)
             if elem.sw_data_def_props is not None:
                 self._write_sw_data_def_props(elem.sw_data_def_props, "SW-DATA-DEF-PROPS")
             if elem.function_ptr_signature_ref is not None:
@@ -1864,7 +1864,7 @@ class Writer(_XMLWriter):
         Writes group AR:IMPLEMENTATION-PROPS
         """
         if elem.symbol is not None:
-            self._add_content("SYMBOL", str(elem.symbol))
+            self._add_content("SYMBOL", elem.symbol)
 
     def _write_implementation_data_type_element(self, elem: ar_element.ImplementationDataTypeElement) -> None:
         """
@@ -1920,7 +1920,7 @@ class Writer(_XMLWriter):
         Writes group AR:IMPLEMENTATION-DATA-TYPE
         """
         if elem.dynamic_array_size_profile is not None:
-            self._add_content("DYNAMIC-ARRAY-SIZE-PROFILE", str(elem.dynamic_array_size_profile))
+            self._add_content("DYNAMIC-ARRAY-SIZE-PROFILE", elem.dynamic_array_size_profile)
         if elem.is_struct_with_optional_element is not None:
             self._add_content("IS-STRUCT-WITH-OPTIONAL-ELEMENT",
                               self._format_boolean(elem.is_struct_with_optional_element))
@@ -1932,7 +1932,7 @@ class Writer(_XMLWriter):
         if elem.symbol_props is not None:
             self._write_symbol_props(elem.symbol_props, "SYMBOL-PROPS")
         if elem.type_emitter is not None:
-            self._add_content("TYPE-EMITTER", str(elem.type_emitter))
+            self._add_content("TYPE-EMITTER", elem.type_emitter)
 
     def _write_autosar_data_type(self, elem: ar_element.AutosarDataType) -> None:
         """
@@ -2040,7 +2040,7 @@ class Writer(_XMLWriter):
         Writes group AR:APPLICATION-ARRAY-DATA-TYPE
         """
         if elem.dynamic_array_size_profile is not None:
-            self._add_content("DYNAMIC-ARRAY-SIZE-PROFILE", str(elem.dynamic_array_size_profile))
+            self._add_content("DYNAMIC-ARRAY-SIZE-PROFILE", elem.dynamic_array_size_profile)
         if elem.element is not None:
             self._write_application_array_element(elem.element)
 
@@ -2790,7 +2790,7 @@ class Writer(_XMLWriter):
             self._add_child(tag)
             self._write_value_specification_group(elem)
             if elem.value is not None:
-                self._add_content("VALUE", str(elem.value))
+                self._add_content("VALUE", elem.value)
             self._leave_child()
 
     def _write_numerical_value_specification(self, elem: ar_element.NumericalValueSpecification) -> None:
@@ -2893,7 +2893,7 @@ class Writer(_XMLWriter):
         Writes group AR:APPLICATION-VALUE-SPECIFICATION
         """
         if elem.category is not None:
-            self._add_content("CATEGORY", str(elem.category))
+            self._add_content("CATEGORY", elem.category)
         if elem.sw_axis_conts:
             self._add_child("SW-AXIS-CONTS")
             for child in elem.sw_axis_conts:
@@ -2907,7 +2907,7 @@ class Writer(_XMLWriter):
         Writes group AR:VALUE-SPECIFICATION
         """
         if elem.label is not None:
-            self._add_content("SHORT-LABEL", str(elem.label))
+            self._add_content("SHORT-LABEL", elem.label)
 
     def _write_value_specification_element(self, elem: ar_element.ValueSpecificationElement) -> None:
         """
@@ -3031,7 +3031,7 @@ class Writer(_XMLWriter):
         Writes group AR:APPLICATION-RULE-BASED-VALUE-SPECIFICATION
         """
         if elem.category is not None:
-            self._add_content("CATEGORY", str(elem.category))
+            self._add_content("CATEGORY", elem.category)
         if len(elem.sw_axis_conts) > 0:
             self._add_child("SW-AXIS-CONTS")
             for child in elem.sw_axis_conts:
@@ -6828,7 +6828,7 @@ class Writer(_XMLWriter):
                     self._write_sync_server_call_point(child)
             self._leave_child()
         if elem.symbol is not None:
-            self._add_content("SYMBOL", str(elem.symbol))
+            self._add_content("SYMBOL", elem.symbol)
         if len(elem.wait_point) > 0:
             self._add_child("WAIT-POINTS")
             for child in elem.wait_point:

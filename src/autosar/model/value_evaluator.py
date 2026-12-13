@@ -105,7 +105,7 @@ def _normalize_number(val: float, prefer_int: bool) -> int | float:
     if prefer_int:
         rounded = round(val)
         if math.isclose(val, rounded, rel_tol=1e-9, abs_tol=1e-9):
-            return int(rounded)
+            return rounded
     if isinstance(val, float) and val.is_integer() and prefer_int:
         return int(val)
     return val

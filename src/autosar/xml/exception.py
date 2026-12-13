@@ -32,7 +32,7 @@ class ConversionError(ValueError):
                  name: str,
                  target_type: str | type,
                  value: Any) -> None:
-        target = target_type.__name__ if isinstance(target_type, type) else str(target_type)
+        target = target_type.__name__ if isinstance(target_type, type) else target_type
         msg = f"{name}: Cannot convert '{value}' to {target}"
         super().__init__(msg)
 
@@ -51,7 +51,7 @@ class AssignmentTypeError(TypeError):
         elif isinstance(expected_types, type):
             expected = expected_types.__name__
         elif isinstance(expected_types, (list, tuple, set)):
-            expected = ", ".join(t.__name__ if isinstance(t, type) else str(t) for t in expected_types)
+            expected = ", ".join(t.__name__ if isinstance(t, type) else t for t in expected_types)
         else:
             expected = str(expected_types)
         msg = f"{name}: Invalid type. Expected one of ({expected}), got '{str(type(value))}'"
@@ -72,7 +72,7 @@ class ElementTypeError(TypeError):
         elif isinstance(expected_types, type):
             expected = expected_types.__name__
         elif isinstance(expected_types, (list, tuple, set)):
-            expected = ", ".join(t.__name__ if isinstance(t, type) else str(t) for t in expected_types)
+            expected = ", ".join(t.__name__ if isinstance(t, type) else t for t in expected_types)
         else:
             expected = str(expected_types)
         msg = f"'{name}': Invalid type. Expected one of ({expected}), got '{str(type(value))}'"
