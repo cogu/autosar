@@ -320,9 +320,9 @@ class TestExclusiveAreaNestingOrder(unittest.TestCase):
     def test_append_invalid_type(self):
         element = ar_element.ExclusiveAreaNestingOrder("Order1")
         with self.assertRaises(ar_except.ElementTypeError):
-            element.append(123)  # pyright: ignore[reportArgumentType]  # pyright: ignore[reportArgumentType]
+            element.append(123)  # type: ignore  # type: ignore
         with self.assertRaises(TypeError):
-            ar_element.ExclusiveAreaNestingOrder("Order1", exclusive_area=123)  # pyright: ignore[reportArgumentType]
+            ar_element.ExclusiveAreaNestingOrder("Order1", exclusive_area=123)  # type: ignore
 
 
 class TestSwcExclusiveAreaPolicy(unittest.TestCase):
@@ -4169,13 +4169,13 @@ class TestIncludedDataTypeSet(unittest.TestCase):
                                                      ar_enum.IdentifiableSubTypes.AUTOSAR_DATA_TYPE))
         self.assertEqual(len(element.data_type), 2)
         with self.assertRaises(ar_except.ElementTypeError):
-            element.append(123)  # pyright: ignore[reportArgumentType]
+            element.append(123)  # type: ignore
 
     def test_invalid_types(self):
         with self.assertRaises(ar_except.AssignmentTypeError):
-            ar_element.IncludedDataTypeSet(literal_prefix=123)  # pyright: ignore[reportArgumentType]
+            ar_element.IncludedDataTypeSet(literal_prefix=123)  # type: ignore
         with self.assertRaises(TypeError):
-            ar_element.IncludedDataTypeSet(data_type=123)  # pyright: ignore[reportArgumentType]
+            ar_element.IncludedDataTypeSet(data_type=123)  # type: ignore
 
 
 class TestIncludedModeDeclarationGroupSet(unittest.TestCase):
@@ -4243,14 +4243,14 @@ class TestIncludedModeDeclarationGroupSet(unittest.TestCase):
         element.append(ar_element.ModeDeclarationGroupRef("/ModeDeclarations/Mode2"))
         self.assertEqual(len(element.mode_declaration_group), 2)
         with self.assertRaises(ar_except.ElementTypeError):
-            element.append(123)  # pyright: ignore[reportArgumentType]
+            element.append(123)  # type: ignore
 
     def test_invalid_types(self):
         with self.assertRaises(ar_except.AssignmentTypeError):
-            ar_element.IncludedModeDeclarationGroupSet(prefix=123)  # pyright: ignore[reportArgumentType]
+            ar_element.IncludedModeDeclarationGroupSet(prefix=123)  # type: ignore
         with self.assertRaises(TypeError):
             ar_element.IncludedModeDeclarationGroupSet(
-                mode_declaration_group=123  # pyright: ignore[reportArgumentType]
+                mode_declaration_group=123  # type: ignore
             )
 
 
@@ -4366,11 +4366,11 @@ class TestInstantiationDataDefProps(unittest.TestCase):
 
     def test_invalid_types(self):
         with self.assertRaises(ar_except.AssignmentTypeError):
-            ar_element.InstantiationDataDefProps(parameter_instance="invalid")  # pyright: ignore[reportArgumentType]
+            ar_element.InstantiationDataDefProps(parameter_instance="invalid")  # type: ignore
         with self.assertRaises(TypeError):
-            ar_element.InstantiationDataDefProps(sw_data_def_props="invalid")  # pyright: ignore[reportArgumentType]
+            ar_element.InstantiationDataDefProps(sw_data_def_props="invalid")  # type: ignore
         with self.assertRaises(ar_except.AssignmentTypeError):
-            ar_element.InstantiationDataDefProps(variable_instance="invalid")  # pyright: ignore[reportArgumentType]
+            ar_element.InstantiationDataDefProps(variable_instance="invalid")  # type: ignore
 
 
 class TestPerInstanceMemory(unittest.TestCase):
@@ -4423,13 +4423,13 @@ class TestPerInstanceMemory(unittest.TestCase):
 
     def test_invalid_types(self):
         with self.assertRaises(TypeError):
-            ar_element.PerInstanceMemory("Pim1", sw_data_def_props=123)  # pyright: ignore[reportArgumentType]
+            ar_element.PerInstanceMemory("Pim1", sw_data_def_props=123)  # type: ignore
         with self.assertRaises(ar_except.AssignmentTypeError):
-            ar_element.PerInstanceMemory("Pim1", init_value=123)  # pyright: ignore[reportArgumentType]
+            ar_element.PerInstanceMemory("Pim1", init_value=123)  # type: ignore
         with self.assertRaises(ar_except.AssignmentTypeError):
-            ar_element.PerInstanceMemory("Pim1", type=123)  # pyright: ignore[reportArgumentType]
+            ar_element.PerInstanceMemory("Pim1", type=123)  # type: ignore
         with self.assertRaises(ar_except.AssignmentTypeError):
-            ar_element.PerInstanceMemory("Pim1", type_definition=123)  # pyright: ignore[reportArgumentType]
+            ar_element.PerInstanceMemory("Pim1", type_definition=123)  # type: ignore
 
 
 class TestInternalBehavior(unittest.TestCase):
@@ -4495,22 +4495,22 @@ class TestInternalBehavior(unittest.TestCase):
     def test_append_constant_memory_invalid_type(self):
         element = ar_element.SwcInternalBehavior("MyName")
         with self.assertRaises(ar_except.ElementTypeError):
-            element.append_constant_memory("InvalidType")  # pyright: ignore[reportArgumentType]
+            element.append_constant_memory("InvalidType")  # type: ignore
 
     def test_append_data_type_mapping_invalid_type(self):
         element = ar_element.SwcInternalBehavior("MyName")
         with self.assertRaises(ar_except.ElementTypeError):
-            element.append_data_type_mapping(123)  # pyright: ignore[reportArgumentType]
+            element.append_data_type_mapping(123)  # type: ignore
 
     def test_append_exclusive_area_invalid_type(self):
         element = ar_element.SwcInternalBehavior("MyName")
         with self.assertRaises(ar_except.ElementTypeError):
-            element.append_exclusive_area("NotAnExclusiveArea")  # pyright: ignore[reportArgumentType]
+            element.append_exclusive_area("NotAnExclusiveArea")  # type: ignore
 
     def test_append_exclusive_area_nesting_order_invalid_type(self):
         element = ar_element.SwcInternalBehavior("MyName")
         with self.assertRaises(ar_except.ElementTypeError):
-            element.append_exclusive_area_nesting_order("NotAnOrder")  # pyright: ignore[reportArgumentType]
+            element.append_exclusive_area_nesting_order("NotAnOrder")  # type: ignore
 
     def test_exclusive_area_nesting_orders_from_element(self):
         order = ar_element.ExclusiveAreaNestingOrder("Order1", exclusive_area="/Swc/Area1")
@@ -4628,7 +4628,7 @@ class TestInternalBehavior(unittest.TestCase):
     def test_append_static_memory_invalid_type(self):
         element = ar_element.SwcInternalBehavior("MyName")
         with self.assertRaises(ar_except.ElementTypeError):
-            element.append_static_memory("InvalidType")  # pyright: ignore[reportArgumentType]
+            element.append_static_memory("InvalidType")  # type: ignore
 
     def test_ar_typed_per_instance_memory_from_element(self):
         var = ar_element.VariableDataPrototype("MyPim")
@@ -4688,7 +4688,7 @@ class TestInternalBehavior(unittest.TestCase):
     def test_append_ar_typed_per_instance_memory_invalid_type(self):
         element = ar_element.SwcInternalBehavior("MyName")
         with self.assertRaises(ar_except.ElementTypeError):
-            element.append_ar_typed_per_instance_memory("InvalidType")  # pyright: ignore[reportArgumentType]
+            element.append_ar_typed_per_instance_memory("InvalidType")  # type: ignore
 
     def test_exclusive_area_policy_from_element(self):
         policy = ar_element.SwcExclusiveAreaPolicy(exclusive_area_ref="/Swc/Area1",
@@ -4753,7 +4753,7 @@ class TestInternalBehavior(unittest.TestCase):
     def test_append_exclusive_area_policy_invalid_type(self):
         element = ar_element.SwcInternalBehavior("MyName")
         with self.assertRaises(ar_except.ElementTypeError):
-            element.append_exclusive_area_policy("InvalidType")  # pyright: ignore[reportArgumentType]
+            element.append_exclusive_area_policy("InvalidType")  # type: ignore
 
     def test_explicit_inter_runnable_variable_from_element(self):
         var = ar_element.VariableDataPrototype("MyVar")
@@ -4813,7 +4813,7 @@ class TestInternalBehavior(unittest.TestCase):
     def test_append_explicit_inter_runnable_variable_invalid_type(self):
         element = ar_element.SwcInternalBehavior("MyName")
         with self.assertRaises(ar_except.ElementTypeError):
-            element.append_explicit_inter_runnable_variable("InvalidType")  # pyright: ignore[reportArgumentType]
+            element.append_explicit_inter_runnable_variable("InvalidType")  # type: ignore
 
     def test_handle_termination_and_restart_can_be_restarted(self):
         element = ar_element.SwcInternalBehavior(
@@ -4864,7 +4864,7 @@ class TestInternalBehavior(unittest.TestCase):
         with self.assertRaises(ar_except.AssignmentTypeError):
             ar_element.SwcInternalBehavior(
                 "MyName",
-                handle_termination_and_restart=123,  # pyright: ignore[reportArgumentType]
+                handle_termination_and_restart=123,  # type: ignore
             )
 
     def test_implicit_inter_runnable_variable_from_element(self):
@@ -4925,7 +4925,7 @@ class TestInternalBehavior(unittest.TestCase):
     def test_append_implicit_inter_runnable_variable_invalid_type(self):
         element = ar_element.SwcInternalBehavior("MyName")
         with self.assertRaises(ar_except.ElementTypeError):
-            element.append_implicit_inter_runnable_variable("InvalidType")  # pyright: ignore[reportArgumentType]
+            element.append_implicit_inter_runnable_variable("InvalidType")  # type: ignore
 
     def test_included_data_type_sets_from_element(self):
         data_type_set = ar_element.IncludedDataTypeSet(data_type="/DataTypes/MyType", literal_prefix="Prefix_")
@@ -4994,7 +4994,7 @@ class TestInternalBehavior(unittest.TestCase):
     def test_append_included_data_type_set_invalid_type(self):
         element = ar_element.SwcInternalBehavior("MyName")
         with self.assertRaises(ar_except.ElementTypeError):
-            element.append_included_data_type_set("InvalidType")  # pyright: ignore[reportArgumentType]
+            element.append_included_data_type_set("InvalidType")  # type: ignore
 
     def test_included_mode_declaration_group_sets_from_element(self):
         mdg_set = ar_element.IncludedModeDeclarationGroupSet(
@@ -5067,7 +5067,7 @@ class TestInternalBehavior(unittest.TestCase):
     def test_append_included_mode_declaration_group_set_invalid_type(self):
         element = ar_element.SwcInternalBehavior("MyName")
         with self.assertRaises(ar_except.ElementTypeError):
-            element.append_included_mode_declaration_group_set("InvalidType")  # pyright: ignore[reportArgumentType]
+            element.append_included_mode_declaration_group_set("InvalidType")  # type: ignore
 
     def test_shared_parameter_from_element(self):
         param = ar_element.ParameterDataPrototype("MySharedParam")
@@ -5122,7 +5122,7 @@ class TestInternalBehavior(unittest.TestCase):
     def test_append_shared_parameter_invalid_type(self):
         element = ar_element.SwcInternalBehavior("MyName")
         with self.assertRaises(ar_except.ElementTypeError):
-            element.append_shared_parameter("InvalidType")  # pyright: ignore[reportArgumentType]
+            element.append_shared_parameter("InvalidType")  # type: ignore
 
     def test_supports_multiple_instantiation_true(self):
         element = ar_element.SwcInternalBehavior("MyName", supports_multiple_instantiation=True)
@@ -5206,12 +5206,12 @@ class TestInternalBehavior(unittest.TestCase):
     def test_append_per_instance_memory_invalid_type(self):
         element = ar_element.SwcInternalBehavior("MyName")
         with self.assertRaises(ar_except.ElementTypeError):
-            element.append_per_instance_memory("InvalidType")  # pyright: ignore[reportArgumentType]
+            element.append_per_instance_memory("InvalidType")  # type: ignore
 
     def test_append_constant_value_mapping_invalid_type(self):
         element = ar_element.SwcInternalBehavior("MyName")
         with self.assertRaises(ar_except.ElementTypeError):
-            element.append_constant_value_mapping(123)  # pyright: ignore[reportArgumentType]
+            element.append_constant_value_mapping(123)  # type: ignore
 
     def test_constant_value_mapping_refs_from_str(self):
         dest_str = "CONSTANT-SPECIFICATION-MAPPING-SET"
@@ -5706,7 +5706,7 @@ class TestSwcInternalBehavior(unittest.TestCase):
     def test_append_instantiation_data_def_props_invalid(self):
         element = ar_element.SwcInternalBehavior('MyBehavior')
         with self.assertRaises(ar_except.ElementTypeError):
-            element.append_instantiation_data_def_props("invalid")  # pyright: ignore[reportArgumentType]
+            element.append_instantiation_data_def_props("invalid")  # type: ignore
 
     # PER-INSTANCE-PARAMETERS
 
@@ -5763,7 +5763,7 @@ class TestSwcInternalBehavior(unittest.TestCase):
     def test_append_per_instance_parameter_invalid_type(self):
         element = ar_element.SwcInternalBehavior("MyName")
         with self.assertRaises(ar_except.ElementTypeError):
-            element.append_per_instance_parameter("InvalidType")  # pyright: ignore[reportArgumentType]
+            element.append_per_instance_parameter("InvalidType")  # type: ignore
 
     # IMPLEMENT LATER: SERVICE-DEPENDENCYS"
     # IMPLEMENT LATER: SHARED-PARAMETERS

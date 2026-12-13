@@ -58,7 +58,7 @@ class NumericalOrText(ARObject):
         # .VT
         self.vt: str | None = None
         # .VARIATION-POINT not supported
-        self._assign_optional_strict("vf", vf, (int, float, NumericalValue))  # pyright: ignore[reportArgumentType]
+        self._assign_optional_strict("vf", vf, (int, float, NumericalValue))
         self._assign_optional_strict("vt", vt, str)
 
 

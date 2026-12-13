@@ -567,10 +567,12 @@ class AdminData(ARObject):
             elif isinstance(used_languages, ar_enum.Language):
                 self.used_languages = MultiLanguagePlainText(LanguagePlainText(used_languages))
             elif isinstance(used_languages, Iterable):
-                elements = []
+                elements: list[LanguagePlainText] = []
                 for element in used_languages:
-                    if isinstance(element, (tuple, LanguagePlainText)):
+                    if isinstance(element, LanguagePlainText):
                         elements.append(element)
+                    elif isinstance(element, tuple):
+                        elements.append(LanguagePlainText(*element))
                     elif isinstance(element, ar_enum.Language):
                         elements.append(LanguagePlainText(element))
                     else:

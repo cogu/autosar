@@ -76,7 +76,7 @@ class ARObject:
         Assign single value to attribute with type check.
         """
         if issubclass(type_name, Enum):
-            if isinstance(value, str):
+            if isinstance(value, str) and not isinstance(value, type_name):
                 try:
                     value = ar_enum.xml_to_enum(type_name.__name__, value)
                 except KeyError as exc:
@@ -109,7 +109,7 @@ class ARObject:
             raise TypeError(f"{attr_name}: Invalid type. Expected (int, str), got '{str(type(value))}'")
         setattr(self, attr_name, value)
 
-    def _assign_optional_strict(self, attr_name: str, value: Any, type_name: type) -> None:
+    def _assign_optional_strict(self, attr_name: str, value: Any, type_name: type | tuple[type, ...]) -> None:
         """
         Sets object attribute with strict type check
         """

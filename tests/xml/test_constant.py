@@ -107,9 +107,9 @@ class TestArrayValueSpecification(unittest.TestCase):
 
     def test_rejects_invalid_element_types(self):
         with self.assertRaisesRegex(ar_exception.ElementTypeError, "'elements'"):
-            ar_element.ArrayValueSpecification(elements=object())  # pyright: ignore[reportArgumentType]
+            ar_element.ArrayValueSpecification(elements=object())  # type: ignore
         with self.assertRaisesRegex(ar_exception.ElementTypeError, "'element'"):
-            ar_element.ArrayValueSpecification().append(object())  # pyright: ignore[reportArgumentType]
+            ar_element.ArrayValueSpecification().append(object())  # type: ignore
 
     def test_read_write_empty(self):
         element = ar_element.ArrayValueSpecification()
@@ -194,9 +194,9 @@ class TestRecordValueSpecification(unittest.TestCase):
 
     def test_rejects_invalid_field_types(self):
         with self.assertRaisesRegex(ar_exception.ElementTypeError, "'fields'"):
-            ar_element.RecordValueSpecification(fields=object())  # pyright: ignore[reportArgumentType]
+            ar_element.RecordValueSpecification(fields=object())  # type: ignore
         with self.assertRaisesRegex(ar_exception.ElementTypeError, "'field'"):
-            ar_element.RecordValueSpecification().append(object())  # pyright: ignore[reportArgumentType]
+            ar_element.RecordValueSpecification().append(object())  # type: ignore
 
     def test_read_write_empty(self):
         element = ar_element.RecordValueSpecification()

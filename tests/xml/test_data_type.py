@@ -719,7 +719,7 @@ class TestDataDefPropsConditional(unittest.TestCase):
         for value in ("false", "0", 0, 1):
             with self.subTest(value=value):
                 with self.assertRaisesRegex(AssignmentTypeError, "is_virtual"):
-                    ar_element.SwDataDefPropsConditional(is_virtual=value)  # pyright: ignore[reportArgumentType]
+                    ar_element.SwDataDefPropsConditional(is_virtual=value)  # type: ignore
 
     def test_read_write_sw_pointer_target_props(self):
         writer = autosar.xml.Writer()
@@ -1807,9 +1807,9 @@ class TestApplicationRecordDataType(unittest.TestCase):
 
     def test_rejects_invalid_element_types(self):
         with self.assertRaisesRegex(ElementTypeError, "'elements'"):
-            ar_element.ApplicationRecordDataType("Record", elements=object())  # pyright: ignore[reportArgumentType]
+            ar_element.ApplicationRecordDataType("Record", elements=object())  # type: ignore
         with self.assertRaisesRegex(ElementTypeError, "'element'"):
-            ar_element.ApplicationRecordDataType("Record", elements=[object()])  # pyright: ignore[reportArgumentType]
+            ar_element.ApplicationRecordDataType("Record", elements=[object()])  # type: ignore
 
     def test_record_element_references_resolve(self):
         datatype = ar_element.ApplicationRecordDataType(

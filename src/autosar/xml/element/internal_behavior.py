@@ -3183,16 +3183,17 @@ class SwcInternalBehavior(InternalBehavior):
                                          "this SwcInternalBehavior object")
                 can_enter_leave = exclusive_area_refs
 
-        data = {"can_be_invoked_concurrently": can_be_invoked_concurrently,
-                "minimum_start_interval": minimum_start_interval,
-                "symbol": symbol,
-                "activation_reasons": activation_reasons,
-                "can_enter_leave": can_enter_leave,
-                "exclusive_area_nesting_order": exclusive_area_nesting_order,
-                "reentrancy_level": reentrancy_level,
-                "runs_insides": runs_insides,
-                "sw_addr_method_ref": sw_addr_method
-                }
+        data: dict[str, Any] = {
+            "can_be_invoked_concurrently": can_be_invoked_concurrently,
+            "minimum_start_interval": minimum_start_interval,
+            "symbol": symbol,
+            "activation_reasons": activation_reasons,
+            "can_enter_leave": can_enter_leave,
+            "exclusive_area_nesting_order": exclusive_area_nesting_order,
+            "reentrancy_level": reentrancy_level,
+            "runs_insides": runs_insides,
+            "sw_addr_method_ref": sw_addr_method,
+        }
         data.update(kwargs)
         runnable = RunnableEntity(name, **data)
         self.append_runnable(runnable)

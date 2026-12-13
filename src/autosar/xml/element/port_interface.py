@@ -105,7 +105,7 @@ class SenderReceiverInterface(DataInterface):
                 for data_element in data_elements:
                     self.append_data_element(data_element)
             else:
-                msg = f"data_elements: Invalid type '{str(type(data_element))}'"
+                msg = f"data_elements: Invalid type '{str(type(data_elements))}'"
                 raise TypeError(msg + ". Expected 'VariableDataPrototype' or list[VariableDataPrototype]")
         if invalidation_policies is not None:
             if isinstance(invalidation_policies, InvalidationPolicy):

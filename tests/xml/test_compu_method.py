@@ -188,7 +188,7 @@ class TestComputation(unittest.TestCase): # noqa D101
 
     def test_rejects_invalid_default_value(self):
         with self.assertRaisesRegex(ElementTypeError, "'default_value'"):
-            ar_element.Computation(default_value=object())  # pyright: ignore[reportArgumentType]
+            ar_element.Computation(default_value=object())  # type: ignore
 
     def test_make_simple_value_table(self): # noqa D102
         element = ar_element.Computation.make_value_table(["FALSE", "TRUE"], auto_label=False)

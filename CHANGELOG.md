@@ -5,8 +5,15 @@ For legacy `v0.4.x` releases, see the `maintenance/0.4` branch.
 
 ## [Unreleased]
 
+### Changed
+
+* Migrated XML enumerations in `autosar.xml.enumeration` (and `autosar.model.enumeration`) to
+  `StrEnum`, removing the redundant `xml_to_enum_map` and `enum_to_xml_map` tables (~1,000+ lines)
+  and adding typed `@overload` support on `xml_to_enum` accepting enum classes directly.
+
 ### Fixed
 
+* Fixed missing `ServiceKind` XML mapping support (now serialized/deserialized natively as `StrEnum`).
 * Fixed latent type and runtime bugs uncovered by Pyright across `autosar.xml`.
 
 ## [v0.5.9] - 2026-12-13

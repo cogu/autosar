@@ -2,32 +2,32 @@
 Enum Definitions
 """
 # pylint: disable=R0801
-from enum import Enum
+from enum import StrEnum
 
 
-class ArrayImplPolicy(Enum):
+class ArrayImplPolicy(StrEnum):
     """
     AR:ARRAY-IMPL-POLICY-ENUM--SIMPLE
     """
 
-    PAYLOAD_AS_ARRAY = 0
-    PAYLOAD_AS_POINTER_TO_ARRAY = 1
+    PAYLOAD_AS_ARRAY = "PAYLOAD-AS-ARRAY"
+    PAYLOAD_AS_POINTER_TO_ARRAY = "PAYLOAD-AS-POINTER-TO-ARRAY"
 
 
-class ArraySizeHandling(Enum):
+class ArraySizeHandling(StrEnum):
     """
     AR:ARRAY-SIZE-HANDLING-ENUM--SIMPLE
     """
 
-    ALL_INDICES_DIFFERENT_ARRAY_SIZE = 0
-    ALL_INDICES_SAME_ARRAY_SIZE = 1
-    INHERITED_FROM_ARRAY_ELEMENT_TYPE_SIZE = 2
+    ALL_INDICES_DIFFERENT_ARRAY_SIZE = "ALL-INDICES-DIFFERENT-ARRAY-SIZE"
+    ALL_INDICES_SAME_ARRAY_SIZE = "ALL-INDICES-SAME-ARRAY-SIZE"
+    INHERITED_FROM_ARRAY_ELEMENT_TYPE_SIZE = "INHERITED-FROM-ARRAY-ELEMENT-TYPE-SIZE"
 
 
-class ArraySizeSemantics(Enum):
+class ArraySizeSemantics(StrEnum):
     """
     AR:ARRAY-SIZE-SEMANTICS-ENUM--SIMPLE
     """
 
-    FIXED_SIZE = 0
-    VARIABLE_SIZE = 1
+    FIXED_SIZE = "FIXED-SIZE"
+    VARIABLE_SIZE = "VARIABLE-SIZE"

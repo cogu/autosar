@@ -6,16 +6,16 @@ Planned features, refactoring, and milestones leading up to `autosar v0.6.0` (al
 
 ## v0.5.10 — Refactoring and API Improvements
 
-### 1. Migrate XML Enumerations to `StrEnum`
+### 1. Migrate XML Enumerations to `StrEnum` (Completed)
 
 Replace the ~1,000+ lines of hand-maintained `xml_to_enum_map` and `enum_to_xml_map` tables in `src/autosar/xml/enumeration.py` with Python 3.11+ `StrEnum` classes:
 
-* [ ] Convert XML `Enum` classes in `autosar.xml.enumeration` to `StrEnum` with XML literal strings as values (following `BaseTypeEncoding` and preserving custom Python names such as `ByteOrder.BIG_ENDIAN = "MOST-SIGNIFICANT-BYTE-FIRST"`).
-* [ ] Handle legacy/alternate XML aliases cleanly via `_missing_` (e.g., `CalibrationAxisCategory` accepting both `COM_AXIS` and `COM-AXIS`).
-* [ ] Keep schema-version validation lightweight for the rare version-restricted enum values (e.g., `ArrayImplPolicy`), ready for future schema versions (R23-11+).
-* [ ] Remove positional integer-indexed `enum_to_xml_map` lists so sorting or adding members (such as `IdentifiableSubTypes`) can never silently shift indices.
-* [ ] Update `xml_to_enum` and `src/autosar/xml/reader.py` to return concrete enum types instead of generic `Enum`, resolving the related `pyright` type errors in `reader.py`.
-* [ ] Verify full round-trip compatibility across all existing XML unit tests and `./validate_xml.sh`.
+* [x] Convert XML `Enum` classes in `autosar.xml.enumeration` to `StrEnum` with XML literal strings as values (following `BaseTypeEncoding` and preserving custom Python names such as `ByteOrder.BIG_ENDIAN = "MOST-SIGNIFICANT-BYTE-FIRST"`).
+* [x] Handle legacy/alternate XML aliases cleanly via `_missing_` (e.g., `CalibrationAxisCategory` accepting both `COM_AXIS` and `COM-AXIS`).
+* [x] Keep schema-version validation lightweight for the rare version-restricted enum values (e.g., `ArrayImplPolicy`), ready for future schema versions (R23-11+).
+* [x] Remove positional integer-indexed `enum_to_xml_map` lists so sorting or adding members (such as `IdentifiableSubTypes`) can never silently shift indices.
+* [x] Update `xml_to_enum` and `src/autosar/xml/reader.py` to return concrete enum types instead of generic `Enum`, resolving the related `pyright` type errors in `reader.py`.
+* [x] Verify full round-trip compatibility across all existing XML unit tests and `./validate_xml.sh`.
 
 ### 2. Template Mechanism Improvements (`autosar.xml.template`)
 

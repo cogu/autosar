@@ -128,7 +128,7 @@ class TestComMgrUserNeeds(unittest.TestCase):
         with self.assertRaises(autosar.xml.exception.AssignmentTypeError):
             ar_element.ComMgrUserNeeds(
                 "ComMgrUserNeeds",
-                max_comm_mode=123  # pyright: ignore[reportArgumentType]
+                max_comm_mode=123  # type: ignore
             )
 
 
@@ -895,7 +895,7 @@ class TestDiagnosticEventNeeds(unittest.TestCase):
         self.assertEqual(element.inhibiting_secondary_fid_refs[0].value, "/Needs/Fid1")
         self.assertEqual(element.inhibiting_secondary_fid_refs[1].value, "/Needs/Fid2")
         with self.assertRaises(TypeError):
-            element.append(123)  # pyright: ignore[reportArgumentType]
+            element.append(123)  # type: ignore
 
 
 class TestDiagnosticGenericUdsNeeds(unittest.TestCase):
@@ -2483,7 +2483,7 @@ class TestSupervisedEntityNeeds(unittest.TestCase):
         self.assertEqual(str(element.checkpoints[2].checkpoint_ref), "/Service/CP3")
 
         with self.assertRaises(TypeError):
-            element.append(123)  # pyright: ignore[reportArgumentType]
+            element.append(123)  # type: ignore
 
 
 class TestVendorSpecificServiceNeeds(unittest.TestCase):
@@ -2950,7 +2950,7 @@ class TestNvBlockNeeds(unittest.TestCase):
         with self.assertRaises(ValueError):
             ar_element.NvBlockNeeds("NvBlockNeeds", writing_frequency=-1)
         with self.assertRaises(TypeError):
-            ar_element.NvBlockNeeds("NvBlockNeeds", n_data_sets="invalid")  # pyright: ignore[reportArgumentType]
+            ar_element.NvBlockNeeds("NvBlockNeeds", n_data_sets="invalid")  # type: ignore
 
     def test_invalid_enums(self):
         with self.assertRaises(autosar.xml.exception.ConversionError):
@@ -2962,12 +2962,12 @@ class TestNvBlockNeeds(unittest.TestCase):
         with self.assertRaises(autosar.xml.exception.AssignmentTypeError):
             ar_element.NvBlockNeeds(
                 "NvBlockNeeds",
-                ram_block_status_control=123,  # pyright: ignore[reportArgumentType]
+                ram_block_status_control=123,  # type: ignore
             )
         with self.assertRaises(autosar.xml.exception.AssignmentTypeError):
-            ar_element.NvBlockNeeds("NvBlockNeeds", reliability=123)  # pyright: ignore[reportArgumentType]
+            ar_element.NvBlockNeeds("NvBlockNeeds", reliability=123)  # type: ignore
         with self.assertRaises(autosar.xml.exception.AssignmentTypeError):
-            ar_element.NvBlockNeeds("NvBlockNeeds", writing_priority=123)  # pyright: ignore[reportArgumentType]
+            ar_element.NvBlockNeeds("NvBlockNeeds", writing_priority=123)  # type: ignore
 
     def test_with_admin_data_desc_category(self):
         admin_data = ar_element.AdminData(

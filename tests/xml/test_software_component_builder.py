@@ -1517,14 +1517,14 @@ class TestComSpecCreation(unittest.TestCase):
     def test_missing_port_interface_references(self):
         port = ar_element.PRPortPrototype("Unbound")
         self.component.append_port(port)
-        for method, args in [
-                (self.component.get_data_element_in_port, (port,)),
-                (self.component.get_operation_in_port, (port, None)),
-                (self.component.get_mode_declaration_group_in_port, (port,)),
-                (self.component.get_trigger_in_port, (port,))]:
-            with self.subTest(method=method.__name__):
+        for name, call in [
+                ("get_data_element_in_port", lambda: self.component.get_data_element_in_port(port)),
+                ("get_operation_in_port", lambda: self.component.get_operation_in_port(port, None)),
+                ("get_mode_declaration_group_in_port", lambda: self.component.get_mode_declaration_group_in_port(port)),
+                ("get_trigger_in_port", lambda: self.component.get_trigger_in_port(port))]:
+            with self.subTest(method=name):
                 with self.assertRaises(autosar.xml.exception.InvalidReferenceError):
-                    method(*args)
+                    call()
 
     def test_missing_operation_returns_none(self):
         interface = ar_element.ClientServerInterface("Calls")

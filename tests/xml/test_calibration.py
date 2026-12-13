@@ -16,9 +16,9 @@ class TestSwValues(unittest.TestCase): # noqa D101
 
     def test_rejects_invalid_value_types(self):
         with self.assertRaisesRegex(ElementTypeError, "'values'"):
-            ar_element.SwValues(values=object())  # pyright: ignore[reportArgumentType]
+            ar_element.SwValues(values=object())  # type: ignore
         with self.assertRaisesRegex(ElementTypeError, "'value'"):
-            ar_element.SwValues(values=[1, object()])  # pyright: ignore[reportArgumentType]
+            ar_element.SwValues(values=[1, object()])  # type: ignore
 
     def test_read_write_empty(self):
         element = ar_element.SwValues()
@@ -479,11 +479,11 @@ class TestRuleBasedAxisCont(unittest.TestCase):
 
     def test_type_errors(self):
         with self.assertRaises(TypeError):
-            ar_element.RuleBasedAxisCont(unit_ref="not_a_unit_ref")  # pyright: ignore[reportArgumentType]
+            ar_element.RuleBasedAxisCont(unit_ref="not_a_unit_ref")  # type: ignore
         with self.assertRaises(TypeError):
-            ar_element.RuleBasedAxisCont(sw_axis_index=[1])  # pyright: ignore[reportArgumentType]
+            ar_element.RuleBasedAxisCont(sw_axis_index=[1])  # type: ignore
         with self.assertRaises(TypeError):
-            ar_element.RuleBasedAxisCont(rule_based_values=object())  # pyright: ignore[reportArgumentType]
+            ar_element.RuleBasedAxisCont(rule_based_values=object())  # type: ignore
 
 
 class TestRuleBasedValueCont(unittest.TestCase):
@@ -535,9 +535,9 @@ class TestRuleBasedValueCont(unittest.TestCase):
 
     def test_type_errors(self):
         with self.assertRaises(TypeError):
-            ar_element.RuleBasedValueCont(unit_ref="not_a_unit_ref")  # pyright: ignore[reportArgumentType]
+            ar_element.RuleBasedValueCont(unit_ref="not_a_unit_ref")  # type: ignore
         with self.assertRaises(TypeError):
-            ar_element.RuleBasedValueCont(rule_based_values=object())  # pyright: ignore[reportArgumentType]
+            ar_element.RuleBasedValueCont(rule_based_values=object())  # type: ignore
 
 
 if __name__ == '__main__':

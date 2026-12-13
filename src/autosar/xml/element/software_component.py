@@ -1398,8 +1398,7 @@ class AtomicSoftwareComponentType(SwComponentType):
         if internal_behavior is not None:
             from autosar.xml.element.internal_behavior import SwcInternalBehavior  # pylint: disable=C0415
             self._assign_optional_strict("_internal_behavior", internal_behavior, SwcInternalBehavior)
-            if self._internal_behavior is not None:
-                self._internal_behavior.parent = self
+            internal_behavior.parent = self
         self._assign_optional_strict("symbol_props", symbol_props, SymbolProps)
 
     @property
@@ -1430,9 +1429,9 @@ class AtomicSoftwareComponentType(SwComponentType):
         from autosar.xml.element.internal_behavior import SwcInternalBehavior  # pylint: disable=C0415
         if name is None:
             name = self.name + "_InternalBehavior"
-        self.internal_behavior = SwcInternalBehavior(name, **kwargs)
-        self.internal_behavior.parent = self
-        return self.internal_behavior
+        behavior = SwcInternalBehavior(name, **kwargs)
+        self.internal_behavior = behavior
+        return behavior
 
 
 class ApplicationSoftwareComponentType(AtomicSoftwareComponentType):

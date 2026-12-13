@@ -9,6 +9,7 @@ import argparse
 import os
 import subprocess
 import sys
+from typing import Any, cast
 import jinja2
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
@@ -73,9 +74,10 @@ def create_jinja_env(template_dir: str) -> jinja2.Environment:
         keep_trailing_newline=True,
         autoescape=False
     )
-    env.globals['include_code'] = include_code
-    env.globals['run_code'] = run_code
-    env.globals['file_content'] = get_file_content
+    env_globals = cast(dict[str, Any], env.globals)
+    env_globals['include_code'] = include_code
+    env_globals['run_code'] = run_code
+    env_globals['file_content'] = get_file_content
     return env
 
 

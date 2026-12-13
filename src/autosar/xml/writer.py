@@ -2,9 +2,10 @@
 ARXML writer module
 """
 # pylint: disable=consider-using-with, duplicate-code
+from collections.abc import Callable
 from html import escape
 from io import StringIO
-from typing import TextIO
+from typing import Any, TextIO
 import sys
 import math
 import decimal
@@ -189,7 +190,7 @@ class Writer(_XMLWriter):
         self.schema_version = schema_version
 
         # Elements found in AR:PACKAGE
-        self.switcher_collectable = {
+        self.switcher_collectable: dict[str, Callable[..., Any]] = {
             # Package
             'Package': self._write_package,
             # CompuMethod elements
@@ -237,7 +238,7 @@ class Writer(_XMLWriter):
             'SwcImplementation': self._write_swc_implementation,
         }
         # Value specification elements
-        self.switcher_value_specification = {
+        self.switcher_value_specification: dict[str, Callable[..., Any]] = {
             'TextValueSpecification': self._write_text_value_specification,
             'NumericalValueSpecification': self._write_numerical_value_specification,
             'NotAvailableValueSpecification': self._write_not_available_value_specification,
@@ -251,7 +252,7 @@ class Writer(_XMLWriter):
             'CompositeRuleBasedValueSpecification': self._write_composite_rule_based_value_specification,
         }
         # Com-spec elements
-        self.switcher_provided_com_spec = {
+        self.switcher_provided_com_spec: dict[str, Callable[..., Any]] = {
             'ModeSwitchSenderComSpec': self._write_mode_switch_sender_com_spec,
             'QueuedSenderComSpec': self._write_queued_sender_com_spec,
             'NonqueuedSenderComSpec': self._write_non_queued_sender_com_spec,
@@ -259,7 +260,7 @@ class Writer(_XMLWriter):
             'ParameterProvideComSpec': self._write_parameter_provide_com_spec,
             'ServerComSpec': self._write_server_com_spec,
         }
-        self.switcher_required_com_spec = {
+        self.switcher_required_com_spec: dict[str, Callable[..., Any]] = {
             'QueuedReceiverComSpec': self._write_queued_receiver_com_spec,
             'NonqueuedReceiverComSpec': self._write_nonqueued_receiver_com_spec,
             'NvRequireComSpec': self._write_nv_require_com_spec,
@@ -267,7 +268,7 @@ class Writer(_XMLWriter):
             'ModeSwitchReceiverComSpec': self._write_mode_switch_receiver_com_spec,
             'ClientComSpec': self._write_client_com_spec,
         }
-        self.switcher_rte_event = {
+        self.switcher_rte_event: dict[str, Callable[..., Any]] = {
             'AsynchronousServerCallReturnsEvent': self._write_async_server_call_returns_event,
             'BackgroundEvent': self._write_background_event,
             'DataReceiveErrorEvent': self._write_data_receive_error_event,
@@ -286,7 +287,7 @@ class Writer(_XMLWriter):
             'TransformerHardErrorEvent': self._write_transformer_hard_error_event,
         }
         # Elements used only for unit test purposes
-        self.switcher_non_collectable = {
+        self.switcher_non_collectable: dict[str, Callable[..., Any]] = {
             # Documentation elements
             'Annotation': self._write_annotation,
             'Break': self._write_break,
@@ -508,7 +509,7 @@ class Writer(_XMLWriter):
             'WaitPoint': self._write_wait_point,
         }
         #
-        self.switcher_all = {}  # All concrete elements (used for unit testing)
+        self.switcher_all: dict[str, Callable[..., Any]] = {}  # All concrete elements (used for unit testing)
         self.switcher_all.update(self.switcher_collectable)
         self.switcher_all.update(self.switcher_value_specification)
         self.switcher_all.update(self.switcher_provided_com_spec)

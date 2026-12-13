@@ -66,7 +66,7 @@ class TestEmphasisText(unittest.TestCase):
 
     def test_rejects_non_string_elements(self):
         with self.assertRaisesRegex(ElementTypeError, "'elements'"):
-            ar_element.EmphasisText(['Services'])  # pyright: ignore[reportArgumentType]
+            ar_element.EmphasisText(['Services'])  # type: ignore
 
     def test_write_element_default(self):
         writer = autosar.xml.Writer()
@@ -527,7 +527,7 @@ class TestTranslationTuples(unittest.TestCase):
             for value in malformed:
                 with self.subTest(constructor=constructor.__name__, value=value):
                     with self.assertRaisesRegex(ElementTypeError, r"tuple\[Language, str\]"):
-                        constructor(value)  # pyright: ignore[reportArgumentType]
+                        constructor(value)  # type: ignore
 
 
 class TestMultiLanguagePlainText(unittest.TestCase):

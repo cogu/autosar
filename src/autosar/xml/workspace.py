@@ -78,8 +78,8 @@ class Workspace(ar_element.PackageCollection):
 
     def __init__(self, config_file_path: str | None = None, document_root: str | None = None) -> None:
         behavior_settings = ar_element.BehaviorSettings()
+        self._behavior_settings: ar_element.BehaviorSettings = behavior_settings
         super().__init__(behavior_settings=behavior_settings)
-        self.behavior_settings: ar_element.BehaviorSettings = behavior_settings
         self.namespaces: dict[str, Namespace] = {}
         self.documents: list[DocumentConfig] = []
         self.document_mappings: list[PackageToDocumentMapping] = []
@@ -87,6 +87,17 @@ class Workspace(ar_element.PackageCollection):
         self.package_map: dict[str, ar_element.Package] = {}  # Each key is user-defined
         if config_file_path is not None:
             self.load_config(config_file_path)
+
+    @property
+    def behavior_settings(self) -> ar_element.BehaviorSettings:
+        """Behavior settings for this workspace."""
+        return self._behavior_settings
+
+    @behavior_settings.setter
+    def behavior_settings(self, value: ar_element.BehaviorSettings | None) -> None:
+        if value is None:
+            raise ValueError("Workspace.behavior_settings cannot be None")
+        self._behavior_settings = value
 
     def create_namespace(self, name: str, package_map: dict[str, str], base_ref: str | None = None) -> None:
         """

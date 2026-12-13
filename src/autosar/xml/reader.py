@@ -21,7 +21,8 @@ ProvidePortComSpecElement = Union[ar_element.SenderComSpec,
                                   ar_element.QueuedSenderComSpec,
                                   ar_element.NonqueuedSenderComSpec,
                                   ar_element.NvProvideComSpec,
-                                  ar_element.ParameterProvideComSpec]
+                                  ar_element.ParameterProvideComSpec,
+                                  ar_element.ServerComSpec]
 RequirePortComSpecElement = Union[ar_element.QueuedReceiverComSpec,
                                   ar_element.NonqueuedReceiverComSpec,
                                   ar_element.NvRequireComSpec,
@@ -662,7 +663,7 @@ class Reader:
         Reads complex type AR:SDG
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         self._read_special_data_group_internal(xml_element, data)
         return ar_element.SpecialDataGroup(**data)
 
@@ -675,7 +676,7 @@ class Reader:
         xml_child = xml_element.find("./SDG-CAPTION")
         if xml_child is not None:
             data["caption"] = xml_child.text
-        content = []
+        content: list[Any] = []
         for xml_child in xml_element.findall("./*"):
             if xml_child.tag == "SD":
                 gid = xml_child.attrib.get("GID")
@@ -701,7 +702,7 @@ class Reader:
         Reads complex type AR:MODIFICATION
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_modification_group(child_elements, data)
         return ar_element.Modification(**data)
@@ -722,7 +723,7 @@ class Reader:
         Reads complex type AR:DOC-REVISION
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_doc_revision_group(child_elements, data)
         return ar_element.DocRevision(**data)
@@ -761,7 +762,7 @@ class Reader:
         Reads complex type AR:ADMIN-DATA
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_admin_data_group(child_elements, data)
         self._report_unprocessed_elements(child_elements)
@@ -773,7 +774,7 @@ class Reader:
         """
         xml_child = child_elements.get('LANGUAGE')
         if xml_child is not None:
-            data["language"] = ar_enum.xml_to_enum("Language", xml_child.text)
+            data["language"] = ar_enum.xml_to_enum(ar_enum.Language, xml_child.text)
         xml_child = child_elements.get('USED-LANGUAGES')
         if xml_child is not None:
             data["used_languages"] = self._read_multi_language_plain_text(xml_child)
@@ -832,7 +833,7 @@ class Reader:
                 self.document.append(package)
 
     def _read_package(self, elem: ElementTree.Element) -> ar_element.Package:
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(elem)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -899,7 +900,7 @@ class Reader:
         Reads complex type AR:ANNOTATION
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         self._read_general_annotation(xml_elem, data)
         elem = ar_element.Annotation(**data)
         return elem
@@ -958,7 +959,7 @@ class Reader:
 
         We only support plain elements for now. No nesting (mixed-content) supported.
         """
-        data = {}
+        data: dict[str, Any] = {}
         self._read_emphasis_text_attr(elem.attrib, data)
         if len(elem.findall('./*')) > 0:
             raise NotImplementedError(
@@ -973,11 +974,9 @@ class Reader:
         if 'COLOR' in attrib:
             data['color'] = str(attrib['COLOR'])
         if 'FONT' in attrib:
-            data['font'] = ar_enum.xml_to_enum(
-                'EmphasisFont', attrib['FONT'], self.schema_version)
+            data['font'] = ar_enum.xml_to_enum(ar_enum.EmphasisFont, attrib['FONT'], self.schema_version)
         if 'TYPE' in attrib:
-            data['type'] = ar_enum.xml_to_enum(
-                'EmphasisType', attrib['TYPE'], self.schema_version)
+            data['type'] = ar_enum.xml_to_enum(ar_enum.EmphasisType, attrib['TYPE'], self.schema_version)
 
     def _read_index_entry(self, elem: ElementTree.Element) -> ar_element.IndexEntry:
         """
@@ -994,7 +993,7 @@ class Reader:
         Reads complex type AR:TT
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         self._read_technical_term_attr(elem.attrib, data)
         if len(elem.findall('./*')) > 0:
             self._raise_parse_error(
@@ -1042,7 +1041,7 @@ class Reader:
         Reads complex type AR:L-LONG-NAME
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         self._read_language_specific_attr(xml_elem.attrib, data)
         elem = ar_element.LanguageLongName(data['language'])
         self._read_mixed_content_for_long_name(xml_elem, elem)
@@ -1052,8 +1051,7 @@ class Reader:
         """
         Reads group AR:LANGUAGE-SPECIFIC
         """
-        data['language'] = ar_enum.xml_to_enum(
-            'Language', attrib['L'])  # L is a mandatory attribute
+        data['language'] = ar_enum.xml_to_enum(ar_enum.Language, attrib['L'])  # L is a mandatory attribute
 
     def _read_mixed_content_for_long_name(self,
                                           xml_elem: ElementTree.Element,
@@ -1103,7 +1101,7 @@ class Reader:
         Reads complex type AR:L-OVERVIEW-PARAGRAPH
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         self._read_language_specific_attr(xml_elem.attrib, data)
         elem = ar_element.LanguageOverviewParagraph(data['language'])
         self._read_mixed_content_for_overview_paragraph(xml_elem, elem)
@@ -1144,7 +1142,7 @@ class Reader:
         Reads complex type AR:L-PARAGRAPH
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         self._read_language_specific_attr(xml_elem.attrib, data)
         elem = ar_element.LanguageParagraph(data['language'])
         self._read_mixed_content_for_paragraph(xml_elem, elem)
@@ -1155,7 +1153,7 @@ class Reader:
         Reads complex type AR:L-VERBATIM
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         self._read_language_specific_attr(xml_elem.attrib, data)
         elem = ar_element.LanguageVerbatim(data['language'])
         self._read_mixed_content_for_verbatim(xml_elem, elem)
@@ -1251,11 +1249,9 @@ class Reader:
         Reads group AR:PAGINATEABLE
         """
         if 'BREAK' in attrib:
-            data['page_break'] = ar_enum.xml_to_enum(
-                'PageBreak', attrib['BREAK'])
+            data['page_break'] = ar_enum.xml_to_enum(ar_enum.PageBreak, attrib['BREAK'])
         if 'KEEP-WITH-PREVIOUS' in attrib:
-            data['keep_with_previous'] = ar_enum.xml_to_enum(
-                'KeepWithPrevious', attrib['KEEP-WITH-PREVIOUS'])
+            data['keep_with_previous'] = ar_enum.xml_to_enum(ar_enum.KeepWithPrevious, attrib['KEEP-WITH-PREVIOUS'])
 
     def _read_multi_language_paragraph_attrib(self, attrib: dict, data: dict) -> None:
         """
@@ -1287,12 +1283,11 @@ class Reader:
         if 'ALLOW-BREAK' in attrib:
             data['allow_break'] = str(attrib['ALLOW-BREAK'])
         if 'FLOAT' in attrib:
-            data['float'] = ar_enum.xml_to_enum('Float', attrib['FLOAT'])
+            data['float'] = ar_enum.xml_to_enum(ar_enum.Float, attrib['FLOAT'])
         if 'HELP-ENTRY' in attrib:
             data['help_entry'] = str(attrib['HELP-ENTRY'])
         if 'PGWIDE' in attrib:
-            data['page_wide'] = ar_enum.xml_to_enum(
-                'PageWide', attrib['PGWIDE'])
+            data['page_wide'] = ar_enum.xml_to_enum(ar_enum.PageWide, attrib['PGWIDE'])
 
     def _read_single_language_unit_names(self, xml_element: ElementTree.Element) -> ar_element.SingleLanguageUnitNames:
         """
@@ -1345,7 +1340,7 @@ class Reader:
         Reads complex type AR:L-PLAIN-TEXT
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         self._read_language_specific_attr(xml_element.attrib, data)
         return ar_element.LanguagePlainText(data["language"], xml_element.text)
 
@@ -1354,7 +1349,7 @@ class Reader:
         Reads complex type AR:MULTI-LANGUAGE-PLAIN-TEXT
         Multi-tagged: True
         """
-        data = {}
+        data: dict[str, Any] = {}
         elements = []
         for xml_child in xml_element.findall("./L-10"):
             elements.append(self._read_language_plain_text(xml_child))
@@ -1382,7 +1377,7 @@ class Reader:
         Reads complex type AR:COMPU-METHOD
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -1412,7 +1407,7 @@ class Reader:
         """
         Reads AR:COMPUTATION
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get('COMPU-SCALES')
         if xml_child is not None:
@@ -1436,7 +1431,7 @@ class Reader:
         """
         Reads AR:COMPU-SCALE
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("SHORT-LABEL")
         if xml_child is not None:
@@ -1479,8 +1474,7 @@ class Reader:
     def _read_limit(self, xml_element: ElementTree.Element) -> tuple[int | float, ar_enum.IntervalType]:
         interval_type_text = xml_element.attrib.get("INTERVAL-TYPE")
         if interval_type_text is not None:
-            interval_type = ar_enum.xml_to_enum("IntervalType", interval_type_text)
-            assert isinstance(interval_type, ar_enum.IntervalType)
+            interval_type = ar_enum.xml_to_enum(ar_enum.IntervalType, interval_type_text)
         else:
             # If the attribute is missing the interval shall be considered as "CLOSED"
             interval_type = ar_enum.IntervalType.CLOSED
@@ -1508,7 +1502,7 @@ class Reader:
         """
         Reads AR:COMPU-RATIONAL-COEFFS
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get('COMPU-NUMERATOR')
         if xml_child is not None:
@@ -1536,7 +1530,7 @@ class Reader:
         Reads complex type AR:DATA-CONSTRS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -1561,7 +1555,7 @@ class Reader:
         Reads complex type AR:INTERNAL-CONSTRS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("CONSTR-LEVEL")
         if xml_child is not None:
@@ -1579,7 +1573,7 @@ class Reader:
         Reads complex type AR:INTERNAL-CONSTRS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_constraint_base(child_elements, data)
         return ar_element.InternalConstraint(**data)
@@ -1589,7 +1583,7 @@ class Reader:
         Reads complex type AR:PHYS-CONSTRS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_constraint_base(child_elements, data)
         xml_child = child_elements.get("UNIT-REF")
@@ -1622,7 +1616,7 @@ class Reader:
             data["max_diff"] = self._read_number(xml_child.text)
         xml_child = child_elements.get("MONOTONY")
         if xml_child is not None:
-            data["monotony"] = ar_enum.xml_to_enum("Monotony", xml_child.text)
+            data["monotony"] = ar_enum.xml_to_enum(ar_enum.Monotony, xml_child.text)
 
     def _read_scale_constraints(self, xml_element: ElementTree.Element) -> list[ar_element.ScaleConstraint]:
         """
@@ -1640,7 +1634,7 @@ class Reader:
         Reads complex type AR:SCALE-CONSTR
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("SHORT-LABEL")
         if xml_child is not None:
@@ -1667,7 +1661,7 @@ class Reader:
         Reads complex type AR:UNIT
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -1700,11 +1694,11 @@ class Reader:
         Reads complex type AR:DATA-FILTER
         Multi-tagged: True
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("DATA-FILTER-TYPE")
         if xml_child is not None:
-            data["data_filter_type"] = ar_enum.xml_to_enum("DataFilterType", xml_child.text)
+            data["data_filter_type"] = ar_enum.xml_to_enum(ar_enum.DataFilterType, xml_child.text)
         xml_child = child_elements.get("MASK")
         if xml_child is not None:
             data["mask"] = self._read_integer(xml_child.text)
@@ -1742,7 +1736,7 @@ class Reader:
         Reads complex type AR:AUTOSAR-ENGINEERING-OBJECT
         Multi-tagged: True
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_engineering_object(child_elements, data)
         self._report_unprocessed_elements(child_elements)
@@ -1753,7 +1747,7 @@ class Reader:
         Reads complex type AR:CODE
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -1798,7 +1792,7 @@ class Reader:
         Reads complex type AR:TRIGGER
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -1813,7 +1807,7 @@ class Reader:
         """
         xml_child = child_elements.get('SW-IMPL-POLICY')
         if xml_child is not None:
-            data['sw_impl_policy'] = ar_enum.xml_to_enum('SwImplPolicy', xml_child.text)
+            data['sw_impl_policy'] = ar_enum.xml_to_enum(ar_enum.SwImplPolicy, xml_child.text)
         xml_child = child_elements.get('TRIGGER-PERIOD')
         if xml_child is not None:
             data['trigger_period'] = self._read_multidimensional_time(xml_child)
@@ -1825,7 +1819,7 @@ class Reader:
         Reads complex type AR:SW-ADDR-METHOD
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -1848,7 +1842,7 @@ class Reader:
         Reads complex type AR:SW-BASE-TYPE
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -1878,8 +1872,7 @@ class Reader:
             data['alignment'] = ar_element.PositiveIntegerValue(xml_child.text).value
         xml_child = child_elements.get('BYTE-ORDER')
         if xml_child is not None:
-            data['byte_order'] = ar_enum.xml_to_enum(
-                'ByteOrder', xml_child.text)
+            data['byte_order'] = ar_enum.xml_to_enum(ar_enum.ByteOrder, xml_child.text)
         xml_child = child_elements.get('NATIVE-DECLARATION')
         if xml_child is not None:
             data['native_declaration'] = str(xml_child.text)
@@ -1888,7 +1881,7 @@ class Reader:
         """
         Reads AR:SW-BIT-REPRESENTATION
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         bit_position = child_elements.get('BIT-POSITION')
         if bit_position is not None:
@@ -1904,7 +1897,7 @@ class Reader:
         Reads complex type AR:SW-DATA-DEF-PROPS
         Multi-tagged: True
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("SW-DATA-DEF-PROPS-VARIANTS")
         if xml_child is not None:
@@ -1929,7 +1922,7 @@ class Reader:
         Reads complex type AR:SW-DATA-DEF-PROPS-CONDITIONAL
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_elem)
         self._read_sw_data_def_props_content(child_elements, data)
         self._report_unprocessed_elements(child_elements)
@@ -1941,8 +1934,7 @@ class Reader:
         """
         xml_child: ElementTree.Element = child_elements.get('DISPLAY-PRESENTATION')
         if xml_child is not None:
-            data['display_presentation'] = ar_enum.xml_to_enum(
-                'DisplayPresentation', xml_child.text)
+            data['display_presentation'] = ar_enum.xml_to_enum(ar_enum.DisplayPresentation, xml_child.text)
         xml_child = child_elements.get('STEP-SIZE')
         if xml_child is not None:
             data['step_size'] = float(xml_child.text)
@@ -1970,7 +1962,7 @@ class Reader:
                 xml_child)
         xml_child = child_elements.get('SW-CALIBRATION-ACCESS')
         if xml_child is not None:
-            data['calibration_access'] = ar_enum.xml_to_enum('SwCalibrationAccess',
+            data['calibration_access'] = ar_enum.xml_to_enum(ar_enum.SwCalibrationAccess,
                                                              xml_child.text)
         xml_child = child_elements.get('SW-TEXT-PROPS')
         if xml_child is not None:
@@ -1989,7 +1981,7 @@ class Reader:
             data['impl_data_type_ref'] = self._read_impl_data_type_ref(xml_child)
         xml_child = child_elements.get('SW-IMPL-POLICY')
         if xml_child is not None:
-            data['impl_policy'] = ar_enum.xml_to_enum('SwImplPolicy', xml_child.text)
+            data['impl_policy'] = ar_enum.xml_to_enum(ar_enum.SwImplPolicy, xml_child.text)
         xml_child = child_elements.get('ADDITIONAL-NATIVE-TYPE-QUALIFIER')
         if xml_child is not None:
             data['additional_native_type_qualifier'] = xml_child.text
@@ -2021,11 +2013,11 @@ class Reader:
         """
         Reads AR:SW-TEXT-PROPS
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get('ARRAY-SIZE-SEMANTICS')
         if xml_child is not None:
-            data['array_size_semantics'] = ar_enum.xml_to_enum('ArraySizeSemantics', xml_child.text)
+            data['array_size_semantics'] = ar_enum.xml_to_enum(ar_enum.ArraySizeSemantics, xml_child.text)
         xml_child = child_elements.get('SW-MAX-TEXT-SIZE')
         if xml_child is not None:
             data['max_text_size'] = self._read_integer(xml_child.text)
@@ -2042,7 +2034,7 @@ class Reader:
         """
         Reads AR:SW-POINTER-TARGET-PROPS
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get('TARGET-CATEGORY')
         if xml_child is not None:
@@ -2061,7 +2053,7 @@ class Reader:
         Reads complex type AR:SYMBOL-PROPS
         Multi-tagged: True
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_implementation_props(child_elements, data)
@@ -2084,7 +2076,7 @@ class Reader:
         Reads complex type AR:IMPLEMENTATION-DATA-TYPE-ELEMENT
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -2101,16 +2093,16 @@ class Reader:
         """
         xml_child = child_elements.get("ARRAY-IMPL-POLICY")
         if xml_child is not None:
-            data["array_impl_policy"] = ar_enum.xml_to_enum("ArrayImplPolicy", xml_child.text)
+            data["array_impl_policy"] = ar_enum.xml_to_enum(ar_enum.ArrayImplPolicy, xml_child.text)
         xml_child = child_elements.get("ARRAY-SIZE")
         if xml_child is not None:
             data["array_size"] = int(xml_child.text)
         xml_child = child_elements.get("ARRAY-SIZE-HANDLING")
         if xml_child is not None:
-            data["array_size_handling"] = ar_enum.xml_to_enum("ArraySizeHandling", xml_child.text)
+            data["array_size_handling"] = ar_enum.xml_to_enum(ar_enum.ArraySizeHandling, xml_child.text)
         xml_child = child_elements.get("ARRAY-SIZE-SEMANTICS")
         if xml_child is not None:
-            data["array_size_semantics"] = ar_enum.xml_to_enum("ArraySizeSemantics", xml_child.text)
+            data["array_size_semantics"] = ar_enum.xml_to_enum(ar_enum.ArraySizeSemantics, xml_child.text)
         xml_child = child_elements.get("IS-OPTIONAL")
         if xml_child is not None:
             data["is_optional"] = self._read_boolean(xml_child.text)
@@ -2130,7 +2122,7 @@ class Reader:
         Reads complex type AR:IMPLEMENTATION-DATA-TYPE
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -2186,7 +2178,7 @@ class Reader:
         Reads complex type AR:APPLICATION-PRIMITIVE-DATA-TYPE
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -2220,7 +2212,7 @@ class Reader:
         Reads complex type AR:APPLICATION-ARRAY-ELEMENT
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -2238,10 +2230,10 @@ class Reader:
         """
         xml_child = child_elements.get("ARRAY-SIZE-HANDLING")
         if xml_child is not None:
-            data["array_size_handling"] = ar_enum.xml_to_enum("ArraySizeHandling", xml_child.text)
+            data["array_size_handling"] = ar_enum.xml_to_enum(ar_enum.ArraySizeHandling, xml_child.text)
         xml_child = child_elements.get("ARRAY-SIZE-SEMANTICS")
         if xml_child is not None:
-            data["array_size_semantics"] = ar_enum.xml_to_enum("ArraySizeSemantics", xml_child.text)
+            data["array_size_semantics"] = ar_enum.xml_to_enum(ar_enum.ArraySizeSemantics, xml_child.text)
         xml_child = child_elements.get("INDEX-DATA-TYPE-REF")
         if xml_child is not None:
             data["index_data_type_ref"] = self._read_index_data_type_ref(xml_child)
@@ -2254,7 +2246,7 @@ class Reader:
         Reads complex type AR:APPLICATION-RECORD-ELEMENT
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -2281,7 +2273,7 @@ class Reader:
         Reads complex type AR:APPLICATION-ARRAY-DATA-TYPE
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -2309,7 +2301,7 @@ class Reader:
         Reads complex type AR:APPLICATION-RECORD-DATA-TYPE
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -2334,7 +2326,7 @@ class Reader:
         """
         Reads AR:DATA-TYPE-MAP
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("APPLICATION-DATA-TYPE-REF")
         if xml_child is not None:
@@ -2348,7 +2340,7 @@ class Reader:
         """
         Reads AR:DATA-TYPE-MAPPING-SET
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -2381,7 +2373,7 @@ class Reader:
         """
         Reads AR:CONSTANT-SPECIFICATION-MAPPING
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_constant_specification_mapping_group(child_elements, data)
         return ar_element.ConstantSpecificationMapping(**data)
@@ -2403,7 +2395,7 @@ class Reader:
         """
         Reads AR:CONSTANT-SPECIFICATION-MAPPING-SET
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -2447,7 +2439,7 @@ class Reader:
         Reads complex type AR:PARAMETER-DATA-PROTOTYPE
         Multi-tagged: True
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(elem)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -2477,7 +2469,7 @@ class Reader:
         Reads complex type AR:VARIABLE-DATA-PROTOTYPE
         Multi-tagged: True
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(elem)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -2507,7 +2499,7 @@ class Reader:
         Reads complex type AR:ARGUMENT-DATA-PROTOTYPE
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(elem)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -2524,10 +2516,10 @@ class Reader:
         """
         xml_child = child_elements.get('DIRECTION')
         if xml_child is not None:
-            data["direction"] = ar_enum.xml_to_enum("ArgumentDirection", xml_child.text)
+            data["direction"] = ar_enum.xml_to_enum(ar_enum.ArgumentDirection, xml_child.text)
         xml_child = child_elements.get('SERVER-ARGUMENT-IMPL-POLICY')
         if xml_child is not None:
-            data["server_arg_impl_policy"] = ar_enum.xml_to_enum("ServerArgImplPolicy", xml_child.text)
+            data["server_arg_impl_policy"] = ar_enum.xml_to_enum(ar_enum.ServerArgImplPolicy, xml_child.text)
         child_elements.skip("TYPE-BLUEPRINTS")  # Not supported
         child_elements.skip("VARIATION-POINT")  # Not supported
 
@@ -2536,7 +2528,7 @@ class Reader:
         Reads complex type AR:MODE-REQUEST-TYPE-MAP
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get('IMPLEMENTATION-DATA-TYPE-REF')
         if xml_child is not None:
@@ -2558,17 +2550,15 @@ class Reader:
             raise ar_exception.ParseError("Missing required attribute 'DEST'")
 
     def _read_ref_dest(self, xml_elem: ElementTree.Element) -> ar_enum.IdentifiableSubTypes:
-        data = {}
+        data: dict[str, Any] = {}
         self._read_base_ref_attributes(xml_elem.attrib, data)
-        dest_enum = ar_enum.xml_to_enum('IdentifiableSubTypes', data['dest'], self.schema_version)
-        assert isinstance(dest_enum, ar_enum.IdentifiableSubTypes)
-        return dest_enum
+        return ar_enum.xml_to_enum(ar_enum.IdentifiableSubTypes, data['dest'], self.schema_version)
 
     def _read_compu_method_ref(self, xml_elem: ElementTree.Element) -> ar_element.CompuMethodRef:
         """
         Reads AR:COMPU-METHOD-REF
         """
-        data = {}
+        data: dict[str, Any] = {}
         self._read_base_ref_attributes(xml_elem.attrib, data)
         if data['dest'] != 'COMPU-METHOD':
             raise ar_exception.ParseError(f"Invalid value for DEST. Expected 'COMPU-METHOD', got '{data['dest']}'")
@@ -2580,7 +2570,7 @@ class Reader:
 
         Note: the name of this complex type is anonymous in the XML achema
         """
-        data = {}
+        data: dict[str, Any] = {}
         self._read_base_ref_attributes(xml_elem.attrib, data)
         if data['dest'] != 'DATA-CONSTR':
             raise ar_exception.ParseError(f"Invalid value for DEST. Expected 'DATA-CONSTR', got '{data['dest']}'")
@@ -2592,7 +2582,7 @@ class Reader:
 
         Note: the name of this complex type is anonymous in the XML achema
         """
-        data = {}
+        data: dict[str, Any] = {}
         self._read_base_ref_attributes(xml_elem.attrib, data)
         if data['dest'] != 'BSW-MODULE-ENTRY':
             raise ar_exception.ParseError(f"Invalid value for DEST. Expected 'BSW-MODULE-ENTRY', got '{data['dest']}'")
@@ -2604,7 +2594,7 @@ class Reader:
 
         Note: the name of this complex type is anonymous in the XML achema
         """
-        data = {}
+        data: dict[str, Any] = {}
         self._read_base_ref_attributes(xml_elem.attrib, data)
         if data['dest'] != 'IMPLEMENTATION-DATA-TYPE':
             raise ar_exception.ParseError(f"Invalid value for DEST. "
@@ -2617,7 +2607,7 @@ class Reader:
 
         Note: the name of this complex type is anonymous in the XML achema
         """
-        data = {}
+        data: dict[str, Any] = {}
         self._read_base_ref_attributes(xml_elem.attrib, data)
         if data['dest'] != 'SW-BASE-TYPE':
             raise ar_exception.ParseError(f"Invalid value for DEST. Expected 'SW-BASE-TYPE', got '{data['dest']}'")
@@ -2627,7 +2617,7 @@ class Reader:
         """
         Reads AR:SW-ADDR-METHOD-REF
         """
-        data = {}
+        data: dict[str, Any] = {}
         self._read_base_ref_attributes(xml_elem.attrib, data)
         if data['dest'] != 'SW-ADDR-METHOD':
             raise ar_exception.ParseError(f"Invalid value for DEST. Expected 'SW-ADDR-METHOD', got '{data['dest']}'")
@@ -2637,7 +2627,7 @@ class Reader:
         """
         Reads AR:UNIT-REF
         """
-        data = {}
+        data: dict[str, Any] = {}
         self._read_base_ref_attributes(xml_elem.attrib, data)
         if data['dest'] != 'UNIT':
             raise ar_exception.ParseError(f"Invalid value for DEST. Expected 'UNIT', got '{data['dest']}'")
@@ -2647,7 +2637,7 @@ class Reader:
         """
         Reads PHYSICAL-DIMENSION-REF
         """
-        data = {}
+        data: dict[str, Any] = {}
         self._read_base_ref_attributes(xml_elem.attrib, data)
         if data['dest'] != 'PHYSICAL-DIMENSION':
             msg = f"Invalid value for DEST. Expected 'PHYSICAL-DIMENSION', got '{data['dest']}'"
@@ -2658,7 +2648,7 @@ class Reader:
         """
         Reads reference to IndexDataType
         """
-        data = {}
+        data: dict[str, Any] = {}
         self._read_base_ref_attributes(xml_elem.attrib, data)
         if data['dest'] != 'APPLICATION-PRIMITIVE-DATA-TYPE':
             msg = f"Invalid value for DEST. Expected 'APPLICATION-PRIMITIVE-DATA-TYPE', got '{data['dest']}'"
@@ -2689,7 +2679,7 @@ class Reader:
         """
         Reads reference to ConstantSpecification
         """
-        data = {}
+        data: dict[str, Any] = {}
         self._read_base_ref_attributes(xml_elem.attrib, data)
         if data['dest'] != 'CONSTANT-SPECIFICATION':
             msg = f"Invalid value for DEST. Expected 'CONSTANT-SPECIFICATION', got '{data['dest']}'"
@@ -2702,7 +2692,7 @@ class Reader:
         """
         Reads reference to VariableDataPrototype
         """
-        data = {}
+        data: dict[str, Any] = {}
         self._read_base_ref_attributes(xml_elem.attrib, data)
         if data['dest'] != 'VARIABLE-DATA-PROTOTYPE':
             msg = f"Invalid value for DEST. Expected 'VARIABLE-DATA-PROTOTYPE', got '{data['dest']}'"
@@ -2715,7 +2705,7 @@ class Reader:
         """
         Reads reference to ParameterDataPrototype
         """
-        data = {}
+        data: dict[str, Any] = {}
         self._read_base_ref_attributes(xml_elem.attrib, data)
         if data['dest'] != 'PARAMETER-DATA-PROTOTYPE':
             msg = f"Invalid value for DEST. Expected 'PARAMETER-DATA-PROTOTYPE', got '{data['dest']}'"
@@ -2728,7 +2718,7 @@ class Reader:
         """
         Reads reference to ApplicationError
         """
-        data = {}
+        data: dict[str, Any] = {}
         self._read_base_ref_attributes(xml_elem.attrib, data)
         if data['dest'] != 'APPLICATION-ERROR':
             msg = f"Invalid value for DEST. Expected 'APPLICATION-ERROR', got '{data['dest']}'"
@@ -2741,7 +2731,7 @@ class Reader:
         """
         Reads reference to ModeDeclaration
         """
-        data = {}
+        data: dict[str, Any] = {}
         self._read_base_ref_attributes(xml_elem.attrib, data)
         if data['dest'] != 'MODE-DECLARATION':
             msg = f"Invalid value for DEST. Expected 'MODE-DECLARATION', got '{data['dest']}'"
@@ -2754,7 +2744,7 @@ class Reader:
         """
         Reads reference to ModeDeclarationGroup
         """
-        data = {}
+        data: dict[str, Any] = {}
         self._read_base_ref_attributes(xml_elem.attrib, data)
         if data['dest'] != 'MODE-DECLARATION-GROUP':
             msg = f"Invalid value for DEST. Expected 'MODE-DECLARATION-GROUP', got '{data['dest']}'"
@@ -2767,7 +2757,7 @@ class Reader:
         """
         Reads reference to ModeDeclarationGroupPrototype
         """
-        data = {}
+        data: dict[str, Any] = {}
         self._read_base_ref_attributes(xml_elem.attrib, data)
         if data['dest'] != 'MODE-DECLARATION-GROUP-PROTOTYPE':
             msg = f"Invalid value for DEST. Expected 'MODE-DECLARATION-GROUP-PROTOTYPE', got '{data['dest']}'"
@@ -2789,7 +2779,7 @@ class Reader:
         """
         Reads reference to E2EProfileCompatibilityProps
         """
-        data = {}
+        data: dict[str, Any] = {}
         self._read_base_ref_attributes(xml_elem.attrib, data)
         if data['dest'] != 'E-2-E-PROFILE-COMPATIBILITY-PROPS':
             msg = f"Invalid value for DEST. Expected 'E-2-E-PROFILE-COMPATIBILITY-PROPS', got '{data['dest']}'"
@@ -2802,7 +2792,7 @@ class Reader:
         """
         Reads reference to ClientServerOperation
         """
-        data = {}
+        data: dict[str, Any] = {}
         self._read_base_ref_attributes(xml_elem.attrib, data)
         if data['dest'] != 'CLIENT-SERVER-OPERATION':
             msg = f"Invalid value for DEST. Expected 'CLIENT-SERVER-OPERATION', got '{data['dest']}'"
@@ -2869,7 +2859,7 @@ class Reader:
         """
         Reads reference to SW-COMPONENT-PROTOTYPE--SUBTYPES-ENUM
         """
-        data = {}
+        data: dict[str, Any] = {}
         self._read_base_ref_attributes(xml_elem.attrib, data)
         if data['dest'] != 'SW-COMPONENT-PROTOTYPE':
             msg = f"Invalid value for DEST. Expected 'SW-COMPONENT-PROTOTYPE', got '{data['dest']}'"
@@ -2882,7 +2872,7 @@ class Reader:
         """
         Reads reference to SWC-INTERNAL-BEHAVIOR--SUBTYPES-ENUM
         """
-        data = {}
+        data: dict[str, Any] = {}
         self._read_base_ref_attributes(xml_elem.attrib, data)
         if data['dest'] != 'SWC-INTERNAL-BEHAVIOR':
             msg = f"Invalid value for DEST. Expected 'SWC-INTERNAL-BEHAVIOR', got '{data['dest']}'"
@@ -3104,7 +3094,7 @@ class Reader:
         Reads complex type AR:TEXT-VALUE-SPECIFICATION
         Multi-tagged: True
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_value_specification_group(child_elements, data)
         self._read_text_value_specification_group(child_elements, data)
@@ -3128,7 +3118,7 @@ class Reader:
         Reads complex type AR:NUMERICAL-VALUE-SPECIFICATION
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_value_specification_group(child_elements, data)
         self._read_numerical_value_specification_group(child_elements, data)
@@ -3152,7 +3142,7 @@ class Reader:
         Reads complex type AR:NOT-AVAILABLE-VALUE-SPECIFICATION
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_value_specification_group(child_elements, data)
         self._read_not_available_value_specification_group(child_elements, data)
@@ -3177,7 +3167,7 @@ class Reader:
         Reads complex type AR:ARRAY-VALUE-SPECIFICATION
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_value_specification_group(child_elements, data)
         self._read_array_value_specification_group(child_elements, data)
@@ -3203,7 +3193,7 @@ class Reader:
         Reads complex type AR:RECORD-VALUE-SPECIFICATION
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_value_specification_group(child_elements, data)
         self._read_record_value_specification_group(child_elements, data)
@@ -3238,7 +3228,7 @@ class Reader:
         Reads complex type AR:APPLICATION-VALUE-SPECIFICATION
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_value_specification_group(child_elements, data)
         self._read_application_value_specification_group(child_elements, data)
@@ -3282,7 +3272,7 @@ class Reader:
         Reads complex type AR:CONSTANT-SPECIFICATION
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -3308,7 +3298,7 @@ class Reader:
         Reads complex type AR:CONSTANT-REFERENCE
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_value_specification_group(child_elements, data)
         self._read_constant_reference_group(child_elements, data)
@@ -3331,7 +3321,7 @@ class Reader:
         Reads complex type AR:REFERENCE-VALUE-SPECIFICATION
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_value_specification_group(child_elements, data)
         self._read_reference_value_specification_group(child_elements, data)
@@ -3354,7 +3344,7 @@ class Reader:
         Reads complex type AR:NUMERICAL-RULE-BASED-VALUE-SPECIFICATION
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_value_specification_group(child_elements, data)
         self._read_numerical_rule_based_value_specification_group(child_elements, data)
@@ -3379,7 +3369,7 @@ class Reader:
         Reads complex type AR:APPLICATION-RULE-BASED-VALUE-SPECIFICATION
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_value_specification_group(child_elements, data)
         self._read_application_rule_based_value_specification_group(child_elements, data)
@@ -3413,7 +3403,7 @@ class Reader:
         Reads complex type AR:COMPOSITE-RULE-BASED-VALUE-SPECIFICATION
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_value_specification_group(child_elements, data)
         self._read_composite_rule_based_value_specification_group(child_elements, data)
@@ -3453,7 +3443,7 @@ class Reader:
         Reads complex type AR:NUMERICAL-OR-TEXT
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_numerical_or_text_group(child_elements, data)
         self._report_unprocessed_elements(child_elements)
@@ -3483,7 +3473,7 @@ class Reader:
         Reads complex type AR:RULE-ARGUMENTS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = list(xml_element.findall("./*"))
         self._read_rule_arguments_group(child_elements, data)
         element = ar_element.RuleArguments(**data)
@@ -3529,7 +3519,7 @@ class Reader:
         Reads complex type AR:RULE-BASED-VALUE-SPECIFICATION
         Multi-tagged: True
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_rule_based_value_specification_group(child_elements, data)
         self._report_unprocessed_elements(child_elements)
@@ -3558,7 +3548,7 @@ class Reader:
         Reads complex type AR:SW-VALUES
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = list(xml_element.findall("./*"))
         self._read_sw_values_group(child_elements, data)
         element = ar_element.SwValues(**data)
@@ -3603,7 +3593,7 @@ class Reader:
         Reads complex type AR:VALUE-GROUP
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = list(xml_element.findall("./*"))
         if len(child_elements) > 0 and child_elements[0].tag == 'LABEL':
             data["label"] = self._read_multi_language_long_name(child_elements.pop(0))
@@ -3616,7 +3606,7 @@ class Reader:
         Reads complex type AR:SW-AXIS-CONT
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_sw_axis_cont_group(child_elements, data)
         self._report_unprocessed_elements(child_elements)
@@ -3629,7 +3619,7 @@ class Reader:
         """
         xml_child = child_elements.get("CATEGORY")
         if xml_child is not None:
-            data["category"] = ar_enum.xml_to_enum("CalibrationAxisCategory", xml_child.text)
+            data["category"] = ar_enum.xml_to_enum(ar_enum.CalibrationAxisCategory, xml_child.text)
         xml_child = child_elements.get("UNIT-REF")
         if xml_child is not None:
             data["unit_ref"] = self._read_unit_ref(xml_child)
@@ -3655,7 +3645,7 @@ class Reader:
         Reads complex type AR:SW-VALUE-CONT
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_sw_value_cont_group(child_elements, data)
         self._report_unprocessed_elements(child_elements)
@@ -3684,7 +3674,7 @@ class Reader:
         Reads complex type AR:RULE-BASED-AXIS-CONT
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_rule_based_axis_cont_group(child_elements, data)
         self._report_unprocessed_elements(child_elements)
@@ -3697,7 +3687,7 @@ class Reader:
         """
         xml_child = child_elements.get("CATEGORY")
         if xml_child is not None:
-            data["category"] = ar_enum.xml_to_enum("CalibrationAxisCategory", xml_child.text)
+            data["category"] = ar_enum.xml_to_enum(ar_enum.CalibrationAxisCategory, xml_child.text)
         xml_child = child_elements.get("UNIT-REF")
         if xml_child is not None:
             data["unit_ref"] = self._read_unit_ref(xml_child)
@@ -3720,7 +3710,7 @@ class Reader:
         Reads complex type AR:RULE-BASED-VALUE-CONT
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_rule_based_value_cont_group(child_elements, data)
         self._report_unprocessed_elements(child_elements)
@@ -3747,7 +3737,7 @@ class Reader:
         Reads complex type AR:MULTIDIMENSIONAL-TIME
         Multi-tagged: True
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("CSE-CODE")
         if xml_child is not None:
@@ -3765,7 +3755,7 @@ class Reader:
         Reads complex type AR:MODE-DECLARATION
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -3783,14 +3773,14 @@ class Reader:
         Reads complex type AR:MODE-ERROR-BEHAVIOR
         Multi-tagged: True
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get('DEFAULT-MODE-REF')
         if xml_child is not None:
             data["default_mode_ref"] = self._read_mode_declaration_ref(xml_child)
         xml_child = child_elements.get('ERROR-REACTION-POLICY')
         if xml_child is not None:
-            data["error_reaction_policy"] = ar_enum.xml_to_enum("ModeErrorReactionPolicy", xml_child.text)
+            data["error_reaction_policy"] = ar_enum.xml_to_enum(ar_enum.ModeErrorReactionPolicy, xml_child.text)
         return ar_element.ModeErrorBehavior(**data)
 
     def _read_mode_transition(self, xml_element: ElementTree.Element) -> ar_element.ModeTransition:
@@ -3798,7 +3788,7 @@ class Reader:
         Reads complex type AR:MODE-TRANSITION
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -3823,7 +3813,7 @@ class Reader:
         Reads complex type AR:MODE-DECLARATION-GROUP
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -3872,7 +3862,7 @@ class Reader:
         Reads complex type AR:MODE-DECLARATION-GROUP-PROTOTYPE
         Multi-tagged: True
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -3887,7 +3877,7 @@ class Reader:
         """
         xml_child = child_elements.get("SW-CALIBRATION-ACCESS")
         if xml_child is not None:
-            data['calibration_access'] = ar_enum.xml_to_enum('SwCalibrationAccess',
+            data['calibration_access'] = ar_enum.xml_to_enum(ar_enum.SwCalibrationAccess,
                                                              xml_child.text)
         xml_child = child_elements.get("TYPE-TREF")
         if xml_child is not None:
@@ -3911,7 +3901,7 @@ class Reader:
         Reads complex type AR:NV-DATA-INTERFACE
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -3939,7 +3929,7 @@ class Reader:
         Reads complex type AR:PARAMETER-INTERFACE
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -3967,7 +3957,7 @@ class Reader:
         Reads complex type AR:SENDER-RECEIVER-INTERFACE
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -4004,14 +3994,14 @@ class Reader:
         Reads complex type AR:INVALIDATION-POLICY
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("DATA-ELEMENT-REF")
         if xml_child is not None:
             data["data_element_ref"] = self._read_variable_data_prototype_ref(xml_child)
         xml_child = child_elements.get("HANDLE-INVALID")
         if xml_child is not None:
-            data["handle_invalid"] = ar_enum.xml_to_enum("HandleInvalid", xml_child.text)
+            data["handle_invalid"] = ar_enum.xml_to_enum(ar_enum.HandleInvalid, xml_child.text)
         return ar_element.InvalidationPolicy(**data)
 
     def _read_application_error(self, xml_element: ElementTree.Element) -> ar_element.ApplicationError:
@@ -4019,7 +4009,7 @@ class Reader:
         Reads complex type AR:APPLICATION-ERROR
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -4041,7 +4031,7 @@ class Reader:
         Reads complex type AR:CLIENT-SERVER-OPERATION
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -4083,7 +4073,7 @@ class Reader:
         Reads complex type AR:CLIENT-SERVER-INTERFACE
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -4119,7 +4109,7 @@ class Reader:
         Reads complex type AR:MODE-SWITCH-INTERFACE
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -4136,7 +4126,7 @@ class Reader:
         Reads complex type AR:TRIGGER-INTERFACE
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -4161,7 +4151,7 @@ class Reader:
         Reads complex type AR:END-TO-END-TRANSFORMATION-COM-SPEC-PROPS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_describable(child_elements, data)
         self._read_e2e_transformation_com_spec_props_group(child_elements, data)
@@ -4229,7 +4219,7 @@ class Reader:
         Reads complex type AR:E-2-E-PROFILE-COMPATIBILITY-PROPS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -4253,7 +4243,7 @@ class Reader:
         Reads complex type AR:MODE-SWITCHED-ACK-REQUEST
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("TIMEOUT")
         if xml_child is not None:
@@ -4266,7 +4256,7 @@ class Reader:
         Reads complex type AR:MODE-SWITCH-SENDER-COM-SPEC
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("ENHANCED-MODE-API")
         if xml_child is not None:
@@ -4290,7 +4280,7 @@ class Reader:
         Reads complex type AR:TRANSMISSION-ACKNOWLEDGEMENT-REQUEST
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("TIMEOUT")
         if xml_child is not None:
@@ -4305,7 +4295,7 @@ class Reader:
         Reads complex type AR:TRANSMISSION-COM-SPEC-PROPS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("DATA-UPDATE-PERIOD")
         if xml_child is not None:
@@ -4315,7 +4305,7 @@ class Reader:
             data["minimum_send_interval"] = self._read_number(xml_child.text)
         xml_child = child_elements.get("TRANSMISSION-MODE")
         if xml_child is not None:
-            data["transmission_mode"] = ar_enum.xml_to_enum("TransmissionMode", xml_child.text)
+            data["transmission_mode"] = ar_enum.xml_to_enum(ar_enum.TransmissionMode, xml_child.text)
         self._report_unprocessed_elements(child_elements)
         return ar_element.TransmissionComSpecProps(**data)
 
@@ -4330,7 +4320,7 @@ class Reader:
         child_elements.skip("DATA-UPDATE-PERIOD")
         xml_child = child_elements.get("HANDLE-OUT-OF-RANGE")
         if xml_child is not None:
-            data["handle_out_of_range"] = ar_enum.xml_to_enum("HandleOutOfRange", xml_child.text)
+            data["handle_out_of_range"] = ar_enum.xml_to_enum(ar_enum.HandleOutOfRange, xml_child.text)
         xml_child = child_elements.get("NETWORK-REPRESENTATION")
         if xml_child is not None:
             data["network_representation"] = self._read_sw_data_def_props(xml_child)
@@ -4352,7 +4342,7 @@ class Reader:
         Reads complex type AR:QUEUED-SENDER-COM-SPEC
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_sender_com_spec_group(child_elements, data)
         self._report_unprocessed_elements(child_elements)
@@ -4365,7 +4355,7 @@ class Reader:
         Reads complex type AR:NONQUEUED-SENDER-COM-SPEC
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_sender_com_spec_group(child_elements, data)
         self._read_nonqueued_sender_com_spec_group(child_elements, data)
@@ -4395,7 +4385,7 @@ class Reader:
         Reads complex type AR:NV-PROVIDE-COM-SPEC
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_nv_provider_com_spec_group(child_elements, data)
         self._report_unprocessed_elements(child_elements)
@@ -4432,7 +4422,7 @@ class Reader:
         Reads complex type AR:PARAMETER-PROVIDE-COM-SPEC
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("INIT-VALUE")
         if xml_child is not None:
@@ -4455,7 +4445,7 @@ class Reader:
         Reads complex type AR:SERVER-COM-SPEC
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_server_com_spec_group(child_elements, data)
         self._report_unprocessed_elements(child_elements)
@@ -4485,7 +4475,7 @@ class Reader:
         Reads complex type AR:RECEPTION-COM-SPEC-PROPS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_receiver_com_spec(child_elements, data)
         xml_child = child_elements.get("DATA-UPDATE-PERIOD")
@@ -4509,10 +4499,10 @@ class Reader:
         child_elements.skip("EXTERNAL-REPLACEMENT-REF")  # Status removed
         xml_child = child_elements.get("HANDLE-OUT-OF-RANGE")
         if xml_child is not None:
-            data["handle_out_of_range"] = ar_enum.xml_to_enum("HandleOutOfRange", xml_child.text)
+            data["handle_out_of_range"] = ar_enum.xml_to_enum(ar_enum.HandleOutOfRange, xml_child.text)
         xml_child = child_elements.get("HANDLE-OUT-OF-RANGE-STATUS")
         if xml_child is not None:
-            data["handle_out_of_range_status"] = ar_enum.xml_to_enum("HandleOutOfRangeStatus", xml_child.text)
+            data["handle_out_of_range_status"] = ar_enum.xml_to_enum(ar_enum.HandleOutOfRangeStatus, xml_child.text)
         xml_child = child_elements.get("MAX-DELTA-COUNTER-INIT")
         if xml_child is not None:
             data["max_delta_counter_init"] = ar_element.PositiveIntegerValue(xml_child.text).value
@@ -4547,7 +4537,7 @@ class Reader:
         Reads complex type AR:QUEUED-RECEIVER-COM-SPEC
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_receiver_com_spec(child_elements, data)
         xml_child = child_elements.get("QUEUE-LENGTH")
@@ -4562,7 +4552,7 @@ class Reader:
         Reads complex type AR:NONQUEUED-RECEIVER-COM-SPEC
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_receiver_com_spec(child_elements, data)
         self._read_nonqueued_receiver_com_spec_group(child_elements, data)
@@ -4590,7 +4580,7 @@ class Reader:
             data["handle_never_received"] = self._read_boolean(xml_child.text)
         xml_child = child_elements.get("HANDLE-TIMEOUT-TYPE")
         if xml_child is not None:
-            data["handle_timeout_type"] = ar_enum.xml_to_enum("HandleTimeout", xml_child.text)
+            data["handle_timeout_type"] = ar_enum.xml_to_enum(ar_enum.HandleTimeout, xml_child.text)
         xml_child = child_elements.get("INIT-VALUE")
         if xml_child is not None:
             try:
@@ -4613,7 +4603,7 @@ class Reader:
         Reads complex type AR:NV-REQUIRE-COM-SPEC
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("INIT-VALUE")
         if xml_child is not None:
@@ -4636,7 +4626,7 @@ class Reader:
         Reads complex type AR:PARAMETER-REQUIRE-COM-SPEC
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("INIT-VALUE")
         if xml_child is not None:
@@ -4659,7 +4649,7 @@ class Reader:
         Reads complex type AR:MODE-SWITCH-RECEIVER-COM-SPEC
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("ENHANCED-MODE-API")
         if xml_child is not None:
@@ -4680,7 +4670,7 @@ class Reader:
         Reads complex type AR:CLIENT-COM-SPEC
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_client_com_spec_group(child_elements, data)
         self._report_unprocessed_elements(child_elements)
@@ -4731,7 +4721,7 @@ class Reader:
         Reads complex type AR:P-PORT-PROTOTYPE
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -4759,7 +4749,7 @@ class Reader:
         Reads complex type AR:R-PORT-PROTOTYPE
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -4790,7 +4780,7 @@ class Reader:
         Reads complex type AR:PR-PORT-PROTOTYPE
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -4827,7 +4817,7 @@ class Reader:
         child_elements.skip("CONSISTENCY-NEEDSS")
         xml_child = child_elements.get("PORTS")
         if xml_child is not None:
-            ports = []
+            ports: list[ar_element.PortPrototypeElement] = []
             for xml_grand_child in xml_child.findall("./*"):
                 if xml_grand_child.tag == "P-PORT-PROTOTYPE":
                     ports.append(self._read_provide_port_prototype(xml_grand_child))
@@ -4861,7 +4851,7 @@ class Reader:
         Reads complex type AR:APPLICATION-SW-COMPONENT-TYPE
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -4878,7 +4868,7 @@ class Reader:
         Reads complex type AR:COMPLEX-DEVICE-DRIVER-SW-COMPONENT-TYPE
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -4895,7 +4885,7 @@ class Reader:
         Reads complex type AR:NV-BLOCK-SW-COMPONENT-TYPE
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -4912,7 +4902,7 @@ class Reader:
         Reads complex type AR:ECU-ABSTRACTION-SW-COMPONENT-TYPE
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -4929,7 +4919,7 @@ class Reader:
         Reads complex type AR:SENSOR-ACTUATOR-SW-COMPONENT-TYPE
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -4946,7 +4936,7 @@ class Reader:
         Reads complex type AR:SERVICE-SW-COMPONENT-TYPE
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -4963,7 +4953,7 @@ class Reader:
         Reads complex type AR:SERVICE-PROXY-SW-COMPONENT-TYPE
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -4978,7 +4968,7 @@ class Reader:
         Reads complex type AR:SW-COMPONENT-PROTOTYPE
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -4998,7 +4988,7 @@ class Reader:
 
         and R-PORT-IN-COMPOSITION-INSTANCE-REF
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("CONTEXT-COMPONENT-REF")
         if xml_child is not None:
@@ -5020,7 +5010,7 @@ class Reader:
         Reads complex type AR:ASSEMBLY-SW-CONNECTOR
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -5047,7 +5037,7 @@ class Reader:
         Reads complex type AR:DELEGATION-SW-CONNECTOR
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -5070,7 +5060,7 @@ class Reader:
         Reads complex type AR:PASS-THROUGH-SW-CONNECTOR
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -5093,7 +5083,7 @@ class Reader:
         Reads complex type AR:COMPOSITION-SW-COMPONENT-TYPE
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -5115,7 +5105,7 @@ class Reader:
             data["components"] = component_list
         xml_child = child_elements.get("CONNECTORS")
         if xml_child is not None:
-            connector_list = []
+            connector_list: list[ar_element.SwConnector] = []
             for xml_grand_child in xml_child.findall("./*"):
                 if xml_grand_child.tag == "ASSEMBLY-SW-CONNECTOR":
                     connector_list.append(self._read_assembly_sw_connector(xml_grand_child))
@@ -5135,7 +5125,7 @@ class Reader:
         Reads complex type AR:SWC-IMPLEMENTATION
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -5164,7 +5154,7 @@ class Reader:
         Reads complex type AR:P-MODE-GROUP-IN-ATOMIC-SWC-INSTANCE-REF
         Multi-tagged: True
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("CONTEXT-P-PORT-REF")
         if xml_child is not None:
@@ -5182,7 +5172,7 @@ class Reader:
         Reads complex type AR:P-OPERATION-IN-ATOMIC-SWC-INSTANCE-REF
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("CONTEXT-P-PORT-REF")
         if xml_child is not None:
@@ -5200,7 +5190,7 @@ class Reader:
         Reads complex type AR:P-TRIGGER-IN-ATOMIC-SWC-TYPE-INSTANCE-REF
         Multi-tagged: True
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("CONTEXT-P-PORT-REF")
         if xml_child is not None:
@@ -5218,7 +5208,7 @@ class Reader:
         Reads complex type AR:R-MODE-IN-ATOMIC-SWC-INSTANCE-REF
         Multi-tagged: True
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("CONTEXT-PORT-REF")
         if xml_child is not None:
@@ -5240,7 +5230,7 @@ class Reader:
         Reads complex type AR:R-MODE-GROUP-IN-ATOMIC-SWC-INSTANCE-REF
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("CONTEXT-R-PORT-REF")
         if xml_child is not None:
@@ -5258,7 +5248,7 @@ class Reader:
         Reads complex type AR:R-OPERATION-IN-ATOMIC-SWC-INSTANCE-REF
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("CONTEXT-R-PORT-REF")
         if xml_child is not None:
@@ -5276,7 +5266,7 @@ class Reader:
         Reads complex type AR:R-VARIABLE-IN-ATOMIC-SWC-INSTANCE-REF
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("CONTEXT-R-PORT-REF")
         if xml_child is not None:
@@ -5294,7 +5284,7 @@ class Reader:
         Reads complex type AR:R-TRIGGER-IN-ATOMIC-SWC-INSTANCE-REF
         Multi-tagged: True
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("CONTEXT-R-PORT-REF")
         if xml_child is not None:
@@ -5314,7 +5304,7 @@ class Reader:
         Reads complex type AR:AR-VARIABLE-IN-IMPLEMENTATION-DATA-INSTANCE-REF
         Multi-tagged: True
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_variable_in_impl_data_instance_ref_group(child_elements, data)
         self._report_unprocessed_elements(child_elements)
@@ -5347,7 +5337,7 @@ class Reader:
         Reads complex type AR:VARIABLE-IN-ATOMIC-SWC-TYPE-INSTANCE-REF
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("PORT-PROTOTYPE-REF")
         if xml_child is not None:
@@ -5374,7 +5364,7 @@ class Reader:
         Reads complex type AR:VARIABLE-ACCESS
         Multi-tagged: True
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -5393,14 +5383,14 @@ class Reader:
             data["accessed_variable"] = self._read_autosar_variable_ref(xml_child)
         xml_child = child_elements.get("SCOPE")
         if xml_child is not None:
-            data["scope"] = ar_enum.xml_to_enum("VariableAccessScope", xml_child.text)
+            data["scope"] = ar_enum.xml_to_enum(ar_enum.VariableAccessScope, xml_child.text)
 
     def _read_autosar_variable_ref(self, xml_element: ElementTree.Element) -> ar_element.AutosarVariableRef:
         """
         Reads complex type AR:AUTOSAR-VARIABLE-REF
         Multi-tagged: True
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_autosar_variable_ref_group(child_elements, data)
         self._report_unprocessed_elements(child_elements)
@@ -5428,7 +5418,7 @@ class Reader:
         Reads complex type AR:EXECUTABLE-ENTITY-ACTIVATION-REASON
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_implementation_props(child_elements, data)
@@ -5445,7 +5435,7 @@ class Reader:
         Reads complex type AR:EXCLUSIVE-AREA-REF-CONDITIONAL
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("EXCLUSIVE-AREA-REF")
         if xml_child is not None:
@@ -5459,7 +5449,7 @@ class Reader:
         Reads complex type AR:RUNNABLE-ENTITY-ARGUMENT
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("SYMBOL")
         if xml_child is not None:
@@ -5473,7 +5463,7 @@ class Reader:
         """
         xml_child = child_elements.get("RETURN-VALUE-PROVISION")
         if xml_child is not None:
-            data["return_value_provision"] = ar_enum.xml_to_enum("RteApiReturnValueProvision", xml_child.text)
+            data["return_value_provision"] = ar_enum.xml_to_enum(ar_enum.RteApiReturnValueProvision, xml_child.text)
 
     def _read_server_call_point(self, child_elements: ChildElementMap, data: dict) -> None:
         """
@@ -5492,7 +5482,7 @@ class Reader:
         Reads complex type AR:ASYNCHRONOUS-SERVER-CALL-POINT
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -5507,7 +5497,7 @@ class Reader:
         Reads complex type AR:SYNCHRONOUS-SERVER-CALL-POINT
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -5527,7 +5517,7 @@ class Reader:
         Reads complex type AR:ASYNCHRONOUS-SERVER-CALL-RESULT-POINT
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -5552,7 +5542,7 @@ class Reader:
         Reads complex type AR:EXTERNAL-TRIGGERING-POINT-IDENT
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -5565,7 +5555,7 @@ class Reader:
         Reads complex type AR:EXTERNAL-TRIGGERING-POINT
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("IDENT")
         if xml_child is not None:
@@ -5582,7 +5572,7 @@ class Reader:
         Reads complex type AR:INTERNAL-TRIGGERING-POINT
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -5590,7 +5580,7 @@ class Reader:
         self._read_abstract_access_point(child_elements, data)
         xml_child = child_elements.get("SW-IMPL-POLICY")
         if xml_child is not None:
-            data["sw_impl_policy"] = ar_enum.xml_to_enum("SwImplPolicy", xml_child.text)
+            data["sw_impl_policy"] = ar_enum.xml_to_enum(ar_enum.SwImplPolicy, xml_child.text)
         child_elements.skip("VARIATION-POINT")
         self._report_unprocessed_elements(child_elements)
         return ar_element.InternalTriggeringPoint(**data)
@@ -5602,7 +5592,7 @@ class Reader:
         Reads complex type AR:MODE-ACCESS-POINT-IDENT
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -5616,7 +5606,7 @@ class Reader:
         Reads complex type AR:MODE-ACCESS-POINT
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("IDENT")
         if xml_child is not None:
@@ -5637,7 +5627,7 @@ class Reader:
         Reads complex type AR:MODE-SWITCH-POINT
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -5657,7 +5647,7 @@ class Reader:
         Reads complex type AR:PARAMETER-IN-ATOMIC-SWC-TYPE-INSTANCE-REF
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("PORT-PROTOTYPE-REF")
         if xml_child is not None:
@@ -5681,7 +5671,7 @@ class Reader:
         Reads complex type AR:AUTOSAR-PARAMETER-REF
         Multi-tagged: True
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("AUTOSAR-PARAMETER-IREF")
         if xml_child is not None:
@@ -5697,7 +5687,7 @@ class Reader:
         Reads complex type AR:PARAMETER-ACCESS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -5724,7 +5714,7 @@ class Reader:
         Reads complex type AR:WAIT-POINT
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -5783,7 +5773,7 @@ class Reader:
             data["minimum_start_interval"] = self._read_number(xml_child.text)
         xml_child = child_elements.get("REENTRANCY-LEVEL")
         if xml_child is not None:
-            data["reentrancy_level"] = ar_enum.xml_to_enum("ReentrancyLevel", xml_child.text)
+            data["reentrancy_level"] = ar_enum.xml_to_enum(ar_enum.ReentrancyLevel, xml_child.text)
         if self.schema_version < 50:
             xml_child = child_elements.get("RUNS-INSIDE-EXCLUSIVE-AREA-REFS")
             if xml_child is not None:
@@ -5809,7 +5799,7 @@ class Reader:
         Reads complex type AR:RUNNABLE-ENTITY
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -5906,7 +5896,7 @@ class Reader:
             data["read_local_variable"] = read_local_variable
         xml_child = child_elements.get("SERVER-CALL-POINTS")
         if xml_child is not None:
-            server_call_points = []
+            server_call_points: list[ar_element.ServerCallPoint] = []
             for xml_grand_child in xml_child.findall("./*"):
                 if xml_grand_child.tag == "ASYNCHRONOUS-SERVER-CALL-POINT":
                     server_call_points.append(self._read_async_server_call_point(xml_grand_child))
@@ -5952,7 +5942,7 @@ class Reader:
         Reads complex type AR:ASYNCHRONOUS-SERVER-CALL-RETURNS-EVENT
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -5971,7 +5961,7 @@ class Reader:
         Reads complex type AR:BACKGROUND-EVENT
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -5987,7 +5977,7 @@ class Reader:
         Reads complex type AR:DATA-RECEIVE-ERROR-EVENT
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -6006,7 +5996,7 @@ class Reader:
         Reads complex type AR:DATA-RECEIVED-EVENT
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -6025,7 +6015,7 @@ class Reader:
         Reads complex type AR:DATA-SEND-COMPLETED-EVENT
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -6044,7 +6034,7 @@ class Reader:
         Reads complex type AR:DATA-WRITE-COMPLETED-EVENT
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -6063,7 +6053,7 @@ class Reader:
         Reads complex type AR:EXTERNAL-TRIGGER-OCCURRED-EVENT
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -6082,7 +6072,7 @@ class Reader:
         Reads complex type AR:INIT-EVENT
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -6098,7 +6088,7 @@ class Reader:
         Reads complex type AR:OS-TASK-EXECUTION-EVENT
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -6114,7 +6104,7 @@ class Reader:
         Reads complex type AR:INTERNAL-TRIGGER-OCCURRED-EVENT
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -6133,7 +6123,7 @@ class Reader:
         Reads complex type AR:MODE-SWITCHED-ACK-EVENT
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -6152,7 +6142,7 @@ class Reader:
         Reads complex type AR:OPERATION-INVOKED-EVENT
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -6171,7 +6161,7 @@ class Reader:
         Reads complex type AR:SWC-MODE-MANAGER-ERROR-EVENT
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -6190,7 +6180,7 @@ class Reader:
         Reads complex type AR:SWC-MODE-SWITCH-EVENT
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -6206,7 +6196,7 @@ class Reader:
         """
         xml_child = child_elements.get("ACTIVATION")
         if xml_child is not None:
-            data["activation"] = ar_enum.xml_to_enum("ModeActivationKind", xml_child.text)
+            data["activation"] = ar_enum.xml_to_enum(ar_enum.ModeActivationKind, xml_child.text)
         xml_child = child_elements.get("MODE-IREFS")
         if xml_child is not None:
             modes = []
@@ -6228,7 +6218,7 @@ class Reader:
         Reads complex type AR:TIMING-EVENT
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -6250,7 +6240,7 @@ class Reader:
         Reads complex type AR:TRANSFORMER-HARD-ERROR-EVENT
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -6279,7 +6269,7 @@ class Reader:
         Reads complex type AR:PORT-DEFINED-ARGUMENT-VALUE
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("VALUE")
         if xml_child is not None:
@@ -6302,11 +6292,11 @@ class Reader:
         Reads complex type AR:COMMUNICATION-BUFFER-LOCKING
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         xml_child = child_elements.get("SUPPORT-BUFFER-LOCKING")
         if xml_child is not None:
-            data["support_buffer_locking"] = ar_enum.xml_to_enum("SupportBufferLocking", xml_child.text)
+            data["support_buffer_locking"] = ar_enum.xml_to_enum(ar_enum.SupportBufferLocking, xml_child.text)
         self._report_unprocessed_elements(child_elements)
         return ar_element.CommunicationBufferLocking(**data)
 
@@ -6317,7 +6307,7 @@ class Reader:
         Reads complex type AR:PORT-API-OPTION
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_port_api_option_group(child_elements, data)
         self._report_unprocessed_elements(child_elements)
@@ -6332,7 +6322,7 @@ class Reader:
             data["enable_take_address"] = self._read_boolean(xml_child.text)
         xml_child = child_elements.get("ERROR-HANDLING")
         if xml_child is not None:
-            data["error_handling"] = ar_enum.xml_to_enum("DataTransformationErrorHandling", xml_child.text)
+            data["error_handling"] = ar_enum.xml_to_enum(ar_enum.DataTransformationErrorHandling, xml_child.text)
         xml_child = child_elements.get("INDIRECT-API")
         if xml_child is not None:
             data["indirect_api"] = self._read_boolean(xml_child.text)
@@ -6357,7 +6347,7 @@ class Reader:
             data["supported_features"] = supported_features
         xml_child = child_elements.get("TRANSFORMER-STATUS-FORWARDING")
         if xml_child is not None:
-            data["transformer_status_forwarding"] = ar_enum.xml_to_enum("DataTransformationStatusForwarding",
+            data["transformer_status_forwarding"] = ar_enum.xml_to_enum(ar_enum.DataTransformationStatusForwarding,
                                                                         xml_child.text)
 
     def _read_exclusive_area(self, xml_element: ElementTree.Element) -> ar_element.ExclusiveArea:
@@ -6365,7 +6355,7 @@ class Reader:
         Reads complex type AR:EXCLUSIVE-AREA
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -6379,7 +6369,7 @@ class Reader:
         Reads complex type AR:EXCLUSIVE-AREA-NESTING-ORDER
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_exclusive_area_nesting_order_group(child_elements, data)
@@ -6403,7 +6393,7 @@ class Reader:
         Reads complex type AR:SWC-EXCLUSIVE-AREA-POLICY
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_swc_exclusive_area_policy_group(child_elements, data)
         return ar_element.SwcExclusiveAreaPolicy(**data)
@@ -6414,7 +6404,7 @@ class Reader:
         """
         xml_child = child_elements.get("API-PRINCIPLE")
         if xml_child is not None:
-            data["api_principle"] = ar_enum.xml_to_enum("ApiPrinciple", xml_child.text)
+            data["api_principle"] = ar_enum.xml_to_enum(ar_enum.ApiPrinciple, xml_child.text)
         xml_child = child_elements.get("EXCLUSIVE-AREA-REF")
         if xml_child is not None:
             data["exclusive_area_ref"] = self._read_exclusive_area_ref(xml_child)
@@ -6426,7 +6416,7 @@ class Reader:
         Reads complex type AR:INCLUDED-DATA-TYPE-SET
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_included_data_type_set_group(child_elements, data)
         self._report_unprocessed_elements(child_elements)
@@ -6453,7 +6443,7 @@ class Reader:
         Reads complex type AR:INCLUDED-MODE-DECLARATION-GROUP-SET
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_included_mode_declaration_group_set_group(child_elements, data)
         self._report_unprocessed_elements(child_elements)
@@ -6480,7 +6470,7 @@ class Reader:
         Reads complex type AR:INSTANTIATION-DATA-DEF-PROPS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_instantiation_data_def_props_group(child_elements, data)
         self._report_unprocessed_elements(child_elements)
@@ -6506,7 +6496,7 @@ class Reader:
         Reads complex type AR:PER-INSTANCE-MEMORY
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -6540,7 +6530,7 @@ class Reader:
         Reads complex type AR:BSW-MGR-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -6554,7 +6544,7 @@ class Reader:
         Reads complex type AR:COM-MGR-USER-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -6569,7 +6559,7 @@ class Reader:
         """
         xml_child = child_elements.get("MAX-COMM-MODE")
         if xml_child is not None:
-            data["max_comm_mode"] = ar_enum.xml_to_enum("MaxCommMode", xml_child.text)
+            data["max_comm_mode"] = ar_enum.xml_to_enum(ar_enum.MaxCommMode, xml_child.text)
 
     def _read_crypto_certificate_key_slot_needs(
             self,
@@ -6578,7 +6568,7 @@ class Reader:
         Reads complex type AR:CRYPTO-CERTIFICATE-KEY-SLOT-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -6593,7 +6583,7 @@ class Reader:
         Reads complex type AR:CRYPTO-KEY-MANAGEMENT-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -6608,7 +6598,7 @@ class Reader:
         Reads complex type AR:CRYPTO-SERVICE-JOB-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -6622,7 +6612,7 @@ class Reader:
         Reads complex type AR:CRYPTO-SERVICE-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -6661,7 +6651,7 @@ class Reader:
         Reads complex type AR:DEVELOPMENT-ERROR
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -6679,7 +6669,11 @@ class Reader:
         for xml_child in xml_element:
             read_method = self.switcher_non_collectable.get(xml_child.tag, None)
             if read_method is not None:
-                return read_method(xml_child)
+                result = read_method(xml_child)
+                if isinstance(result, (ar_element.DiagEventDebounceCounterBased,
+                                       ar_element.DiagEventDebounceMonitorInternal,
+                                       ar_element.DiagEventDebounceTimeBased)):
+                    return result
             self._raise_parse_error(xml_child, f"Unexpected element <{xml_child.tag}>")
         raise ar_exception.ParseError("Empty DIAG-EVENT-DEBOUNCE-ALGORITHM")
 
@@ -6690,7 +6684,7 @@ class Reader:
         Reads complex type AR:DIAG-EVENT-DEBOUNCE-COUNTER-BASED
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -6742,7 +6736,7 @@ class Reader:
         Reads complex type AR:DIAG-EVENT-DEBOUNCE-MONITOR-INTERNAL
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -6759,7 +6753,7 @@ class Reader:
         Reads complex type AR:DIAG-EVENT-DEBOUNCE-TIME-BASED
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -6794,7 +6788,7 @@ class Reader:
         if xml_child is not None:
             audience = []
             for xml_audience in xml_child.findall("./AUDIENCE"):
-                audience.append(ar_enum.xml_to_enum("DiagnosticAudience", xml_audience.text))
+                audience.append(ar_enum.xml_to_enum(ar_enum.DiagnosticAudience, xml_audience.text))
             data["audience"] = audience
         xml_child = child_elements.get("DIAG-REQUIREMENT")
         if xml_child is not None:
@@ -6810,7 +6804,7 @@ class Reader:
         Reads complex type AR:DIAGNOSTIC-CLEAR-CONDITION-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -6827,7 +6821,7 @@ class Reader:
         Reads complex type AR:DIAGNOSTIC-COMMUNICATION-MANAGER-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -6843,7 +6837,7 @@ class Reader:
         """
         xml_child = child_elements.get("SERVICE-REQUEST-CALLBACK-TYPE")
         if xml_child is not None:
-            data["service_request_callback_type"] = ar_enum.xml_to_enum("DiagnosticServiceRequestCallbackType",
+            data["service_request_callback_type"] = ar_enum.xml_to_enum(ar_enum.DiagnosticServiceRequestCallbackType,
                                                                         xml_child.text)
 
     def _read_diagnostic_component_needs(
@@ -6853,7 +6847,7 @@ class Reader:
         Reads complex type AR:DIAGNOSTIC-COMPONENT-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -6870,7 +6864,7 @@ class Reader:
         Reads complex type AR:DIAGNOSTIC-CONTROL-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -6887,7 +6881,7 @@ class Reader:
         Reads complex type AR:DIAGNOSTIC-ENABLE-CONDITION-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -6903,7 +6897,7 @@ class Reader:
         """
         xml_child = child_elements.get("INITIAL-STATUS")
         if xml_child is not None:
-            data["initial_status"] = ar_enum.xml_to_enum("EventAcceptanceStatus", xml_child.text)
+            data["initial_status"] = ar_enum.xml_to_enum(ar_enum.EventAcceptanceStatus, xml_child.text)
 
     def _read_diagnostic_event_info_needs(
             self,
@@ -6912,7 +6906,7 @@ class Reader:
         Reads complex type AR:DIAGNOSTIC-EVENT-INFO-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -6942,7 +6936,7 @@ class Reader:
         Reads complex type AR:DIAGNOSTIC-EVENT-MANAGER-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -6959,7 +6953,7 @@ class Reader:
         Reads complex type AR:DIAGNOSTIC-EVENT-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -6981,7 +6975,7 @@ class Reader:
             data["diag_event_debounce_algorithm"] = self._read_diag_event_debounce_algorithm(xml_child)
         xml_child = child_elements.get("DTC-KIND")
         if xml_child is not None:
-            data["dtc_kind"] = ar_enum.xml_to_enum("DtcKind", xml_child.text)
+            data["dtc_kind"] = ar_enum.xml_to_enum(ar_enum.DtcKind, xml_child.text)
         xml_child = child_elements.get("DTC-NUMBER")
         if xml_child is not None:
             data["dtc_number"] = self._read_positive_integer(xml_child.text)
@@ -7002,7 +6996,7 @@ class Reader:
             data["prestored_freezeframe_stored_in_nvm"] = self._read_boolean(xml_child.text)
         xml_child = child_elements.get("REPORT-BEHAVIOR")
         if xml_child is not None:
-            data["report_behavior"] = ar_enum.xml_to_enum("ReportBehavior", xml_child.text)
+            data["report_behavior"] = ar_enum.xml_to_enum(ar_enum.ReportBehavior, xml_child.text)
         xml_child = child_elements.get("UDS-DTC-NUMBER")
         if xml_child is not None:
             data["uds_dtc_number"] = self._read_positive_integer(xml_child.text)
@@ -7017,7 +7011,7 @@ class Reader:
         Reads complex type AR:DIAGNOSTIC-GENERIC-UDS-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7034,7 +7028,7 @@ class Reader:
         Reads complex type AR:DIAGNOSTIC-INDICATOR-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7051,7 +7045,7 @@ class Reader:
         Reads complex type AR:DIAGNOSTIC-IO-CONTROL-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7086,7 +7080,7 @@ class Reader:
         Reads complex type AR:DIAGNOSTIC-OPERATION-CYCLE-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7102,7 +7096,7 @@ class Reader:
         """
         xml_child = child_elements.get("OPERATION-CYCLE")
         if xml_child is not None:
-            data["operation_cycle"] = ar_enum.xml_to_enum("OperationCycleType", xml_child.text)
+            data["operation_cycle"] = ar_enum.xml_to_enum(ar_enum.OperationCycleType, xml_child.text)
         child_elements.skip("OPERATION-CYCLE-AUTOMATIC-END")
         child_elements.skip("OPERATION-CYCLE-AUTOSTART")
 
@@ -7113,7 +7107,7 @@ class Reader:
         Reads complex type AR:DIAGNOSTIC-REQUEST-FILE-TRANSFER-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7130,7 +7124,7 @@ class Reader:
         Reads complex type AR:DIAGNOSTIC-RESPONSE-ON-EVENT-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7147,7 +7141,7 @@ class Reader:
         Reads complex type AR:DIAGNOSTIC-ROUTINE-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7163,7 +7157,7 @@ class Reader:
         """
         xml_child = child_elements.get("DIAG-ROUTINE-TYPE")
         if xml_child is not None:
-            data["diag_routine_type"] = ar_enum.xml_to_enum("DiagnosticRoutineType", xml_child.text)
+            data["diag_routine_type"] = ar_enum.xml_to_enum(ar_enum.DiagnosticRoutineType, xml_child.text)
         child_elements.skip("RID-NUMBER")
 
     def _read_diagnostic_storage_condition_needs(
@@ -7173,7 +7167,7 @@ class Reader:
         Reads complex type AR:DIAGNOSTIC-STORAGE-CONDITION-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7189,7 +7183,7 @@ class Reader:
         """
         xml_child = child_elements.get("INITIAL-STATUS")
         if xml_child is not None:
-            data["initial_status"] = ar_enum.xml_to_enum("StorageConditionStatus", xml_child.text)
+            data["initial_status"] = ar_enum.xml_to_enum(ar_enum.StorageConditionStatus, xml_child.text)
 
     def _read_diagnostic_upload_download_needs(
             self,
@@ -7198,7 +7192,7 @@ class Reader:
         Reads complex type AR:DIAGNOSTIC-UPLOAD-DOWNLOAD-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7215,7 +7209,7 @@ class Reader:
         Reads complex type AR:DIAGNOSTIC-VALUE-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7234,14 +7228,14 @@ class Reader:
             data["data_length"] = self._read_positive_integer(xml_child.text)
         xml_child = child_elements.get("DIAGNOSTIC-VALUE-ACCESS")
         if xml_child is not None:
-            data["diagnostic_value_access"] = ar_enum.xml_to_enum("DiagnosticValueAccess", xml_child.text)
+            data["diagnostic_value_access"] = ar_enum.xml_to_enum(ar_enum.DiagnosticValueAccess, xml_child.text)
         child_elements.skip("DID-NUMBER")
         xml_child = child_elements.get("FIXED-LENGTH")
         if xml_child is not None:
             data["fixed_length"] = self._read_boolean(xml_child.text)
         xml_child = child_elements.get("PROCESSING-STYLE")
         if xml_child is not None:
-            data["processing_style"] = ar_enum.xml_to_enum("DiagnosticProcessingStyle", xml_child.text)
+            data["processing_style"] = ar_enum.xml_to_enum(ar_enum.DiagnosticProcessingStyle, xml_child.text)
 
     def _read_diagnostics_communication_security_needs(
             self,
@@ -7250,7 +7244,7 @@ class Reader:
         Reads complex type AR:DIAGNOSTICS-COMMUNICATION-SECURITY-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7267,7 +7261,7 @@ class Reader:
         Reads complex type AR:DLT-USER-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7283,7 +7277,7 @@ class Reader:
         Reads complex type AR:DO-IP-ACTIVATION-LINE-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7299,7 +7293,7 @@ class Reader:
         Reads complex type AR:DO-IP-GID-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7315,7 +7309,7 @@ class Reader:
         Reads complex type AR:DO-IP-GID-SYNCHRONIZATION-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7331,7 +7325,7 @@ class Reader:
         Reads complex type AR:DO-IP-POWER-MODE-STATUS-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7347,7 +7341,7 @@ class Reader:
         Reads complex type AR:DO-IP-ROUTING-ACTIVATION-AUTHENTICATION-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7381,7 +7375,7 @@ class Reader:
         Reads complex type AR:DO-IP-ROUTING-ACTIVATION-CONFIRMATION-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7415,7 +7409,7 @@ class Reader:
         Reads complex type AR:DTC-STATUS-CHANGE-NOTIFICATION-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7434,14 +7428,14 @@ class Reader:
         """
         xml_child = child_elements.get("NOTIFICATION-TIME")
         if xml_child is not None:
-            data["notification_time"] = ar_enum.xml_to_enum("DiagnosticClearDtcNotification", xml_child.text)
+            data["notification_time"] = ar_enum.xml_to_enum(ar_enum.DiagnosticClearDtcNotification, xml_child.text)
 
     def _read_ecu_state_mgr_user_needs(self, xml_element: ElementTree.Element) -> ar_element.EcuStateMgrUserNeeds:
         """
         Reads complex type AR:ECU-STATE-MGR-USER-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7455,7 +7449,7 @@ class Reader:
         Reads complex type AR:ERROR-TRACER-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7470,7 +7464,7 @@ class Reader:
         """
         xml_child = child_elements.get("TRACED-FAILURES")
         if xml_child is not None:
-            failures = []
+            failures: list[ar_element.TracedFailure] = []
             for xml_grand_child in xml_child.findall("./*"):
                 if xml_grand_child.tag == "DEVELOPMENT-ERROR":
                     failures.append(self._read_development_error(xml_grand_child))
@@ -7487,7 +7481,7 @@ class Reader:
         Reads complex type AR:FUNCTION-INHIBITION-AVAILABILITY-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7514,7 +7508,7 @@ class Reader:
         Reads complex type AR:FUNCTION-INHIBITION-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7530,7 +7524,7 @@ class Reader:
         Reads complex type AR:FURTHER-ACTION-BYTE-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7544,7 +7538,7 @@ class Reader:
         Reads complex type AR:GLOBAL-SUPERVISION-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7558,7 +7552,7 @@ class Reader:
         Reads complex type AR:HARDWARE-TEST-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7574,7 +7568,7 @@ class Reader:
         Reads complex type AR:IDS-MGR-CUSTOM-TIMESTAMP-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7588,7 +7582,7 @@ class Reader:
         Reads complex type AR:IDS-MGR-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7612,7 +7606,7 @@ class Reader:
         Reads complex type AR:INDICATOR-STATUS-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7630,14 +7624,14 @@ class Reader:
         """
         xml_child = child_elements.get("TYPE")
         if xml_child is not None:
-            data["type"] = ar_enum.xml_to_enum("DiagnosticIndicatorType", xml_child.text)
+            data["type"] = ar_enum.xml_to_enum(ar_enum.DiagnosticIndicatorType, xml_child.text)
 
     def _read_j1939_dcm_dm_19_support(self, xml_element: ElementTree.Element) -> ar_element.J1939DcmDm19Support:
         """
         Reads complex type AR:J-1939-DCM-DM-19-SUPPORT
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7653,7 +7647,7 @@ class Reader:
         Reads complex type AR:J-1939-RM-INCOMING-REQUEST-SERVICE-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7669,7 +7663,7 @@ class Reader:
         Reads complex type AR:J-1939-RM-OUTGOING-REQUEST-SERVICE-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7685,7 +7679,7 @@ class Reader:
         Reads complex type AR:NV-BLOCK-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7715,13 +7709,13 @@ class Reader:
             data["n_rom_blocks"] = self._read_positive_integer(xml_child.text)
         xml_child = child_elements.get("RAM-BLOCK-STATUS-CONTROL")
         if xml_child is not None:
-            data["ram_block_status_control"] = ar_enum.xml_to_enum("RamBlockStatusControl", xml_child.text)
+            data["ram_block_status_control"] = ar_enum.xml_to_enum(ar_enum.RamBlockStatusControl, xml_child.text)
         xml_child = child_elements.get("READONLY")
         if xml_child is not None:
             data["readonly"] = self._read_boolean(xml_child.text)
         xml_child = child_elements.get("RELIABILITY")
         if xml_child is not None:
-            data["reliability"] = ar_enum.xml_to_enum("NvBlockNeedsReliability", xml_child.text)
+            data["reliability"] = ar_enum.xml_to_enum(ar_enum.NvBlockNeedsReliability, xml_child.text)
         xml_child = child_elements.get("RESISTANT-TO-CHANGED-SW")
         if xml_child is not None:
             data["resistant_to_changed_sw"] = self._read_boolean(xml_child.text)
@@ -7763,7 +7757,7 @@ class Reader:
             data["writing_frequency"] = self._read_positive_integer(xml_child.text)
         xml_child = child_elements.get("WRITING-PRIORITY")
         if xml_child is not None:
-            data["writing_priority"] = ar_enum.xml_to_enum("NvBlockNeedsWritingPriority", xml_child.text)
+            data["writing_priority"] = ar_enum.xml_to_enum(ar_enum.NvBlockNeedsWritingPriority, xml_child.text)
 
     def _read_obd_control_service_needs(
             self,
@@ -7772,7 +7766,7 @@ class Reader:
         Reads complex type AR:OBD-CONTROL-SERVICE-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7789,7 +7783,7 @@ class Reader:
         Reads complex type AR:OBD-INFO-SERVICE-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7806,7 +7800,7 @@ class Reader:
         Reads complex type AR:OBD-MONITOR-SERVICE-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7840,7 +7834,7 @@ class Reader:
         Reads complex type AR:OBD-PID-SERVICE-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7857,7 +7851,7 @@ class Reader:
         Reads complex type AR:OBD-RATIO-DENOMINATOR-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7876,7 +7870,7 @@ class Reader:
         """
         xml_child = child_elements.get("DENOMINATOR-CONDITION")
         if xml_child is not None:
-            data["denominator_condition"] = ar_enum.xml_to_enum("DiagnosticDenominatorCondition", xml_child.text)
+            data["denominator_condition"] = ar_enum.xml_to_enum(ar_enum.DiagnosticDenominatorCondition, xml_child.text)
 
     def _read_obd_ratio_service_needs(
             self,
@@ -7885,7 +7879,7 @@ class Reader:
         Reads complex type AR:OBD-RATIO-SERVICE-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7904,7 +7898,7 @@ class Reader:
         """
         xml_child = child_elements.get("CONNECTION-TYPE")
         if xml_child is not None:
-            data["connection_type"] = ar_enum.xml_to_enum("ObdRatioConnectionKind", xml_child.text)
+            data["connection_type"] = ar_enum.xml_to_enum(ar_enum.ObdRatioConnectionKind, xml_child.text)
         xml_child = child_elements.get("RATE-BASED-MONITORED-EVENT-REF")
         if xml_child is not None:
             data["rate_based_monitored_event_ref"] = self._read_diagnostic_event_needs_ref(xml_child)
@@ -7917,7 +7911,7 @@ class Reader:
         Reads complex type AR:POSSIBLE-ERROR-REACTION
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7939,7 +7933,7 @@ class Reader:
         Reads complex type AR:RUNTIME-ERROR
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7955,7 +7949,7 @@ class Reader:
         Reads complex type AR:SECURE-ON-BOARD-COMMUNICATION-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7973,7 +7967,7 @@ class Reader:
         """
         xml_child = child_elements.get("VERIFICATION-STATUS-INDICATION-MODE")
         if xml_child is not None:
-            data["verification_status_indication_mode"] = ar_enum.xml_to_enum("VerificationStatusIndicationMode",
+            data["verification_status_indication_mode"] = ar_enum.xml_to_enum(ar_enum.VerificationStatusIndicationMode,
                                                                               xml_child.text)
 
     def _read_supervised_entity_checkpoint_needs(
@@ -7983,7 +7977,7 @@ class Reader:
         Reads complex type AR:SUPERVISED-ENTITY-CHECKPOINT-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -7999,7 +7993,7 @@ class Reader:
         Reads complex type AR:SUPERVISED-ENTITY-CHECKPOINT-NEEDS-REF-CONDITIONAL
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_supervised_entity_checkpoint_needs_ref_conditional_group(child_elements, data)
         self._report_unprocessed_elements(child_elements)
@@ -8022,7 +8016,7 @@ class Reader:
         Reads complex type AR:SUPERVISED-ENTITY-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -8067,7 +8061,7 @@ class Reader:
         Reads complex type AR:SYNC-TIME-BASE-MGR-USER-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -8081,7 +8075,7 @@ class Reader:
         Reads complex type AR:TRANSIENT-FAULT
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -8109,7 +8103,7 @@ class Reader:
         Reads complex type AR:VENDOR-SPECIFIC-SERVICE-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -8123,7 +8117,7 @@ class Reader:
         Reads complex type AR:V-2-X-DATA-MANAGER-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -8137,7 +8131,7 @@ class Reader:
         Reads complex type AR:V-2-X-FAC-USER-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -8151,7 +8145,7 @@ class Reader:
         Reads complex type AR:V-2-X-M-USER-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -8167,7 +8161,7 @@ class Reader:
         Reads complex type AR:WARNING-INDICATOR-REQUESTED-BIT-NEEDS
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -8182,7 +8176,7 @@ class Reader:
         Reads complex type AR:SWC-INTERNAL-BEHAVIOR
         Multi-tagged: False
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
@@ -8265,7 +8259,8 @@ class Reader:
             data["explicit_inter_runnable_variable"] = explicit_inter_runnable_variables
         xml_child = child_elements.get("HANDLE-TERMINATION-AND-RESTART")
         if xml_child is not None:
-            data["handle_termination_and_restart"] = ar_enum.xml_to_enum("HandleTerminationAndRestart", xml_child.text)
+            data["handle_termination_and_restart"] = ar_enum.xml_to_enum(
+                ar_enum.HandleTerminationAndRestart, xml_child.text)
         xml_child = child_elements.get("IMPLICIT-INTER-RUNNABLE-VARIABLES")
         if xml_child is not None:
             implicit_inter_runnable_variables = []
@@ -8350,7 +8345,7 @@ class Reader:
         """
         Reads complex type AR:ROLE-BASED-DATA-ASSIGNMENT
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_role_based_data_assignment_group(child_elements, data)
         self._report_unprocessed_elements(child_elements)
@@ -8380,7 +8375,7 @@ class Reader:
         """
         Reads complex type AR:ROLE-BASED-DATA-TYPE-ASSIGNMENT
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_role_based_data_type_assignment_group(child_elements, data)
         self._report_unprocessed_elements(child_elements)
@@ -8404,7 +8399,7 @@ class Reader:
         """
         Reads complex type AR:ROLE-BASED-PORT-ASSIGNMENT
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_role_based_port_assignment_group(child_elements, data)
         self._report_unprocessed_elements(child_elements)
@@ -8428,7 +8423,7 @@ class Reader:
         """
         Reads complex type AR:SYMBOLIC-NAME-PROPS
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         xml_child = child_elements.get("SYMBOL")
@@ -8450,7 +8445,7 @@ class Reader:
         xml_child = child_elements.get("DIAGNOSTIC-RELEVANCE")
         if xml_child is not None:
             data["diagnostic_relevance"] = ar_enum.xml_to_enum(
-                "ServiceDiagnosticRelevance", xml_child.text, self.schema_version)
+                ar_enum.ServiceDiagnosticRelevance, xml_child.text, self.schema_version)
         xml_child = child_elements.get("SYMBOLIC-NAME-PROPS")
         if xml_child is not None:
             data["symbolic_name_props"] = self._read_symbolic_name_props(xml_child)
@@ -8490,7 +8485,7 @@ class Reader:
         """
         Reads complex type AR:SWC-SERVICE-DEPENDENCY
         """
-        data = {}
+        data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
         self._read_referrable(child_elements, data)
         self._read_multi_language_referrable(child_elements, data)
