@@ -35,5 +35,8 @@ Homepage = "https://github.com/cogu/autosar"
 Issues = "https://github.com/cogu/autosar/issues"
 
 [tool.pyright]
-extraPaths = ["src"]
+extraPaths = ["src", "dev_utils"]
 typeCheckingMode = "standard"
+
+[tool.pyrefly]
+search-path = ["src", "dev_utils"]

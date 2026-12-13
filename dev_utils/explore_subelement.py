@@ -30,7 +30,6 @@ import lxml.etree as ET
 _DEV_UTILS_DIR = os.path.dirname(os.path.abspath(__file__))
 if _DEV_UTILS_DIR not in sys.path:
     sys.path.insert(0, _DEV_UTILS_DIR)
-# pyrefly: ignore [missing-import]
 import refresh_implementation  # noqa: E402
 
 # Ensure UTF-8 output encoding across platforms
