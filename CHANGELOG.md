@@ -7,6 +7,8 @@ Non-collectable elements are various sub-elements to collectable elements.
 
 ## [Unreleased]
 
+## [v0.5.9] - 2026-12-13
+
 ### Added
 
 * Added `GeneratorConfig`, `PlatformProfile`, `BaseHeaderGenerator`, and optional AUTOSAR R22-11
