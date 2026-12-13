@@ -315,7 +315,11 @@ Below is a rough roadmap of planned releases.
 * SWC RTE contract-phase generator
 * Upgrade cfile dependency to v0.5.x
 
-**v0.5.10:** Documentation
+**v0.5.10:** Enumeration refactoring
+
+* Migrate XML enumerations in `autosar.xml.enumeration` to `StrEnum` and remove redundant mapping tables.
+
+**v0.5.11:** Documentation
 
 * Start documentation work.
 

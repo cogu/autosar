@@ -37,19 +37,19 @@ def get_literal_suffix(impl_type: rte_element.ImplementationType | None) -> str:
     size = base_type.size
     suffix = ""
 
-    if encoding == "NONE":
+    if encoding == ar_enum.BaseTypeEncoding.UNSIGNED:
         if size is None or size <= 16:
             suffix = "U"
         elif size <= 32:
             suffix = "UL"
         else:
             suffix = "ULL"
-    elif encoding == "2C":
+    elif encoding == ar_enum.BaseTypeEncoding.TWOS_COMPLEMENT:
         if size is not None and size > 32:
             suffix = "LL"
         elif size is not None and size > 16:
             suffix = "L"
-    elif encoding == "IEEE754":
+    elif encoding == ar_enum.BaseTypeEncoding.IEEE754:
         if size is not None and size <= 32:
             suffix = "F"
     return suffix
@@ -153,7 +153,7 @@ def extract_closed_limits(
     per [SWS_Rte_05052].
     """
     base_type = get_base_type(impl_type)
-    is_float = base_type is not None and (base_type.encoding or "").upper() == "IEEE754"
+    is_float = base_type is not None and (base_type.encoding or "").upper() == ar_enum.BaseTypeEncoding.IEEE754
     prefer_int = not is_float
 
     lower: int | float | None = None
@@ -217,7 +217,7 @@ def extract_scalar_value(
     (e.g., invalidValue or initValue), applying CompuMethod conversion when physical.
     """
     base_type = get_base_type(impl_type)
-    is_float = base_type is not None and (base_type.encoding or "").upper() == "IEEE754"
+    is_float = base_type is not None and (base_type.encoding or "").upper() == ar_enum.BaseTypeEncoding.IEEE754
     prefer_int = not is_float
 
     if isinstance(value_spec, ar_element.ConstantReference) and value_spec.constant_ref is not None:

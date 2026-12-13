@@ -20,7 +20,7 @@ class SwBaseTypeTemplate(ar_template.ElementTemplate):
         element_name: str,
         namespace_name: str,
         bit_size: int | None = None,
-        encoding: str | None = None,
+        encoding: ar_enum.BaseTypeEncoding | str | None = None,
         native_declaration: str | None = None,
         category: str = "FIXED_LENGTH",
     ) -> None:

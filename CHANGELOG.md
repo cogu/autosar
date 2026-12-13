@@ -21,6 +21,9 @@ Non-collectable elements are various sub-elements to collectable elements.
   self/mutually-referential structs, C-typed PIMs, and `Rte_Cs_TransactionHandleType`.
 * `TypeGenerator` now accepts an optional `style: cfile.StyleOptions` or `config: GeneratorConfig`
   argument for customizing generated C code formatting.
+* Added `BaseTypeEncoding` (`StrEnum`) in `autosar.xml.enumeration` for standardized `SwBaseType`
+  encodings (`[TPS_SWCT_01845]`, including `UNSIGNED` alias for `"NONE"`), supported alongside raw
+  strings in `SwBaseType.encoding`, `Reader`, and `autosar.model.value_evaluator`.
 * Added `SwDataDefPropsConditional.invalid_value` (`<INVALID-VALUE>`) support in `autosar.xml`
   (element, reader, and writer).
 * Added `VariableAccess.return_value_provision` (`<RETURN-VALUE-PROVISION>`) via `AbstractAccessPoint`

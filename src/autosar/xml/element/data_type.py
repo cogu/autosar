@@ -54,7 +54,7 @@ class BaseType(ARElement):
         self.size: int | None = None
         # .MAX-BASE-TYPE-SIZE --- REMOVED
         # .BASE-TYPE-ENCODING
-        self.encoding: str | None = None
+        self.encoding: ar_enum.BaseTypeEncoding | str | None = None
         # .MEM-ALIGNMENT
         self.alignment: int | None = None
         # .BYTE-ORDER
@@ -72,7 +72,7 @@ class SwBaseType(BaseType):
     def __init__(self,
                  name: str,
                  size: int | None = None,
-                 encoding: str | None = None,
+                 encoding: ar_enum.BaseTypeEncoding | str | None = None,
                  alignment: int | None = None,
                  byte_order: ar_enum.ByteOrder | None = None,
                  native_declaration: str | None = None,

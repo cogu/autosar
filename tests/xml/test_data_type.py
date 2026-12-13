@@ -108,6 +108,30 @@ class TestSwBaseType(unittest.TestCase):
         elem = read_as(reader, xml, ar_element.SwBaseType)
         self.assertEqual(elem.name, 'Typename')
         self.assertEqual(elem.encoding, 'IEEE754')
+        self.assertIs(elem.encoding, ar_enum.BaseTypeEncoding.IEEE754)
+
+    def test_write_and_read_encoding_enum(self):
+        self.assertIs(ar_enum.BaseTypeEncoding.UNSIGNED, ar_enum.BaseTypeEncoding.NONE)
+        element = ar_element.SwBaseType('uint8', size=8, encoding=ar_enum.BaseTypeEncoding.UNSIGNED)
+        writer = autosar.xml.Writer()
+        xml = writer.write_str_elem(element)
+        self.assertEqual(xml, '''<SW-BASE-TYPE>
+  <SHORT-NAME>uint8</SHORT-NAME>
+  <BASE-TYPE-SIZE>8</BASE-TYPE-SIZE>
+  <BASE-TYPE-ENCODING>NONE</BASE-TYPE-ENCODING>
+</SW-BASE-TYPE>''')
+        restored = read_as(autosar.xml.Reader(), xml, ar_element.SwBaseType)
+        self.assertIs(restored.encoding, ar_enum.BaseTypeEncoding.NONE)
+        self.assertEqual(restored.encoding, 'NONE')
+
+    def test_read_custom_encoding_string(self):
+        xml = '''<SW-BASE-TYPE>
+  <SHORT-NAME>CustomType</SHORT-NAME>
+  <BASE-TYPE-ENCODING>CUSTOM_ENCODING</BASE-TYPE-ENCODING>
+</SW-BASE-TYPE>'''
+        elem = read_as(autosar.xml.Reader(), xml, ar_element.SwBaseType)
+        self.assertEqual(elem.encoding, 'CUSTOM_ENCODING')
+        self.assertNotIsInstance(elem.encoding, ar_enum.BaseTypeEncoding)
 
     def test_write_alignment(self):
         element = ar_element.SwBaseType('Typename', alignment=512)

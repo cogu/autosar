@@ -2,7 +2,7 @@
 Enum Definitions
 """
 
-from enum import Enum
+from enum import Enum, StrEnum
 
 # from typing import Any
 from dataclasses import dataclass
@@ -55,6 +55,34 @@ class ArraySizeSemantics(Enum):
 
     FIXED_SIZE = 0
     VARIABLE_SIZE = 1
+
+
+class BaseTypeEncoding(StrEnum):
+    """
+    AR:BASE-TYPE-ENCODING-STRING--SIMPLE
+
+    Standardized SwBaseType value encodings per [TPS_SWCT_01845].
+    Subclasses StrEnum so members are strings and interoperate directly
+    with raw/custom encoding strings.
+    """
+
+    NONE = "NONE"
+    UNSIGNED = "NONE"
+    ONES_COMPLEMENT = "1C"
+    TWOS_COMPLEMENT = "2C"
+    SIGN_MAGNITUDE = "SM"
+    BCD_PACKED = "BCD-P"
+    BCD_UNPACKED = "BCD-UP"
+    DSP_FRACTIONAL = "DSP-FRACTIONAL"
+    IEEE754 = "IEEE754"
+    ISO_8859_1 = "ISO-8859-1"
+    ISO_8859_2 = "ISO-8859-2"
+    WINDOWS_1252 = "WINDOWS-1252"
+    UTF_8 = "UTF-8"
+    UTF_16 = "UTF-16"
+    UCS_2 = "UCS-2"
+    VOID = "VOID"
+    BOOLEAN = "BOOLEAN"
 
 
 class ByteOrder(Enum):

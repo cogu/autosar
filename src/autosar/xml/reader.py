@@ -1865,7 +1865,11 @@ class Reader:
         child_elements.skip('MAX-BASE-TYPE-SIZE')
         xml_child = child_elements.get('BASE-TYPE-ENCODING')
         if xml_child is not None:
-            data['encoding'] = str(xml_child.text)
+            encoding_text = str(xml_child.text)
+            try:
+                data['encoding'] = ar_enum.BaseTypeEncoding(encoding_text)
+            except ValueError:
+                data['encoding'] = encoding_text
         xml_child = child_elements.get('MEM-ALIGNMENT')
         if xml_child is not None:
             data['alignment'] = ar_element.PositiveIntegerValue(xml_child.text).value

@@ -8,6 +8,7 @@ Aligned with AUTOSAR_MOD_CommonDataTypes_Blueprint.arxml and SWS_PlatformTypes:
 - All ImplementationDataTypes carry type_emitter="Platform_Types.h".
 """
 
+import autosar.xml.enumeration as ar_enum
 import autosar.xml.workspace as ar_workspace
 from . import factory
 
@@ -17,18 +18,20 @@ NAMESPACE = "AUTOSAR_Platform"
 class BaseTypes:
     """AUTOSAR platform SwBaseType templates."""
 
-    void = factory.SwBaseTypeTemplate("void", NAMESPACE, None, "VOID", "void", category="VOID")
-    boolean = factory.SwBaseTypeTemplate("boolean", NAMESPACE, 8, "BOOLEAN")
-    uint8 = factory.SwBaseTypeTemplate("uint8", NAMESPACE, 8, "NONE")
-    uint16 = factory.SwBaseTypeTemplate("uint16", NAMESPACE, 16, "NONE")
-    uint32 = factory.SwBaseTypeTemplate("uint32", NAMESPACE, 32, "NONE")
-    uint64 = factory.SwBaseTypeTemplate("uint64", NAMESPACE, 64, "NONE")
-    sint8 = factory.SwBaseTypeTemplate("sint8", NAMESPACE, 8, "2C")
-    sint16 = factory.SwBaseTypeTemplate("sint16", NAMESPACE, 16, "2C")
-    sint32 = factory.SwBaseTypeTemplate("sint32", NAMESPACE, 32, "2C")
-    sint64 = factory.SwBaseTypeTemplate("sint64", NAMESPACE, 64, "2C")
-    float32 = factory.SwBaseTypeTemplate("float32", NAMESPACE, 32, "IEEE754")
-    float64 = factory.SwBaseTypeTemplate("float64", NAMESPACE, 64, "IEEE754")
+    void = factory.SwBaseTypeTemplate(
+        "void", NAMESPACE, None, ar_enum.BaseTypeEncoding.VOID, "void", category="VOID"
+    )
+    boolean = factory.SwBaseTypeTemplate("boolean", NAMESPACE, 8, ar_enum.BaseTypeEncoding.BOOLEAN)
+    uint8 = factory.SwBaseTypeTemplate("uint8", NAMESPACE, 8, ar_enum.BaseTypeEncoding.UNSIGNED)
+    uint16 = factory.SwBaseTypeTemplate("uint16", NAMESPACE, 16, ar_enum.BaseTypeEncoding.UNSIGNED)
+    uint32 = factory.SwBaseTypeTemplate("uint32", NAMESPACE, 32, ar_enum.BaseTypeEncoding.UNSIGNED)
+    uint64 = factory.SwBaseTypeTemplate("uint64", NAMESPACE, 64, ar_enum.BaseTypeEncoding.UNSIGNED)
+    sint8 = factory.SwBaseTypeTemplate("sint8", NAMESPACE, 8, ar_enum.BaseTypeEncoding.TWOS_COMPLEMENT)
+    sint16 = factory.SwBaseTypeTemplate("sint16", NAMESPACE, 16, ar_enum.BaseTypeEncoding.TWOS_COMPLEMENT)
+    sint32 = factory.SwBaseTypeTemplate("sint32", NAMESPACE, 32, ar_enum.BaseTypeEncoding.TWOS_COMPLEMENT)
+    sint64 = factory.SwBaseTypeTemplate("sint64", NAMESPACE, 64, ar_enum.BaseTypeEncoding.TWOS_COMPLEMENT)
+    float32 = factory.SwBaseTypeTemplate("float32", NAMESPACE, 32, ar_enum.BaseTypeEncoding.IEEE754)
+    float64 = factory.SwBaseTypeTemplate("float64", NAMESPACE, 64, ar_enum.BaseTypeEncoding.IEEE754)
 
 
 class ImplementationTypes:

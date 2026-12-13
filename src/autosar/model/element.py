@@ -37,7 +37,7 @@ class BaseType(DataType):
         name: str,
         native_declaration: str | None = None,
         size: int | None = None,
-        encoding: str | None = None,
+        encoding: ar_enum.BaseTypeEncoding | str | None = None,
         alignment: int | None = None,
         byte_order: ar_enum.ByteOrder | None = None,
     ) -> None:
