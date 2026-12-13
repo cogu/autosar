@@ -7,106 +7,108 @@ For legacy `v0.4.x` releases, see the `maintenance/0.4` branch.
 
 ### Added
 
-* Added `SwComponentTemplate`, `ApplicationSwcTemplate`, `CompositionSwcTemplate`, and
-  `@element_template`, `@swc_template`, and `@composition_swc_template` decorators in
-  `autosar.xml.template`, automatically attaching SWCs to their target package before populating
-  ports, behavior, and connectors (with rollback on failure via `Package.remove`).
-* Added reusable `PortTemplate`, `SignalTemplate`, `PortApiOptions`, `ProvidePortEndpoint`,
-  `RequirePortEndpoint`, and `apply_ports` in `autosar.xml.template` bundling port names, port
-  interfaces, init constants, default `com_spec` options, and declarative per-port
-  `PortApiOption` settings (e.g. `enable_take_address`, `indirect_api`).
-* Added `GeneratorConfig.emit_impl_type_limits` (default `False`, preserving strict `[SWS_Rte_05051]`/
-  `[SWS_Rte_05052]` behavior) and `ComponentModel.impl_range_constants` to optionally emit
-  `<Type>_LowerLimit` / `<Type>_UpperLimit` macros in `Rte_<SWC>_Type.h` for non-platform
+* Component template helpers in `autosar.xml.template`:
+  * Added `SwComponentTemplate`, `ApplicationSwcTemplate`, `CompositionSwcTemplate`,
+    and decorators `@element_template`, `@swc_template`, and `@composition_swc_template`.
+  * Component templates attach the SWC to its package before populating ports,
+    behavior, and connectors, rolling back via `Package.remove()` on failure.
+* Reusable port and signal templates in `autosar.xml.template`:
+  * Added `PortTemplate`, `SignalTemplate`, `PortApiOptions`, `ProvidePortEndpoint`,
+    `RequirePortEndpoint`, and `apply_ports`.
+  * Bundles port names, port interfaces, init constants, default `com_spec` options,
+    and per-port `PortApiOption` settings (`enable_take_address`, `indirect_api`, etc.).
+* Added `GeneratorConfig.emit_impl_type_limits` (default `False`) and
+  `ComponentModel.impl_range_constants` to optionally emit `<Type>_LowerLimit` /
+  `<Type>_UpperLimit` macros in `Rte_<SWC>_Type.h` for non-platform
   `ImplementationDataType`s referencing a `DataConstraint`.
 * Added `ElementTemplate.package(workspace)` and `Package.remove(item)` helpers.
-* Added Pyrefly type checking (`./run_pyrefly.sh`) and integrated it into GitHub Actions CI.
+* Added Pyrefly type checking (`./run_pyrefly.sh`) and integrated it into CI.
 
 ### Changed
 
 * Overhauled `autosar.xml.template` and `Workspace.apply` (breaking change):
-  * Parameterized `ElementTemplate[T]` and `GenericTemplate[T]` with typed `Workspace.apply`
-    overloads so `workspace.apply(tpl)` returns `T` directly.
-  * Simplified `ElementTemplate.create(workspace)` to a single argument and removed
-    `append_to_package`; dependencies are now resolved on demand via `workspace.apply(dep)`
+  * Parameterized `ElementTemplate[T]` and `GenericTemplate[T]` with typed
+    `Workspace.apply` overloads so `workspace.apply(tpl)` returns `T` directly.
+  * Simplified `ElementTemplate.create(workspace)` to one argument and removed
+    `append_to_package`; resolve dependencies on demand via `workspace.apply(dep)`
     (with optional `depends=[...]` retained for side-effect templates).
   * Reordered `ElementTemplate.__init__(element_name, package_role, namespace_name="Default", depends=None)`
     with `DEFAULT_NAMESPACE = "Default"`.
-* Refactored `examples/demo_system/model/` (including new `ports.py`) to showcase the new template API.
-* Migrated XML enumerations in `autosar.xml.enumeration` (and `autosar.model.enumeration`) to
-  `StrEnum`, removing the redundant `xml_to_enum_map` and `enum_to_xml_map` tables (~1,000+ lines)
-  and adding typed `@overload` support on `xml_to_enum` accepting enum classes directly.
+* Refactored `examples/demo_system/model/` (including new `ports.py`) to showcase
+  the new template API.
+* Migrated XML enumerations in `autosar.xml.enumeration` and `autosar.model.enumeration`
+  to `StrEnum`, removing ~1,000+ lines of `xml_to_enum_map` / `enum_to_xml_map` tables
+  and adding typed `@overload` support on `xml_to_enum`.
 
 ### Fixed
 
-* Fixed missing `ServiceKind` XML mapping support (now serialized/deserialized natively as `StrEnum`).
+* Fixed missing `ServiceKind` XML mapping support (now handled natively as `StrEnum`).
 * Fixed latent type and runtime bugs uncovered by Pyright/Pyrefly across `autosar.xml`.
 
 ## [v0.5.9] - 2026-12-13
 
 ### Added
 
-* Added `GeneratorConfig`, `PlatformProfile`, `BaseHeaderGenerator`, and optional AUTOSAR R22-11
-  base header generators (`Platform_Types.h`, `Std_Types.h`, `ComStack_Types.h`, `Rte.h`).
-* Added `autosar.model.ModelError` and `ModelValidationError`, `BaseType` metadata (`size`, `encoding`,
-  `alignment`, `byte_order`), `RefType.resolve()`, `UnionType`, `PimType`, and full `ArrayType`/
-  `RecordType`/`PointerType` semantic attributes for code generators and downstream tools.
-* Added full AUTOSAR R22-11 SWS_RTE Section 5.3.4 support in `TypeGenerator`: multi-dimensional arrays,
-  `payloadAsPointerToArray`, arrays of struct/union/pointer, unions, nested struct/union/array/pointer
-  members, qualified pointers (`const` and `additionalNativeTypeQualifier`), `SymbolProps.symbol`,
-  `typeEmitter` `.h` includes and conflict checks, symbol-based deduplication, forward-declared
-  self/mutually-referential structs, C-typed PIMs, and `Rte_Cs_TransactionHandleType`.
-* `TypeGenerator` now accepts an optional `style: cfile.StyleOptions` or `config: GeneratorConfig`
-  argument for customizing generated C code formatting.
-* Added `BaseTypeEncoding` (`StrEnum`) in `autosar.xml.enumeration` for standardized `SwBaseType`
-  encodings (`[TPS_SWCT_01845]`, including `UNSIGNED` alias for `"NONE"`), supported alongside raw
-  strings in `SwBaseType.encoding`, `Reader`, and `autosar.model.value_evaluator`.
-* Added `SwDataDefPropsConditional.invalid_value` (`<INVALID-VALUE>`) support in `autosar.xml`
-  (element, reader, and writer).
-* Added `VariableAccess.return_value_provision` (`<RETURN-VALUE-PROVISION>`) via `AbstractAccessPoint`
-  inheritance, `ApplicationDataType.ref()`, and `ImplementationDataTypeRef`/`ApplicationDataTypeRef`
-  support in `IncludedDataTypeSet`.
-* Added `autosar.model.value_evaluator` (C literal suffixes per `[SWS_Rte_03619]`, `CompuMethod`
-  physical-to-internal conversion per `[SWS_Rte_07038]`, closed-interval `DataConstraint` extraction
-  per `[SWS_Rte_05052]`, scalar `ValueSpecification` extraction, and bitfield mask metrics per
-  `[SWS_Rte_07411]`/`[SWS_Rte_07412]`).
-* Added `autosar.model.ComponentModel` for resolving `AtomicSoftwareComponentType` ports across all
-  six interface kinds, `DataTypeMappingSet` mappings, used-type closure, `SymbolProps` remaps,
-  enumeration and bitfield constants, range limits, invalid value constants (`[SWS_Rte_08403]` /
-  `[SWS_Rte_08416]`), mode declaration groups, C-typed PIMs, and optional structure member
-  availability metadata.
-* Added `autosar.generator.AppTypeGenerator` for generating AUTOSAR R22-11 Application Types Header
-  Files (`Rte_<SWC>_Type.h`, SWS_RTE Section 5.3.6 and Sections 5.5.3–5.5.6).
-* Extended `ComponentModel` with resolved runnable entities, data/server/mode/parameter/IRV/trigger
-  access points, exclusive areas, AR/C-typed PIMs, CData calibration parameters, scalar init values
-  (`[SWS_Rte_05078]`), client-server application errors (`[SWS_Rte_02575]`), and implicit data
-  handles (`[SWS_Rte_07920]`).
-* Added `autosar.generator.DataHandleGenerator` (`Rte_DataHandleType.h`), `AppHeaderGenerator`
-  (single- and multi-instantiation `Rte_<SWC>.h` with populated `Rte_CDS_<SWC>` function-pointer
-  tables, `PortAPIOption` support for `enableTakeAddress`, `indirectAPI`, `portArgValues`, and
-  `transformerErrorHandling`, `return_value_provision`, `RTE_RUNNABLEAPI_<rn>` scoping,
-  multi-inclusion guards, and optional MemMap wrapping), `MemMapGenerator` (`<SWC>_MemMap.h` /
-  `Rte_MemMap.h` stubs), and `ContractPhaseGenerator` facade.
-* Replaced `examples/template` with an upgraded `examples/demo_system` example featuring a complete
-  AUTOSAR `Platform_Types` template model and two end-to-end workflows: `arxml_export/`
-  (ARXML export for commercial toolchains) and `contract_phase/` (direct RTE contract-phase header
-  generation with compilable ISO C99 SWC implementations and a CMake build).
+* Base header generation and configuration:
+  * Added `GeneratorConfig`, `PlatformProfile`, and `BaseHeaderGenerator` for optional
+    AUTOSAR R22-11 base headers (`Platform_Types.h`, `Std_Types.h`, `ComStack_Types.h`,
+    and `Rte.h`).
+  * `TypeGenerator` now accepts an optional `style: cfile.StyleOptions` or
+    `config: GeneratorConfig` argument.
+* Semantic model (`autosar.model`):
+  * Added `ModelError`, `ModelValidationError`, `BaseType` metadata (`size`, `encoding`,
+    `alignment`, `byte_order`), `RefType.resolve()`, `UnionType`, `PimType`, and full
+    `ArrayType` / `RecordType` / `PointerType` attributes.
+  * Added `autosar.model.value_evaluator` for C literal suffixes (`[SWS_Rte_03619]`),
+    `CompuMethod` physical-to-internal conversion (`[SWS_Rte_07038]`), closed-interval
+    `DataConstraint` limits (`[SWS_Rte_05052]`), scalar `ValueSpecification` extraction,
+    and bitfield mask metrics (`[SWS_Rte_07411]`/`[SWS_Rte_07412]`).
+  * Added `ComponentModel` resolving `AtomicSoftwareComponentType` ports across all six
+    interface kinds, `DataTypeMappingSet` mappings, used-type closure, `SymbolProps`
+    remaps, enum/bitfield/range/invalid-value constants, mode groups, runnables, access
+    points, exclusive areas, PIMs, CData, init values, app errors, and data handles.
+* RTE contract-phase generators (`autosar.generator`):
+  * Extended `TypeGenerator` for SWS_RTE Section 5.3.4: multi-dimensional arrays,
+    `payloadAsPointerToArray`, arrays of struct/union/pointer, unions, nested members,
+    qualified pointers, `SymbolProps.symbol`, `typeEmitter` includes and conflict
+    checks, deduplication, forward-declared structs, C-typed PIMs, and
+    `Rte_Cs_TransactionHandleType`.
+  * Added `AppTypeGenerator` (`Rte_<SWC>_Type.h`, SWS_RTE Sections 5.3.6 & 5.5.3–5.5.6).
+  * Added `DataHandleGenerator` (`Rte_DataHandleType.h`).
+  * Added `AppHeaderGenerator` (`Rte_<SWC>.h`) supporting single- and multi-instantiation
+    (`Rte_CDS_<SWC>`), `PortAPIOption` (`enableTakeAddress`, `indirectAPI`,
+    `portArgValues`, `transformerErrorHandling`), `return_value_provision`,
+    `RTE_RUNNABLEAPI_<rn>` scoping, multi-inclusion guards, and optional MemMap.
+  * Added `MemMapGenerator` (`Rte_MemMap.h` / `<SWC>_MemMap.h` stubs) and
+    `ContractPhaseGenerator` facade.
+* XML additions (`autosar.xml`):
+  * Added `BaseTypeEncoding` (`StrEnum`) for standardized `SwBaseType` encodings
+    (`[TPS_SWCT_01845]`, with `UNSIGNED` alias for `"NONE"`).
+  * Added `SwDataDefPropsConditional.invalid_value` (`<INVALID-VALUE>`).
+  * Added `VariableAccess.return_value_provision` (`<RETURN-VALUE-PROVISION>`),
+    `ApplicationDataType.ref()`, and `IncludedDataTypeSet` data-type references.
+* Examples:
+  * Replaced `examples/template` with `examples/demo_system`, featuring a full
+    `Platform_Types` template model plus `arxml_export/` and `contract_phase/`
+    (compilable ISO C99 SWCs + CMake) workflows.
 
 ### Changed
 
-* Upgraded `cfile` dependency to `>=0.5.2` and refactored headers/type generators to use native
-  multi-dimensional arrays, `volatile` pointer qualifiers, `C.header_guard` / `C.extern_c_guard`,
+* Upgraded `cfile` dependency to `>=0.5.2` and refactored generators to use native
+  multi-dimensional arrays, `volatile` pointers, `C.header_guard` / `C.extern_c_guard`,
   and function-like / multi-line `#define` macros (`write_type_header_str()` and
   `write_type_defs_str()` no longer append a trailing newline).
-* `TypeGenerator` now conforms to `[SWS_Rte_07104]` and `[SWS_Rte_06711]`: `SwBaseType` no longer emits
-  its own typedef, primitive `VALUE` `ImplementationDataType`s emit `typedef <nativeDeclaration> <symbol>;`
-  directly, and missing `nativeDeclaration` on emitted `VALUE` types raises `ModelValidationError`.
+* `TypeGenerator` now conforms to `[SWS_Rte_07104]` and `[SWS_Rte_06711]`: `SwBaseType`
+  no longer emits its own typedef, primitive `VALUE` `ImplementationDataType`s emit
+  `typedef <nativeDeclaration> <symbol>;`, and missing `nativeDeclaration` raises
+  `ModelValidationError`.
 
 ### Fixed
 
-* Fixed enum conversion and multi-dimensional array extraction bugs in `ImplementationModel`.
-* Fixed `AtomicSoftwareComponentType.__init__` not assigning `parent` on a constructor-supplied
-  `SwcInternalBehavior`.
+* Fixed enum conversion and multi-dimensional array extraction bugs in
+  `ImplementationModel`.
+* Fixed `AtomicSoftwareComponentType.__init__` not assigning `parent` on a
+  constructor-supplied `SwcInternalBehavior`.
 
 ## [v0.5.8] - 2026-12-12
 
@@ -548,7 +550,8 @@ New methods:
 
 ### Changed
 
-* The method `Workspace.make_packages` should not be called directly anymore. Use `Workspace.create_package_map` instead.
+* The method `Workspace.make_packages` should not be called directly anymore.
+  Use `Workspace.create_package_map` instead.
 
 ## [v0.5.2] - 2024-02-11
 
