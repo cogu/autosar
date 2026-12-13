@@ -32,6 +32,7 @@ def create_port_interfaces(workspace: autosar.xml.Workspace):
     Creates client-server interface with one operation
     """
     uint32_impl_type = workspace.get_package("PlatformImplementationDataTypes").find("uint32")
+    assert isinstance(uint32_impl_type, ar_element.ImplementationDataType)
     portinterface = ar_element.ClientServerInterface("FreeRunningTimer_I", is_service=True)
     operation = portinterface.create_operation("GetTimeStamp")
     operation.create_out_argument("value",

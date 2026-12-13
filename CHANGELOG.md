@@ -1,11 +1,13 @@
 # Changelog
 
-The first name in a bullet point below is the Python class name while the second name is the complex type in the AUTOSAR XML schema (XSD file).
-
-Elements marked as `collectable` means that they are allowed to be added as sub-elements in a package.
-Non-collectable elements are various sub-elements to collectable elements.
+All notable changes to `autosar` from `v0.5.0` onward are documented in this file.
+For legacy `v0.4.x` releases, see the `maintenance/0.4` branch.
 
 ## [Unreleased]
+
+### Fixed
+
+* Fixed latent type and runtime bugs uncovered by Pyright across `autosar.xml`.
 
 ## [v0.5.9] - 2026-12-13
 

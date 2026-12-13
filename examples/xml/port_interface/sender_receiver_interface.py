@@ -41,8 +41,8 @@ def create_sender_receiver_interface_with_one_element(workspace: autosar.xml.Wor
     """
     Creates interface with one element
     """
-    inactive_active_t: ar_element.ImplementationDataType
     inactive_active_t = workspace.get_package("ImplementationDataTypes").find("InactiveActive_T")
+    assert isinstance(inactive_active_t, ar_element.ImplementationDataType)
     portinterface = ar_element.SenderReceiverInterface("HeadLightStatus_I")
     portinterface.create_data_element("HeadLightStatus", type_ref=inactive_active_t.ref())
     workspace.add_element("PortInterfaces", portinterface)
@@ -52,8 +52,8 @@ def create_sender_receiver_interface_with_two_elements(workspace: autosar.xml.Wo
     """
     Creates interface with two elements
     """
-    inactive_active_t: ar_element.ImplementationDataType
     inactive_active_t = workspace.get_package("ImplementationDataTypes").find("InactiveActive_T")
+    assert isinstance(inactive_active_t, ar_element.ImplementationDataType)
     portinterface = ar_element.SenderReceiverInterface("InterfaceName")
     portinterface.create_data_element("Element1", type_ref=inactive_active_t.ref())
     portinterface.create_data_element("Element2", type_ref=inactive_active_t.ref())

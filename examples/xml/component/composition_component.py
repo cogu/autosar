@@ -86,6 +86,7 @@ def create_sender_receiver_port_interfaces(workspace: autosar.xml.Workspace):
     Creates necessary sender-receiver port interfaces
     """
     uint16_impl_t = workspace.find_element("PlatformImplementationDataTypes", "uint16")
+    assert isinstance(uint16_impl_t, ar_element.ImplementationDataType)
     port_interface = ar_element.SenderReceiverInterface("EngineSpeed_I")
     port_interface.create_data_element("EngineSpeed", type_ref=uint16_impl_t.ref())
     workspace.add_element("PortInterfaces", port_interface)
@@ -110,6 +111,8 @@ def create_client_server_interfaces(workspace: autosar.xml.Workspace):
     """
     uint32_impl_type = workspace.find_element("PlatformImplementationDataTypes", "uint32")
     boolean_impl_type = workspace.find_element("PlatformImplementationDataTypes", "boolean")
+    assert isinstance(uint32_impl_type, ar_element.ImplementationDataType)
+    assert isinstance(boolean_impl_type, ar_element.ImplementationDataType)
     port_interface = ar_element.ClientServerInterface("FreeRunningTimer_I")
     operation = port_interface.create_operation("GetTime")
     operation.create_out_argument("value", type_ref=uint32_impl_type.ref())
@@ -129,6 +132,11 @@ def create_receiver_component(workspace: autosar.xml.Workspace):
     engine_speed_init = workspace.find_element("Constants", "EngineSpeed_IV")
     vehicle_speed_interface = workspace.find_element("PortInterfaces", "VehicleSpeed_I")
     vehicle_speed_init = workspace.find_element("Constants", "VehicleSpeed_IV")
+    assert isinstance(timer_interface, ar_element.ClientServerInterface)
+    assert isinstance(engine_speed_interface, ar_element.SenderReceiverInterface)
+    assert isinstance(engine_speed_init, ar_element.ConstantSpecification)
+    assert isinstance(vehicle_speed_interface, ar_element.SenderReceiverInterface)
+    assert isinstance(vehicle_speed_init, ar_element.ConstantSpecification)
     swc = ar_element.ApplicationSoftwareComponentType("ReceiverComponent")
     workspace.add_element("ComponentTypes", swc)
     swc.create_require_port("EngineSpeed", engine_speed_interface, com_spec={"init_value": engine_speed_init.ref(),
@@ -172,6 +180,7 @@ def create_server_component(workspace: autosar.xml.Workspace):
     Creates application SWC with one server port
     """
     timer_interface = workspace.find_element("PortInterfaces", "FreeRunningTimer_I")
+    assert isinstance(timer_interface, ar_element.ClientServerInterface)
     swc = ar_element.ApplicationSoftwareComponentType("TimerComponent")
     workspace.add_element("ComponentTypes", swc)
     swc.create_provide_port("FreeRunningTimer", timer_interface, com_spec={"GetTime": {"queue_length": 1},
@@ -202,13 +211,21 @@ def create_composition_component(workspace: autosar.xml.Workspace):
     engine_speed_init = workspace.find_element("Constants", "EngineSpeed_IV")
     vehicle_speed_interface = workspace.find_element("PortInterfaces", "VehicleSpeed_I")
     vehicle_speed_init = workspace.find_element("Constants", "VehicleSpeed_IV")
+    receiver_component = workspace.find_element("ComponentTypes", "ReceiverComponent")
+    timer_component = workspace.find_element("ComponentTypes", "TimerComponent")
+    assert isinstance(engine_speed_interface, ar_element.SenderReceiverInterface)
+    assert isinstance(engine_speed_init, ar_element.ConstantSpecification)
+    assert isinstance(vehicle_speed_interface, ar_element.SenderReceiverInterface)
+    assert isinstance(vehicle_speed_init, ar_element.ConstantSpecification)
+    assert isinstance(receiver_component, ar_element.SwComponentType)
+    assert isinstance(timer_component, ar_element.SwComponentType)
     swc = ar_element.CompositionSwComponentType("CompositionComponent")
     swc.create_require_port("EngineSpeed", engine_speed_interface, com_spec={"init_value": engine_speed_init.ref(),
                                                                              "uses_end_to_end_protection": False})
     swc.create_require_port("VehicleSpeed", vehicle_speed_interface, com_spec={"init_value": vehicle_speed_init.ref(),
                                                                                "uses_end_to_end_protection": False})
-    swc.create_component_prototype(workspace.find_element("ComponentTypes", "ReceiverComponent"))
-    swc.create_component_prototype(workspace.find_element("ComponentTypes", "TimerComponent"))
+    swc.create_component_prototype(receiver_component)
+    swc.create_component_prototype(timer_component)
     # Element must be added to workspace before connectors can be created
     workspace.add_element("ComponentTypes", swc)
     swc.create_connector("TimerComponent/FreeRunningTimer", "ReceiverComponent/FreeRunningTimer", workspace)

@@ -26,6 +26,7 @@ def create_TimerComponent(
     """
     assert deps is not None
     timer_interface = deps[portinterface.FreeRunningTimer_I.ref(workspace)]
+    assert isinstance(timer_interface, ar_element.ClientServerInterface)
 
     swc = ar_element.ApplicationSoftwareComponentType("TimerComponent")
     package.append(swc)
@@ -90,11 +91,22 @@ def create_VehicleMonitor(
     status_if = deps[portinterface.VehicleStatus_I.ref(workspace)]
     timer_if = deps[portinterface.FreeRunningTimer_I.ref(workspace)]
     config_if = deps[portinterface.MonitorConfig_I.ref(workspace)]
+    assert isinstance(ecu_mode_if, ar_element.ModeSwitchInterface)
+    assert isinstance(engine_speed_if, ar_element.SenderReceiverInterface)
+    assert isinstance(vehicle_speed_if, ar_element.SenderReceiverInterface)
+    assert isinstance(warning_if, ar_element.SenderReceiverInterface)
+    assert isinstance(status_if, ar_element.SenderReceiverInterface)
+    assert isinstance(timer_if, ar_element.ClientServerInterface)
+    assert isinstance(config_if, ar_element.ParameterInterface)
 
     engine_speed_init = deps[constants.EngineSpeed_IV.ref(workspace)]
     vehicle_speed_init = deps[constants.VehicleSpeed_IV.ref(workspace)]
     warning_init = deps[constants.InactiveActive_IV.ref(workspace)]
     status_init = deps[constants.VehicleStatus_IV.ref(workspace)]
+    assert isinstance(engine_speed_init, ar_element.ConstantSpecification)
+    assert isinstance(vehicle_speed_init, ar_element.ConstantSpecification)
+    assert isinstance(warning_init, ar_element.ConstantSpecification)
+    assert isinstance(status_init, ar_element.ConstantSpecification)
 
     swc_name = "VehicleMonitor"
     swc = ar_element.ApplicationSoftwareComponentType(swc_name)
@@ -200,11 +212,20 @@ def create_composition_component(
     warning_if = deps[portinterface.OverSpeedWarning_I.ref(workspace)]
     status_if = deps[portinterface.VehicleStatus_I.ref(workspace)]
     config_if = deps[portinterface.MonitorConfig_I.ref(workspace)]
+    assert isinstance(engine_speed_if, ar_element.SenderReceiverInterface)
+    assert isinstance(vehicle_speed_if, ar_element.SenderReceiverInterface)
+    assert isinstance(warning_if, ar_element.SenderReceiverInterface)
+    assert isinstance(status_if, ar_element.SenderReceiverInterface)
+    assert isinstance(config_if, ar_element.ParameterInterface)
 
     engine_speed_init = deps[constants.EngineSpeed_IV.ref(workspace)]
     vehicle_speed_init = deps[constants.VehicleSpeed_IV.ref(workspace)]
     warning_init = deps[constants.InactiveActive_IV.ref(workspace)]
     status_init = deps[constants.VehicleStatus_IV.ref(workspace)]
+    assert isinstance(engine_speed_init, ar_element.ConstantSpecification)
+    assert isinstance(vehicle_speed_init, ar_element.ConstantSpecification)
+    assert isinstance(warning_init, ar_element.ConstantSpecification)
+    assert isinstance(status_init, ar_element.ConstantSpecification)
 
     vehicle_monitor = workspace.find(VehicleMonitor.ref(workspace))
     timer_component = workspace.find(TimerComponent.ref(workspace))

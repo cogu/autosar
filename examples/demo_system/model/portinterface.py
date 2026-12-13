@@ -20,6 +20,8 @@ def create_free_running_timer_interface(
     assert deps is not None
     uint32_impl_type = deps[platform.ImplementationTypes.uint32.ref(workspace)]
     boolean_impl_type = deps[platform.ImplementationTypes.boolean.ref(workspace)]
+    assert isinstance(uint32_impl_type, ar_element.ImplementationDataType)
+    assert isinstance(boolean_impl_type, ar_element.ImplementationDataType)
 
     port_interface = ar_element.ClientServerInterface("FreeRunningTimer_I")
     err_not_init = port_interface.create_possible_error("E_NOT_INITIALIZED", 1)

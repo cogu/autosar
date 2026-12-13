@@ -61,10 +61,12 @@ def create_sender_receiver_port_interfaces(workspace: autosar.xml.Workspace):
     Creates necessary sender-receiver port interfaces
     """
     uint8_impl_t = workspace.find_element("PlatformImplementationDataTypes", "uint8")
+    assert isinstance(uint8_impl_t, ar_element.ImplementationDataType)
     port_interface1 = ar_element.SenderReceiverInterface("SingleElement_I")
     port_interface1.create_data_element("Value", type_ref=uint8_impl_t.ref())
     workspace.add_element("PortInterfaces", port_interface1)
     uint16_impl_t = workspace.find_element("PlatformImplementationDataTypes", "uint16")
+    assert isinstance(uint16_impl_t, ar_element.ImplementationDataType)
     port_interface2 = ar_element.SenderReceiverInterface("MultiElement_I")
     port_interface2.create_data_element("Value1", type_ref=uint16_impl_t.ref())
     port_interface2.create_data_element("Value2", type_ref=uint8_impl_t.ref())
@@ -77,6 +79,8 @@ def create_application_component(workspace: autosar.xml.Workspace):
     """
     single_element_interface = workspace.find_element("PortInterfaces", "SingleElement_I")
     multi_element_interface = workspace.find_element("PortInterfaces", "MultiElement_I")
+    assert isinstance(single_element_interface, ar_element.SenderReceiverInterface)
+    assert isinstance(multi_element_interface, ar_element.SenderReceiverInterface)
     swc = ar_element.ApplicationSoftwareComponentType("PortAPIOptionsComponent")
     workspace.add_element("ComponentTypes", swc)
 
@@ -89,7 +93,7 @@ def create_application_component(workspace: autosar.xml.Workspace):
     behavior = swc.create_internal_behavior()
 
     # Create SWC Implementation object
-    impl = ar_element.SwcImplementation(swc.name + "_Implementation", behavior_ref=swc.internal_behavior.ref())
+    impl = ar_element.SwcImplementation(swc.name + "_Implementation", behavior_ref=behavior.ref())
     workspace.add_element("ComponentTypes", impl)
 
     # Create Runnables

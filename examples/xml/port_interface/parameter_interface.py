@@ -30,8 +30,8 @@ def create_parameter_interface_with_one_parameter(workspace: autosar.xml.Workspa
     """
     Creates interface with one parameter
     """
-    uint8_type: ar_element.ImplementationDataType
     uint8_type = workspace.get_package("PlatformImplementationDataTypes").find("uint8")
+    assert isinstance(uint8_type, ar_element.ImplementationDataType)
     portinterface = ar_element.ParameterInterface("ParameterInterface1")
     portinterface.create_parameter("Param1", type_ref=uint8_type.ref())
     workspace.add_element("PortInterfaces", portinterface)
@@ -41,10 +41,10 @@ def create_parameter_interface_with_two_parameters(workspace: autosar.xml.Worksp
     """
     Creates interface with two parameters
     """
-    uint8_type: ar_element.ImplementationDataType
-    uint32_type: ar_element.ImplementationDataType
     uint8_type = workspace.get_package("PlatformImplementationDataTypes").find("uint8")
     uint32_type = workspace.get_package("PlatformImplementationDataTypes").find("uint32")
+    assert isinstance(uint8_type, ar_element.ImplementationDataType)
+    assert isinstance(uint32_type, ar_element.ImplementationDataType)
     portinterface = ar_element.ParameterInterface("ParameterInterface2")
     portinterface.create_parameter("Param1", type_ref=uint8_type.ref())
     portinterface.create_parameter("Param2", type_ref=uint32_type.ref())

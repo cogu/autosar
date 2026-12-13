@@ -401,7 +401,7 @@ class ParameterProvideComSpec(ProvidePortComSpec):
                  ) -> None:
         super().__init__()
         self.init_value: ValueSpecificationElement | None = None  # .INIT-VALUE
-        self.parameter_ref: VariableDataPrototypeRef | None = None  # .PARAMETER-REF
+        self.parameter_ref: ParameterDataPrototypeRef | None = None  # .PARAMETER-REF
         self._assign_optional_strict("init_value", init_value, ValueSpecification)
         self._assign_optional("parameter_ref", parameter_ref, ParameterDataPrototypeRef)
 
@@ -740,7 +740,7 @@ class ParameterRequireComSpec(RequirePortComSpec):
                  ) -> None:
         super().__init__()
         self.init_value: ValueSpecificationElement | None = None  # .INIT-VALUE
-        self.parameter_ref: VariableDataPrototypeRef | None = None  # .PARAMETER-REF
+        self.parameter_ref: ParameterDataPrototypeRef | None = None  # .PARAMETER-REF
         self._assign_optional_strict("init_value", init_value, ValueSpecification)
         self._assign_optional("parameter_ref", parameter_ref, ParameterDataPrototypeRef)
 

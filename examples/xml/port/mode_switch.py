@@ -40,7 +40,9 @@ def create_mode_declaration_groups(workspace: autosar.xml.Workspace):
                                                                    "CRANKING",
                                                                    "RUNNING"])
     workspace.add_element("ModeDeclarations", vehicle_mode)
-    vehicle_mode.initial_mode_ref = vehicle_mode.find("OFF").ref()
+    off_mode = vehicle_mode.find("OFF")
+    assert isinstance(off_mode, ar_element.ModeDeclaration)
+    vehicle_mode.initial_mode_ref = off_mode.ref()
     ecum_mode = ar_element.ModeDeclarationGroup("EcuM_Mode", ["STARTUP",
                                                               "RUN",
                                                               "POST_RUN",
@@ -48,7 +50,9 @@ def create_mode_declaration_groups(workspace: autosar.xml.Workspace):
                                                               "WAKE_SLEEP",
                                                               "SHUTDOWN"])
     workspace.add_element("ModeDeclarations", ecum_mode)
-    vehicle_mode.initial_mode_ref = ecum_mode.find("STARTUP").ref()
+    startup_mode = ecum_mode.find("STARTUP")
+    assert isinstance(startup_mode, ar_element.ModeDeclaration)
+    ecum_mode.initial_mode_ref = startup_mode.ref()
 
 
 def create_mode_switch_interface(workspace: autosar.xml.Workspace):
@@ -57,11 +61,13 @@ def create_mode_switch_interface(workspace: autosar.xml.Workspace):
     """
     # VehicleMode
     mode_declaration = workspace.get_package("ModeDeclarations").find("VehicleMode")
+    assert isinstance(mode_declaration, ar_element.ModeDeclarationGroup)
     portinterface = ar_element.ModeSwitchInterface("VehicleMode_I", is_service=False)
     portinterface.create_mode_group("mode", mode_declaration.ref())
     workspace.add_element("PortInterfaces", portinterface)
     # EcuM_Mode
     mode_declaration = workspace.get_package("ModeDeclarations").find("EcuM_Mode")
+    assert isinstance(mode_declaration, ar_element.ModeDeclarationGroup)
     portinterface = ar_element.ModeSwitchInterface("EcuM_CurrentMode", is_service=True)
     portinterface.create_mode_group("currentMode", mode_declaration.ref())
     workspace.add_element("PortInterfaces", portinterface)
@@ -73,6 +79,8 @@ def create_application_component(workspace: autosar.xml.Workspace):
     """
     ecu_mode_interface = workspace.find_element("PortInterfaces", "EcuM_CurrentMode")
     vehicle_mode_interface = workspace.find_element("PortInterfaces", "VehicleMode_I")
+    assert isinstance(ecu_mode_interface, ar_element.ModeSwitchInterface)
+    assert isinstance(vehicle_mode_interface, ar_element.ModeSwitchInterface)
     swc = ar_element.ApplicationSoftwareComponentType("ModeSwitchComponent")
     workspace.add_element("ComponentTypes", swc)
 
@@ -86,7 +94,7 @@ def create_application_component(workspace: autosar.xml.Workspace):
     behavior = swc.create_internal_behavior()
 
     # Create SWC Implementation object
-    impl = ar_element.SwcImplementation(swc.name + "_Implementation", behavior_ref=swc.internal_behavior.ref())
+    impl = ar_element.SwcImplementation(swc.name + "_Implementation", behavior_ref=behavior.ref())
     workspace.add_element("ComponentTypes", impl)
 
     # Create Runnables

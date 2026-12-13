@@ -16,7 +16,7 @@ if __name__ == "__main__":
                                           int_to_phys=computation,
                                           category="TEXTTABLE"))
     # Create document
-    document = autosar.xml.document.Document()
+    document = autosar.xml.Document()
     document.append(package)
 
     # Write document to file system

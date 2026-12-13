@@ -30,8 +30,8 @@ def create_nv_data_interface_with_one_element(workspace: autosar.xml.Workspace):
     """
     Creates interface with one element
     """
-    uint8_type: ar_element.ImplementationDataType
     uint8_type = workspace.get_package("PlatformImplementationDataTypes").find("uint8")
+    assert isinstance(uint8_type, ar_element.ImplementationDataType)
     portinterface = ar_element.NvDataInterface("DataInterface1")
     portinterface.create_data_element("Data1", type_ref=uint8_type.ref())
     workspace.add_element("PortInterfaces", portinterface)
@@ -41,10 +41,10 @@ def create_nv_data_interface_with_two_elements(workspace: autosar.xml.Workspace)
     """
     Creates interface with two elements
     """
-    uint8_type: ar_element.ImplementationDataType
-    uint32_type: ar_element.ImplementationDataType
     uint8_type = workspace.get_package("PlatformImplementationDataTypes").find("uint8")
     uint32_type = workspace.get_package("PlatformImplementationDataTypes").find("uint32")
+    assert isinstance(uint8_type, ar_element.ImplementationDataType)
+    assert isinstance(uint32_type, ar_element.ImplementationDataType)
     portinterface = ar_element.NvDataInterface("DataInterface2")
     portinterface.create_data_element("Data1", type_ref=uint8_type.ref())
     portinterface.create_data_element("Data2", type_ref=uint32_type.ref())

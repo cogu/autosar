@@ -211,7 +211,7 @@ class BaseRef(ARObject, abc.ABC):
 
     @classmethod
     @abc.abstractmethod
-    def accepted_sub_types(cls) -> list[ar_enum.IdentifiableSubTypes]:
+    def accepted_sub_types(cls) -> set[ar_enum.IdentifiableSubTypes]:
         """
         Subset of ar_enum.IdentifiableSubTypes defining
         which enum values are acceptable for dest

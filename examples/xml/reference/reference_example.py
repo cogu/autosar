@@ -83,6 +83,7 @@ def create_sender_receiver_port_interfaces(workspace: autosar.xml.Workspace):
     Creates necessary sender-receiver port interfaces
     """
     uint16_impl_t = workspace.find_element("PlatformImplementationDataTypes", "uint16")
+    assert isinstance(uint16_impl_t, ar_element.ImplementationDataType)
     port_interface = ar_element.SenderReceiverInterface("EngineSpeed_I")
     port_interface.create_data_element("EngineSpeed", type_ref=uint16_impl_t.ref())
     workspace.add_element("PortInterfaces", port_interface)
@@ -107,6 +108,8 @@ def create_client_server_interfaces(workspace: autosar.xml.Workspace):
     """
     uint32_impl_type = workspace.find_element("PlatformImplementationDataTypes", "uint32")
     boolean_impl_type = workspace.find_element("PlatformImplementationDataTypes", "boolean")
+    assert isinstance(uint32_impl_type, ar_element.ImplementationDataType)
+    assert isinstance(boolean_impl_type, ar_element.ImplementationDataType)
     port_interface = ar_element.ClientServerInterface("FreeRunningTimer_I")
     operation = port_interface.create_operation("GetTime")
     operation.create_out_argument("value", type_ref=uint32_impl_type.ref())
@@ -125,6 +128,10 @@ def create_application_component(workspace: autosar.xml.Workspace):
     engine_speed_init = workspace.find_element("Constants", "EngineSpeed_IV")
     vehicle_speed_interface = workspace.find_element("PortInterfaces", "VehicleSpeed_I")
     vehicle_speed_init = workspace.find_element("Constants", "VehicleSpeed_IV")
+    assert isinstance(engine_speed_interface, ar_element.SenderReceiverInterface)
+    assert isinstance(engine_speed_init, ar_element.ConstantSpecification)
+    assert isinstance(vehicle_speed_interface, ar_element.SenderReceiverInterface)
+    assert isinstance(vehicle_speed_init, ar_element.ConstantSpecification)
     swc = ar_element.ApplicationSoftwareComponentType("SenderComponent")
     workspace.add_element("ComponentTypes", swc)
     swc.create_provide_port("EngineSpeed", engine_speed_interface, com_spec={"init_value": engine_speed_init.ref(),
@@ -141,7 +148,7 @@ def create_application_component(workspace: autosar.xml.Workspace):
     behavior.create_init_event(init_runnable_name)
     behavior.create_timing_event(periodic_runnable_name, 0.1)
 
-    impl = ar_element.SwcImplementation("SenderComponent_Implementation", behavior_ref=swc.internal_behavior.ref())
+    impl = ar_element.SwcImplementation("SenderComponent_Implementation", behavior_ref=behavior.ref())
     workspace.add_element("ComponentTypes", impl)
 
 
@@ -162,12 +169,16 @@ def save_xml_files(workspace: autosar.xml.Workspace):
 def check_references(workspace: autosar.xml.Workspace):
     """Validate element reference strings from the workspace."""
     data_type = workspace.find_element("PlatformImplementationDataTypes", "uint16")
+    assert isinstance(data_type, ar_element.ImplementationDataType)
     assert str(data_type.ref()) == "/AUTOSAR_Platform/ImplementationDataTypes/uint16"
     port_interface = workspace.find_element("PortInterfaces", "VehicleSpeed_I")
+    assert isinstance(port_interface, ar_element.SenderReceiverInterface)
     assert str(port_interface.ref()) == "/PortInterfaces/VehicleSpeed_I"
     constant = workspace.find_element("Constants", "EngineSpeed_IV")
+    assert isinstance(constant, ar_element.ConstantSpecification)
     assert str(constant.ref()) == "/Constants/EngineSpeed_IV"
     swc = workspace.find_element("ComponentTypes", "SenderComponent")
+    assert isinstance(swc, ar_element.ApplicationSoftwareComponentType)
     assert str(swc.ref()) == "/ComponentTypes/SenderComponent"
 
 

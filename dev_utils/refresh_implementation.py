@@ -12,6 +12,7 @@ Usage:
 # pylint: disable=duplicate-code
 import ast
 import json
+import io
 import os
 import re
 import subprocess
@@ -19,7 +20,7 @@ import sys
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 # Ensure UTF-8 output encoding across platforms
-if hasattr(sys.stdout, 'reconfigure'):
+if isinstance(sys.stdout, io.TextIOWrapper):
     try:
         sys.stdout.reconfigure(encoding='utf-8')
     except (ValueError, OSError, AttributeError):
@@ -278,6 +279,7 @@ def parse_element_file(filepath: str,
                 sec_by_line[i] = curr_category
 
         module_name = os.path.splitext(os.path.basename(fpath))[0]
+        assert isinstance(tree, ast.Module)
 
         for node in tree.body:
             if not isinstance(node, ast.ClassDef):

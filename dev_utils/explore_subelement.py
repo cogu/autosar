@@ -18,6 +18,7 @@ Usage:
 
 import argparse
 # pylint: disable=duplicate-code
+import io
 import os
 import re
 import sys
@@ -33,7 +34,7 @@ if _DEV_UTILS_DIR not in sys.path:
 import refresh_implementation  # noqa: E402
 
 # Ensure UTF-8 output encoding across platforms
-if hasattr(sys.stdout, 'reconfigure'):
+if isinstance(sys.stdout, io.TextIOWrapper):
     try:
         sys.stdout.reconfigure(encoding='utf-8')
     except (ValueError, OSError, AttributeError):
@@ -980,6 +981,7 @@ class SchemaInspector:
             return
 
         # Report where the element was found
+        assert found_in_group is not None
         grp_impl = self.get_implementation_info(found_in_group)
         sline = target_element['sourceline']
         el_status = target_element.get('status')
@@ -1018,7 +1020,8 @@ class SchemaInspector:
             if self.include_deprecated or not self.is_deprecated_status(el_status):
                 initial_types.append((target_element['type'], el_status))
             else:
-                print(f"\nTarget element is {el_status.upper()}. "
+                status_text = el_status.upper() if el_status else "DEPRECATED"
+                print(f"\nTarget element is {status_text}. "
                       "Omitted from traversal by default (use --include-deprecated to force).")
         for sub in target_element.get('sub_elements', []):
             if sub['is_complex']:
@@ -1248,10 +1251,10 @@ class SchemaInspector:
             elif t_status in ('removed', 'obsolete'):
                 status_tag = f" [{t_status.upper()}]"
 
-            if is_prim:
+            if is_prim and impl_info is not None:
                 primitive_count += 1
                 status = f"[✓ Implicit: {impl_info['class_name']}]"
-            elif is_imp:
+            elif is_imp and impl_info is not None:
                 implemented_count += 1
                 status = f"[✓ {impl_info['class_name']}]"
             else:

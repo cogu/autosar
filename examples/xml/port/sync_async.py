@@ -63,6 +63,8 @@ def create_client_server_interfaces(workspace: autosar.xml.Workspace):
     """
     boolean_impl_type = workspace.find_element("PlatformImplementationDataTypes", "boolean")
     uint32_impl_type = workspace.find_element("PlatformImplementationDataTypes", "uint32")
+    assert isinstance(boolean_impl_type, ar_element.ImplementationDataType)
+    assert isinstance(uint32_impl_type, ar_element.ImplementationDataType)
     port_interface = ar_element.ClientServerInterface("Timer_I")
     operation = port_interface.create_operation("GetTime")
     operation.create_out_argument("value", type_ref=uint32_impl_type.ref())
@@ -78,6 +80,7 @@ def create_application_component(workspace: autosar.xml.Workspace):
     Creates application SWC with two sender ports
     """
     timer_interface = workspace.find_element("PortInterfaces", "Timer_I")
+    assert isinstance(timer_interface, ar_element.ClientServerInterface)
     swc = ar_element.ApplicationSoftwareComponentType("SyncAsyncCallerComponent")
     workspace.add_element("ComponentTypes", swc)
 
@@ -88,7 +91,7 @@ def create_application_component(workspace: autosar.xml.Workspace):
     behavior = swc.create_internal_behavior()
 
     # Create SWC Implementation
-    impl = ar_element.SwcImplementation(swc.name + "_Implementation", behavior_ref=swc.internal_behavior.ref())
+    impl = ar_element.SwcImplementation(swc.name + "_Implementation", behavior_ref=behavior.ref())
     workspace.add_element("ComponentTypes", impl)
 
     # Create Runnables

@@ -119,14 +119,14 @@ class Reader:
                  use_full_path_on_warning: bool = False,
                  schema_version: int = ar_base.DEFAULT_SCHEMA_VERSION) -> None:
         self.xml_root: ElementTree.Element = None
-        self.file_path: str = None
-        self.file_base_name: str = None
+        self.file_path: str | None = None
+        self.file_base_name: str | None = None
         self.warn_on_unprocessed_element = warn_on_unprocessed_element
         self.use_full_path_on_warning = use_full_path_on_warning
-        self.observed_unsupported_elements = None
+        self.observed_unsupported_elements: set[str] = set()
         self.schema_file: str = ''
         self.schema_version = schema_version
-        self.document: ar_document.Document = None
+        self.document: ar_document.Document | None = None
         self.stop_on_error = False
         self.switcher_collectable = {  # Collectable elements
             # CompuMethod
@@ -477,6 +477,7 @@ class Reader:
         self._clean_namespace('http://autosar.org/schema/r4.0')
         self._read_root_element()
         self._read_packages()
+        assert self.document is not None
         return self.document
 
     def read_str(self, xml: str, stop_on_error: bool = False) -> None | ar_document.Document:
@@ -492,6 +493,7 @@ class Reader:
         self._clean_namespace('http://autosar.org/schema/r4.0')
         self._read_root_element()
         self._read_packages()
+        assert self.document is not None
         return self.document
 
     def read_str_elem(self, xml: str, type_name: str | None = None) -> None | ar_element.ARObject:
@@ -784,7 +786,6 @@ class Reader:
         xml_child = child_elements.get('SDGS')
         if xml_child is not None:
             data['sdgs'] = self._read_admin_data_sdgs(xml_child)
-        return ar_element.AdminData(**data)
 
     def _read_admin_data_sdgs(self, xml_element: ElementTree.Element) -> list:
         """
@@ -824,6 +825,7 @@ class Reader:
     # AUTOSAR Package
 
     def _read_packages(self):
+        assert self.document is not None
         for xml_node in self.xml_root.findall('./AR-PACKAGES/*'):
             if xml_node.tag == 'AR-PACKAGE':
                 package = self._read_package(xml_node)
@@ -1430,7 +1432,7 @@ class Reader:
             compu_scales.append(self._read_compu_scale(xml_child))
         return compu_scales
 
-    def _read_compu_scale(self, xml_element: ElementTree.Element) -> list[ar_element.CompuScale]:
+    def _read_compu_scale(self, xml_element: ElementTree.Element) -> ar_element.CompuScale:
         """
         Reads AR:COMPU-SCALE
         """
@@ -1475,9 +1477,10 @@ class Reader:
         return ar_element.CompuScale(**data)
 
     def _read_limit(self, xml_element: ElementTree.Element) -> tuple[int | float, ar_enum.IntervalType]:
-        interval_type = xml_element.attrib.get("INTERVAL-TYPE")
-        if interval_type is not None:
-            interval_type = ar_enum.xml_to_enum("IntervalType", interval_type)
+        interval_type_text = xml_element.attrib.get("INTERVAL-TYPE")
+        if interval_type_text is not None:
+            interval_type = ar_enum.xml_to_enum("IntervalType", interval_type_text)
+            assert isinstance(interval_type, ar_enum.IntervalType)
         else:
             # If the attribute is missing the interval shall be considered as "CLOSED"
             interval_type = ar_enum.IntervalType.CLOSED
@@ -2014,7 +2017,7 @@ class Reader:
         if xml_child is not None:
             data['unit_ref'] = self._read_unit_ref(xml_child)
 
-    def _read_sw_text_props(self, xml_element: ElementTree.Element) -> ar_element.SwBitRepresentation:
+    def _read_sw_text_props(self, xml_element: ElementTree.Element) -> ar_element.SwTextProps:
         """
         Reads AR:SW-TEXT-PROPS
         """
@@ -2557,7 +2560,9 @@ class Reader:
     def _read_ref_dest(self, xml_elem: ElementTree.Element) -> ar_enum.IdentifiableSubTypes:
         data = {}
         self._read_base_ref_attributes(xml_elem.attrib, data)
-        return ar_enum.xml_to_enum('IdentifiableSubTypes', data['dest'], self.schema_version)
+        dest_enum = ar_enum.xml_to_enum('IdentifiableSubTypes', data['dest'], self.schema_version)
+        assert isinstance(dest_enum, ar_enum.IdentifiableSubTypes)
+        return dest_enum
 
     def _read_compu_method_ref(self, xml_elem: ElementTree.Element) -> ar_element.CompuMethodRef:
         """
@@ -2606,7 +2611,7 @@ class Reader:
                                           f"Expected 'IMPLEMENTATION-DATA-TYPE', got '{data['dest']}'")
         return ar_element.ImplementationDataTypeRef(xml_elem.text)
 
-    def _read_sw_base_type_ref(self, xml_elem: ElementTree.Element) -> ar_element.SwAddrMethodRef:
+    def _read_sw_base_type_ref(self, xml_elem: ElementTree.Element) -> ar_element.SwBaseTypeRef:
         """
         Reads AR:SW-BASE-TYPE-REF
 
@@ -2666,9 +2671,7 @@ class Reader:
         """
         Reads reference to ApplicationDataType
         """
-        data = {}
-        self._read_base_ref_attributes(xml_elem.attrib, data)
-        dest_enum = ar_enum.xml_to_enum('IdentifiableSubTypes', data['dest'], self.schema_version)
+        dest_enum = self._read_ref_dest(xml_elem)
         return ar_element.ApplicationDataTypeRef(xml_elem.text, dest_enum)
 
     def _read_autosar_data_type_ref(
@@ -2677,9 +2680,7 @@ class Reader:
         """
         Reads reference to AutosarDataType
         """
-        data = {}
-        self._read_base_ref_attributes(xml_elem.attrib, data)
-        dest_enum = ar_enum.xml_to_enum('IdentifiableSubTypes', data['dest'], self.schema_version)
+        dest_enum = self._read_ref_dest(xml_elem)
         return ar_element.AutosarDataTypeRef(xml_elem.text, dest_enum)
 
     def _read_constant_ref(self,
@@ -2779,9 +2780,7 @@ class Reader:
         """
         Reads reference to elements that derives from AutosarDataPrototype
         """
-        data = {}
-        self._read_base_ref_attributes(xml_elem.attrib, data)
-        dest_enum = ar_enum.xml_to_enum('IdentifiableSubTypes', data['dest'], self.schema_version)
+        dest_enum = self._read_ref_dest(xml_elem)
         return ar_element.AutosarDataPrototypeRef(xml_elem.text, dest_enum)
 
     def _read_e2e_profile_compatibility_props_ref(self,
@@ -2816,9 +2815,7 @@ class Reader:
         """
         Reads reference to ClientServerOperation
         """
-        data = {}
-        self._read_base_ref_attributes(xml_elem.attrib, data)
-        dest_enum = ar_enum.xml_to_enum('IdentifiableSubTypes', data['dest'], self.schema_version)
+        dest_enum = self._read_ref_dest(xml_elem)
         return ar_element.PortPrototypeRef(xml_elem.text, dest_enum)
 
     def _read_abstract_impl_data_type_element_ref(self,
@@ -2827,9 +2824,7 @@ class Reader:
         """
         Reads references to AR:VARIABLE-DATA-PROTOTYPE--SUBTYPES-ENUM
         """
-        data = {}
-        self._read_base_ref_attributes(xml_elem.attrib, data)
-        dest_enum = ar_enum.xml_to_enum('IdentifiableSubTypes', data['dest'], self.schema_version)
+        dest_enum = self._read_ref_dest(xml_elem)
         return ar_element.AbstractImplementationDataTypeElementRef(xml_elem.text, dest_enum)
 
     def _read_appl_composite_element_data_proto_ref(self,
@@ -2838,9 +2833,7 @@ class Reader:
         """
         Reads references to APPLICATION-COMPOSITE-ELEMENT-DATA-PROTOTYPE--SUBTYPES-ENUM
         """
-        data = {}
-        self._read_base_ref_attributes(xml_elem.attrib, data)
-        dest_enum = ar_enum.xml_to_enum('IdentifiableSubTypes', data['dest'], self.schema_version)
+        dest_enum = self._read_ref_dest(xml_elem)
         return ar_element.ApplicationCompositeElementDataPrototypeRef(xml_elem.text, dest_enum)
 
     def _read_data_prototype_ref(self,
@@ -2849,9 +2842,7 @@ class Reader:
         """
         Reads references to DATA-PROTOTYPE--SUBTYPES-ENUM
         """
-        data = {}
-        self._read_base_ref_attributes(xml_elem.attrib, data)
-        dest_enum = ar_enum.xml_to_enum('IdentifiableSubTypes', data['dest'], self.schema_version)
+        dest_enum = self._read_ref_dest(xml_elem)
         return ar_element.DataPrototypeRef(xml_elem.text, dest_enum)
 
     def _read_port_interface_ref(self,
@@ -2860,9 +2851,7 @@ class Reader:
         """
         Reads references to PORT-INTERFACE--SUBTYPES-ENUM
         """
-        data = {}
-        self._read_base_ref_attributes(xml_elem.attrib, data)
-        dest_enum = ar_enum.xml_to_enum('IdentifiableSubTypes', data['dest'], self.schema_version)
+        dest_enum = self._read_ref_dest(xml_elem)
         return ar_element.PortInterfaceRef(xml_elem.text, dest_enum)
 
     def _read_sw_component_type_ref(self,
@@ -2871,9 +2860,7 @@ class Reader:
         """
         Reads references to SW-COMPONENT-TYPE--SUBTYPES-ENUM
         """
-        data = {}
-        self._read_base_ref_attributes(xml_elem.attrib, data)
-        dest_enum = ar_enum.xml_to_enum('IdentifiableSubTypes', data['dest'], self.schema_version)
+        dest_enum = self._read_ref_dest(xml_elem)
         return ar_element.SwComponentTypeRef(xml_elem.text, dest_enum)
 
     def _read_sw_component_prototype_ref(self,
@@ -2908,9 +2895,7 @@ class Reader:
         """
         Reads references to AR:EXCLUSIVE-AREA--SUBTYPES-ENUM
         """
-        data = {}
-        self._read_base_ref_attributes(xml_elem.attrib, data)
-        dest_enum = ar_enum.xml_to_enum('IdentifiableSubTypes', data['dest'], self.schema_version)
+        dest_enum = self._read_ref_dest(xml_elem)
         return ar_element.ExclusiveAreaRef(xml_elem.text, dest_enum)
 
     def _read_exclusive_area_nesting_order_ref(self,
@@ -2919,9 +2904,7 @@ class Reader:
         """
         Reads references to AR:EXCLUSIVE-AREA-NESTING-ORDER--SUBTYPES-ENUM
         """
-        data = {}
-        self._read_base_ref_attributes(xml_elem.attrib, data)
-        dest_enum = ar_enum.xml_to_enum('IdentifiableSubTypes', data['dest'], self.schema_version)
+        dest_enum = self._read_ref_dest(xml_elem)
         return ar_element.ExclusiveAreaNestingOrderRef(xml_elem.text, dest_enum)
 
     def _read_abstract_required_port_prototype_ref(self,
@@ -2962,7 +2945,7 @@ class Reader:
 
     def _read_mode_switch_point_ref(self,
                                     xml_elem: ElementTree.Element
-                                    ) -> ar_element.TriggerRef:
+                                    ) -> ar_element.ModeSwitchPointRef:
         """
         Reads references to AR:MODE-SWITCH-POINT--SUBTYPES-ENUM
         """

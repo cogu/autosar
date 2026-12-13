@@ -25,7 +25,7 @@ class DocumentConfig:
         self.package_refs: list[str] = []
         if isinstance(package_refs, str):
             self.package_refs.append(package_refs)
-        else:
+        elif package_refs is not None:
             for package_ref in package_refs:
                 assert isinstance(package_ref, str)
                 self.package_refs.append(package_ref)
@@ -39,13 +39,13 @@ class PackageToDocumentMapping:
 
     def __init__(self,
                  package_ref: str,
-                 element_types: type | tuple[type],
+                 element_types: type | tuple[type, ...],
                  suffix_filters: str | list[str]):
         self.package_ref: str = package_ref
-        self.element_types: type | tuple[type] = element_types
+        self.element_types: type | tuple[type, ...] = element_types
         self.suffix_filters: list[str] = []
         if isinstance(suffix_filters, str):
-            self.element_types.append(suffix_filters)
+            self.suffix_filters.append(suffix_filters)
         else:
             for suffix_filter in suffix_filters:
                 assert isinstance(suffix_filter, str)
@@ -137,7 +137,7 @@ class Workspace(ar_element.PackageCollection):
         for package_key, package_ref in mapping.items():
             self.package_map[package_key] = self.make_packages(package_ref)
 
-    def add_element(self, package_key: str, element: ar_element.ARObject):
+    def add_element(self, package_key: str, element: ar_element.CollectableElement):
         """
         Adds element to package specified by package_key
 
@@ -187,7 +187,7 @@ class Workspace(ar_element.PackageCollection):
 
     def create_document_mapping(self,
                                 package_ref: str,
-                                element_types: type | tuple[type],
+                                element_types: type | tuple[type, ...],
                                 suffix_filters: str | list[str]):
         """
         Splits a package into multiple documents. The document name(s) equal the short-name of the found element(s)
@@ -245,7 +245,7 @@ class Workspace(ar_element.PackageCollection):
             if package is not None:
                 if not isinstance(package, ar_element.Package):
                     raise ValueError(f"'{package_ref}' does not reference a package element")
-            document.append(package)
+                document.append(package)
         if self.document_root is not None:
             file_path = os.path.join(self.document_root, file_path)
         writer.write_file(document, file_path)
@@ -294,7 +294,7 @@ class Workspace(ar_element.PackageCollection):
                 package_map[key] = value
         self.create_namespace(name, package_map, base_ref)
 
-    def _create_document_from_config(self, name: str, config: str | list[str]):
+    def _create_document_from_config(self, name: str, config: dict[str, Any]):
         file_name = f"{name}.arxml"
         self.create_document(file_name, config.get("packages", None))
 
@@ -302,7 +302,7 @@ class Workspace(ar_element.PackageCollection):
         """
         Creates a document object mapping object from config object
         """
-        package_ref: str = mapping.get("package_ref", None)
+        package_ref: str | None = mapping.get("package_ref", None)
         element_types: list[type] = []
         suffix_filters: list[str] = []
         elem_names: list[str] = []
@@ -380,7 +380,8 @@ class Workspace(ar_element.PackageCollection):
             elem = self.apply(dependency)
             if not isinstance(elem, ar_element.ARElement):
                 raise TypeError(f"{str(type(elem))}: Class is not an ARElement")
-            if not hasattr(elem, "ref"):
+            ref_fn = getattr(elem, "ref", None)
+            if ref_fn is None:
                 raise NotImplementedError(f"{str(type(elem))}: Class is missing its ref method")
-            item_map[str(elem.ref())] = elem
+            item_map[str(ref_fn())] = elem
         return item_map

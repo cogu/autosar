@@ -22,8 +22,8 @@ TupleList = list[tuple[str, str]]
 
 class _XMLWriter:
     def __init__(self, indentation_step: int) -> None:
-        self.file_path: str = None
-        self.fh: TextIO = None  # pylint: disable=invalid-name
+        self.file_path: str | None = None
+        self.fh: TextIO = StringIO()  # pylint: disable=invalid-name
         self.indentation_char: str = ' '
         # Number of characters (spaces) per indendation
         self.indentation_step = indentation_step
@@ -521,6 +521,7 @@ class Writer(_XMLWriter):
         """
         self._str_open()
         self._write_document(document, skip_root_attr)
+        assert isinstance(self.fh, StringIO)
         return self.fh.getvalue()
 
     def write_file(self, document: ar_document.Document, file_path: str):
@@ -546,6 +547,7 @@ class Writer(_XMLWriter):
         else:
             raise NotImplementedError(
                 f"Found no writer for class {class_name}")
+        assert isinstance(self.fh, StringIO)
         return self.fh.getvalue()
 
     def write_file_elem(self, elem: ar_element.ARElement, file_path: str):
@@ -563,7 +565,7 @@ class Writer(_XMLWriter):
 
     # Abstract base classes
 
-    def _write_referrable(self, elem: ar_element.MultiLanguageReferrable):
+    def _write_referrable(self, elem: ar_element.Referrable):
         """
         Writes group AR:REFERRABLE
         """
@@ -1307,7 +1309,7 @@ class Writer(_XMLWriter):
 
     def _write_limit(self,
                      tag: str,
-                     limit: int | float,
+                     limit: int | float | str,
                      limit_type: ar_enum.IntervalType):
         assert limit is not None
         assert limit_type is not None
@@ -1316,6 +1318,8 @@ class Writer(_XMLWriter):
             text = self._format_float(limit)
         elif isinstance(limit, int):
             text = str(limit)
+        elif isinstance(limit, str):
+            text = limit
         else:
             raise TypeError(f"Unsupported type: {str(type(limit))}")
         self._add_content(tag, text, attr)
@@ -2150,7 +2154,7 @@ class Writer(_XMLWriter):
             self._write_value_list_group(elem)
             self._leave_child()
 
-    def _write_value_list_group(self, elem: ar_element.SwValues) -> None:
+    def _write_value_list_group(self, elem: ar_element.ValueList) -> None:
         """
         Writes group AR:VALUE-LIST
         """
@@ -2205,7 +2209,7 @@ class Writer(_XMLWriter):
         self._write_identifiable(elem)
         self._write_data_prototype(elem)
         self._write_autosar_data_prototype(elem)
-        self._write_variable_data_prototype_group(elem)
+        self._write_parameter_data_prototype_group(elem)
         self._leave_child()
 
     def _write_parameter_data_prototype_group(self, elem: ar_element.ParameterDataPrototype) -> None:
@@ -2265,6 +2269,7 @@ class Writer(_XMLWriter):
     def _collect_base_ref_attr(self,
                                elem: ar_element.BaseRef,
                                attr: TupleList) -> None:
+        assert elem.dest is not None
         attr.append(('DEST', ar_enum.enum_to_xml(elem.dest)))
 
     def _write_ref_content(self, elem: ar_element.BaseRef, tag: str):
@@ -2377,7 +2382,7 @@ class Writer(_XMLWriter):
         self._collect_base_ref_attr(elem, attr)
         self._add_content(tag, elem.value, attr)
 
-    def _write_constant_ref(self, elem: ar_element.ApplicationDataTypeRef, tag: str) -> None:
+    def _write_constant_ref(self, elem: ar_element.ConstantRef, tag: str) -> None:
         """
         Writes reference to ConstantSpecification
 
@@ -2678,7 +2683,7 @@ class Writer(_XMLWriter):
         self._write_ref_content(elem, "EVENT-SOURCE-REF")
 
     def _write_rte_event_ref(self,
-                             elem: ar_element.InternalTriggeringPointRef,
+                             elem: ar_element.RteEventRef,
                              tag: str) -> None:
         """
         Writes references to AR:RTE-EVENT--SUBTYPES-ENUM
@@ -4135,7 +4140,7 @@ class Writer(_XMLWriter):
         else:
             raise NotImplementedError(f"Found no writer for class {class_name}")
 
-    def _write_required_com_spec(self, elem: ar_element.ProvidePortComSpec) -> None:
+    def _write_required_com_spec(self, elem: ar_element.RequirePortComSpec) -> None:
         """
         Writes COM-SPEC for R-PORT
         """
@@ -6689,8 +6694,9 @@ class Writer(_XMLWriter):
             if self.schema_version < 50:
                 self._add_child("CAN-ENTER-EXCLUSIVE-AREA-REFS")
                 for child_elem in elem.can_enter_leave:
-                    self._write_exclusive_area_ref(child_elem.exclusive_area_ref,
-                                                   "CAN-ENTER-EXCLUSIVE-AREA-REF")
+                    if child_elem.exclusive_area_ref is not None:
+                        self._write_exclusive_area_ref(child_elem.exclusive_area_ref,
+                                                       "CAN-ENTER-EXCLUSIVE-AREA-REF")
                 self._leave_child()
             else:
                 self._add_child("CAN-ENTERS")
@@ -6713,8 +6719,9 @@ class Writer(_XMLWriter):
             if self.schema_version < 50:
                 self._add_child("RUNS-INSIDE-EXCLUSIVE-AREA-REFS")
                 for child_elem in elem.runs_insides:
-                    self._write_exclusive_area_ref(child_elem.exclusive_area_ref,
-                                                   "RUNS-INSIDE-EXCLUSIVE-AREA-REF")
+                    if child_elem.exclusive_area_ref is not None:
+                        self._write_exclusive_area_ref(child_elem.exclusive_area_ref,
+                                                       "RUNS-INSIDE-EXCLUSIVE-AREA-REF")
                 self._leave_child()
             else:
                 self._add_child("RUNS-INSIDES")

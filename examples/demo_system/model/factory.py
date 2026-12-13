@@ -541,7 +541,9 @@ class GenericPortInterfaceTemplate(ar_template.ElementTemplate):
         **kwargs,
     ) -> ar_element.PortInterface:
         """Factory method for PortInterface."""
-        return self.create_func(package, workspace, dependencies, **kwargs)
+        elem = self.create_func(package, workspace, dependencies, **kwargs)
+        assert isinstance(elem, ar_element.PortInterface)
+        return elem
 
 
 class SenderReceiverInterfaceTemplate(ar_template.ElementTemplate):
@@ -574,7 +576,9 @@ class SenderReceiverInterfaceTemplate(ar_template.ElementTemplate):
         **kwargs,
     ) -> ar_element.SenderReceiverInterface:
         """Factory method for SenderReceiverInterface."""
+        assert dependencies is not None
         elem_type = dependencies[self.data_element_template.ref(workspace)]
+        assert isinstance(elem_type, (ar_element.ImplementationDataType, ar_element.ApplicationDataType))
         port_interface = ar_element.SenderReceiverInterface(self.element_name)
         elem_name = self.data_element_name
         if elem_name is None:
@@ -614,7 +618,9 @@ class ParameterInterfaceTemplate(ar_template.ElementTemplate):
         **kwargs,
     ) -> ar_element.ParameterInterface:
         """Factory method for ParameterInterface."""
+        assert dependencies is not None
         param_type = dependencies[self.parameter_type.ref(workspace)]
+        assert isinstance(param_type, (ar_element.ImplementationDataType, ar_element.ApplicationDataType))
         init_spec = (
             None
             if self.init_value is None
@@ -658,7 +664,9 @@ class GenericComponentTypeTemplate(ar_template.ElementTemplate):
         **kwargs,
     ) -> ar_element.SwComponentType:
         """Factory method for SwComponentType."""
-        return self.create_func(package, workspace, dependencies, **kwargs)
+        elem = self.create_func(package, workspace, dependencies, **kwargs)
+        assert isinstance(elem, ar_element.SwComponentType)
+        return elem
 
 
 class SwcImplementationTemplate(ar_template.ElementTemplate):
@@ -688,7 +696,10 @@ class SwcImplementationTemplate(ar_template.ElementTemplate):
         **kwargs,
     ) -> ar_element.SwcImplementation:
         """Factory method for SwcImplementation."""
+        assert dependencies is not None
         swc_type = dependencies[self.component_type.ref(workspace)]
+        assert isinstance(swc_type, ar_element.AtomicSoftwareComponentType)
+        assert swc_type.internal_behavior is not None
         return ar_element.SwcImplementation(
             self.element_name,
             behavior_ref=swc_type.internal_behavior.ref(),
