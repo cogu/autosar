@@ -23,7 +23,6 @@ def TimerComponent(
     - InitEvent, TimingEvent (10 ms), and OperationInvokedEvents
     """
     behavior = swc.create_internal_behavior()
-    behavior.create_port_api_options("*", enable_take_address=False, indirect_api=False)
 
     init_name = swc.name + "_Init"
     tick_name = swc.name + "_Tick"
@@ -58,8 +57,8 @@ TimerComponent_Implementation = factory.SwcImplementationTemplate(
 @ar_template.swc_template(
     ports=[
         ports.EcuM_CurrentMode.Require,
-        ports.EngineSpeed.Receive,
-        ports.VehicleSpeed.Receive,
+        ports.EngineSpeed.Receive.with_options(enable_take_address=True),
+        ports.VehicleSpeed.Receive.with_options(enable_take_address=True),
         ports.FreeRunningTimer.Require,
         ports.MonitorConfig.Require,
         ports.OverSpeedWarning.Send,
@@ -75,24 +74,12 @@ def VehicleMonitor(
 
     Demonstrates:
     - ModeSwitch require port (EcuM_CurrentMode) with ON_ENTRY mode-switch event & mode read
-    - Explicit S/R receive (EngineSpeed, VehicleSpeed)
+    - Explicit S/R receive (EngineSpeed, VehicleSpeed) with enable_take_address=True
     - Explicit S/R send for enum (OverSpeedWarning) and struct (VehicleStatus)
     - Synchronous Client/Server calls (FreeRunningTimer/GetTime, IsTimerElapsed)
     - Calibration parameter port (MonitorConfig/OverSpeedThreshold)
     """
     behavior = swc.create_internal_behavior()
-    behavior.create_port_api_options(
-        [
-            "EngineSpeed",
-            "VehicleSpeed",
-            "FreeRunningTimer",
-            "MonitorConfig",
-            "OverSpeedWarning",
-            "VehicleStatus",
-        ],
-        enable_take_address=False,
-        indirect_api=False,
-    )
 
     init_name = swc.name + "_Init"
     run_name = swc.name + "_Run"

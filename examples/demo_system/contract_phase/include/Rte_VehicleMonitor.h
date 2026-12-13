@@ -31,8 +31,8 @@ typedef struct
 typedef const Rte_CDS_VehicleMonitor* Rte_Instance;
 extern const Rte_Instance Rte_Inst_VehicleMonitor;
 
-Std_ReturnType Rte_Read_VehicleMonitor_EngineSpeed_EngineSpeed(EngineSpeed_T* data);
-Std_ReturnType Rte_Read_VehicleMonitor_VehicleSpeed_VehicleSpeed(VehicleSpeed_T* data);
+Std_ReturnType Rte_Read_EngineSpeed_EngineSpeed(EngineSpeed_T* data);
+Std_ReturnType Rte_Read_VehicleSpeed_VehicleSpeed(VehicleSpeed_T* data);
 Std_ReturnType Rte_Write_VehicleMonitor_OverSpeedWarning_WarningState(InactiveActive_T data);
 Std_ReturnType Rte_Write_VehicleMonitor_VehicleStatus_Status(const VehicleStatus_T* data);
 Std_ReturnType Rte_Call_VehicleMonitor_FreeRunningTimer_GetTime(uint32* value);
@@ -45,12 +45,6 @@ VehicleSpeed_T Rte_Prm_VehicleMonitor_MonitorConfig_OverSpeedThreshold(void);
 #define RTE_RUNNABLEAPI
 #endif
 
-#if !defined(RTE_RUNNABLEAPI) || defined(RTE_RUNNABLEAPI_VehicleMonitor_Run)
-#define Rte_Read_EngineSpeed_EngineSpeed(data) Rte_Read_VehicleMonitor_EngineSpeed_EngineSpeed(data)
-#endif
-#if !defined(RTE_RUNNABLEAPI) || defined(RTE_RUNNABLEAPI_VehicleMonitor_Run)
-#define Rte_Read_VehicleSpeed_VehicleSpeed(data) Rte_Read_VehicleMonitor_VehicleSpeed_VehicleSpeed(data)
-#endif
 #if !defined(RTE_RUNNABLEAPI) || defined(RTE_RUNNABLEAPI_VehicleMonitor_Run)
 #define Rte_Write_OverSpeedWarning_WarningState(data) Rte_Write_VehicleMonitor_OverSpeedWarning_WarningState(data)
 #endif

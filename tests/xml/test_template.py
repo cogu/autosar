@@ -438,6 +438,66 @@ class SwComponentAndPortTemplateTests(unittest.TestCase):
         workspace.apply(MainSwc)
         self.assertIsNotNone(workspace.find("/Constants/SideEffect_IV"))
 
+    def test_port_api_options_on_swc_template(self):
+        @ar_template.swc_template(
+            ports=[
+                self.speed_signal.Receive.with_options(
+                    com_spec={"alive_timeout": 20}
+                ).with_options(enable_take_address=True, indirect_api=False),
+                self.speed_signal.Send.with_options(
+                    name="SpeedOut",
+                    api_options=ar_template.PortApiOptions(indirect_api=True),
+                ),
+            ]
+        )
+        def ApiOptionSwc(
+            swc: ar_element.ApplicationSoftwareComponentType,
+            _workspace: ar_workspace.Workspace,
+        ) -> None:
+            behavior = swc.create_internal_behavior()
+            behavior.create_runnable("ApiOptionSwc_Run")
+
+        @ar_template.swc_template(
+            ports=[self.speed_signal.Receive.with_options(enable_take_address=True)]
+        )
+        def StubSwc(
+            _swc: ar_element.ApplicationSoftwareComponentType,
+            _workspace: ar_workspace.Workspace,
+        ) -> None:
+            pass
+
+        @ar_template.composition_swc_template(
+            ports=[self.speed_signal.Receive.with_options(enable_take_address=True)]
+        )
+        def InvalidCompSwc(
+            _swc: ar_element.CompositionSwComponentType,
+            _workspace: ar_workspace.Workspace,
+        ) -> None:
+            pass
+
+        workspace = make_test_workspace()
+        swc = workspace.apply(ApiOptionSwc)
+        assert swc.internal_behavior is not None
+        opts_by_port = swc.internal_behavior.port_api_option
+        self.assertEqual(len(opts_by_port), 2)
+        speed_opt = opts_by_port["Speed"]
+        self.assertTrue(speed_opt.enable_take_address)
+        self.assertFalse(speed_opt.indirect_api)
+        out_opt = opts_by_port["SpeedOut"]
+        self.assertIsNone(out_opt.enable_take_address)
+        self.assertTrue(out_opt.indirect_api)
+
+        # StubSwc auto-creates internal_behavior for PortApiOptions
+        stub = workspace.apply(StubSwc)
+        assert stub.internal_behavior is not None
+        self.assertEqual(len(stub.internal_behavior.port_api_option), 1)
+        self.assertTrue(stub.internal_behavior.port_api_option["Speed"].enable_take_address)
+
+        # CompositionSwComponentType rejects PortApiOptions and rolls back
+        with self.assertRaises(TypeError):
+            workspace.apply(InvalidCompSwc)
+        self.assertIsNone(workspace.find("/ComponentTypes/InvalidCompSwc"))
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -6,6 +6,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Sequence
 import copy
+from dataclasses import dataclass
 from typing import Any, Generic, TYPE_CHECKING, TypeVar, overload
 import autosar.xml.element as ar_element
 import autosar.xml.enumeration as ar_enum
@@ -165,6 +166,96 @@ def element_template(
     return decorator
 
 
+@dataclass(frozen=True)
+class PortApiOptions:
+    """
+    Declarative ``PortApiOption`` settings attached to a :class:`PortEndpoint`
+    and applied automatically to the component's ``SwcInternalBehavior`` by
+    :class:`SwComponentTemplate`.
+    """
+
+    enable_take_address: bool | None = None
+    indirect_api: bool | None = None
+    error_handling: ar_enum.DataTransformationErrorHandling | None = None
+    port_arg_values: ar_element.PortDefinedArgumentValueArgType = None
+    supported_features: ar_element.SwcSupportedFeatureArgType = None
+    transformer_status_forwarding: ar_enum.DataTransformationStatusForwarding | None = None
+
+    def is_empty(self) -> bool:
+        """Return True if no option field is set."""
+        return (
+            self.enable_take_address is None
+            and self.indirect_api is None
+            and self.error_handling is None
+            and self.port_arg_values is None
+            and self.supported_features is None
+            and self.transformer_status_forwarding is None
+        )
+
+    def merge(self, **overrides: Any) -> PortApiOptions:
+        """Return a new :class:`PortApiOptions` with non-None override fields applied."""
+        return PortApiOptions(
+            enable_take_address=(
+                self.enable_take_address
+                if overrides.get("enable_take_address") is None
+                else overrides["enable_take_address"]
+            ),
+            indirect_api=(
+                self.indirect_api
+                if overrides.get("indirect_api") is None
+                else overrides["indirect_api"]
+            ),
+            error_handling=(
+                self.error_handling
+                if overrides.get("error_handling") is None
+                else overrides["error_handling"]
+            ),
+            port_arg_values=(
+                self.port_arg_values
+                if overrides.get("port_arg_values") is None
+                else overrides["port_arg_values"]
+            ),
+            supported_features=(
+                self.supported_features
+                if overrides.get("supported_features") is None
+                else overrides["supported_features"]
+            ),
+            transformer_status_forwarding=(
+                self.transformer_status_forwarding
+                if overrides.get("transformer_status_forwarding") is None
+                else overrides["transformer_status_forwarding"]
+            ),
+        )
+
+
+def _merge_api_options(
+    existing: PortApiOptions | None,
+    api_options: PortApiOptions | None,
+    *,
+    enable_take_address: bool | None = None,
+    indirect_api: bool | None = None,
+    error_handling: ar_enum.DataTransformationErrorHandling | None = None,
+    port_arg_values: ar_element.PortDefinedArgumentValueArgType = None,
+    supported_features: ar_element.SwcSupportedFeatureArgType = None,
+    transformer_status_forwarding: ar_enum.DataTransformationStatusForwarding | None = None,
+) -> PortApiOptions | None:
+    """Combine existing PortApiOptions, an explicit PortApiOptions object, and keyword overrides."""
+    base = existing if api_options is None else api_options
+    overrides = {
+        "enable_take_address": enable_take_address,
+        "indirect_api": indirect_api,
+        "error_handling": error_handling,
+        "port_arg_values": port_arg_values,
+        "supported_features": supported_features,
+        "transformer_status_forwarding": transformer_status_forwarding,
+    }
+    has_override = any(value is not None for value in overrides.values())
+    if base is None and not has_override:
+        return None
+    merged = (PortApiOptions() if base is None else base).merge(**overrides)
+    return None if merged.is_empty() else merged
+
+
 class PortEndpoint(ABC):
     """
     Bound directional port descriptor (provide/send or require/receive).
@@ -181,11 +272,13 @@ class PortEndpoint(ABC):
         name: str | None = None,
         com_spec: dict[str, Any] | None = None,
         replace_com_spec: bool = False,
+        api_options: PortApiOptions | None = None,
     ) -> None:
         self.port_template = port_template
         self.name = name
         self.com_spec = copy.deepcopy(com_spec) if com_spec is not None else None
         self.replace_com_spec = replace_com_spec
+        self.api_options = api_options
 
     @abstractmethod
     def apply(
@@ -219,13 +312,31 @@ class ProvidePortEndpoint(PortEndpoint):
         name: str | None = None,
         com_spec: dict[str, Any] | None = None,
         replace_com_spec: bool = False,
+        api_options: PortApiOptions | None = None,
+        enable_take_address: bool | None = None,
+        indirect_api: bool | None = None,
+        error_handling: ar_enum.DataTransformationErrorHandling | None = None,
+        port_arg_values: ar_element.PortDefinedArgumentValueArgType = None,
+        supported_features: ar_element.SwcSupportedFeatureArgType = None,
+        transformer_status_forwarding: ar_enum.DataTransformationStatusForwarding | None = None,
     ) -> ProvidePortEndpoint:
-        """Return a new provide-port endpoint with overridden options."""
+        """Return a new provide-port endpoint with overridden port or API options."""
+        merged_api = _merge_api_options(
+            self.api_options,
+            api_options,
+            enable_take_address=enable_take_address,
+            indirect_api=indirect_api,
+            error_handling=error_handling,
+            port_arg_values=port_arg_values,
+            supported_features=supported_features,
+            transformer_status_forwarding=transformer_status_forwarding,
+        )
         return ProvidePortEndpoint(
             self.port_template,
             name=self.name if name is None else name,
             com_spec=self.com_spec if com_spec is None else com_spec,
-            replace_com_spec=replace_com_spec,
+            replace_com_spec=replace_com_spec or self.replace_com_spec,
+            api_options=merged_api,
         )
 
 
@@ -240,12 +351,14 @@ class RequirePortEndpoint(PortEndpoint):
         com_spec: dict[str, Any] | None = None,
         replace_com_spec: bool = False,
         allow_unconnected: bool | None = None,
+        api_options: PortApiOptions | None = None,
     ) -> None:
         super().__init__(
             port_template,
             name=name,
             com_spec=com_spec,
             replace_com_spec=replace_com_spec,
+            api_options=api_options,
         )
         self.allow_unconnected = allow_unconnected
 
@@ -271,16 +384,34 @@ class RequirePortEndpoint(PortEndpoint):
         com_spec: dict[str, Any] | None = None,
         replace_com_spec: bool = False,
         allow_unconnected: bool | None = None,
+        api_options: PortApiOptions | None = None,
+        enable_take_address: bool | None = None,
+        indirect_api: bool | None = None,
+        error_handling: ar_enum.DataTransformationErrorHandling | None = None,
+        port_arg_values: ar_element.PortDefinedArgumentValueArgType = None,
+        supported_features: ar_element.SwcSupportedFeatureArgType = None,
+        transformer_status_forwarding: ar_enum.DataTransformationStatusForwarding | None = None,
     ) -> RequirePortEndpoint:
-        """Return a new require-port endpoint with overridden options."""
+        """Return a new require-port endpoint with overridden port or API options."""
+        merged_api = _merge_api_options(
+            self.api_options,
+            api_options,
+            enable_take_address=enable_take_address,
+            indirect_api=indirect_api,
+            error_handling=error_handling,
+            port_arg_values=port_arg_values,
+            supported_features=supported_features,
+            transformer_status_forwarding=transformer_status_forwarding,
+        )
         return RequirePortEndpoint(
             self.port_template,
             name=self.name if name is None else name,
             com_spec=self.com_spec if com_spec is None else com_spec,
-            replace_com_spec=replace_com_spec,
+            replace_com_spec=replace_com_spec or self.replace_com_spec,
             allow_unconnected=(
                 self.allow_unconnected if allow_unconnected is None else allow_unconnected
             ),
+            api_options=merged_api,
         )
 
 
@@ -571,13 +702,41 @@ class SwComponentTemplate(ElementTemplate[_SwcT]):
         swc = self.create(workspace)
         package.append(swc)
         try:
+            port_api_entries: list[tuple[str, PortApiOptions]] = []
             for port_endpoint in self.ports:
-                port_endpoint.apply(swc, workspace)
+                port = port_endpoint.apply(swc, workspace)
+                if port_endpoint.api_options is not None and not port_endpoint.api_options.is_empty():
+                    port_api_entries.append((port.name, port_endpoint.api_options))
             self.populate(swc, workspace)
+            if port_api_entries:
+                self._apply_port_api_options(swc, port_api_entries)
         except Exception:
             package.remove(swc)
             raise
         return swc
+
+    @staticmethod
+    def _apply_port_api_options(
+        swc: ar_element.SwComponentType,
+        entries: list[tuple[str, PortApiOptions]],
+    ) -> None:
+        if not isinstance(swc, ar_element.AtomicSoftwareComponentType):
+            raise TypeError(
+                f"Component '{swc.name}' is not an AtomicSoftwareComponentType and cannot have PortApiOptions"
+            )
+        behavior = swc.internal_behavior
+        if behavior is None:
+            behavior = swc.create_internal_behavior()
+        for port_name, opts in entries:
+            behavior.create_port_api_options(
+                port_name,
+                enable_take_address=opts.enable_take_address,
+                indirect_api=opts.indirect_api,
+                error_handling=opts.error_handling,
+                port_arg_values=opts.port_arg_values,
+                supported_features=opts.supported_features,
+                transformer_status_forwarding=opts.transformer_status_forwarding,
+            )
 
 
 class ApplicationSwcTemplate(SwComponentTemplate[ar_element.ApplicationSoftwareComponentType]):

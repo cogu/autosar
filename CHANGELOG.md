@@ -11,10 +11,10 @@ For legacy `v0.4.x` releases, see the `maintenance/0.4` branch.
   `@element_template`, `@swc_template`, and `@composition_swc_template` decorators in
   `autosar.xml.template`, automatically attaching SWCs to their target package before populating
   ports, behavior, and connectors (with rollback on failure via `Package.remove`).
-* Added reusable `PortTemplate`, `SignalTemplate`, `ProvidePortEndpoint`, `RequirePortEndpoint`,
-  and `apply_ports` in `autosar.xml.template` bundling port names, port interfaces, init constants,
-  and default `com_spec` options (`.Provide`/`.Require`, `.Send`/`.Receive`, `.provide()`/`.require()`,
-  `.send()`/`.receive()`).
+* Added reusable `PortTemplate`, `SignalTemplate`, `PortApiOptions`, `ProvidePortEndpoint`,
+  `RequirePortEndpoint`, and `apply_ports` in `autosar.xml.template` bundling port names, port
+  interfaces, init constants, default `com_spec` options, and declarative per-port
+  `PortApiOption` settings (e.g. `enable_take_address`, `indirect_api`).
 * Added `ElementTemplate.package(workspace)` and `Package.remove(item)` helpers.
 * Added Pyrefly type checking (`./run_pyrefly.sh`) and integrated it into GitHub Actions CI.
 
