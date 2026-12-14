@@ -17,9 +17,11 @@ _Coefficients = list[int] | list[float] | list[int | float] | tuple[int | float,
 
 
 class CompuRational(ARObject):
-    """Complex type AR:COMPU-RATIONAL-COEFFS.
+    """Rational function coefficients (``numerator`` and ``denominator``) for linear or rational scaling.
 
-    Tag variants: 'COMPU-RATIONAL-COEFFS'
+    .. XML Mapping:
+       Complex type AR:COMPU-RATIONAL-COEFFS.
+       Tag variants: 'COMPU-RATIONAL-COEFFS'
     """
 
     def __init__(self,
@@ -41,12 +43,12 @@ class CompuRational(ARObject):
 
 
 class CompuConst(ARObject):
-    """Complex type AR:COMPU-CONST.
+    """Constant numeric or text value used inside a :class:`CompuScale` (handles numeric and text content
+    dynamically).
 
-    Tag variants: 'COMPU-CONST' | 'COMPU-DEFAULT-VALUE' | 'COMPU-INVERSE-VALUE'
-
-    Handles AR:COMPU-CONST-NUMERIC-CONTENT and AR:COMPU-CONST-TEXT-CONTENT
-    dynamically.
+    .. XML Mapping:
+       Complex type AR:COMPU-CONST.
+       Tag variants: 'COMPU-CONST' | 'COMPU-DEFAULT-VALUE' | 'COMPU-INVERSE-VALUE'
     """
 
     def __init__(self, value: int | float | str) -> None:
@@ -55,9 +57,12 @@ class CompuConst(ARObject):
 
 
 class CompuScale(ARObject):
-    """Complex type AR:COMPU-SCALE.
+    """Single interval or enumerator entry inside a :class:`Computation`, pairing lower/upper bounds with a
+    :class:`CompuConst` or :class:`CompuRational` conversion and optional bitfield ``mask``.
 
-    Tag variants: 'BUFFER-COMPUTATION' | 'COMPU-SCALE'
+    .. XML Mapping:
+       Complex type AR:COMPU-SCALE.
+       Tag variants: 'BUFFER-COMPUTATION' | 'COMPU-SCALE'
     """
 
     def __init__(self,
@@ -104,9 +109,11 @@ class CompuScale(ARObject):
 
 
 class Computation(ARObject):
-    """Complex type AR:COMPU.
+    """Direction-specific conversion table holding :class:`CompuScale` entries and an optional default value.
 
-    Tag variants: 'COMPU-INTERNAL-TO-PHYS' | 'COMPU-PHYS-TO-INTERNAL'
+    .. XML Mapping:
+       Complex type AR:COMPU.
+       Tag variants: 'COMPU-INTERNAL-TO-PHYS' | 'COMPU-PHYS-TO-INTERNAL'
     """
 
     def __init__(self,
@@ -183,9 +190,12 @@ class Computation(ARObject):
 
 
 class CompuMethod(ARElement):
-    """Complex type AR:COMPU-METHOD.
+    """Computation method defining internal-to-physical and physical-to-internal conversions (e.g.
+    ``TEXTTABLE``, ``BITFIELD_TEXTTABLE``, ``LINEAR``, ``RAT_FUNC``, ``IDENTICAL``).
 
-    Tag variants: 'COMPU-METHOD'
+    .. XML Mapping:
+       Complex type AR:COMPU-METHOD.
+       Tag variants: 'COMPU-METHOD'
     """
 
     def __init__(self, name: str,

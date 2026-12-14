@@ -25,23 +25,21 @@ def _is_single_language_text(value: object) -> TypeGuard[SingleLanguageText]:
 
 
 class Break(ARObject):
-    """
-    Complex type AR:BR
-    Tag variants: 'BR'
+    """Explicit line break (``<BR/>``) within formatted documentation paragraphs.
 
-    Same function as the html element.
+    .. XML Mapping:
+       Complex type AR:BR
+       Tag variants: 'BR'
     """
 
 
 class Date(ARObject):
-    """
-    Complex type AR:DATE
-    Tag variants: 'DATE'
+    """ISO 8601 date or timestamp wrapper (for example ``"2009-07-23"``, ``"2009-07-23T14:38:00+01:00"``, or
+    ``"2009-07-23T13:38:00Z"``).
 
-    Examples:
-    2009-07-23
-    2009-07-23T14:38:00+01:00
-    2009-07-23T13:38:00Z
+    .. XML Mapping:
+       Complex type AR:DATE
+       Tag variants: 'DATE'
     """
 
     def __init__(self, value: str | datetime.datetime | datetime.date) -> None:
@@ -73,11 +71,13 @@ class Date(ARObject):
 
 
 class RevisionLabelString(ARObject):
-    """
-    Complex type AR:REVISION-LABEL-STRING
-    Tag variants: 'AR-RELEASE-VERSION' | 'ECU-EXTRACT-VERSION' | 'ECUC-DEF-EDITION' |
-                  'PRODUCT-RELEASE' | 'REVISION-LABEL' | 'REVISION-LABEL-P-1' |
-                  'REVISION-LABEL-P-2' | 'SW-VERSION' | 'SYSTEM-VERSION'
+    """Structured version or revision label string (e.g. AUTOSAR release or SW version).
+
+    .. XML Mapping:
+       Complex type AR:REVISION-LABEL-STRING
+       Tag variants: 'AR-RELEASE-VERSION' | 'ECU-EXTRACT-VERSION' | 'ECUC-DEF-EDITION' |
+       'PRODUCT-RELEASE' | 'REVISION-LABEL' | 'REVISION-LABEL-P-1' |
+       'REVISION-LABEL-P-2' | 'SW-VERSION' | 'SYSTEM-VERSION'
     """
 
     def __init__(self, value: str) -> None:
@@ -92,13 +92,11 @@ class RevisionLabelString(ARObject):
 
 
 class EmphasisText(ARObject):
-    """
-    Complex type AR:EMPHASIS-TEXT
-    Tag variants: 'E'
+    """Inline emphasized text span (plain text only; nested inline elements are not supported).
 
-    Emphasized text
-
-    Accepts plain text only. Child elements are not supported.
+    .. XML Mapping:
+       Complex type AR:EMPHASIS-TEXT
+       Tag variants: 'E'
     """
 
     def __init__(self,
@@ -118,13 +116,11 @@ class EmphasisText(ARObject):
 
 
 class IndexEntry(ARObject):
-    """
-    Complex type AR:INDEX-ENTRY
-    Tag variants: 'IE'
+    """Inline documentation index entry (plain text only).
 
-    Index Entry
-
-    Limitations: Doesn't support sub-elements as seen in XML schema.
+    .. XML Mapping:
+       Complex type AR:INDEX-ENTRY
+       Tag variants: 'IE'
     """
 
     def __init__(self, text: str) -> None:
@@ -132,12 +128,11 @@ class IndexEntry(ARObject):
 
 
 class TechnicalTerm(ARObject):
-    """
-    Complex type AR:TT
-    Tag variants: 'TT'
+    """Inline technical term markup with optional ``tex_render`` and ``type`` attributes.
 
-    Technical Term
-
+    .. XML Mapping:
+       Complex type AR:TT
+       Tag variants: 'TT'
     """
 
     def __init__(self,
@@ -150,12 +145,11 @@ class TechnicalTerm(ARObject):
 
 
 class Subscript(ARObject):
-    """
-    Complex type AR:SUPSCRIPT
-    Tag variants: 'SUB'
+    """Inline subscript text span inside formatted documentation.
 
-    Subscript is based on the same Complex type as superscript
-
+    .. XML Mapping:
+       Complex type AR:SUPSCRIPT
+       Tag variants: 'SUB'
     """
 
     def __init__(self, text: str) -> None:
@@ -163,11 +157,11 @@ class Subscript(ARObject):
 
 
 class Superscript(ARObject):
-    """
-    Complex type AR:SUPSCRIPT
-    Tag variants: 'SUP'
+    """Inline superscript text span inside formatted documentation.
 
-    Superscript
+    .. XML Mapping:
+       Complex type AR:SUPSCRIPT
+       Tag variants: 'SUP'
     """
 
     def __init__(self, text: str) -> None:
@@ -181,8 +175,10 @@ class Superscript(ARObject):
 
 
 class LanguageSpecific(ARObject):
-    """
-    Group AR:LANGUAGE-SPECIFIC
+    """Base class for documentation elements tagged with an ISO :class:`~autosar.xml.enumeration.Language`.
+
+    .. XML Mapping:
+       Group AR:LANGUAGE-SPECIFIC
     """
 
     def __init__(self, language: ar_enum.Language) -> None:
@@ -195,8 +191,10 @@ _ParagraphPart = _LongNamePart | Break
 
 
 class MixedContentForLongName(LanguageSpecific):
-    """
-    Group AR:MIXED-CONTENT-FOR-LONG-NAME
+    """Base mixin for mixed-content long names combining plain strings and inline markup elements.
+
+    .. XML Mapping:
+       Group AR:MIXED-CONTENT-FOR-LONG-NAME
     """
 
     def __init__(self, language: ar_enum.Language) -> None:
@@ -214,8 +212,10 @@ class MixedContentForLongName(LanguageSpecific):
 
 
 class MixedContentForOverviewParagraph(LanguageSpecific):
-    """
-    Group AR:MIXED-CONTENT-FOR-OVERVIEW-PARAGRAPH
+    """Base mixin for mixed-content overview paragraphs combining strings, breaks, and inline markup.
+
+    .. XML Mapping:
+       Group AR:MIXED-CONTENT-FOR-OVERVIEW-PARAGRAPH
     """
 
     def __init__(self, language: ar_enum.Language) -> None:
@@ -237,21 +237,12 @@ class MixedContentForOverviewParagraph(LanguageSpecific):
 
 
 class LanguageLongName(MixedContentForLongName):
-    """
-    Complex type AR:L-LONG-NAME
-    Tag variants: 'L-4'
+    """Language-specific long name accepting a string or iterable of strings, :class:`TechnicalTerm`,
+    :class:`EmphasisText`, :class:`IndexEntry`, :class:`Subscript`, and :class:`Superscript`.
 
-    Longname for a specific language.
-
-    The parts parameter can be a single string or an iterable of mixed types.
-
-    Accepted mixed types:
-    * strings
-    * TechnicalTerm
-    * EmphasisText
-    * IndexEntry
-    * Subscript
-    * Superscript
+    .. XML Mapping:
+       Complex type AR:L-LONG-NAME
+       Tag variants: 'L-4'
     """
 
     def __init__(self, language: ar_enum.Language, parts: str | Iterable[_LongNamePart] | None = None) -> None:
@@ -265,9 +256,11 @@ class LanguageLongName(MixedContentForLongName):
 
 
 class MultilanguageLongName(ARObject):
-    """
-    Complex type AR:MULTILANGUAGE-LONG-NAME
-    Tag variants: 'LABEL' | 'LONG-NAME'
+    """Multilingual container of :class:`LanguageLongName` entries (used for ``LONG-NAME`` and ``LABEL``).
+
+    .. XML Mapping:
+       Complex type AR:MULTILANGUAGE-LONG-NAME
+       Tag variants: 'LABEL' | 'LONG-NAME'
     """
 
     def __init__(self,
@@ -290,22 +283,13 @@ class MultilanguageLongName(ARObject):
 
 
 class LanguageOverviewParagraph(MixedContentForOverviewParagraph):
-    """
-    Complex type AR:L-OVERVIEW-PARAGRAPH
-    Tag variants: 'L-2'
+    """Language-specific overview paragraph accepting a string or iterable of strings, :class:`Break`,
+    :class:`TechnicalTerm`, :class:`EmphasisText`, :class:`IndexEntry`, :class:`Subscript`, and
+    :class:`Superscript`.
 
-    Overview paragraph for specific language
-
-    The parts parameter can be a single string or an iterable of mixed types.
-
-    Accepted mixed types:
-    * strings
-    * Break
-    * TechnicalTerm
-    * EmphasisText
-    * IndexEntry
-    * Subscript
-    * Superscript
+    .. XML Mapping:
+       Complex type AR:L-OVERVIEW-PARAGRAPH
+       Tag variants: 'L-2'
     """
 
     def __init__(self, language: ar_enum.Language, parts: str | Iterable[_ParagraphPart] | None = None) -> None:
@@ -319,9 +303,12 @@ class LanguageOverviewParagraph(MixedContentForOverviewParagraph):
 
 
 class MultiLanguageOverviewParagraph(ARObject):
-    """
-    Complex type AR:MULTI-LANGUAGE-OVERVIEW-PARAGRAPH
-    Tag variants: 'CHANGE' | 'DESC' | 'ITEM-LABEL' | 'REASON'
+    """Multilingual container of :class:`LanguageOverviewParagraph` entries (used for ``DESC``, ``CHANGE``,
+    ``REASON``, and ``ITEM-LABEL``).
+
+    .. XML Mapping:
+       Complex type AR:MULTI-LANGUAGE-OVERVIEW-PARAGRAPH
+       Tag variants: 'CHANGE' | 'DESC' | 'ITEM-LABEL' | 'REASON'
     """
 
     def __init__(self,
@@ -355,8 +342,10 @@ class MultiLanguageOverviewParagraph(ARObject):
 
 
 class DocumentViewSelectable(ARObject):
-    """
-    Group AR:DOCUMENT-VIEW-SELECTABLE
+    """Base mixin supporting documentation view filtering attributes.
+
+    .. XML Mapping:
+       Group AR:DOCUMENT-VIEW-SELECTABLE
     """
 
     def __init__(self,
@@ -383,8 +372,10 @@ class _PaginateableKwargs(_DocumentViewKwargs, total=False):
 
 
 class Paginateable(DocumentViewSelectable):
-    """
-    Group AR:PAGINATEABLE
+    """Base mixin supporting ``keep_with_previous`` pagination hints.
+
+    .. XML Mapping:
+       Group AR:PAGINATEABLE
     """
 
     def __init__(self,
@@ -403,8 +394,10 @@ class Paginateable(DocumentViewSelectable):
 
 
 class MixedContentForParagraph(LanguageSpecific):
-    """
-    Group AR:MIXED-CONTENT-FOR-PARAGRAPH
+    """Base mixin for mixed-content documentation paragraphs.
+
+    .. XML Mapping:
+       Group AR:MIXED-CONTENT-FOR-PARAGRAPH
     """
 
     def __init__(self, language: ar_enum.Language) -> None:
@@ -430,22 +423,13 @@ class MixedContentForParagraph(LanguageSpecific):
 
 
 class LanguageParagraph(MixedContentForParagraph):
-    """
-    Complex type AR:L-PARAGRAPH
-    Tag variants: 'L-1'
+    """Language-specific documentation paragraph accepting a string or iterable of strings, :class:`Break`,
+    :class:`EmphasisText`, :class:`IndexEntry`, :class:`TechnicalTerm`, :class:`Subscript`, and
+    :class:`Superscript`.
 
-    Paragraph for specific language
-
-    The parts parameter can be a single string or an iterable of mixed types.
-
-    Accepted mixed types:
-    * strings
-    * Break
-    * EmphasisText
-    * IndexEntry
-    * TechnicalTerm
-    * Subscript
-    * Superscript
+    .. XML Mapping:
+       Complex type AR:L-PARAGRAPH
+       Tag variants: 'L-1'
     """
 
     def __init__(self, language: ar_enum.Language, parts: str | Iterable[_ParagraphPart] | None = None) -> None:
@@ -459,9 +443,11 @@ class LanguageParagraph(MixedContentForParagraph):
 
 
 class MultiLanguageParagraph(Paginateable):
-    """
-    Complex type AR:MULTI-LANGUAGE-PARAGRAPH
-    Tag variants: 'P'
+    """Multilingual container of :class:`LanguageParagraph` entries.
+
+    .. XML Mapping:
+       Complex type AR:MULTI-LANGUAGE-PARAGRAPH
+       Tag variants: 'P'
     """
 
     def __init__(self,
@@ -492,10 +478,10 @@ _VerbatimPart = str | Break | EmphasisText | TechnicalTerm
 
 
 class MixedContentForVerbatim(LanguageSpecific):
-    """
-    Group AR:MIXED-CONTENT-FOR-VERBATIM
+    """Base mixin for preformatted verbatim text (whitespace is preserved during XML round trips).
 
-    Whitespace is preserved when reading and writing verbatim text.
+    .. XML Mapping:
+       Group AR:MIXED-CONTENT-FOR-VERBATIM
     """
 
     def __init__(self, language: ar_enum.Language) -> None:
@@ -515,9 +501,11 @@ class MixedContentForVerbatim(LanguageSpecific):
 
 
 class LanguageVerbatim(MixedContentForVerbatim):
-    """
-    Complex type AR:L-VERBATIM
-    Tag variants: 'L-5'
+    """Language-specific preformatted verbatim text block.
+
+    .. XML Mapping:
+       Complex type AR:L-VERBATIM
+       Tag variants: 'L-5'
     """
 
     def __init__(self, language: ar_enum.Language, parts: str | Iterable[_VerbatimPart] | None = None) -> None:
@@ -531,9 +519,11 @@ class LanguageVerbatim(MixedContentForVerbatim):
 
 
 class MultiLanguageVerbatim(Paginateable):
-    """
-    Complex type AR:MULTI-LANGUAGE-VERBATIM
-    Tag variants: 'VERBATIM'
+    """Multilingual container of :class:`LanguageVerbatim` blocks.
+
+    .. XML Mapping:
+       Complex type AR:MULTI-LANGUAGE-VERBATIM
+       Tag variants: 'VERBATIM'
     """
 
     def __init__(self,
@@ -569,8 +559,10 @@ _UnitNamePart = str | Subscript | Superscript
 
 
 class MixedContentForUnitNames(ARObject):
-    """
-    Group AR:MIXED-CONTENT-FOR-UNIT-NAMES
+    """Base mixin for mixed-content unit display names.
+
+    .. XML Mapping:
+       Group AR:MIXED-CONTENT-FOR-UNIT-NAMES
     """
 
     def __init__(self) -> None:
@@ -587,9 +579,11 @@ class MixedContentForUnitNames(ARObject):
 
 
 class SingleLanguageUnitNames(MixedContentForUnitNames):
-    """
-    Complex type AR:SINGLE-LANGUAGE-UNIT-NAMES
-    Tag variants: 'DISPLAY-NAME' | 'PRM-UNIT' | 'UNIT-DISPLAY-NAME'
+    """Formatted display name for a physical :class:`Unit`.
+
+    .. XML Mapping:
+       Complex type AR:SINGLE-LANGUAGE-UNIT-NAMES
+       Tag variants: 'DISPLAY-NAME' | 'PRM-UNIT' | 'UNIT-DISPLAY-NAME'
     """
 
     def __init__(self, parts: _UnitNamePart | Iterable[_UnitNamePart] | None = None) -> None:
@@ -624,13 +618,15 @@ _DocumentationBlockElement = MultiLanguageParagraph | MultiLanguageVerbatim
 
 
 class DocumentationBlock(ARObject):
-    """
-    Complex type AR:DOCUMENTATION-BLOCK
-    Tag variants: 'ANNOTATION-TEXT' | 'BLUEPRINT-CONDITION' | 'BLUEPRINT-DERIVATION-GUIDE' |
-                  'BLUEPRINT-MAPPING-GUIDE' | 'COND' | 'CONFLICTS' | 'DEF' | 'DEPENDENCIES' |
-                  'DESCRIPTION' | 'INTRODUCTION' | 'MSR-QUERY-RESULT-P-2' | 'RATIONALE' |
-                  'REMARK' | 'SUPPORTING-MATERIAL' | 'SW-GENERIC-AXIS-DESC' | 'USE-CASE' |
-                  'VALUE'
+    """Rich documentation container holding paragraphs and verbatim blocks.
+
+    .. XML Mapping:
+       Complex type AR:DOCUMENTATION-BLOCK
+       Tag variants: 'ANNOTATION-TEXT' | 'BLUEPRINT-CONDITION' | 'BLUEPRINT-DERIVATION-GUIDE' |
+       'BLUEPRINT-MAPPING-GUIDE' | 'COND' | 'CONFLICTS' | 'DEF' | 'DEPENDENCIES' |
+       'DESCRIPTION' | 'INTRODUCTION' | 'MSR-QUERY-RESULT-P-2' | 'RATIONALE' |
+       'REMARK' | 'SUPPORTING-MATERIAL' | 'SW-GENERIC-AXIS-DESC' | 'USE-CASE' |
+       'VALUE'
     """
 
     def __init__(self,
@@ -654,8 +650,10 @@ class DocumentationBlock(ARObject):
 
 
 class GeneralAnnotation(ARObject):
-    """
-    Group AR:GENERAL-ANNOTATION
+    """Base class for structured annotations carrying a label, origin, and documentation text.
+
+    .. XML Mapping:
+       Group AR:GENERAL-ANNOTATION
     """
 
     def __init__(self,
@@ -669,9 +667,11 @@ class GeneralAnnotation(ARObject):
 
 
 class Annotation(GeneralAnnotation):
-    """
-    Complex type AR:ANNOTATION
-    Tag variants: 'ANNOTATION'
+    """Concrete documentation annotation attached to an :class:`Identifiable` element.
+
+    .. XML Mapping:
+       Complex type AR:ANNOTATION
+       Tag variants: 'ANNOTATION'
     """
 
     def __init__(self,  # pylint: disable=useless-parent-delegation
@@ -682,9 +682,11 @@ class Annotation(GeneralAnnotation):
 
 
 class LanguagePlainText(LanguageSpecific):
-    """
-    Complex type AR:L-PLAIN-TEXT
-    Tag variants: 'L-10'
+    """Language-specific plain-text entry.
+
+    .. XML Mapping:
+       Complex type AR:L-PLAIN-TEXT
+       Tag variants: 'L-10'
     """
 
     def __init__(self, language: ar_enum.Language, text: str = "") -> None:
@@ -696,9 +698,11 @@ LanguagePlainTextArgType = SingleLanguageText | LanguagePlainText | list[SingleL
 
 
 class MultiLanguagePlainText(ARObject):
-    """
-    Complex type AR:MULTI-LANGUAGE-PLAIN-TEXT
-    Tag variants: 'GENERIC-MATH' | 'TEX-MATH' | 'USED-LANGUAGES'
+    """Multilingual container of :class:`LanguagePlainText` entries.
+
+    .. XML Mapping:
+       Complex type AR:MULTI-LANGUAGE-PLAIN-TEXT
+       Tag variants: 'GENERIC-MATH' | 'TEX-MATH' | 'USED-LANGUAGES'
     """
 
     def __init__(self,

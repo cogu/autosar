@@ -12,5 +12,9 @@ This section documents the Python API for **autosar**.
    xml_base
    xml_reference
    xml_enumeration
+   elements_core
+   elements_documentation
+   elements_data_types
+   elements_math_and_constants
    model
    generator

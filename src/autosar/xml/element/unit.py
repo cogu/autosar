@@ -10,9 +10,12 @@ from autosar.xml.reference import PhysicalDimensionRef, UnitRef
 
 
 class Unit(ARElement):
-    """Complex type AR:UNIT.
+    """Physical measurement unit with optional display name, SI scaling ``factor``, ``offset``, and physical
+    dimension reference.
 
-    Tag variants: 'UNIT'
+    .. XML Mapping:
+       Complex type AR:UNIT.
+       Tag variants: 'UNIT'
     """
 
     def __init__(self, name: str,

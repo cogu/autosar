@@ -17,9 +17,11 @@ from autosar.xml.reference import UnitRef
 
 
 class ValueList(ARObject):
-    """
-    Complex type AR:VALUE-LIST
-    Tag variants: 'SW-ARRAYSIZE'
+    """Ordered list of numerical values (for example multi-dimensional array sizes).
+
+    .. XML Mapping:
+       Complex type AR:VALUE-LIST
+       Tag variants: 'SW-ARRAYSIZE'
     """
 
     def __init__(self,
@@ -44,9 +46,11 @@ class ValueList(ARObject):
 
 
 class NumericalOrText(ARObject):
-    """
-    Complex type AR:NUMERICAL-OR-TEXT
-    Tag variants: 'VTF'
+    """Wrapper holding either a numeric value or a text value (``VTF``) inside calibration data.
+
+    .. XML Mapping:
+       Complex type AR:NUMERICAL-OR-TEXT
+       Tag variants: 'VTF'
     """
 
     def __init__(self,
@@ -63,9 +67,11 @@ class NumericalOrText(ARObject):
 
 
 class SwValues(ARObject):
-    """
-    Complex type AR:SW-VALUES
-    Tag variants: 'SW-VALUES-PHYS'
+    """Flat or grouped sequence of physical calibration values (``SW-VALUES-PHYS``).
+
+    .. XML Mapping:
+       Complex type AR:SW-VALUES
+       Tag variants: 'SW-VALUES-PHYS'
     """
 
     def __init__(self,
@@ -91,9 +97,11 @@ class SwValues(ARObject):
 
 
 class ValueGroup(SwValues):
-    """
-    Complex type AR:VALUE-GROUP
-    Tag variants: 'VG'
+    """Nested value group (``VG``) with an optional label inside :class:`SwValues`.
+
+    .. XML Mapping:
+       Complex type AR:VALUE-GROUP
+       Tag variants: 'VG'
     """
 
     def __init__(self,
@@ -114,9 +122,11 @@ _SwValueElement = int | float | str | NumericalValue | ValueGroup | NumericalOrT
 
 
 class SwAxisCont(ARObject):
-    """
-    Complex type AR:SW-AXIS-CONT
-    Tag variants: 'SW-AXIS-CONT'
+    """Axis breakpoint container for calibration curves and maps.
+
+    .. XML Mapping:
+       Complex type AR:SW-AXIS-CONT
+       Tag variants: 'SW-AXIS-CONT'
     """
 
     def __init__(self,
@@ -146,9 +156,11 @@ class SwAxisCont(ARObject):
 
 
 class SwValueCont(ARObject):
-    """
-    Complex type AR:SW-VALUE-CONT
-    Tag variants: 'SW-VALUE-CONT'
+    """Calibration value container holding array dimensions and :class:`SwValues`.
+
+    .. XML Mapping:
+       Complex type AR:SW-VALUE-CONT
+       Tag variants: 'SW-VALUE-CONT'
     """
 
     def __init__(self,

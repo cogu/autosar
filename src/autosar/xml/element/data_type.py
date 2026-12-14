@@ -43,9 +43,12 @@ display_format_str_re = re.compile(
 
 
 class BaseType(ARElement):
-    """
-    Group AR:BASE-TYPE
-    Merge of Groups AR:BASE-TYPE, AR:BASE-TYPE-DEFINITION, and AR:BASE-TYPE-DIRECT-DEFINITION
+    """Abstract base class for software base types defining bit size, encoding, alignment, byte order, and
+    optional native C declaration.
+
+    .. XML Mapping:
+       Group AR:BASE-TYPE
+       Merge of Groups AR:BASE-TYPE, AR:BASE-TYPE-DEFINITION, and AR:BASE-TYPE-DIRECT-DEFINITION
     """
 
     def __init__(self, name: str, **kwargs: Unpack[_IdentifiableKwargs]) -> None:
@@ -64,9 +67,12 @@ class BaseType(ARElement):
 
 
 class SwBaseType(BaseType):
-    """
-    Complex type AR:SW-BASE-TYPE
-    Tag variants: 'SW-BASE-TYPE'
+    """Software base type defining low-level bit width, :class:`~autosar.xml.enumeration.BaseTypeEncoding`,
+    byte order, alignment, and optional C ``native_declaration``.
+
+    .. XML Mapping:
+       Complex type AR:SW-BASE-TYPE
+       Tag variants: 'SW-BASE-TYPE'
     """
 
     def __init__(self,
@@ -94,9 +100,11 @@ class SwBaseType(BaseType):
 
 
 class SwBitRepresentation(ARObject):
-    """
-    Complex type AR:SW-BIT-REPRESENTATION
-    Tag variants: 'SW-BIT-REPRESENTATION'
+    """Bit-level position and width metadata for a data element.
+
+    .. XML Mapping:
+       Complex type AR:SW-BIT-REPRESENTATION
+       Tag variants: 'SW-BIT-REPRESENTATION'
     """
 
     def __init__(self,
@@ -110,9 +118,11 @@ class SwBitRepresentation(ARObject):
 
 
 class SwTextProps(ARObject):
-    """
-    Complex type AR:SW-TEXT-PROPS
-    Tag variants: 'SW-TEXT-PROPS'
+    """Text encoding and maximum-size properties for string data types.
+
+    .. XML Mapping:
+       Complex type AR:SW-TEXT-PROPS
+       Tag variants: 'SW-TEXT-PROPS'
     """
 
     def __init__(self,
@@ -132,9 +142,11 @@ class SwTextProps(ARObject):
 
 
 class SwPointerTargetProps(ARObject):
-    """
-    Complex type AR:SW-POINTER-TARGET-PROPS
-    Tag variants: 'SW-POINTER-TARGET-PROPS'
+    """Target type and category properties for ``DATA_REFERENCE`` pointer data types.
+
+    .. XML Mapping:
+       Complex type AR:SW-POINTER-TARGET-PROPS
+       Tag variants: 'SW-POINTER-TARGET-PROPS'
     """
 
     def __init__(self,
@@ -157,10 +169,13 @@ class SwPointerTargetProps(ARObject):
 
 
 class SwDataDefPropsConditional(ARObject):
-    """
-    Complex type AR:SW-DATA-DEF-PROPS-CONDITIONAL
-    Merge of Complex type AR:SW-DATA-DEF-PROPS-CONDITIONAL and group AR:SW-DATA-DEF-PROPS-CONTENT
-    Tag variants: 'SW-DATA-DEF-PROPS-CONDITIONAL'
+    """Conditional bundle of data definition properties (base type, implementation type ref, computation
+    method, data constraint, invalid value, unit, calibration access, and pointer props).
+
+    .. XML Mapping:
+       Complex type AR:SW-DATA-DEF-PROPS-CONDITIONAL
+       Merge of Complex type AR:SW-DATA-DEF-PROPS-CONDITIONAL and group AR:SW-DATA-DEF-PROPS-CONTENT
+       Tag variants: 'SW-DATA-DEF-PROPS-CONDITIONAL'
     """
 
     def __init__(self,  # pylint: disable=R0917
@@ -279,10 +294,12 @@ class SwDataDefPropsConditional(ARObject):
 
 
 class SwDataDefProps(ARObject):
-    """
-    Complex type AR:SW-DATA-DEF-PROPS
-    Tag variants: 'NETWORK-REPRESENTATION' | 'NETWORK-REPRESENTATION-PROPS' | 'PHYSICAL-PROPS' |
-                  'RESULTING-PROPERTIES' | 'SW-DATA-DEF-PROPS'
+    """Container holding one or more :class:`SwDataDefPropsConditional` property variants.
+
+    .. XML Mapping:
+       Complex type AR:SW-DATA-DEF-PROPS
+       Tag variants: 'NETWORK-REPRESENTATION' | 'NETWORK-REPRESENTATION-PROPS' | 'PHYSICAL-PROPS' |
+       'RESULTING-PROPERTIES' | 'SW-DATA-DEF-PROPS'
     """
 
     def __init__(self, variants: SwDataDefPropsConditional | list[SwDataDefPropsConditional] | None = None) -> None:
@@ -332,8 +349,10 @@ class _AutosarDataTypeKwargs(_IdentifiableKwargs, total=False):
 
 
 class AutosarDataType(ARElement):
-    """
-    Group AR:AUTOSAR-DATA-TYPE
+    """Base class for AUTOSAR data types (both application and implementation data types).
+
+    .. XML Mapping:
+       Group AR:AUTOSAR-DATA-TYPE
     """
 
     def __init__(self,
@@ -352,11 +371,11 @@ class AutosarDataType(ARElement):
 
 
 class SymbolProps(ImplementationProps):
-    """
-    Complex type AR:SYMBOL-PROPS
-    Tag variants: 'EVENT-SYMBOL-NAME' | 'SYMBOL-PROPS'
+    """Custom C symbol name override attached to a data type, component type, or runnable.
 
-    Base class already supports everything we need
+    .. XML Mapping:
+       Complex type AR:SYMBOL-PROPS
+       Tag variants: 'EVENT-SYMBOL-NAME' | 'SYMBOL-PROPS'
     """
 
 
@@ -370,9 +389,11 @@ def _find_implementation_sub_element(elements: list[ImplementationDataTypeElemen
 
 
 class ImplementationDataTypeElement(Identifiable):
-    """
-    Complex type AR:IMPLEMENTATION-DATA-TYPE-ELEMENT
-    Tag variants: 'IMPLEMENTATION-DATA-TYPE-ELEMENT'
+    """Sub-element of an array, structure, or union :class:`ImplementationDataType`.
+
+    .. XML Mapping:
+       Complex type AR:IMPLEMENTATION-DATA-TYPE-ELEMENT
+       Tag variants: 'IMPLEMENTATION-DATA-TYPE-ELEMENT'
     """
 
     def __init__(self,
@@ -437,12 +458,12 @@ class ImplementationDataTypeElement(Identifiable):
 
 
 class ImplementationDataType(AutosarDataType):
-    """
-    Complex type AR:IMPLEMENTATION-DATA-TYPE
-    Tag variants: 'IMPLEMENTATION-DATA-TYPE'
+    """Implementation-level C data type (``VALUE``, ``TYPE_REFERENCE``, ``ARRAY``, ``STRUCTURE``, ``UNION``, or
+    ``DATA_REFERENCE``).
 
-    Skip parent class AbstractImplementationDataType since it doesn't have any properties
-    of its own.
+    .. XML Mapping:
+       Complex type AR:IMPLEMENTATION-DATA-TYPE
+       Tag variants: 'IMPLEMENTATION-DATA-TYPE'
     """
 
     def __init__(self,
@@ -493,8 +514,10 @@ class ImplementationDataType(AutosarDataType):
 
 
 class DataPrototype(Identifiable):
-    """
-    Group AR:DATA-PROTOTYPE
+    """Base class for typed data prototypes (variables, parameters, and arguments).
+
+    .. XML Mapping:
+       Group AR:DATA-PROTOTYPE
     """
 
     def __init__(self,
@@ -516,8 +539,10 @@ _AutosarDataTypeRefArg = AutosarDataTypeRef | ApplicationDataTypeRef | Implement
 
 
 class AutosarDataPrototype(DataPrototype):
-    """
-    Group AR:AUTOSAR-DATA-PROTOTYPE
+    """Base class for data prototypes referencing an :class:`AutosarDataType`.
+
+    .. XML Mapping:
+       Group AR:AUTOSAR-DATA-PROTOTYPE
     """
 
     def __init__(self,
@@ -537,9 +562,11 @@ class _AutosarDataPrototypeKwargs(_AutosarDataTypeKwargs, total=False):
 
 
 class VariableDataPrototype(AutosarDataPrototype):
-    """
-    Complex type AR:VARIABLE-DATA-PROTOTYPE
-    Tag variants: 'BULK-NV-BLOCK' | 'RAM-BLOCK' | 'VARIABLE-DATA-PROTOTYPE'
+    """Variable data element inside a sender/receiver or NV-data interface, or a local IRV.
+
+    .. XML Mapping:
+       Complex type AR:VARIABLE-DATA-PROTOTYPE
+       Tag variants: 'BULK-NV-BLOCK' | 'RAM-BLOCK' | 'VARIABLE-DATA-PROTOTYPE'
     """
 
     def __init__(self,
@@ -571,9 +598,12 @@ class VariableDataPrototype(AutosarDataPrototype):
 
 
 class ParameterDataPrototype(AutosarDataPrototype):
-    """
-    Complex type AR:PARAMETER-DATA-PROTOTYPE
-    Tag variants: 'PARAMETER-DATA-PROTOTYPE' | 'ROM-BLOCK'
+    """Calibration parameter prototype inside a :class:`~autosar.xml.element.ParameterInterface` or SWC
+    shared/per-instance parameter list.
+
+    .. XML Mapping:
+       Complex type AR:PARAMETER-DATA-PROTOTYPE
+       Tag variants: 'PARAMETER-DATA-PROTOTYPE' | 'ROM-BLOCK'
     """
 
     def __init__(self,
@@ -596,9 +626,11 @@ class ParameterDataPrototype(AutosarDataPrototype):
 
 
 class ArgumentDataPrototype(AutosarDataPrototype):
-    """
-    Complex type AR:ARGUMENT-DATA-PROTOTYPE
-    Tag variants: 'ARGUMENT-DATA-PROTOTYPE'
+    """Input, output, or in-out argument of a :class:`~autosar.xml.element.ClientServerOperation`.
+
+    .. XML Mapping:
+       Complex type AR:ARGUMENT-DATA-PROTOTYPE
+       Tag variants: 'ARGUMENT-DATA-PROTOTYPE'
     """
 
     def __init__(self,
@@ -624,8 +656,10 @@ class ArgumentDataPrototype(AutosarDataPrototype):
 
 
 class ApplicationDataType(AutosarDataType):
-    """
-    Group AR:APPLICATION-DATA-TYPE
+    """Base class for physical/application-level data types.
+
+    .. XML Mapping:
+       Group AR:APPLICATION-DATA-TYPE
     """
 
     def ref(self) -> ApplicationDataTypeRef | None:
@@ -640,8 +674,10 @@ class ApplicationDataType(AutosarDataType):
 
 
 class ApplicationCompositeDataType(ApplicationDataType):
-    """
-    Group AR:APPLICATION-COMPOSITE-DATA-TYPE
+    """Base class for composite application data types (arrays and records).
+
+    .. XML Mapping:
+       Group AR:APPLICATION-COMPOSITE-DATA-TYPE
     """
 
     @property
@@ -651,9 +687,12 @@ class ApplicationCompositeDataType(ApplicationDataType):
 
 
 class ApplicationPrimitiveDataType(ApplicationDataType):
-    """
-    Complex type AR:APPLICATION-PRIMITIVE-DATA-TYPE
-    Tag variants: 'APPLICATION-PRIMITIVE-DATA-TYPE'
+    """Scalar application-level data type carrying physical semantics (unit, ``CompuMethod``, and
+    ``DataConstraint``).
+
+    .. XML Mapping:
+       Complex type AR:APPLICATION-PRIMITIVE-DATA-TYPE
+       Tag variants: 'APPLICATION-PRIMITIVE-DATA-TYPE'
     """
 
     @property
@@ -677,8 +716,10 @@ class _ApplicationCompositeElementKwargs(_AutosarDataTypeKwargs, total=False):
 
 
 class ApplicationCompositeElementDataPrototype(DataPrototype):
-    """
-    Group AR:APPLICATION-COMPOSITE-ELEMENT-DATA-PROTOTYPE
+    """Base class for elements inside an application array or record data type.
+
+    .. XML Mapping:
+       Group AR:APPLICATION-COMPOSITE-ELEMENT-DATA-PROTOTYPE
     """
 
     def __init__(self,
@@ -691,9 +732,11 @@ class ApplicationCompositeElementDataPrototype(DataPrototype):
 
 
 class ApplicationArrayElement(ApplicationCompositeElementDataPrototype):
-    """
-    Complex type AR:APPLICATION-ARRAY-ELEMENT
-    Tag variants: 'ELEMENT'
+    """Element definition inside an :class:`ApplicationArrayDataType`.
+
+    .. XML Mapping:
+       Complex type AR:APPLICATION-ARRAY-ELEMENT
+       Tag variants: 'ELEMENT'
     """
 
     def __init__(self,
@@ -725,9 +768,11 @@ class ApplicationArrayElement(ApplicationCompositeElementDataPrototype):
 
 
 class ApplicationArrayDataType(ApplicationCompositeDataType):
-    """
-    Complex type AR:APPLICATION-ARRAY-DATA-TYPE
-    Tag variants: 'APPLICATION-ARRAY-DATA-TYPE'
+    """Application-level array data type containing an :class:`ApplicationArrayElement`.
+
+    .. XML Mapping:
+       Complex type AR:APPLICATION-ARRAY-DATA-TYPE
+       Tag variants: 'APPLICATION-ARRAY-DATA-TYPE'
     """
 
     def __init__(self,
@@ -774,9 +819,11 @@ class ApplicationArrayDataType(ApplicationCompositeDataType):
 
 
 class ApplicationRecordElement(ApplicationCompositeElementDataPrototype):
-    """
-    Complex type AR:APPLICATION-RECORD-ELEMENT
-    Tag variants: 'APPLICATION-RECORD-ELEMENT'
+    """Named field inside an :class:`ApplicationRecordDataType`.
+
+    .. XML Mapping:
+       Complex type AR:APPLICATION-RECORD-ELEMENT
+       Tag variants: 'APPLICATION-RECORD-ELEMENT'
     """
 
     def __init__(self,
@@ -799,9 +846,11 @@ class ApplicationRecordElement(ApplicationCompositeElementDataPrototype):
 
 
 class ApplicationRecordDataType(ApplicationCompositeDataType):
-    """
-    Complex type AR:APPLICATION-RECORD-DATA-TYPE
-    Tag variants: 'APPLICATION-RECORD-DATA-TYPE'
+    """Application-level record (structure) data type composed of :class:`ApplicationRecordElement` fields.
+
+    .. XML Mapping:
+       Complex type AR:APPLICATION-RECORD-DATA-TYPE
+       Tag variants: 'APPLICATION-RECORD-DATA-TYPE'
     """
 
     def __init__(self,
@@ -850,9 +899,11 @@ class ApplicationRecordDataType(ApplicationCompositeDataType):
 
 
 class DataTypeMap(ARObject):
-    """
-    Complex type AR:DATA-TYPE-MAP
-    Tag variants: 'DATA-TYPE-MAP'
+    """Single mapping entry pairing an :class:`ApplicationDataType` with an :class:`ImplementationDataType`.
+
+    .. XML Mapping:
+       Complex type AR:DATA-TYPE-MAP
+       Tag variants: 'DATA-TYPE-MAP'
     """
 
     def __init__(self,
@@ -864,9 +915,12 @@ class DataTypeMap(ARObject):
 
 
 class DataTypeMappingSet(ARElement):
-    """
-    Complex type AR:DATA-TYPE-MAPPING-SET
-    Tag variants: 'DATA-TYPE-MAPPING-SET'
+    """Collection of :class:`DataTypeMap` and mode-request type mappings referenced by an
+    :class:`~autosar.xml.element.SwcInternalBehavior`.
+
+    .. XML Mapping:
+       Complex type AR:DATA-TYPE-MAPPING-SET
+       Tag variants: 'DATA-TYPE-MAPPING-SET'
     """
 
     def __init__(self,

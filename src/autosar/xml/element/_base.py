@@ -31,7 +31,9 @@ if TYPE_CHECKING:
 
 
 class NumericalValue:
-    """Wrapper for numerical value."""
+    """Numeric value paired with an optional :class:`~autosar.xml.enumeration.ValueFormat` controlling XML
+    serialization (decimal, hexadecimal, binary, or scientific).
+    """
 
     def __init__(self,
                  value: int | float | str,
@@ -67,7 +69,9 @@ class NumericalValue:
 
 
 class PositiveIntegerValue:
-    """Wrapper for positive value."""
+    """Non-negative integer value paired with an optional :class:`~autosar.xml.enumeration.ValueFormat` for XML
+    serialization.
+    """
 
     def __init__(self,
                  value: int | str,
@@ -103,9 +107,12 @@ class PositiveIntegerValue:
 
 
 class Referrable(ARObject):
-    """Group AR:REFERRABLE.
+    """Base class for named AUTOSAR elements that can be referenced by short name.
 
-    A parent can be another named element or the root package collection.
+    A parent can be another named element or a root :class:`~autosar.xml.element.PackageCollection`.
+
+    .. XML Mapping:
+       Group AR:REFERRABLE.
     """
 
     def __init__(self, name: str) -> None:
@@ -155,7 +162,11 @@ class Referrable(ARObject):
 
 
 class MultiLanguageReferrable(Referrable):
-    """Group AR:MULTILANGUAGE-REFERRABLE."""
+    """Base class for referrable elements supporting an optional multilingual ``long_name``.
+
+    .. XML Mapping:
+       Group AR:MULTILANGUAGE-REFERRABLE.
+    """
 
     def __init__(self,
                  name: str,
@@ -186,7 +197,12 @@ class _IdentifiableKwargs(_MultiLanguageReferrableKwargs, total=False):
 
 
 class Identifiable(MultiLanguageReferrable):
-    """Group AR:IDENTIFIABLE."""
+    """Base class for identifiable AUTOSAR elements carrying common metadata such as ``desc``, ``category``,
+    ``uuid``, ``admin_data``, ``introduction``, and ``annotations``.
+
+    .. XML Mapping:
+       Group AR:IDENTIFIABLE.
+    """
 
     def __init__(self,
                  name: str,
@@ -236,19 +252,20 @@ class Identifiable(MultiLanguageReferrable):
 
 
 class CollectableElement(Identifiable):
-    """Group AR:COLLECTABLE-ELEMENT.
+    """Base class for elements that can be appended directly to a :class:`~autosar.xml.element.Package` (either
+    sub-packages or :class:`ARElement` instances).
 
-    Meta-class that identifies either an
-    AR:PACKAGE or AR-ELEMENT.
-    Both types can be placed inside another
-    package.
+    .. XML Mapping:
+       Group AR:COLLECTABLE-ELEMENT.
+       AR:PACKAGE or AR-ELEMENT.
     """
 
 
 class ARElement(CollectableElement):
-    """Group AR:AR-ELEMENT.
+    """Base class for standalone AUTOSAR package elements (``AR-ELEMENT``).
 
-    Base class for all package-elements.
+    .. XML Mapping:
+       Group AR:AR-ELEMENT.
     """
 
 
@@ -288,9 +305,11 @@ def make_unique_name_in_list(elements: Iterable[Referrable], base_name: str) -> 
 
 
 class SpecialDataElement(NamedTuple):
-    """Complex type AR:SD.
+    """Text entry (``SD``) inside a :class:`SpecialDataGroup` with optional ``gid`` identifier.
 
-    Tag variants: 'SD'
+    .. XML Mapping:
+       Complex type AR:SD.
+       Tag variants: 'SD'
     """
 
     text: str
@@ -298,9 +317,11 @@ class SpecialDataElement(NamedTuple):
 
 
 class SpecialDataValue(NamedTuple):
-    """Complex type AR:SDF.
+    """Numerical entry (``SDF``) inside a :class:`SpecialDataGroup` with optional ``gid`` identifier.
 
-    Tag variants: 'SDF'
+    .. XML Mapping:
+       Complex type AR:SDF.
+       Tag variants: 'SDF'
     """
 
     value: int | float
@@ -318,23 +339,21 @@ SpecialDataGroupContent = Union[str,
 
 
 class SpecialDataGroup(ARObject):
-    """Complex type AR:SDG.
+    """Vendor- or tool-specific special data group (``SDG``) inside :class:`AdminData`.
 
-    Tag variants: 'SDG'
+    ``content`` may be any of:
 
-    The content can be one of:
-    1. string: simple SD element with text and no GID.
-        XML: <SD>content</SD>
-    2. int or float: An SDF element with a numerical value.
-        XML: <SDF>value</SDF>
-    3. tuple[str, str]: SD element with GID as first element and content as second element.
-       XML: <SD GID="content[0]>content[1]</SD>
-    4. tuple[str, int | float]: SDF element with GID as first element and value as second element.
-       XML: <SDF GID="content[1]>content[0]</SDF>
-    5. An instance of SpecialDataElement which is the named tuple version of (3) above
-    6. An instance of SpecialDataValue which is the named tuple version of (4) above
-    7. A dictionary representing a nested SpecialDataGroup (<SDG> inside <SDG>)
-    8. A list of any combination of (1) to (7) above
+    1. ``str``: Plain text ``<SD>`` element without ``GID``.
+    2. ``int`` or ``float``: Numerical ``<SDF>`` element without ``GID``.
+    3. ``tuple[str, str]``: ``(gid, text)`` pair for ``<SD GID="...">text</SD>``.
+    4. ``tuple[str, int | float]``: ``(gid, value)`` pair for ``<SDF GID="...">value</SDF>``.
+    5. A :class:`SpecialDataElement` or :class:`SpecialDataValue` instance.
+    6. A ``dict`` representing a nested :class:`SpecialDataGroup`.
+    7. A ``list`` combining any of the forms above.
+
+    .. XML Mapping:
+       Complex type AR:SDG.
+       Tag variants: 'SDG'
     """
 
     def __init__(self,
@@ -398,9 +417,11 @@ class SpecialDataGroup(ARObject):
 
 
 class Modification(ARObject):
-    """Complex type AR:MODIFICATION.
+    """Single change entry (``change`` and optional ``reason``) within a :class:`DocRevision`.
 
-    Tag variants: 'MODIFICATION'
+    .. XML Mapping:
+       Complex type AR:MODIFICATION.
+       Tag variants: 'MODIFICATION'
     """
 
     def __init__(self,
@@ -438,9 +459,12 @@ ModificationsArgumentType = Union[tuple[ar_enum.Language, str],
 
 
 class DocRevision(ARObject):
-    """Complex type AR:DOC-REVISION.
+    """Revision history entry inside :class:`AdminData`, tracking revision label, author, date, state, and
+    :class:`Modification` items.
 
-    Tag variants: 'DOC-REVISION'
+    .. XML Mapping:
+       Complex type AR:DOC-REVISION.
+       Tag variants: 'DOC-REVISION'
     """
 
     def __init__(self,
@@ -529,9 +553,12 @@ UsedLanguageArgtype = Union[MultiLanguagePlainText,
 
 
 class AdminData(ARObject):
-    """Complex type AR:ADMIN-DATA.
+    """Administrative metadata container holding document language, revision history, and
+    :class:`SpecialDataGroup` entries.
 
-    Tag variants: 'ADMIN-DATA'
+    .. XML Mapping:
+       Complex type AR:ADMIN-DATA.
+       Tag variants: 'ADMIN-DATA'
     """
 
     def __init__(self,
@@ -621,8 +648,11 @@ class _DescribableKwargs(TypedDict, total=False):
 
 
 class Describable(ARObject):
-    """
-    Group AR:DESCRIBABLE
+    """Base class for non-named elements supporting ``desc``, ``category``, ``introduction``, and
+    ``admin_data``.
+
+    .. XML Mapping:
+       Group AR:DESCRIBABLE
     """
 
     def __init__(self,

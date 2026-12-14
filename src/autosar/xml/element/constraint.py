@@ -12,7 +12,7 @@ from autosar.xml.reference import DataConstraintRef, UnitRef
 
 
 class LimitObject(ARObject):
-    """Base class for elements that has upper and lower limits."""
+    """Base class for objects bounded by optional lower and upper limits with open/closed interval types."""
 
     def __init__(self,
                  lower_limit: int | float | None = None,
@@ -51,9 +51,12 @@ class LimitObject(ARObject):
 
 
 class ScaleConstraint(LimitObject):
-    """Complex type AR:SCALE-CONSTR.
+    """Single bounded interval with a :class:`~autosar.xml.enumeration.ScaleConstraintValidity` inside an
+    :class:`InternalConstraint` or :class:`PhysicalConstraint`.
 
-    Tag variants: 'SCALE-CONSTR'
+    .. XML Mapping:
+       Complex type AR:SCALE-CONSTR.
+       Tag variants: 'SCALE-CONSTR'
     """
 
     def __init__(self,
@@ -71,7 +74,7 @@ class ScaleConstraint(LimitObject):
 
 
 class ConstraintBase(LimitObject):
-    """Base class for data constraint rules."""
+    """Base class for internal and physical data constraint specifications."""
 
     def __init__(self,
                  lower_limit: int | float | None = None,
@@ -93,9 +96,11 @@ class ConstraintBase(LimitObject):
 
 
 class InternalConstraint(ConstraintBase):
-    """Complex type AR:INTERNAL-CONSTRS.
+    """Internal (implementation-domain) range constraint inside a :class:`DataConstraintRule`.
 
-    Tag variants: 'INTERNAL-CONSTRS'
+    .. XML Mapping:
+       Complex type AR:INTERNAL-CONSTRS.
+       Tag variants: 'INTERNAL-CONSTRS'
     """
 
     def __init__(self,
@@ -118,9 +123,11 @@ class InternalConstraint(ConstraintBase):
 
 
 class PhysicalConstraint(ConstraintBase):
-    """Complex type AR:PHYS-CONSTRS.
+    """Physical (application-domain) range constraint inside a :class:`DataConstraintRule`.
 
-    Tag variants: 'PHYS-CONSTRS'
+    .. XML Mapping:
+       Complex type AR:PHYS-CONSTRS.
+       Tag variants: 'PHYS-CONSTRS'
     """
 
     def __init__(self,
@@ -145,9 +152,11 @@ class PhysicalConstraint(ConstraintBase):
 
 
 class DataConstraintRule(ARObject):
-    """Complex type AR:DATA-CONSTR-RULE.
+    """Single rule within a :class:`DataConstraint` pairing optional internal and physical bounds.
 
-    Tag variants: 'DATA-CONSTR-RULE'
+    .. XML Mapping:
+       Complex type AR:DATA-CONSTR-RULE.
+       Tag variants: 'DATA-CONSTR-RULE'
     """
 
     def __init__(self,
@@ -161,9 +170,11 @@ class DataConstraintRule(ARObject):
 
 
 class DataConstraint(ARElement):
-    """Complex type AR:DATA-CONSTR.
+    """Data constraint element defining allowable value ranges for data types and data prototypes.
 
-    Tag variants: 'DATA-CONSTR'
+    .. XML Mapping:
+       Complex type AR:DATA-CONSTR.
+       Tag variants: 'DATA-CONSTR'
     """
 
     def __init__(self, name: str,

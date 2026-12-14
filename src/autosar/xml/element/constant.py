@@ -50,9 +50,10 @@ InitValueArgType = Union[
 
 
 class ValueSpecification(ARObject):
-    """
-    Group AR:VALUE-SPECIFICATION
-    Base class for value specifications
+    """Abstract base class for AUTOSAR initial and invalid value specifications.
+
+    .. XML Mapping:
+       Group AR:VALUE-SPECIFICATION
     """
 
     def __init__(self, label: str | None = None) -> None:
@@ -64,14 +65,21 @@ class ValueSpecification(ARObject):
     def make_value_with_check(cls,
                               value: InitValueArgType = None,
                               ) -> ValueSpecificationElement | None:
-        """
+        """Check and wrap an initial-value input into a :class:`ValueSpecification`.
 
-        Wrapper for checking and creating init values based on different value types
+        Compared to :meth:`make_value`, this helper:
 
-        The main differences compared to make_value are:
-        * Returns None if input value is None.
-        * Passes through existing value specifications.
-        * Wraps constant references, data prototype references, and rule-based values.
+        * Returns ``None`` if ``value`` is ``None``.
+        * Passes through existing :class:`ValueSpecification` instances unchanged.
+        * Wraps :class:`~autosar.xml.reference.ConstantRef`,
+          :class:`~autosar.xml.reference.DataPrototypeRef`, and
+          :class:`RuleBasedValueSpecification` instances.
+
+        Args:
+            value: Raw Python value, reference, or existing value specification.
+
+        Returns:
+            Constructed or wrapped value specification, or ``None``.
         """
         if value is not None:
             if isinstance(value, ValueSpecification):
@@ -91,29 +99,30 @@ class ValueSpecification(ARObject):
     @convenience_function
     @classmethod
     def make_value(cls, data: _ValueSpecificationInput) -> ValueSpecificationElement:
-        """
+        """Build a :class:`ValueSpecification` from raw Python data.
 
-        Builds value specification based on Python data
-        Format 1 - data is not a tuple:
-          value = data
-        Format 2 - data is 2-tuple:
-          label = data[0]
-          value = data[1]
-        Format 3 - data is a 3-tuple:
-          label = data[0]
-          value = None
-          default_pattern = data[2]
-          This format is used only when creating NotAvailableValueSpecification
+        Supported input formats:
 
-        The type of 'value' can be one of:
+        * **Format 1 (non-tuple)**: ``value = data``.
+        * **Format 2 (2-tuple)**: ``(label, value)``.
+        * **Format 3 (3-tuple)**: ``(label, None, default_pattern)`` for creating a
+          :class:`NotAvailableValueSpecification`.
 
-        1. scalar value (int, float, str)
-        2. list: (used for array and record values)
-           When using list, the first list-element must contain a string which acts as a
-           marker indicating what kind of element you want to create.
-           - "A" or "ARRAY": Will use remaining list elements to create an ArrayValueSpecification
-           - "R" or "RECORD": Will use remaining list elements to create an RecordValueSpecification
-        3. None: used for creating NotAvailableValueSpecification
+        The ``value`` component may be:
+
+        1. A scalar (``int``, ``float``, ``str``).
+        2. A ``list`` whose first element is a marker string:
+
+           * ``"A"`` or ``"ARRAY"``: Creates an :class:`ArrayValueSpecification`.
+           * ``"R"`` or ``"RECORD"``: Creates a :class:`RecordValueSpecification`.
+
+        3. ``None``: Creates a :class:`NotAvailableValueSpecification`.
+
+        Args:
+            data: Scalar, marked list, ``None``, or labeled tuple.
+
+        Returns:
+            Constructed :class:`ValueSpecification` subclass instance.
         """
         label = None
         default_pattern = None
@@ -172,9 +181,11 @@ class ValueSpecification(ARObject):
 
 
 class TextValueSpecification(ValueSpecification):
-    """
-    Complex type AR:TEXT-VALUE-SPECIFICATION
-    Tag variants: 'META-DATA-ITEM-TYPE' | 'TEXT-VALUE-SPECIFICATION'
+    """Constant string or enumerator text value specification.
+
+    .. XML Mapping:
+       Complex type AR:TEXT-VALUE-SPECIFICATION
+       Tag variants: 'META-DATA-ITEM-TYPE' | 'TEXT-VALUE-SPECIFICATION'
     """
 
     def __init__(self, label: str | None = None, value: str | None = None) -> None:
@@ -183,9 +194,11 @@ class TextValueSpecification(ValueSpecification):
 
 
 class NumericalValueSpecification(ValueSpecification):
-    """
-    Complex type AR:NUMERICAL-VALUE-SPECIFICATION
-    Tag variants: 'NUMERICAL-VALUE-SPECIFICATION'
+    """Constant scalar numeric value specification.
+
+    .. XML Mapping:
+       Complex type AR:NUMERICAL-VALUE-SPECIFICATION
+       Tag variants: 'NUMERICAL-VALUE-SPECIFICATION'
     """
 
     def __init__(self, label: str | None = None, value: int | float | None = None) -> None:
@@ -194,10 +207,12 @@ class NumericalValueSpecification(ValueSpecification):
 
 
 class NotAvailableValueSpecification(ValueSpecification):
-    """
-    Complex type AR:NOT-AVAILABLE-VALUE-SPECIFICATION
-    Tag variants: 'NOT-AVAILABLE-VALUE-SPECIFICATION'
-    Status: Draft (AUTOSAR R20-11 / schema 50)
+    """Placeholder value specification indicating an unavailable optional value (draft in AUTOSAR R20-11 /
+    schema 50).
+
+    .. XML Mapping:
+       Complex type AR:NOT-AVAILABLE-VALUE-SPECIFICATION
+       Tag variants: 'NOT-AVAILABLE-VALUE-SPECIFICATION'
     """
 
     def __init__(self,
@@ -213,9 +228,11 @@ class NotAvailableValueSpecification(ValueSpecification):
 
 
 class ReferenceValueSpecification(ValueSpecification):
-    """
-    Complex type AR:REFERENCE-VALUE-SPECIFICATION
-    Tag variants: 'REFERENCE-VALUE-SPECIFICATION'
+    """Constant value specification referencing a data prototype.
+
+    .. XML Mapping:
+       Complex type AR:REFERENCE-VALUE-SPECIFICATION
+       Tag variants: 'REFERENCE-VALUE-SPECIFICATION'
     """
 
     def __init__(self,
@@ -228,9 +245,11 @@ class ReferenceValueSpecification(ValueSpecification):
 
 
 class ArrayValueSpecification(ValueSpecification):
-    """
-    Complex type AR:ARRAY-VALUE-SPECIFICATION
-    Tag variants: 'ARRAY-VALUE-SPECIFICATION'
+    """Composite value specification holding an ordered list of array element values.
+
+    .. XML Mapping:
+       Complex type AR:ARRAY-VALUE-SPECIFICATION
+       Tag variants: 'ARRAY-VALUE-SPECIFICATION'
     """
 
     def __init__(self,
@@ -258,9 +277,11 @@ class ArrayValueSpecification(ValueSpecification):
 
 
 class RecordValueSpecification(ValueSpecification):
-    """
-    Complex type AR:RECORD-VALUE-SPECIFICATION
-    Tag variants: 'RECORD-VALUE-SPECIFICATION'
+    """Composite value specification holding ordered field values for a record or struct.
+
+    .. XML Mapping:
+       Complex type AR:RECORD-VALUE-SPECIFICATION
+       Tag variants: 'RECORD-VALUE-SPECIFICATION'
     """
 
     def __init__(self,
@@ -288,9 +309,11 @@ class RecordValueSpecification(ValueSpecification):
 
 
 class ApplicationValueSpecification(ValueSpecification):
-    """
-    Complex type AR:APPLICATION-VALUE-SPECIFICATION
-    Tag variants: 'APPLICATION-VALUE-SPECIFICATION'
+    """Application-level constant value specification holding calibration axes and values.
+
+    .. XML Mapping:
+       Complex type AR:APPLICATION-VALUE-SPECIFICATION
+       Tag variants: 'APPLICATION-VALUE-SPECIFICATION'
     """
 
     def __init__(self,
@@ -321,9 +344,11 @@ class ApplicationValueSpecification(ValueSpecification):
 
 
 class ConstantSpecification(ARElement):
-    """
-    Complex type AR:CONSTANT-SPECIFICATION
-    Tag variants: 'CONSTANT-SPECIFICATION'
+    """Named package element wrapping a :class:`ValueSpecification` for reuse across ports and parameters.
+
+    .. XML Mapping:
+       Complex type AR:CONSTANT-SPECIFICATION
+       Tag variants: 'CONSTANT-SPECIFICATION'
     """
 
     def __init__(self,
@@ -361,12 +386,12 @@ class ConstantSpecification(ARElement):
 
 
 class ConstantReference(ValueSpecification):
-    """
-    Complex type AR:CONSTANT-REFERENCE
-    Tag variants: 'CONSTANT-REFERENCE'
+    """Value specification wrapper referencing a :class:`ConstantSpecification` via
+    :class:`~autosar.xml.reference.ConstantRef`.
 
-    It's easy to confuse this with the ConstantRef class.
-    This class is just a wrapper around an instance of ConstantRef.
+    .. XML Mapping:
+       Complex type AR:CONSTANT-REFERENCE
+       Tag variants: 'CONSTANT-REFERENCE'
     """
 
     def __init__(self,
@@ -387,9 +412,11 @@ RuleArgumentElement = Union[int, float, str, NumericalValue, NumericalOrText]
 
 
 class RuleArguments(ARObject):
-    """
-    Complex type AR:RULE-ARGUMENTS
-    Tag variants: 'RULE-ARGUMENTS'
+    """Numeric or text argument list supplied to a :class:`RuleBasedValueSpecification`.
+
+    .. XML Mapping:
+       Complex type AR:RULE-ARGUMENTS
+       Tag variants: 'RULE-ARGUMENTS'
     """
 
     def __init__(self,
@@ -413,9 +440,11 @@ class RuleArguments(ARObject):
 
 
 class RuleBasedValueSpecification(ARObject):
-    """
-    Complex type AR:RULE-BASED-VALUE-SPECIFICATION
-    Tag variants: 'RULE-BASED-VALUE-SPECIFICATION' | 'RULE-BASED-VALUES'
+    """Rule-based fill specification (such as ``FILL_UNTIL_END``) generating repeated array elements.
+
+    .. XML Mapping:
+       Complex type AR:RULE-BASED-VALUE-SPECIFICATION
+       Tag variants: 'RULE-BASED-VALUE-SPECIFICATION' | 'RULE-BASED-VALUES'
     """
 
     def __init__(self,
@@ -450,9 +479,11 @@ class RuleBasedValueSpecification(ARObject):
 
 
 class RuleBasedAxisCont(ARObject):
-    """
-    Complex type AR:RULE-BASED-AXIS-CONT
-    Tag variants: 'RULE-BASED-AXIS-CONT'
+    """Rule-based axis breakpoint container for calibration curves and maps.
+
+    .. XML Mapping:
+       Complex type AR:RULE-BASED-AXIS-CONT
+       Tag variants: 'RULE-BASED-AXIS-CONT'
     """
 
     def __init__(self,
@@ -484,9 +515,11 @@ class RuleBasedAxisCont(ARObject):
 
 
 class RuleBasedValueCont(ARObject):
-    """
-    Complex type AR:RULE-BASED-VALUE-CONT
-    Tag variants: 'RULE-BASED-VALUE-CONT'
+    """Rule-based value container pairing array sizes with a :class:`RuleBasedValueSpecification`.
+
+    .. XML Mapping:
+       Complex type AR:RULE-BASED-VALUE-CONT
+       Tag variants: 'RULE-BASED-VALUE-CONT'
     """
 
     def __init__(self,
@@ -505,9 +538,11 @@ class RuleBasedValueCont(ARObject):
 
 
 class NumericalRuleBasedValueSpecification(ValueSpecification):
-    """
-    Complex type AR:NUMERICAL-RULE-BASED-VALUE-SPECIFICATION
-    Tag variants: 'NUMERICAL-RULE-BASED-VALUE-SPECIFICATION'
+    """Numeric value specification generated from a :class:`RuleBasedValueSpecification`.
+
+    .. XML Mapping:
+       Complex type AR:NUMERICAL-RULE-BASED-VALUE-SPECIFICATION
+       Tag variants: 'NUMERICAL-RULE-BASED-VALUE-SPECIFICATION'
     """
 
     def __init__(self,
@@ -520,9 +555,11 @@ class NumericalRuleBasedValueSpecification(ValueSpecification):
 
 
 class ApplicationRuleBasedValueSpecification(ValueSpecification):
-    """
-    Complex type AR:APPLICATION-RULE-BASED-VALUE-SPECIFICATION
-    Tag variants: 'APPLICATION-RULE-BASED-VALUE-SPECIFICATION'
+    """Application-level value specification combining rule-based axes and values.
+
+    .. XML Mapping:
+       Complex type AR:APPLICATION-RULE-BASED-VALUE-SPECIFICATION
+       Tag variants: 'APPLICATION-RULE-BASED-VALUE-SPECIFICATION'
     """
 
     def __init__(self,
@@ -565,9 +602,11 @@ CompoundPrimitiveArgType = Union["ApplicationRuleBasedValueSpecification", "Appl
 
 
 class CompositeRuleBasedValueSpecification(ValueSpecification):
-    """
-    Complex type AR:COMPOSITE-RULE-BASED-VALUE-SPECIFICATION
-    Tag variants: 'COMPOSITE-RULE-BASED-VALUE-SPECIFICATION'
+    """Composite value specification combining explicit elements with a rule-based fill pattern.
+
+    .. XML Mapping:
+       Complex type AR:COMPOSITE-RULE-BASED-VALUE-SPECIFICATION
+       Tag variants: 'COMPOSITE-RULE-BASED-VALUE-SPECIFICATION'
     """
 
     def __init__(self,
@@ -626,9 +665,11 @@ class CompositeRuleBasedValueSpecification(ValueSpecification):
 
 
 class ConstantSpecificationMapping(ARObject):
-    """
-    Complex type AR:CONSTANT-SPECIFICATION-MAPPING
-    Tag variants: 'CONSTANT-SPECIFICATION-MAPPING'
+    """Single mapping pairing an application-level constant with an implementation-level constant.
+
+    .. XML Mapping:
+       Complex type AR:CONSTANT-SPECIFICATION-MAPPING
+       Tag variants: 'CONSTANT-SPECIFICATION-MAPPING'
     """
 
     def __init__(self,
@@ -644,9 +685,11 @@ class ConstantSpecificationMapping(ARObject):
 
 
 class ConstantSpecificationMappingSet(ARElement):
-    """
-    Complex type AR:CONSTANT-SPECIFICATION-MAPPING-SET
-    Tag variants: 'CONSTANT-SPECIFICATION-MAPPING-SET'
+    """Collection of :class:`ConstantSpecificationMapping` entries referenced by an internal behavior.
+
+    .. XML Mapping:
+       Complex type AR:CONSTANT-SPECIFICATION-MAPPING-SET
+       Tag variants: 'CONSTANT-SPECIFICATION-MAPPING-SET'
     """
 
     def __init__(self,

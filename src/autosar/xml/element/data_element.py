@@ -16,9 +16,11 @@ from autosar.xml.reference import (
 
 
 class ArVariableInImplementationDataInstanceRef(ARObject):
-    """
-    Complex type AR:AR-VARIABLE-IN-IMPLEMENTATION-DATA-INSTANCE-REF
-    Tag variants: 'AUTOSAR-VARIABLE-IN-IMPL-DATATYPE' | 'IMPLEMENTATION-DATA-TYPE-ELEMENT'
+    """Instance reference pointing to a variable prototype nested inside an implementation data type.
+
+    .. XML Mapping:
+       Complex type AR:AR-VARIABLE-IN-IMPLEMENTATION-DATA-INSTANCE-REF
+       Tag variants: 'AUTOSAR-VARIABLE-IN-IMPL-DATATYPE' | 'IMPLEMENTATION-DATA-TYPE-ELEMENT'
     """
 
     ContextDataPrototypeArgType = Union[AbstractImplementationDataTypeElementRef,
@@ -66,9 +68,11 @@ class ArVariableInImplementationDataInstanceRef(ARObject):
 
 
 class VariableInAtomicSWCTypeInstanceRef(ARObject):
-    """
-    Complex type AR:VARIABLE-IN-ATOMIC-SWC-TYPE-INSTANCE-REF
-    Tag variants: 'AUTOSAR-VARIABLE-IREF'
+    """Instance reference identifying a port prototype and target data element on an atomic SWC.
+
+    .. XML Mapping:
+       Complex type AR:VARIABLE-IN-ATOMIC-SWC-TYPE-INSTANCE-REF
+       Tag variants: 'AUTOSAR-VARIABLE-IREF'
     """
 
     ContextDataPrototypeArgType = Union[ApplicationCompositeElementDataPrototypeRef,
@@ -114,11 +118,13 @@ class VariableInAtomicSWCTypeInstanceRef(ARObject):
 
 
 class AutosarVariableRef(ARObject):
-    """
-    Complex type AR:AUTOSAR-VARIABLE-REF
-    Tag variants: 'ACCESSED-VARIABLE' | 'AUTOSAR-VARIABLE' | 'NV-RAM-BLOCK-ELEMENT' |
-                  'READ-NV-DATA' | 'USED-DATA-ELEMENT' | 'VARIABLE-INSTANCE' |
-                  'WRITTEN-NV-DATA' | 'WRITTEN-READ-NV-DATA'
+    """Reference wrapper pointing to a port data element, local variable, or implementation variable.
+
+    .. XML Mapping:
+       Complex type AR:AUTOSAR-VARIABLE-REF
+       Tag variants: 'ACCESSED-VARIABLE' | 'AUTOSAR-VARIABLE' | 'NV-RAM-BLOCK-ELEMENT' |
+       'READ-NV-DATA' | 'USED-DATA-ELEMENT' | 'VARIABLE-INSTANCE' |
+       'WRITTEN-NV-DATA' | 'WRITTEN-READ-NV-DATA'
     """
 
     def __init__(self,
@@ -145,9 +151,11 @@ class AutosarVariableRef(ARObject):
 
 
 class ParameterInAtomicSwcTypeInstanceRef(ARObject):
-    """
-    Complex type AR:PARAMETER-IN-ATOMIC-SWC-TYPE-INSTANCE-REF
-    Tag variants: 'AUTOSAR-PARAMETER-IREF'
+    """Instance reference identifying a parameter port prototype and target parameter on an atomic SWC.
+
+    .. XML Mapping:
+       Complex type AR:PARAMETER-IN-ATOMIC-SWC-TYPE-INSTANCE-REF
+       Tag variants: 'AUTOSAR-PARAMETER-IREF'
     """
 
     def __init__(self,
@@ -174,10 +182,12 @@ class ParameterInAtomicSwcTypeInstanceRef(ARObject):
 
 
 class AutosarParameterRef(ARObject):
-    """
-    Complex type AR:AUTOSAR-PARAMETER-REF
-    Tag variants: 'ACCESSED-PARAMETER' | 'AR-PARAMETER' | 'PARAMETER-INSTANCE' |
-                  'USED-PARAMETER-ELEMENT'
+    """Reference wrapper pointing to a port parameter or SWC-local calibration parameter.
+
+    .. XML Mapping:
+       Complex type AR:AUTOSAR-PARAMETER-REF
+       Tag variants: 'ACCESSED-PARAMETER' | 'AR-PARAMETER' | 'PARAMETER-INSTANCE' |
+       'USED-PARAMETER-ELEMENT'
     """
 
     def __init__(self,

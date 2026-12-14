@@ -15,9 +15,11 @@ from autosar.xml.reference import PackageRef
 
 
 class Package(CollectableElement):
-    """
-    Complex type AR:AR-PACKAGE
-    Tag variants: 'AR-PACKAGE'
+    """Hierarchical AUTOSAR package container holding elements and sub-packages.
+
+    .. XML Mapping:
+       Complex type AR:AR-PACKAGE
+       Tag variants: 'AR-PACKAGE'
     """
 
     def __init__(self, name: str, **kwargs: Unpack[_IdentifiableKwargs]) -> None:
@@ -137,8 +139,8 @@ class Package(CollectableElement):
 
 
 class BehaviorSettings:
-    """
-    Enables users to customize settings in SwcInternalBehavior such as naming conventions.
+    """Configuration object customizing auto-generated naming prefixes for events and access points in
+    :class:`~autosar.xml.element.SwcInternalBehavior`.
     """
 
     def __init__(self) -> None:
@@ -205,9 +207,7 @@ class BehaviorSettings:
 
 
 class PackageCollection(Searchable):
-    """
-    Base class that maintains a collection of AUTOSAR packages
-    """
+    """Base collection managing a hierarchy of root :class:`Package` objects and reference lookups."""
 
     def __init__(self, packages: list[Package] | None = None,
                  behavior_settings: BehaviorSettings | None = None) -> None:

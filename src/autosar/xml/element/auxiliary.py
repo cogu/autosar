@@ -9,9 +9,11 @@ from autosar.xml.reference import SwAddrMethodRef
 
 
 class SwAddrMethod(ARElement):
-    """Complex type AR:SW-ADDR-METHOD.
+    """Software address method defining memory-section allocation properties for data and code.
 
-    Tag variants: 'SW-ADDR-METHOD'
+    .. XML Mapping:
+       Complex type AR:SW-ADDR-METHOD.
+       Tag variants: 'SW-ADDR-METHOD'
     """
 
     def __init__(self, name: str, **kwargs: Unpack[_IdentifiableKwargs]) -> None:

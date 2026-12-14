@@ -11,9 +11,11 @@ from autosar.xml.reference import TriggerRef
 
 
 class DataFilter(ARObject):
-    """
-    Complex type AR:DATA-FILTER
-    Tag variants: 'DATA-FILTER' | 'FILTER'
+    """Receiver data filter specification controlling when incoming S/R values are accepted.
+
+    .. XML Mapping:
+       Complex type AR:DATA-FILTER
+       Tag variants: 'DATA-FILTER' | 'FILTER'
     """
 
     def __init__(self,
@@ -43,8 +45,10 @@ class DataFilter(ARObject):
 
 
 class EngineeringObject(ARObject):
-    """
-    Group AR:ENGINEERING-OBJECT
+    """Base class describing an engineering artifact (label, category, and revision labels).
+
+    .. XML Mapping:
+       Group AR:ENGINEERING-OBJECT
     """
 
     def __init__(self,
@@ -58,18 +62,20 @@ class EngineeringObject(ARObject):
 
 
 class AutosarEngineeringObject(EngineeringObject):
-    """
-    Complex type AR:AUTOSAR-ENGINEERING-OBJECT
-    Tag variants: 'ARTIFACT-DESCRIPTOR' | 'AUTOSAR-ENGINEERING-OBJECT'
+    """Concrete AUTOSAR engineering artifact descriptor (e.g. source or header file metadata).
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:AUTOSAR-ENGINEERING-OBJECT
+       Tag variants: 'ARTIFACT-DESCRIPTOR' | 'AUTOSAR-ENGINEERING-OBJECT'
     """
 
 
 class Code(Identifiable):
-    """
-    Complex type AR:CODE
-    Tag variants: 'CODE'
+    """Code descriptor referencing artifact descriptors for an AUTOSAR implementation.
+
+    .. XML Mapping:
+       Complex type AR:CODE
+       Tag variants: 'CODE'
     """
 
     def __init__(self,
@@ -97,8 +103,10 @@ class Code(Identifiable):
 
 
 class Implementation(ARElement):
-    """
-    Group AR:IMPLEMENTATION
+    """Base class for AUTOSAR implementation descriptions referencing code descriptors and software versions.
+
+    .. XML Mapping:
+       Group AR:IMPLEMENTATION
     """
 
     def __init__(self,
@@ -139,8 +147,10 @@ class Implementation(ARElement):
 
 
 class ImplementationProps(Referrable):
-    """
-    Group AR:IMPLEMENTATION-PROPS
+    """Base class for implementation-level properties such as custom C ``symbol`` names.
+
+    .. XML Mapping:
+       Group AR:IMPLEMENTATION-PROPS
     """
 
     def __init__(self,
@@ -152,17 +162,18 @@ class ImplementationProps(Referrable):
 
 
 class MultidimensionalTime(ARObject):
-    """
-    Complex type AR:MULTIDIMENSIONAL-TIME
-    Tag variants: 'ACCURACY' | 'ACCURACY-EXT' | 'ACCURACY-INT' | 'AGE' |
-                  'BEST-CASE-EXECUTION-TIME' | 'ESTIMATED-EXECUTION-TIME' | 'JITTER' |
-                  'LOWER-BOUND' | 'MAXIMUM' | 'MAXIMUM-EXECUTION-TIME' |
-                  'MAXIMUM-INTER-ARRIVAL-TIME' | 'MINIMUM' | 'MINIMUM-EXECUTION-TIME' |
-                  'MINIMUM-INTER-ARRIVAL-TIME' | 'NOMINAL' | 'NOMINAL-EXECUTION-TIME' |
-                  'PATTERN-JITTER' | 'PATTERN-LENGTH' | 'PATTERN-PERIOD' | 'PERIOD' |
-                  'SIGNAL-AGE' | 'SW-REFRESH-TIMING' | 'TIME-VALUE' | 'TOLERANCE' |
-                  'TRIGGER-PERIOD' | 'UPPER-BOUND' | 'WORST-CASE-EXECUTION-TIME'
+    """Time value represented in CSE (Code for Scaling of Engineering units) ticks or seconds.
 
+    .. XML Mapping:
+       Complex type AR:MULTIDIMENSIONAL-TIME
+       Tag variants: 'ACCURACY' | 'ACCURACY-EXT' | 'ACCURACY-INT' | 'AGE' |
+       'BEST-CASE-EXECUTION-TIME' | 'ESTIMATED-EXECUTION-TIME' | 'JITTER' |
+       'LOWER-BOUND' | 'MAXIMUM' | 'MAXIMUM-EXECUTION-TIME' |
+       'MAXIMUM-INTER-ARRIVAL-TIME' | 'MINIMUM' | 'MINIMUM-EXECUTION-TIME' |
+       'MINIMUM-INTER-ARRIVAL-TIME' | 'NOMINAL' | 'NOMINAL-EXECUTION-TIME' |
+       'PATTERN-JITTER' | 'PATTERN-LENGTH' | 'PATTERN-PERIOD' | 'PERIOD' |
+       'SIGNAL-AGE' | 'SW-REFRESH-TIMING' | 'TIME-VALUE' | 'TOLERANCE' |
+       'TRIGGER-PERIOD' | 'UPPER-BOUND' | 'WORST-CASE-EXECUTION-TIME'
     """
 
     def __init__(self, time_base: int | None = None, scaling_factor: int | None = None) -> None:
@@ -176,9 +187,11 @@ class MultidimensionalTime(ARObject):
 
 
 class Trigger(Identifiable):
-    """
-    Complex type AR:TRIGGER
-    Tag variants: 'TRIGGER'
+    """Trigger prototype emitted through a :class:`~autosar.xml.element.TriggerInterface`.
+
+    .. XML Mapping:
+       Complex type AR:TRIGGER
+       Tag variants: 'TRIGGER'
     """
 
     def __init__(self,
