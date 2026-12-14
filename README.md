@@ -158,8 +158,6 @@ Methods in the simple API:
 * Workspace.find_element
 * Workspace.get_package
 
-For for more information, see the [Simple API - User Guide](doc/markdown/simple_api_user_guide.md) that demonstrates the use of this API.
-
 #### Advanced API - Requires namespaces
 
 The advanced API is recomended for larger projects. It requires you to write custom template classes in addition to creating namespaces.

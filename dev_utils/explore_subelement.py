@@ -1323,8 +1323,8 @@ def main():
     )
     parser.add_argument(
         "--schema", "-s",
-        default="doc/schema/AUTOSAR_00051.xsd",
-        help="Path to AUTOSAR XSD schema file (default: doc/schema/AUTOSAR_00051.xsd)"
+        default="references/schema/AUTOSAR_00051.xsd",
+        help="Path to AUTOSAR XSD schema file (default: references/schema/AUTOSAR_00051.xsd)"
     )
     parser.add_argument(
         "--include-inherited", "-i",

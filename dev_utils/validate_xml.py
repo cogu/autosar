@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """AUTOSAR XML Schema Validator.
 
-Validates AUTOSAR XML (*.arxml, *.xml) against schemas in doc/schema.
+Validates AUTOSAR XML (*.arxml, *.xml) against schemas in references/schema.
 """
 
 # pylint: disable=duplicate-code
@@ -211,12 +211,12 @@ def main():
     repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 
     parser = argparse.ArgumentParser(
-        description="Validate AUTOSAR XML files against schemas in doc/schema."
+        description="Validate AUTOSAR XML files against schemas in references/schema."
     )
     parser.add_argument(
         'targets',
         nargs='*',
-        help="Target files or directories. Default: examples/xml and template"
+        help="Target files or directories. Default: examples/xml and examples/demo_system"
     )
     parser.add_argument(
         '--schema', '-s',
@@ -225,13 +225,13 @@ def main():
     )
     parser.add_argument(
         '--schema-dir',
-        default=os.path.join(repo_root, 'doc', 'schema'),
-        help="Directory containing AUTOSAR XSD files (default: doc/schema)"
+        default=os.path.join(repo_root, 'references', 'schema'),
+        help="Directory containing AUTOSAR XSD files (default: references/schema)"
     )
     parser.add_argument(
         '--all', '-a',
         action='store_true',
-        help="Validate all ARXML files in both examples/ and usage_tests/"
+        help="Validate all ARXML files under examples/"
     )
     parser.add_argument(
         '--verbose', '-v',
@@ -246,7 +246,6 @@ def main():
     if args.all:
         target_paths = [
             os.path.join(repo_root, 'examples'),
-            os.path.join(repo_root, 'usage_tests')
         ]
     elif args.targets:
         target_paths = args.targets

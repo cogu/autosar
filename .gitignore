@@ -1,6 +1,6 @@
 .venv/
 build/
-usage_tests/
+docs/_build/
 **/autosar.egg-info/
 **/__pycache__/
 **/data/*.xsd
