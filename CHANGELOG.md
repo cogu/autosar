@@ -5,6 +5,19 @@ For legacy `v0.4.x` releases, see the `maintenance/0.4` branch.
 
 ## [Unreleased]
 
+### Added
+
+* Added Sphinx documentation in `docs/` with Read the Docs support (`.readthedocs.yaml`):
+  * User guides for Getting Started, Templates & Namespaces, Semantic Model (`autosar.model`),
+    and Contract-Phase RTE Generator (`autosar.generator`).
+  * API Reference covering `autosar.xml`, `autosar.model`, and `autosar.generator`.
+* Added Google-style docstrings across `autosar.xml`.
+
+### Changed
+
+* Moved AUTOSAR XSD schema files from `doc/schema/` to `references/schema/` and retired the
+  legacy `doc/` directory and `build_docs` scripts.
+
 ## [v0.5.10] - 2026-12-13
 
 ### Added
