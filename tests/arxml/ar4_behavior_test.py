@@ -299,7 +299,7 @@ class ARXML4BehaviorTest(ARXMLTestClass):
         self.assertIsInstance(swc2, autosar.component.ApplicationSoftwareComponent)
         self.assertEqual(len(swc2.behavior.portAPIOptions), 1)
         portAPIOptions = swc2.behavior.portAPIOptions[0]
-        self.assertIsNotNone(portAPIOptions.transformerErrorHandling)
+        self.assertIs(portAPIOptions.transformerErrorHandling, False)
 
 
     def test_port_api_option_transformer_error_handling_true(self):
@@ -319,7 +319,7 @@ class ARXML4BehaviorTest(ARXMLTestClass):
         self.assertIsInstance(swc2, autosar.component.ApplicationSoftwareComponent)
         self.assertEqual(len(swc2.behavior.portAPIOptions), 1)
         portAPIOptions = swc2.behavior.portAPIOptions[0]
-        self.assertIsNotNone(portAPIOptions.transformerErrorHandling)
+        self.assertIs(portAPIOptions.transformerErrorHandling, True)
 
 if __name__ == '__main__':
 
