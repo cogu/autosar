@@ -1,15 +1,19 @@
 Core Elements, Packages, Units & Common Structure
 =================================================
 
-Packages & Collections (``autosar.xml.element.package``)
---------------------------------------------------------
+Packages & Collections
+----------------------
+
+**Module:** ``autosar.xml.element.package``
 
 .. automodule:: autosar.xml.element.package
    :members:
    :show-inheritance:
 
-Core Hierarchy & AdminData (``autosar.xml.element._base``)
-----------------------------------------------------------
+Core Hierarchy & AdminData
+--------------------------
+
+**Module:** ``autosar.xml.element._base``
 
 .. automodule:: autosar.xml.element._base
    :members:
@@ -17,6 +21,8 @@ Core Hierarchy & AdminData (``autosar.xml.element._base``)
 
 Auxiliary Objects & Units
 -------------------------
+
+**Modules:** ``autosar.xml.element.auxiliary``, ``autosar.xml.element.unit``
 
 .. automodule:: autosar.xml.element.auxiliary
    :members:
@@ -26,8 +32,10 @@ Auxiliary Objects & Units
    :members:
    :show-inheritance:
 
-Common Structure (``autosar.xml.element.common``)
--------------------------------------------------
+Common Structure
+----------------
+
+**Module:** ``autosar.xml.element.common``
 
 .. automodule:: autosar.xml.element.common
    :members:

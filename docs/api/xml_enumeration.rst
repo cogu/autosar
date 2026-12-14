@@ -1,5 +1,7 @@
-Enumerations (``autosar.xml.enumeration``)
-==========================================
+Enumerations
+============
+
+**Module:** ``autosar.xml.enumeration``
 
 .. automodule:: autosar.xml.enumeration
    :members:

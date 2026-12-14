@@ -1,5 +1,7 @@
-Workspace & Namespaces (``autosar.xml.workspace``)
-==================================================
+Workspace & Namespaces
+======================
+
+**Module:** ``autosar.xml.workspace``
 
 .. autoclass:: autosar.xml.workspace.Workspace
    :members:

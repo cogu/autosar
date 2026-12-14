@@ -1,5 +1,7 @@
-References (``autosar.xml.reference``)
-======================================
+References
+==========
+
+**Module:** ``autosar.xml.reference``
 
 .. automodule:: autosar.xml.reference
    :members:

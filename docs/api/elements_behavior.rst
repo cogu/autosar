@@ -1,5 +1,7 @@
-Internal Behavior (``autosar.xml.element.internal_behavior``)
-=============================================================
+Internal Behavior
+=================
+
+**Module:** ``autosar.xml.element.internal_behavior``
 
 .. automodule:: autosar.xml.element.internal_behavior
    :members:

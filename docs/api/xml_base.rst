@@ -1,8 +1,10 @@
 Base Classes & Exceptions
 =========================
 
-Base Classes (``autosar.xml.base``)
------------------------------------
+Base Classes
+------------
+
+**Module:** ``autosar.xml.base``
 
 .. autoclass:: autosar.xml.base.ARObject
    :members:
@@ -13,8 +15,10 @@ Base Classes (``autosar.xml.base``)
 
 .. autofunction:: autosar.xml.base.convenience_function
 
-Exceptions (``autosar.xml.exception``)
---------------------------------------
+Exceptions
+----------
+
+**Module:** ``autosar.xml.exception``
 
 .. automodule:: autosar.xml.exception
    :members:

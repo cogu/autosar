@@ -1,5 +1,7 @@
-Templates (``autosar.xml.template``)
-====================================
+Templates
+=========
+
+**Module:** ``autosar.xml.template``
 
 Core Template Classes & Decorators
 ----------------------------------

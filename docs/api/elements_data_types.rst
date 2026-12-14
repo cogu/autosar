@@ -1,15 +1,19 @@
 Data Types & Data Elements
 ==========================
 
-Data Types & Prototypes (``autosar.xml.element.data_type``)
------------------------------------------------------------
+Data Types & Prototypes
+-----------------------
+
+**Module:** ``autosar.xml.element.data_type``
 
 .. automodule:: autosar.xml.element.data_type
    :members:
    :show-inheritance:
 
-Instance References (``autosar.xml.element.data_element``)
-----------------------------------------------------------
+Instance References
+-------------------
+
+**Module:** ``autosar.xml.element.data_element``
 
 .. automodule:: autosar.xml.element.data_element
    :members:

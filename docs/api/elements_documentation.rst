@@ -1,5 +1,7 @@
-Documentation Elements (``autosar.xml.element.documentation``)
-==============================================================
+Documentation Elements
+======================
+
+**Module:** ``autosar.xml.element.documentation``
 
 .. automodule:: autosar.xml.element.documentation
    :members:

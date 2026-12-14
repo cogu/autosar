@@ -1,5 +1,7 @@
-RTE Contract-Phase Generators (``autosar.generator``)
-=====================================================
+RTE Contract-Phase Generators
+=============================
+
+**Package:** ``autosar.generator``
 
 Facade & Configuration
 ----------------------

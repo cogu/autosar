@@ -1,15 +1,19 @@
 Service Dependencies & Service Needs
 ====================================
 
-Service Dependencies (``autosar.xml.element.service_dependency``)
------------------------------------------------------------------
+Service Dependencies
+--------------------
+
+**Module:** ``autosar.xml.element.service_dependency``
 
 .. automodule:: autosar.xml.element.service_dependency
    :members:
    :show-inheritance:
 
-Service Needs (``autosar.xml.element.service_needs``)
------------------------------------------------------
+Service Needs
+-------------
+
+**Module:** ``autosar.xml.element.service_needs``
 
 .. automodule:: autosar.xml.element.service_needs
    :members:
