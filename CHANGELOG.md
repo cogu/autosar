@@ -9,7 +9,7 @@ For legacy `v0.4.x` releases, see the `maintenance/0.4` branch.
 
 * Added Sphinx documentation in `docs/` with Read the Docs support (`.readthedocs.yaml`):
   * User guides for Getting Started, Templates & Namespaces, Semantic Model (`autosar.model`),
-    and Contract-Phase RTE Generator (`autosar.generator`).
+    Contract-Phase RTE Generator (`autosar.generator`), and Migrating from v0.4.x to v0.5.x.
   * API Reference covering `autosar.xml`, `autosar.model`, and `autosar.generator`.
 * Added Google-style docstrings across `autosar.xml`.
 

@@ -12,3 +12,4 @@ and RTE contract-phase C header generation.
    templates_and_namespaces
    semantic_model
    contract_phase_generator
+   migration_v04_to_v05
