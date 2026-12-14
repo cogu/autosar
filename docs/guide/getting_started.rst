@@ -200,6 +200,9 @@ Output:
 
     InactiveActive_T: <class 'autosar.xml.element.data_type.ImplementationDataType'>
 
+For traversing entire package trees, loading multiple ARXML files into a single workspace, and
+handling unsupported XML tags in third-party files, see :doc:`reading_arxml`.
+
 Next Steps
 ----------
 
