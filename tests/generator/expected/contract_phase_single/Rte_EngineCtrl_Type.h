@@ -8,14 +8,18 @@ extern "C"
 {
 #endif
 
+#ifndef RTE_MODETYPE_EngineMode
+#define RTE_MODETYPE_EngineMode
+typedef uint8 Rte_ModeType_EngineMode;
+#endif
 #ifndef RTE_TRANSITION_EngineMode
-#define RTE_TRANSITION_EngineMode 2U
+#define RTE_TRANSITION_EngineMode (2U)
 #endif
 #ifndef RTE_MODE_EngineMode_IDLE
-#define RTE_MODE_EngineMode_IDLE 0U
+#define RTE_MODE_EngineMode_IDLE (0U)
 #endif
 #ifndef RTE_MODE_EngineMode_RUNNING
-#define RTE_MODE_EngineMode_RUNNING 1U
+#define RTE_MODE_EngineMode_RUNNING (1U)
 #endif
 
 #ifdef __cplusplus

@@ -183,13 +183,16 @@ class AppHeaderGenerator:
         # [SWS_Rte_07677]: no additional capitalization applied to <SWC>.
         guard = f"RTE_{sym}_H"
 
-        # [SWS_Rte_01006], [SWS_Rte_07131], [SWS_Rte_07924]
+        # [SWS_Rte_01006], [SWS_Rte_05107], [SWS_Rte_07131], [SWS_Rte_07924]
         includes = [
             C.ifndef_directive("RTE_CORE"),
             C.ifdef_directive("RTE_APPLICATION_HEADER_FILE"),
             C.error_directive("Multiple application header files included."),
             C.endif_directive(),
             C.define_directive("RTE_APPLICATION_HEADER_FILE"),
+            C.ifndef_directive("RTE_PTR2ARRAYBASETYPE_PASSING"),
+            C.define_directive("RTE_PTR2ARRAYBASETYPE_PASSING"),
+            C.endif_directive(),
             C.endif_directive(),
             C.blank(),
             C.include_directive(f"Rte_{sym}_Type.h"),
@@ -219,7 +222,10 @@ class AppHeaderGenerator:
             return
         code.append(C.blank())
         for init in self.component.init_values:
-            val_str = format_c_literal(init.value, init.suffix, parenthesize_negative=True)
+            if init.is_boolean:
+                val_str = "(TRUE)" if init.value else "(FALSE)"
+            else:
+                val_str = format_c_literal(init.value, init.suffix, parenthesize=True)
             code.append(C.define_directive(init.macro_name, val_str))
 
     def _append_application_errors(self, code: cfile.core.Sequence) -> None:
@@ -229,7 +235,7 @@ class AppHeaderGenerator:
         for err in self.component.application_errors:
             code.extend(C.sequence([
                 C.ifndef_directive(err.macro_name),
-                C.define_directive(err.macro_name, f"{err.error_code}U"),
+                C.define_directive(err.macro_name, f"({err.error_code}U)"),
                 C.endif_directive(),
             ]))
 

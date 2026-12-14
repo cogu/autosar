@@ -65,7 +65,12 @@ Std_ReturnType check_base_types(void)
     (void)osek_status;
     return (STD_HIGH == STD_ON && STD_LOW == STD_OFF && STD_ACTIVE != STD_IDLE &&
             FALSE == (boolean)0 && E_NOT_OK != E_OK && RTE_E_OK == 0U &&
-            RTE_E_UNCONNECTED == 134U) ? RTE_E_OK : E_NOT_OK;
+            RTE_E_UNCONNECTED == 134U &&
+            Rte_HasOverlayedError(RTE_E_LOST_DATA) &&
+            !Rte_HasOverlayedError(RTE_E_OK) &&
+            Rte_IsInfrastructureError(RTE_E_UNCONNECTED) &&
+            !Rte_IsInfrastructureError(RTE_E_INVALID) &&
+            Rte_ApplicationError(RTE_E_INVALID) == 1U) ? RTE_E_OK : E_NOT_OK;
 }
 """,
             )

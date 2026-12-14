@@ -1,5 +1,5 @@
-#ifndef RTE_TYPE_H_
-#define RTE_TYPE_H_
+#ifndef RTE_TYPE_H
+#define RTE_TYPE_H
 
 /***********************************
 *             INCLUDES             *
@@ -32,4 +32,4 @@ typedef struct Rte_struct_VehicleStatus_T VehicleStatus_T;
 }
 #endif // extern "C"
 
-#endif // RTE_TYPE_H_
+#endif // RTE_TYPE_H

@@ -89,7 +89,7 @@ class AppTypeGenerator:
         code.append(C.blank())
         for lit in self.component.enum_literals:
             macro = lit.macro_name
-            value_str = format_c_literal(lit.value, lit.suffix, parenthesize_negative=True)
+            value_str = format_c_literal(lit.value, lit.suffix, parenthesize=True)
             code.extend(C.sequence([
                 C.ifndef_directive(macro),
                 C.define_directive(macro, value_str),
@@ -103,16 +103,16 @@ class AppTypeGenerator:
         for bfl in self.component.bitfield_constants:
             code.extend(C.sequence([
                 C.ifndef_directive(bfl.mask_macro_name),
-                C.define_directive(bfl.mask_macro_name, f"{bfl.mask}U"),
+                C.define_directive(bfl.mask_macro_name, f"({bfl.mask}U)"),
                 C.endif_directive(),
             ]))
             if bfl.start_bit is not None and bfl.bit_length is not None:
                 code.extend(C.sequence([
                     C.ifndef_directive(bfl.start_macro_name),
-                    C.define_directive(bfl.start_macro_name, f"{bfl.start_bit}U"),
+                    C.define_directive(bfl.start_macro_name, f"({bfl.start_bit}U)"),
                     C.endif_directive(),
                     C.ifndef_directive(bfl.length_macro_name),
-                    C.define_directive(bfl.length_macro_name, f"{bfl.bit_length}U"),
+                    C.define_directive(bfl.length_macro_name, f"({bfl.bit_length}U)"),
                     C.endif_directive(),
                 ]))
 
@@ -132,14 +132,14 @@ class AppTypeGenerator:
                 code.append(
                     C.define_directive(
                         rng.lower_macro_name,
-                        format_c_literal(rng.lower_limit, rng.suffix, parenthesize_negative=True),
+                        format_c_literal(rng.lower_limit, rng.suffix, parenthesize=True),
                     )
                 )
             if rng.upper_limit is not None:
                 code.append(
                     C.define_directive(
                         rng.upper_macro_name,
-                        format_c_literal(rng.upper_limit, rng.suffix, parenthesize_negative=True),
+                        format_c_literal(rng.upper_limit, rng.suffix, parenthesize=True),
                     )
                 )
 
@@ -151,7 +151,7 @@ class AppTypeGenerator:
             code.append(
                 C.define_directive(
                     inv.macro_name,
-                    format_c_literal(inv.value, inv.suffix, parenthesize_negative=True),
+                    format_c_literal(inv.value, inv.suffix, parenthesize=True),
                 )
             )
 
@@ -160,15 +160,22 @@ class AppTypeGenerator:
             return
         for group in self.component.mode_groups:
             code.append(C.blank())
+            underlying_type = group.impl_type.symbol_name if group.impl_type is not None else "uint8"
+            code.extend(C.sequence([
+                C.ifndef_directive(group.type_guard_name),
+                C.define_directive(group.type_guard_name),
+                C.typedef_statement(group.c_type_name, underlying_type),
+                C.endif_directive(),
+            ]))
             code.extend(C.sequence([
                 C.ifndef_directive(group.transition_macro_name),
-                C.define_directive(group.transition_macro_name, f"{group.transition_value}U"),
+                C.define_directive(group.transition_macro_name, f"({group.transition_value}U)"),
                 C.endif_directive(),
             ]))
             for mode in group.modes:
                 code.extend(C.sequence([
                     C.ifndef_directive(mode.macro_name),
-                    C.define_directive(mode.macro_name, f"{mode.value}U"),
+                    C.define_directive(mode.macro_name, f"({mode.value}U)"),
                     C.endif_directive(),
                 ]))
 

@@ -358,10 +358,10 @@ void verify_app_types(void)
     GearState_T gear_inv = InvalidValue_GearState_T;
     sint32 off_lo = TrimOffset_T_LowerLimit;
     sint32 off_hi = TrimOffset_T_UpperLimit;
-    uint8 m_tr = RTE_TRANSITION_EcuMode;
-    uint8 m_run = RTE_MODE_EcuMode_RUN;
-    uint8 ds_tr = RTE_TRANSITION_DS_DiagSession;
-    uint8 ds_ext = RTE_MODE_DS_DiagSession_EXTENDED;
+    Rte_ModeType_EcuMode m_tr = RTE_TRANSITION_EcuMode;
+    Rte_ModeType_EcuMode m_run = RTE_MODE_EcuMode_RUN;
+    Rte_ModeType_DS_DiagSession ds_tr = RTE_TRANSITION_DS_DiagSession;
+    Rte_ModeType_DS_DiagSession ds_ext = RTE_MODE_DS_DiagSession_EXTENDED;
     SensorFrame_T frame;
     frame.availabilityBitfield[0] = 0U;
     frame.seqNum = 1U;
@@ -441,10 +441,54 @@ void verify_app_types(void)
         # Opt-in: emits Rpm_T limits, but still skips Platform_Types.h uint16 limits
         opt_in_cfg = autosar.generator.GeneratorConfig.standalone(emit_impl_type_limits=True)
         opt_in_hdr = autosar.generator.AppTypeGenerator(comp, config=opt_in_cfg).write_str()
-        self.assertIn("#define Rpm_T_LowerLimit 0U", opt_in_hdr)
-        self.assertIn("#define Rpm_T_UpperLimit 10000U", opt_in_hdr)
+        self.assertIn("#define Rpm_T_LowerLimit (0U)", opt_in_hdr)
+        self.assertIn("#define Rpm_T_UpperLimit (10000U)", opt_in_hdr)
         self.assertNotIn("uint16_LowerLimit", opt_in_hdr)
         self.assertNotIn("uint16_UpperLimit", opt_in_hdr)
+
+    def test_platform_boolean_compu_method_literals_are_skipped(self):
+        ws = Workspace()
+        base_pkg, compu_pkg, impl_pkg, if_pkg, swc_pkg = ws.make_packages(
+            "DataTypes/BaseTypes",
+            "DataTypes/CompuMethods",
+            "DataTypes/ImplementationDataTypes",
+            "PortInterfaces",
+            "ComponentTypes",
+        )
+        bt_bool = ar_element.SwBaseType("boolean", size=8, encoding="BOOLEAN")
+        base_pkg.append(bt_bool)
+        cm_bool = ar_element.CompuMethod(
+            "boolean_CompuMethod",
+            category="TEXTTABLE",
+            int_to_phys=ar_element.Computation.make_value_table(["FALSE", "TRUE"]),
+        )
+        compu_pkg.append(cm_bool)
+        plat_bool = ar_element.ImplementationDataType(
+            "boolean",
+            category="VALUE",
+            sw_data_def_props=ar_element.SwDataDefPropsConditional(
+                base_type_ref=bt_bool.ref(),
+                compu_method_ref=cm_bool.ref(),
+            ),
+            type_emitter="Platform_Types.h",
+        )
+        impl_pkg.append(plat_bool)
+        sr_if = ar_element.SenderReceiverInterface(
+            "SR_Flag",
+            data_elements=[ar_element.VariableDataPrototype("Flag", type_ref=plat_bool.ref())],
+        )
+        if_pkg.append(sr_if)
+        swc = ar_element.ApplicationSoftwareComponentType(
+            "FlagSwc",
+            ports=[ar_element.RequirePortPrototype("R_Flag", port_interface_ref=sr_if.ref())],
+            internal_behavior=ar_element.SwcInternalBehavior("FlagSwc_IB"),
+        )
+        swc_pkg.append(swc)
+
+        comp = ComponentModel.from_xml(ws, swc)
+        hdr = autosar.generator.AppTypeGenerator(comp).write_str()
+        self.assertNotIn("#define FALSE", hdr)
+        self.assertNotIn("#define TRUE", hdr)
 
 
 if __name__ == '__main__':

@@ -6,6 +6,9 @@
 #error Multiple application header files included.
 #endif
 #define RTE_APPLICATION_HEADER_FILE
+#ifndef RTE_PTR2ARRAYBASETYPE_PASSING
+#define RTE_PTR2ARRAYBASETYPE_PASSING
+#endif
 #endif
 
 #include "Rte_EngineCtrl_Type.h"
@@ -16,14 +19,14 @@ extern "C"
 {
 #endif
 
-#define Rte_InitValue_R_In_PedalPos 5U
+#define Rte_InitValue_R_In_PedalPos (5U)
 #define Rte_InitValue_P_Out_TorqueCmd (-10)
 
 #ifndef RTE_E_CS_Hal_E_BUSY
-#define RTE_E_CS_Hal_E_BUSY 1U
+#define RTE_E_CS_Hal_E_BUSY (1U)
 #endif
 #ifndef RTE_E_CS_Control_E_RANGE
-#define RTE_E_CS_Control_E_RANGE 2U
+#define RTE_E_CS_Control_E_RANGE (2U)
 #endif
 
 typedef Rte_PimType_EngineCtrl_Counter_T Counter_T;

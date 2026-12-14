@@ -6,6 +6,9 @@
 #error Multiple application header files included.
 #endif
 #define RTE_APPLICATION_HEADER_FILE
+#ifndef RTE_PTR2ARRAYBASETYPE_PASSING
+#define RTE_PTR2ARRAYBASETYPE_PASSING
+#endif
 #endif
 
 #include "Rte_VehicleMonitor_Type.h"
@@ -16,12 +19,12 @@ extern "C"
 {
 #endif
 
-#define Rte_InitValue_EngineSpeed_EngineSpeed 65535U
-#define Rte_InitValue_VehicleSpeed_VehicleSpeed 65535U
-#define Rte_InitValue_OverSpeedWarning_WarningState 0U
+#define Rte_InitValue_EngineSpeed_EngineSpeed (65535U)
+#define Rte_InitValue_VehicleSpeed_VehicleSpeed (65535U)
+#define Rte_InitValue_OverSpeedWarning_WarningState (0U)
 
 #ifndef RTE_E_FreeRunningTimer_I_E_NOT_INITIALIZED
-#define RTE_E_FreeRunningTimer_I_E_NOT_INITIALIZED 1U
+#define RTE_E_FreeRunningTimer_I_E_NOT_INITIALIZED (1U)
 #endif
 
 typedef struct

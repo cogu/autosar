@@ -59,10 +59,12 @@ def format_c_literal(
     value: int | float,
     suffix: str = "",
     parenthesize_negative: bool = False,
+    parenthesize: bool = False,
 ) -> str:
     """Format a numeric value with an AUTOSAR C literal suffix."""
     if isinstance(value, bool):
-        return f"{int(value)}{suffix}"
+        raw = f"{int(value)}{suffix}"
+        return f"({raw})" if parenthesize else raw
     if isinstance(value, int):
         raw = f"{float(value)}F" if suffix == "F" else f"{value}{suffix}"
     elif isinstance(value, float):
@@ -72,7 +74,7 @@ def format_c_literal(
             raw = f"{value}{suffix}"
     else:
         raise TypeError(f"Unsupported literal value type: {type(value)}")
-    if parenthesize_negative and value < 0:
+    if parenthesize or (parenthesize_negative and value < 0):
         return f"({raw})"
     return raw
 

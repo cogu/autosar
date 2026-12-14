@@ -6,6 +6,9 @@
 #error Multiple application header files included.
 #endif
 #define RTE_APPLICATION_HEADER_FILE
+#ifndef RTE_PTR2ARRAYBASETYPE_PASSING
+#define RTE_PTR2ARRAYBASETYPE_PASSING
+#endif
 #endif
 
 #include "Rte_MotorDriver_Type.h"
@@ -17,7 +20,7 @@ extern "C"
 #endif
 
 #ifndef RTE_E_CS_Motor_E_FAULT
-#define RTE_E_CS_Motor_E_FAULT 5U
+#define RTE_E_CS_Motor_E_FAULT (5U)
 #endif
 
 typedef Rte_PimType_MotorDriver_RegWord_T RegWord_T;

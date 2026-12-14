@@ -6,6 +6,9 @@
 #error Multiple application header files included.
 #endif
 #define RTE_APPLICATION_HEADER_FILE
+#ifndef RTE_PTR2ARRAYBASETYPE_PASSING
+#define RTE_PTR2ARRAYBASETYPE_PASSING
+#endif
 #endif
 
 #include "Rte_TimerComponent_Type.h"
@@ -17,7 +20,7 @@ extern "C"
 #endif
 
 #ifndef RTE_E_FreeRunningTimer_I_E_NOT_INITIALIZED
-#define RTE_E_FreeRunningTimer_I_E_NOT_INITIALIZED 1U
+#define RTE_E_FreeRunningTimer_I_E_NOT_INITIALIZED (1U)
 #endif
 
 typedef struct

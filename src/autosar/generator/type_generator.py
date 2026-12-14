@@ -103,7 +103,7 @@ class TypeGenerator:
         return headers
 
     def _create_code_sequence(self) -> cfile.core.Sequence:
-        include_guard = "RTE_TYPE_H_"
+        include_guard = "RTE_TYPE_H"
         type_defs = self._gen_type_defs(self.gen_data_type_creation_order())
         extra_includes = [C.include_directive(header) for header in self._collect_header_includes()]
 

@@ -139,6 +139,16 @@ class ResolvedModeGroup:
         """Transition macro name (RTE_TRANSITION_<prefix><Group>)."""
         return f"RTE_TRANSITION_{self.prefix}{self.name}"
 
+    @property
+    def type_guard_name(self) -> str:
+        """Mode type guard macro name (RTE_MODETYPE_<prefix><Group>)."""
+        return f"RTE_MODETYPE_{self.prefix}{self.name}"
+
+    @property
+    def c_type_name(self) -> str:
+        """Mode typedef name (Rte_ModeType_<prefix><Group>, [SWS_Rte_02567])."""
+        return f"Rte_ModeType_{self.prefix}{self.name}"
+
 
 @dataclass(frozen=True)
 class SymbolRemap:
@@ -229,6 +239,7 @@ class ResolvedInitValue:
     data_element_name: str
     value: int | float
     suffix: str
+    is_boolean: bool = False
 
     @property
     def macro_name(self) -> str:
@@ -1012,7 +1023,8 @@ class ComponentModel:  # pylint: disable=too-many-instance-attributes
         seen_enum_values: dict[str, tuple[int | float, str]],
         seen_bitfields: set[tuple[str, str, int]],
     ) -> None:
-        if impl_type.compu_method_ref is not None:
+        is_rte_emitted = impl_type.type_emitter is None or impl_type.type_emitter.upper() == "RTE"
+        if is_rte_emitted and impl_type.compu_method_ref is not None:
             compu = self._lookup_compu_method(impl_type.compu_method_ref)
             if compu is not None:
                 self._collect_compu_constants(compu, impl_type, prefix, seen_enum_values, seen_bitfields)
@@ -1453,8 +1465,18 @@ class ComponentModel:  # pylint: disable=too-many-instance-attributes
                         key = (port.name, de.name)
                         if key not in seen_inits:
                             seen_inits.add(key)
+                            is_bool = (
+                                resolved_t.base_type.encoding is not None
+                                and resolved_t.base_type.encoding.upper() == ar_enum.BaseTypeEncoding.BOOLEAN
+                            )
                             self.init_values.append(
-                                ResolvedInitValue(port.name, de.name, val, get_literal_suffix(de.impl_type))
+                                ResolvedInitValue(
+                                    port.name,
+                                    de.name,
+                                    val,
+                                    get_literal_suffix(de.impl_type),
+                                    is_boolean=is_bool,
+                                )
                             )
             elif port.interface_kind == "CLIENT_SERVER":
                 for op in port.operations:

@@ -855,6 +855,9 @@ void MotorDriver_Cyclic(Rte_Instance self)
 
 Std_ReturnType MotorDriver_SetSetpoint(Rte_Instance self, uint8 portArg0, uint16 setpoint, uint16* actual)
 {
+#ifndef RTE_PTR2ARRAYBASETYPE_PASSING
+#error Expected RTE_PTR2ARRAYBASETYPE_PASSING to be defined
+#endif
     if (portArg0 == 0U) {
         return RTE_E_CS_Motor_E_FAULT;
     }
@@ -866,6 +869,72 @@ Std_ReturnType MotorDriver_SetSetpoint(Rte_Instance self, uint8 portArg0, uint16
                 compile_dir,
                 headers=["Rte_MotorDriver.h"],
                 c_body=mock_multi_c,
+            )
+
+    def test_boolean_init_values_use_true_and_false(self):
+        ws = Workspace()
+        base_pkg, impl_pkg, if_pkg, swc_pkg = ws.make_packages(
+            "DataTypes/BaseTypes",
+            "DataTypes/ImplementationDataTypes",
+            "PortInterfaces",
+            "ComponentTypes",
+        )
+        bt_bool = ar_element.SwBaseType("boolean", size=8, encoding="BOOLEAN")
+        base_pkg.append(bt_bool)
+        plat_bool = ar_element.ImplementationDataType(
+            "boolean",
+            category="VALUE",
+            sw_data_def_props=ar_element.SwDataDefPropsConditional(base_type_ref=bt_bool.ref()),
+            type_emitter="Platform_Types.h",
+        )
+        impl_pkg.append(plat_bool)
+        sr_if = ar_element.SenderReceiverInterface(
+            "SR_Switch",
+            data_elements=[ar_element.VariableDataPrototype("State", type_ref=plat_bool.ref())],
+        )
+        if_pkg.append(sr_if)
+        swc = ar_element.ApplicationSoftwareComponentType(
+            "SwitchSwc",
+            ports=[
+                ar_element.RequirePortPrototype(
+                    "R_Off",
+                    port_interface_ref=sr_if.ref(),
+                    com_spec=ar_element.NonqueuedReceiverComSpec(
+                        data_element_ref=sr_if.data_elements[0].ref(),
+                        init_value=ar_element.NumericalValueSpecification(value=0),
+                    ),
+                ),
+                ar_element.ProvidePortPrototype(
+                    "P_On",
+                    port_interface_ref=sr_if.ref(),
+                    com_spec=ar_element.NonqueuedSenderComSpec(
+                        data_element_ref=sr_if.data_elements[0].ref(),
+                        init_value=ar_element.NumericalValueSpecification(value=1),
+                    ),
+                ),
+            ],
+            internal_behavior=ar_element.SwcInternalBehavior("SwitchSwc_IB"),
+        )
+        swc_pkg.append(swc)
+
+        config = autosar.generator.GeneratorConfig.standalone()
+        with tempfile.TemporaryDirectory() as tmpdir:
+            gen = autosar.generator.ContractPhaseGenerator(ws, [swc], config=config)
+            gen.generate(tmpdir)
+            header = (Path(tmpdir) / "Rte_SwitchSwc.h").read_text(encoding="utf-8")
+            self.assertIn("#define Rte_InitValue_R_Off_State (FALSE)", header)
+            self.assertIn("#define Rte_InitValue_P_On_State (TRUE)", header)
+            self.assert_compiles_c(
+                tmpdir,
+                headers=["Rte_SwitchSwc.h"],
+                c_body="""
+boolean check_bool_inits(void)
+{
+    boolean off_val = Rte_InitValue_R_Off_State;
+    boolean on_val = Rte_InitValue_P_On_State;
+    return (!off_val && on_val) ? TRUE : FALSE;
+}
+""",
             )
 
 

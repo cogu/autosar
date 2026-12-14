@@ -18,6 +18,14 @@ For legacy `v0.4.x` releases, see the `maintenance/0.4` branch.
 
 * Moved AUTOSAR XSD schema files from `doc/schema/` to `references/schema/` and retired the
   legacy `doc/` directory and `build_docs` scripts.
+* Improved RTE contract-phase header compatibility:
+  * Added `Rte_HasOverlayedError`, `Rte_IsInfrastructureError`, and `Rte_ApplicationError` macros
+    to generated `Rte.h`.
+  * Added `Rte_ModeType_<Group>` typedefs (guarded by `RTE_MODETYPE_<Group>`) to
+    `Rte_<SWC>_Type.h` and skipped redundant `FALSE`/`TRUE` macros from external `Platform_Types.h`.
+  * Added `RTE_PTR2ARRAYBASETYPE_PASSING` to `Rte_<SWC>.h`, formatted boolean `Rte_InitValue_*`
+    macros as `(TRUE)`/`(FALSE)`, aligned `Rte_Type.h` include guard to `RTE_TYPE_H`, and
+    parenthesized numeric macro values.
 
 ## [v0.5.10] - 2026-12-13
 

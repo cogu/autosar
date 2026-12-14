@@ -16,7 +16,7 @@ Planned features, refactoring, and milestones leading up to `autosar v0.6.0` (al
   * [x] `ContractPhaseGenerator` (standalone vs. vendor BSW header modes, `GeneratorConfig`, CMake integration)
   * [x] Migrating from v0.4.x to v0.5.x
 * [x] Add Google-style docstrings across `autosar.xml` (preserving XML schema metadata for `dev_utils/refresh_implementation.py`) and publish API reference pages.
-* [ ] Compare generated contract-phase headers (`Rte_Type.h`, `Rte_<SWC>_Type.h`, `Rte_<SWC>.h`) against reference headers and address any compatibility gaps.
+* [x] Compare generated contract-phase headers (`Rte_Type.h`, `Rte_<SWC>_Type.h`, `Rte_<SWC>.h`) against reference headers and address any compatibility gaps.
 
 ---
 

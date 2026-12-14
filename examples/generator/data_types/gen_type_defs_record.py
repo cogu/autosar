@@ -7,8 +7,8 @@ import autosar.xml.element as ar_element
 from autosar.model import ImplementationModel
 import autosar.generator
 
-EXPECTED_HEADER = """#ifndef RTE_TYPE_H_
-#define RTE_TYPE_H_
+EXPECTED_HEADER = """#ifndef RTE_TYPE_H
+#define RTE_TYPE_H
 
 /***********************************
 *             INCLUDES             *
@@ -37,7 +37,7 @@ typedef struct Rte_struct_MyRecord_T MyRecord_T;
 }
 #endif // extern "C"
 
-#endif // RTE_TYPE_H_"""
+#endif // RTE_TYPE_H"""
 
 
 def main():
