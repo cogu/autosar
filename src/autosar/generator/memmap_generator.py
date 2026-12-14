@@ -3,6 +3,7 @@ Optional AUTOSAR Memory Mapping stub generator (<SWC>_MemMap.h and Rte_MemMap.h)
 Conforms to AUTOSAR R22-11 SWS_MemoryMapping multiple-inclusion pattern.
 Requires cfile v0.5.2
 """
+from __future__ import annotations
 
 import os
 import cfile

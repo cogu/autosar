@@ -10,8 +10,10 @@ import autosar.xml.exception as ar_exception
 
 
 class ApiPrinciple(StrEnum):
-    """
-    AR:API-PRINCIPLE-ENUM--SIMPLE
+    """API allocation principle for basic software services.
+
+    .. XML Mapping:
+       AR:API-PRINCIPLE-ENUM--SIMPLE
     """
 
     COMMON = "COMMON"
@@ -19,8 +21,10 @@ class ApiPrinciple(StrEnum):
 
 
 class ArgumentDirection(StrEnum):
-    """
-    AR:ARGUMENT-DIRECTION-ENUM--SIMPLE
+    """Direction of an operation argument (``IN``, ``OUT``, or ``INOUT``).
+
+    .. XML Mapping:
+       AR:ARGUMENT-DIRECTION-ENUM--SIMPLE
     """
 
     IN = "IN"
@@ -29,8 +33,10 @@ class ArgumentDirection(StrEnum):
 
 
 class ArrayImplPolicy(StrEnum):
-    """
-    AR:ARRAY-IMPL-POLICY-ENUM--SIMPLE
+    """RTE C code implementation policy for variable-size array payloads.
+
+    .. XML Mapping:
+       AR:ARRAY-IMPL-POLICY-ENUM--SIMPLE
     """
 
     PAYLOAD_AS_ARRAY = "PAYLOAD-AS-ARRAY"
@@ -38,8 +44,10 @@ class ArrayImplPolicy(StrEnum):
 
 
 class ArraySizeHandling(StrEnum):
-    """
-    AR:ARRAY-SIZE-HANDLING-ENUM--SIMPLE
+    """Strategy for representing array size metadata in variable-size arrays.
+
+    .. XML Mapping:
+       AR:ARRAY-SIZE-HANDLING-ENUM--SIMPLE
     """
 
     ALL_INDICES_DIFFERENT_ARRAY_SIZE = "ALL-INDICES-DIFFERENT-ARRAY-SIZE"
@@ -48,8 +56,10 @@ class ArraySizeHandling(StrEnum):
 
 
 class ArraySizeSemantics(StrEnum):
-    """
-    AR:ARRAY-SIZE-SEMANTICS-ENUM--SIMPLE
+    """Whether an array data type has fixed or variable length.
+
+    .. XML Mapping:
+       AR:ARRAY-SIZE-SEMANTICS-ENUM--SIMPLE
     """
 
     FIXED_SIZE = "FIXED-SIZE"
@@ -57,12 +67,12 @@ class ArraySizeSemantics(StrEnum):
 
 
 class BaseTypeEncoding(StrEnum):
-    """
-    AR:BASE-TYPE-ENCODING-STRING--SIMPLE
+    """Standardized :class:`~autosar.xml.element.SwBaseType` value encodings per ``[TPS_SWCT_01845]``.
 
-    Standardized SwBaseType value encodings per [TPS_SWCT_01845].
-    Subclasses StrEnum so members are strings and interoperate directly
-    with raw/custom encoding strings.
+    Subclasses ``StrEnum`` so members interoperate directly with raw or custom encoding strings.
+
+    .. XML Mapping:
+       AR:BASE-TYPE-ENCODING-STRING--SIMPLE
     """
 
     NONE = "NONE"
@@ -85,12 +95,13 @@ class BaseTypeEncoding(StrEnum):
 
 
 class ByteOrder(StrEnum):
-    """
-    BYTE-ORDER-ENUM
-    Note: The XML schema uses phrasing such as
-    "most significant byte first" but we will
-    instead use the most recognized terminology
-    amongst software developers.
+    """Byte ordering (endianness) for multi-byte data types.
+
+    Uses developer-friendly names (``BIG_ENDIAN``, ``LITTLE_ENDIAN``) mapped to the
+    AUTOSAR XML literals ``MOST-SIGNIFICANT-BYTE-FIRST`` and ``MOST-SIGNIFICANT-BYTE-LAST``.
+
+    .. XML Mapping:
+       BYTE-ORDER-ENUM
     """
 
     BIG_ENDIAN = "MOST-SIGNIFICANT-BYTE-FIRST"
@@ -99,17 +110,13 @@ class ByteOrder(StrEnum):
 
 
 class CalibrationAxisCategory(StrEnum):
-    """
-    AR:CALPRM-AXIS-CATEGORY-ENUM--SIMPLE
+    """Axis category for calibration curves and maps.
 
-    Note: Values match schema atp.EnumerationLiteralIndex.
-    Removed/obsolete entries in schema:
-      - COM-AXIS (1)
-      - CURVE_AXIS (2)
-      - CURVE-AXIS (3)
-      - FIX-AXIS (5)
-      - RES-AXIS (7)
-      - STD-AXIS (9)
+    Serializes to the canonical underscore XML literals (e.g. ``STD_AXIS``) while
+    accepting legacy hyphenated literals (e.g. ``STD-AXIS``) when reading.
+
+    .. XML Mapping:
+       AR:CALPRM-AXIS-CATEGORY-ENUM--SIMPLE
     """
 
     COM_AXIS = "COM_AXIS"
@@ -128,20 +135,14 @@ class CalibrationAxisCategory(StrEnum):
 
 
 class CallPoint(Enum):
-    """
-    Used internally to differentiate between
-    call point types
-    """
+    """Internal selector differentiating synchronous and asynchronous server call points."""
 
     ASYNC = 0
     SYNC = 1
 
 
 class CompuScaleContent(Enum):
-    """
-    Used internally to differentiate the
-    content type of CompuScale elements
-    """
+    """Internal selector differentiating content variants inside a ``CompuScale``."""
 
     NONE = 0      # No content
     CONSTANT = 1  # Content is AR:COMPU-SCALE-CONSTANT-CONTENTS
@@ -149,8 +150,10 @@ class CompuScaleContent(Enum):
 
 
 class DataFilterType(StrEnum):
-    """
-    DATA-FILTER-TYPE-ENUM--SIMPLE
+    """Filtering algorithm applied to received sender/receiver data elements.
+
+    .. XML Mapping:
+       DATA-FILTER-TYPE-ENUM--SIMPLE
     """
 
     ALWAYS = "ALWAYS"
@@ -164,8 +167,10 @@ class DataFilterType(StrEnum):
 
 
 class DataTransformationErrorHandling(StrEnum):
-    """
-    DATA-TRANSFORMATION-ERROR-HANDLING-ENUM--SIMPLE
+    """Whether a port exposes data-transformer error handling to the SWC.
+
+    .. XML Mapping:
+       DATA-TRANSFORMATION-ERROR-HANDLING-ENUM--SIMPLE
     """
 
     NO_TRANSFORMER_ERROR_HANDLING = "NO-TRANSFORMER-ERROR-HANDLING"
@@ -173,8 +178,10 @@ class DataTransformationErrorHandling(StrEnum):
 
 
 class DataTransformationStatusForwarding(StrEnum):
-    """
-    DATA-TRANSFORMATION-STATUS-FORWARDING-ENUM--SIMPLE
+    """Whether a port forwards data-transformer status information.
+
+    .. XML Mapping:
+       DATA-TRANSFORMATION-STATUS-FORWARDING-ENUM--SIMPLE
     """
 
     NO_TRANSFORMER_STATUS_FORWARDING = "NO-TRANSFORMER-STATUS-FORWARDING"
@@ -182,8 +189,10 @@ class DataTransformationStatusForwarding(StrEnum):
 
 
 class DiagnosticAudience(StrEnum):
-    """
-    DIAGNOSTIC-AUDIENCE-ENUM--SIMPLE
+    """Target diagnostic audience classification for service needs.
+
+    .. XML Mapping:
+       DIAGNOSTIC-AUDIENCE-ENUM--SIMPLE
     """
 
     AFTERMARKET = "AFTERMARKET"
@@ -194,8 +203,10 @@ class DiagnosticAudience(StrEnum):
 
 
 class DiagnosticClearDtcNotification(StrEnum):
-    """
-    DIAGNOSTIC-CLEAR-DTC-NOTIFICATION-ENUM--SIMPLE
+    """Timing of DTC clear notifications relative to clearing.
+
+    .. XML Mapping:
+       DIAGNOSTIC-CLEAR-DTC-NOTIFICATION-ENUM--SIMPLE
     """
 
     START = "START"
@@ -203,8 +214,12 @@ class DiagnosticClearDtcNotification(StrEnum):
 
 
 class DiagnosticDenominatorCondition(StrEnum):
-    """
-    DIAGNOSTIC-DENOMINATOR-CONDITION-ENUM--SIMPLE
+    """OBD IUMPR denominator condition.
+
+    Accepts both ``"500-MILES"`` and the schema-prefixed ``"-500-MILES"`` when reading.
+
+    .. XML Mapping:
+       DIAGNOSTIC-DENOMINATOR-CONDITION-ENUM--SIMPLE
     """
 
     COLDSTART = "COLDSTART"
@@ -222,8 +237,10 @@ class DiagnosticDenominatorCondition(StrEnum):
 
 
 class DiagnosticIndicatorType(StrEnum):
-    """
-    DIAGNOSTIC-INDICATOR-TYPE-ENUM--SIMPLE
+    """Warning indicator lamp behavior requested by a diagnostic event.
+
+    .. XML Mapping:
+       DIAGNOSTIC-INDICATOR-TYPE-ENUM--SIMPLE
     """
 
     AMBER_WARNING = "AMBER-WARNING"
@@ -234,8 +251,10 @@ class DiagnosticIndicatorType(StrEnum):
 
 
 class DiagnosticProcessingStyle(StrEnum):
-    """
-    DIAGNOSTIC-PROCESSING-STYLE-ENUM--SIMPLE
+    """Synchronous vs. asynchronous processing style for diagnostic callbacks.
+
+    .. XML Mapping:
+       DIAGNOSTIC-PROCESSING-STYLE-ENUM--SIMPLE
     """
 
     PROCESSING_STYLE_ASYNCHRONOUS = "PROCESSING-STYLE-ASYNCHRONOUS"
@@ -244,8 +263,10 @@ class DiagnosticProcessingStyle(StrEnum):
 
 
 class DiagnosticRoutineType(StrEnum):
-    """
-    DIAGNOSTIC-ROUTINE-TYPE-ENUM--SIMPLE
+    """Processing model for a diagnostic routine service.
+
+    .. XML Mapping:
+       DIAGNOSTIC-ROUTINE-TYPE-ENUM--SIMPLE
     """
 
     ASYNCHRONOUS = "ASYNCHRONOUS"
@@ -253,8 +274,10 @@ class DiagnosticRoutineType(StrEnum):
 
 
 class DiagnosticServiceRequestCallbackType(StrEnum):
-    """
-    DIAGNOSTIC-SERVICE-REQUEST-CALLBACK-TYPE-ENUM--SIMPLE
+    """Callback signature style for diagnostic service requests.
+
+    .. XML Mapping:
+       DIAGNOSTIC-SERVICE-REQUEST-CALLBACK-TYPE-ENUM--SIMPLE
     """
 
     REQUEST_CALLBACK_TYPE_MANUFACTURER = "REQUEST-CALLBACK-TYPE-MANUFACTURER"
@@ -262,8 +285,10 @@ class DiagnosticServiceRequestCallbackType(StrEnum):
 
 
 class DiagnosticValueAccess(StrEnum):
-    """
-    DIAGNOSTIC-VALUE-ACCESS-ENUM--SIMPLE
+    """Access policy for diagnostic value data elements.
+
+    .. XML Mapping:
+       DIAGNOSTIC-VALUE-ACCESS-ENUM--SIMPLE
     """
 
     READ_ONLY = "READ-ONLY"
@@ -272,8 +297,10 @@ class DiagnosticValueAccess(StrEnum):
 
 
 class DtcKind(StrEnum):
-    """
-    AR:DTC-KIND-ENUM--SIMPLE
+    """Diagnostic Trouble Code (DTC) classification (emission vs. non-emission related).
+
+    .. XML Mapping:
+       AR:DTC-KIND-ENUM--SIMPLE
     """
 
     EMISSION_RELATED_DTC = "EMISSION-RELATED-DTC"
@@ -281,15 +308,21 @@ class DtcKind(StrEnum):
 
 
 class DisplayPresentation(StrEnum):
-    """DISPLAY-PRESENTATION-ENUM"""
+    """Display presentation style (continuous vs. discrete) for measurement tools.
+
+    .. XML Mapping:
+       DISPLAY-PRESENTATION-ENUM
+    """
 
     CONTINUOUS = "PRESENTATION-CONTINUOUS"
     DISCRETE = "PRESENTATION-DISCRETE"
 
 
 class EmphasisFont(StrEnum):
-    """
-    E-ENUM-FONT--SIMPLE
+    """Font family style for formatted documentation text.
+
+    .. XML Mapping:
+       E-ENUM-FONT--SIMPLE
     """
 
     DEFAULT = "DEFAULT"
@@ -297,8 +330,10 @@ class EmphasisFont(StrEnum):
 
 
 class EmphasisType(StrEnum):
-    """
-    E-ENUM--SIMPLE
+    """Visual emphasis style for formatted documentation text.
+
+    .. XML Mapping:
+       E-ENUM--SIMPLE
     """
 
     BOLD = "BOLD"
@@ -308,8 +343,10 @@ class EmphasisType(StrEnum):
 
 
 class EventAcceptanceStatus(StrEnum):
-    """
-    EVENT-ACCEPTANCE-STATUS-ENUM--SIMPLE
+    """Initial acceptance state of a diagnostic event.
+
+    .. XML Mapping:
+       EVENT-ACCEPTANCE-STATUS-ENUM--SIMPLE
     """
 
     EVENT_ACCEPTANCE_DISABLED = "EVENT-ACCEPTANCE-DISABLED"
@@ -317,8 +354,10 @@ class EventAcceptanceStatus(StrEnum):
 
 
 class Float(StrEnum):
-    """
-    FLOAT-ENUM--SIMPLE
+    """Floating-point representation format in documentation and measurement metadata.
+
+    .. XML Mapping:
+       FLOAT-ENUM--SIMPLE
     """
 
     FLOAT = "FLOAT"
@@ -326,8 +365,10 @@ class Float(StrEnum):
 
 
 class HandleInvalid(StrEnum):
-    """
-    HANDLE-INVALID-ENUM--SIMPLE
+    """RTE handling strategy when an invalid value is received on a port.
+
+    .. XML Mapping:
+       HANDLE-INVALID-ENUM--SIMPLE
     """
 
     DONT_INVALIDATE = "DONT-INVALIDATE"
@@ -337,8 +378,10 @@ class HandleInvalid(StrEnum):
 
 
 class HandleOutOfRange(StrEnum):
-    """
-    HANDLE-OUT-OF-RANGE-ENUM--SIMPLE
+    """RTE handling strategy when a value violates its ``DataConstraint`` range.
+
+    .. XML Mapping:
+       HANDLE-OUT-OF-RANGE-ENUM--SIMPLE
     """
 
     DEFAULT = "DEFAULT"
@@ -350,8 +393,10 @@ class HandleOutOfRange(StrEnum):
 
 
 class HandleOutOfRangeStatus(StrEnum):
-    """
-    HANDLE-OUT-OF-RANGE-STATUS-ENUM--SIMPLE
+    """Return status behavior when an out-of-range value is detected.
+
+    .. XML Mapping:
+       HANDLE-OUT-OF-RANGE-STATUS-ENUM--SIMPLE
     """
 
     INDICATE = "INDICATE"
@@ -359,8 +404,10 @@ class HandleOutOfRangeStatus(StrEnum):
 
 
 class HandleTerminationAndRestart(StrEnum):
-    """
-    HANDLE-TERMINATION-AND-RESTART-ENUM--SIMPLE
+    """Component lifecycle behavior upon partition termination or restart.
+
+    .. XML Mapping:
+       HANDLE-TERMINATION-AND-RESTART-ENUM--SIMPLE
     """
 
     CAN_BE_TERMINATED = "CAN-BE-TERMINATED"
@@ -369,8 +416,10 @@ class HandleTerminationAndRestart(StrEnum):
 
 
 class HandleTimeout(StrEnum):
-    """
-    HANDLE-TIMEOUT-ENUM--SIMPLE
+    """RTE handling strategy when a receiver alive timeout expires.
+
+    .. XML Mapping:
+       HANDLE-TIMEOUT-ENUM--SIMPLE
     """
 
     NONE = "NONE"
@@ -379,11 +428,10 @@ class HandleTimeout(StrEnum):
 
 
 class IdentifiableSubTypes(StrEnum):
-    """
-    IDENTIFIABLE--SUBTYPES-ENUM
+    """AUTOSAR ``DEST`` attribute values identifying target element subtypes in XML references.
 
-    This is just a small subset.
-    More items will be added as implementation progresses.
+    .. XML Mapping:
+       IDENTIFIABLE--SUBTYPES-ENUM
     """
 
     ABSTRACT_IMPLEMENTATION_DATA_TYPE = "ABSTRACT-IMPLEMENTATION-DATA-TYPE"
@@ -479,10 +527,10 @@ class IdentifiableSubTypes(StrEnum):
 
 
 class IntervalType(StrEnum):
-    """
-    INTERVAL-TYPE-ENUM--SIMPLE
+    """Whether a constraint or scale limit bound is ``OPEN`` or ``CLOSED``.
 
-    Don't include INFINITE as it's been marked obsolete.
+    .. XML Mapping:
+       INTERVAL-TYPE-ENUM--SIMPLE
     """
 
     CLOSED = "CLOSED"
@@ -490,8 +538,10 @@ class IntervalType(StrEnum):
 
 
 class KeepWithPrevious(StrEnum):
-    """
-    AR:KEEP-WITH-PREVIOUS-ENUM--SIMPLE
+    """Pagination hint controlling whether a documentation block stays with the previous block.
+
+    .. XML Mapping:
+       AR:KEEP-WITH-PREVIOUS-ENUM--SIMPLE
     """
 
     KEEP = "KEEP"
@@ -499,8 +549,10 @@ class KeepWithPrevious(StrEnum):
 
 
 class Language(StrEnum):
-    """
-    AR:L-ENUM--SIMPLE
+    """ISO language codes for multilingual AUTOSAR documentation text.
+
+    .. XML Mapping:
+       AR:L-ENUM--SIMPLE
     """
 
     AA = "AA"  # Afar
@@ -643,8 +695,10 @@ class Language(StrEnum):
 
 
 class MaxCommMode(StrEnum):
-    """
-    MAX-COMM-MODE-ENUM--SIMPLE
+    """Maximum communication mode requested by a ComM user.
+
+    .. XML Mapping:
+       MAX-COMM-MODE-ENUM--SIMPLE
     """
 
     FULL = "FULL"
@@ -653,17 +707,17 @@ class MaxCommMode(StrEnum):
 
 
 class ModeAccess(Enum):
-    """
-    Used internally for selecting mode access
-    """
+    """Internal selector for mode-access vs. mode-switch points on a runnable."""
 
     ACCESS = 0
     SWITCH = 1
 
 
 class ModeActivationKind(StrEnum):
-    """
-    AR:MODE-ACTIVATION-KIND--SIMPLE
+    """Mode transition trigger point (``ON_ENTRY``, ``ON_EXIT``, or ``ON_TRANSITION``).
+
+    .. XML Mapping:
+       AR:MODE-ACTIVATION-KIND--SIMPLE
     """
 
     ON_ENTRY = "ON-ENTRY"
@@ -672,8 +726,10 @@ class ModeActivationKind(StrEnum):
 
 
 class ModeErrorReactionPolicy(StrEnum):
-    """
-    AR:MODE-ERROR-REACTION-POLICY-ENUM--SIMPLE
+    """RTE error reaction policy when a mode switch fails.
+
+    .. XML Mapping:
+       AR:MODE-ERROR-REACTION-POLICY-ENUM--SIMPLE
     """
 
     DEFAULT_MODE = "DEFAULT-MODE"
@@ -681,8 +737,10 @@ class ModeErrorReactionPolicy(StrEnum):
 
 
 class Monotony(StrEnum):
-    """
-    AR:MONOTONY-ENUM--SIMPLE"
+    """Required monotonicity property of a calibration axis.
+
+    .. XML Mapping:
+       AR:MONOTONY-ENUM--SIMPLE
     """
 
     DECREASING = "DECREASING"
@@ -695,8 +753,10 @@ class Monotony(StrEnum):
 
 
 class NvBlockNeedsReliability(StrEnum):
-    """
-    AR:NV-BLOCK-NEEDS-RELIABILITY-ENUM--SIMPLE
+    """Reliability level required for non-volatile memory blocks.
+
+    .. XML Mapping:
+       AR:NV-BLOCK-NEEDS-RELIABILITY-ENUM--SIMPLE
     """
 
     ERROR_CORRECTION = "ERROR-CORRECTION"
@@ -705,8 +765,10 @@ class NvBlockNeedsReliability(StrEnum):
 
 
 class NvBlockNeedsWritingPriority(StrEnum):
-    """
-    AR:NV-BLOCK-NEEDS-WRITING-PRIORITY-ENUM--SIMPLE
+    """Write scheduling priority for non-volatile memory blocks.
+
+    .. XML Mapping:
+       AR:NV-BLOCK-NEEDS-WRITING-PRIORITY-ENUM--SIMPLE
     """
 
     HIGH = "HIGH"
@@ -715,8 +777,10 @@ class NvBlockNeedsWritingPriority(StrEnum):
 
 
 class OperationCycleType(StrEnum):
-    """
-    OPERATION-CYCLE-TYPE-ENUM--SIMPLE
+    """Type of diagnostic operation cycle.
+
+    .. XML Mapping:
+       OPERATION-CYCLE-TYPE-ENUM--SIMPLE
     """
 
     IGNITION = "IGNITION"
@@ -728,8 +792,10 @@ class OperationCycleType(StrEnum):
 
 
 class ObdRatioConnectionKind(StrEnum):
-    """
-    OBD-RATIO-CONNECTION-KIND-ENUM--SIMPLE
+    """Connection kind for OBD IUMPR ratio calculations.
+
+    .. XML Mapping:
+       OBD-RATIO-CONNECTION-KIND-ENUM--SIMPLE
     """
 
     API_USE = "API-USE"
@@ -737,9 +803,7 @@ class ObdRatioConnectionKind(StrEnum):
 
 
 class PackageRole(Enum):
-    """
-    Supported package roles
-    """
+    """Built-in semantic package roles used by :class:`~autosar.xml.workspace.Namespace`."""
 
     APPLICATION_DATA_TYPE = 0
     BASE_TYPE = 1
@@ -754,8 +818,10 @@ class PackageRole(Enum):
 
 
 class PageBreak(StrEnum):
-    """
-    AR:CHAPTER-ENUM-BREAK--SIMPLE
+    """Page-break hint for formatted documentation chapters.
+
+    .. XML Mapping:
+       AR:CHAPTER-ENUM-BREAK--SIMPLE
     """
 
     BREAK = "BREAK"
@@ -763,8 +829,10 @@ class PageBreak(StrEnum):
 
 
 class PageWide(StrEnum):
-    """
-    AR:PGWIDE-ENUM--SIMPLE
+    """Page-width layout hint for tables and figures in documentation.
+
+    .. XML Mapping:
+       AR:PGWIDE-ENUM--SIMPLE
     """
 
     NO_PGWIDE = "NO-PGWIDE"
@@ -772,27 +840,24 @@ class PageWide(StrEnum):
 
 
 class PortAccess(Enum):
-    """
-    Used internally for selecting port access type
-    """
+    """Internal selector for explicit, implicit, or queued port access modes."""
 
     EXPLICIT = 0
     IMPLICIT = 1
 
 
 class ReadResult(Enum):
-    """
-    Used internally for selecting how the result is
-    passed for explcit read.
-    """
+    """Internal selector for explicit read return semantics (by value vs. by argument)."""
 
     BY_ARGUMENT = 0
     BY_VALUE = 1
 
 
 class RamBlockStatusControl(StrEnum):
-    """
-    AR:RAM-BLOCK-STATUS-CONTROL-ENUM--SIMPLE
+    """Ownership of NvM RAM block validity status (API vs. NvRamManager).
+
+    .. XML Mapping:
+       AR:RAM-BLOCK-STATUS-CONTROL-ENUM--SIMPLE
     """
 
     API = "API"
@@ -800,8 +865,10 @@ class RamBlockStatusControl(StrEnum):
 
 
 class ReentrancyLevel(StrEnum):
-    """
-    AR:REENTRANCY-LEVEL-ENUM--SIMPLE
+    """Reentrancy classification of a basic software or service interface.
+
+    .. XML Mapping:
+       AR:REENTRANCY-LEVEL-ENUM--SIMPLE
     """
 
     MULTICORE_REENTRANT = "MULTICORE-REENTRANT"
@@ -810,8 +877,10 @@ class ReentrancyLevel(StrEnum):
 
 
 class ReportBehavior(StrEnum):
-    """
-    AR:REPORT-BEHAVIOR-ENUM--SIMPLE
+    """Timing of diagnostic event status reporting relative to initialization.
+
+    .. XML Mapping:
+       AR:REPORT-BEHAVIOR-ENUM--SIMPLE
     """
 
     REPORT_AFTER_INIT = "REPORT-AFTER-INIT"
@@ -819,8 +888,10 @@ class ReportBehavior(StrEnum):
 
 
 class RteApiReturnValueProvision(StrEnum):
-    """
-    AR:RTE-API-RETURN-VALUE-PROVISION-ENUM--SIMPLE
+    """Whether an RTE API returns status codes or ``void``.
+
+    .. XML Mapping:
+       AR:RTE-API-RETURN-VALUE-PROVISION-ENUM--SIMPLE
     """
 
     RETURN_VALUE_PROVIDED = "RETURN-VALUE-PROVIDED"
@@ -828,8 +899,10 @@ class RteApiReturnValueProvision(StrEnum):
 
 
 class ScaleConstraintValidity(StrEnum):
-    """
-    AR:SCALE-CONSTR-VALIDITY-ENUM--SIMPLE
+    """Validity classification of a :class:`~autosar.xml.element.ScaleConstraint` interval.
+
+    .. XML Mapping:
+       AR:SCALE-CONSTR-VALIDITY-ENUM--SIMPLE
     """
 
     NOT_AVAILABLE = "NOT-AVAILABLE"
@@ -839,8 +912,10 @@ class ScaleConstraintValidity(StrEnum):
 
 
 class ServerArgImplPolicy(StrEnum):
-    """
-    AR:SERVER-ARGUMENT-IMPL-POLICY-ENUM--SIMPLE
+    """How a server operation argument is passed in C (by value vs. by reference).
+
+    .. XML Mapping:
+       AR:SERVER-ARGUMENT-IMPL-POLICY-ENUM--SIMPLE
     """
 
     USE_ARGUMENT_TYPE = "USE-ARGUMENT-TYPE"
@@ -849,8 +924,10 @@ class ServerArgImplPolicy(StrEnum):
 
 
 class ServiceDiagnosticRelevance(StrEnum):
-    """
-    AR:SERVICE-DIAGNOSTIC-RELEVANCE-ENUM--SIMPLE
+    """Diagnostic relevance classification of a service need.
+
+    .. XML Mapping:
+       AR:SERVICE-DIAGNOSTIC-RELEVANCE-ENUM--SIMPLE
     """
 
     IS_NOT_RELEVANT = "IS-NOT-RELEVANT"
@@ -858,8 +935,10 @@ class ServiceDiagnosticRelevance(StrEnum):
 
 
 class ServiceKind(StrEnum):
-    """
-    SERVICE-PROVIDER-ENUM--SIMPLE
+    """AUTOSAR basic software service provider kind for service ports and needs.
+
+    .. XML Mapping:
+       SERVICE-PROVIDER-ENUM--SIMPLE
     """
 
     ANY_STANDARDIZED = "ANY-STANDARDIZED"
@@ -890,8 +969,10 @@ class ServiceKind(StrEnum):
 
 
 class StorageConditionStatus(StrEnum):
-    """
-    STORAGE-CONDITION-STATUS-ENUM--SIMPLE
+    """Status of a diagnostic storage condition.
+
+    .. XML Mapping:
+       STORAGE-CONDITION-STATUS-ENUM--SIMPLE
     """
 
     EVENT_STORAGE_DISABLED = "EVENT-STORAGE-DISABLED"
@@ -899,8 +980,10 @@ class StorageConditionStatus(StrEnum):
 
 
 class SupportBufferLocking(StrEnum):
-    """
-    SUPPORT-BUFFER-LOCKING-ENUM--SIMPLE
+    """Whether a port supports RTE buffer locking.
+
+    .. XML Mapping:
+       SUPPORT-BUFFER-LOCKING-ENUM--SIMPLE
     """
 
     DOES_NOT_SUPPORT_BUFFER_LOCKING = "DOES-NOT-SUPPORT-BUFFER-LOCKING"
@@ -908,8 +991,10 @@ class SupportBufferLocking(StrEnum):
 
 
 class SwCalibrationAccess(StrEnum):
-    """
-    AR:SW-CALIBRATION-ACCESS-ENUM--SIMPLE
+    """Measurement and calibration visibility of a data element or parameter.
+
+    .. XML Mapping:
+       AR:SW-CALIBRATION-ACCESS-ENUM--SIMPLE
     """
 
     NOT_ACCESSIBLE = "NOT-ACCESSIBLE"
@@ -918,8 +1003,10 @@ class SwCalibrationAccess(StrEnum):
 
 
 class SwImplPolicy(StrEnum):
-    """
-    AR:SW-IMPL-POLICY-ENUM
+    """C implementation policy for data prototypes (e.g. ``STANDARD``, ``CONST``, ``QUEUED``).
+
+    .. XML Mapping:
+       AR:SW-IMPL-POLICY-ENUM
     """
 
     CONST = "CONST"
@@ -930,8 +1017,10 @@ class SwImplPolicy(StrEnum):
 
 
 class TransmissionMode(StrEnum):
-    """
-    AR:TRANSMISSION-MODE-DEFINITION-ENUM--SIMPLE
+    """Transmission mode selection for communication specifications.
+
+    .. XML Mapping:
+       AR:TRANSMISSION-MODE-DEFINITION-ENUM--SIMPLE
     """
 
     CYCLIC = "CYCLIC"
@@ -940,20 +1029,14 @@ class TransmissionMode(StrEnum):
 
 
 class TriggerPoint(Enum):
-    """
-    Used internally to differentiate between trigger points
-    """
+    """Internal selector differentiating internal and external triggering points."""
 
     EXTERNAL = 0
     INTERNAL = 1
 
 
 class ValueFormat(Enum):
-    """
-    Specifies the value format to use
-    when writing XML (for the associated
-    value).
-    """
+    """Numeric formatting style (decimal, hexadecimal, binary, scientific) when writing XML."""
 
     DEFAULT = 0  # Let Python decide the format
     DECIMAL = 1
@@ -963,8 +1046,10 @@ class ValueFormat(Enum):
 
 
 class VariableAccessScope(StrEnum):
-    """
-    VARIABLE-ACCESS-SCOPE-ENUM--SIMPLE
+    """Visibility scope of a runnable variable access.
+
+    .. XML Mapping:
+       VARIABLE-ACCESS-SCOPE-ENUM--SIMPLE
     """
 
     COMMUNICATION_INTER_ECU = "COMMUNICATION-INTER-ECU"
@@ -973,8 +1058,10 @@ class VariableAccessScope(StrEnum):
 
 
 class VerificationStatusIndicationMode(StrEnum):
-    """
-    AR:VERIFICATION-STATUS-INDICATION-MODE-ENUM--SIMPLE
+    """Verification status indication mode for Crypto/SecOC services.
+
+    .. XML Mapping:
+       AR:VERIFICATION-STATUS-INDICATION-MODE-ENUM--SIMPLE
     """
 
     FAILURE_AND_SUCCESS = "FAILURE-AND-SUCCESS"
@@ -1021,11 +1108,19 @@ def xml_to_enum(
     xml_text: str,
     schema_version: int = ar_base.DEFAULT_SCHEMA_VERSION,
 ) -> StrEnum:
-    """
-    Converts XML string to Python-defined enumeration.
+    """Convert an AUTOSAR XML enumeration literal string to its Python ``StrEnum`` member.
 
-    Accepts either an enum class (recommended for full static typing) or
-    an enum class name string (for backwards compatibility).
+    Args:
+        enum_type: Target ``StrEnum`` class (recommended for static typing) or enum class name.
+        xml_text: Raw XML literal string (for example ``"FIXED-SIZE"``).
+        schema_version: AUTOSAR schema revision used to validate version-restricted values.
+
+    Returns:
+        Matching enumeration member.
+
+    Raises:
+        KeyError: If ``enum_type`` is unknown or ``xml_text`` is not a valid literal.
+        VersionError: If the literal is unsupported in ``schema_version``.
     """
     if isinstance(enum_type, str):
         cls = globals().get(enum_type)
@@ -1042,8 +1137,17 @@ def xml_to_enum(
 
 
 def enum_to_xml(enum_item: StrEnum, schema_version: int = ar_base.DEFAULT_SCHEMA_VERSION) -> str:
-    """
-    Converts enum value back to XML string.
+    """Convert a Python ``StrEnum`` member to its canonical AUTOSAR XML literal string.
+
+    Args:
+        enum_item: Enumeration member to serialize.
+        schema_version: AUTOSAR schema revision used to validate version-restricted values.
+
+    Returns:
+        Canonical XML literal string.
+
+    Raises:
+        VersionError: If ``enum_item`` is unsupported in ``schema_version``.
     """
     _check_schema_version(enum_item, schema_version, str(enum_item))
     return enum_item.value

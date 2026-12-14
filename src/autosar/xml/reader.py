@@ -111,8 +111,15 @@ class ChildElementMap:
 
 
 class Reader:
-    """
-    ARXML Reader class
+    """Parser for Classic AUTOSAR XML (ARXML) documents and standalone elements.
+
+    Args:
+        warn_on_unprocessed_element: If ``True``, emit warnings to ``stderr`` when
+            unsupported XML child tags are encountered.
+        use_full_path_on_warning: If ``True``, include full file paths in warning
+            messages instead of basenames.
+        schema_version: Default AUTOSAR XML schema revision number used when parsing
+            standalone elements or documents lacking a schema declaration.
     """
 
     def __init__(self,
@@ -466,8 +473,15 @@ class Reader:
         }
 
     def read_file(self, file_path: str, stop_on_error: bool = False) -> ar_document.Document:
-        """
-        Reads ARXML document file
+        """Parse an ARXML document from a file on disk.
+
+        Args:
+            file_path: Path to the ``.arxml`` file to read.
+            stop_on_error: If ``True``, raise immediately on parse errors instead of
+                continuing past unsupported elements.
+
+        Returns:
+            Parsed :class:`~autosar.xml.document.Document`.
         """
         self.document = None
         self.xml_root = ElementTree.ElementTree().parse(file_path)
@@ -482,8 +496,15 @@ class Reader:
         return self.document
 
     def read_str(self, xml: str, stop_on_error: bool = False) -> None | ar_document.Document:
-        """
-        Reads ARXML document from string.
+        """Parse an ARXML document from an XML string.
+
+        Args:
+            xml: Complete ``<AUTOSAR>`` XML document string.
+            stop_on_error: If ``True``, raise immediately on parse errors instead of
+                continuing past unsupported elements.
+
+        Returns:
+            Parsed :class:`~autosar.xml.document.Document`.
         """
         self.observed_unsupported_elements = set()
         self.document = None
@@ -498,9 +519,20 @@ class Reader:
         return self.document
 
     def read_str_elem(self, xml: str, type_name: str | None = None) -> None | ar_element.ARObject:
-        """
-        Reads a concrete ARXML element from string.
-        This is primarily used for unit-testing.
+        """Parse a single standalone ARXML element snippet from a string.
+
+        Primarily intended for unit tests and inspecting individual XML fragments.
+
+        Args:
+            xml: XML string representing a single AUTOSAR element.
+            type_name: Optional Python element class name to disambiguate XML tags
+                shared across multiple element types.
+
+        Returns:
+            Parsed :class:`~autosar.xml.base.ARObject` instance.
+
+        Raises:
+            NotImplementedError: If no reader is registered for the element tag or type.
         """
         self.observed_unsupported_elements = set()
         elem = ElementTree.fromstring(xml)

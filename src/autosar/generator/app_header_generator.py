@@ -3,6 +3,7 @@ Application Header File generator (Rte_<SWC>.h) for single- and multi-instantiat
 Conforms to AUTOSAR R22-11 SWS_RTE Section 5.3.3, Section 5.4.2, and Section 5.6.
 Requires cfile v0.5.2
 """
+from __future__ import annotations
 
 from dataclasses import dataclass, field
 import os

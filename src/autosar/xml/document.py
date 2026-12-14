@@ -8,8 +8,10 @@ import autosar.xml.element as ar_element
 
 
 class DocumentMeta:
-    """
-    Helper class for holding information about XML schema
+    """Metadata holding the target AUTOSAR XML schema version for a document.
+
+    Args:
+        schema_version: AUTOSAR schema revision number (for example ``51`` for R22-11).
     """
 
     def __init__(self, schema_version: int) -> None:
@@ -17,15 +19,24 @@ class DocumentMeta:
 
     @property
     def schema_file(self) -> str:
-        """
-        Converts schema version integer to expected schema file name
+        """Expected AUTOSAR XSD filename derived from :attr:`schema_version`.
+
+        Returns:
+            Schema filename formatted as ``AUTOSAR_<version:05d>.xsd``.
         """
         return f'AUTOSAR_{self.schema_version:05d}.xsd'
 
 
 class Document(ar_element.PackageCollection, DocumentMeta):
-    """
-    Implements AUTOSAR root description element
+    """Root AUTOSAR XML document container (``<AUTOSAR>``).
+
+    Holds top-level :class:`~autosar.xml.element.Package` objects along with the
+    target schema version used when serializing to ARXML.
+
+    Args:
+        packages: Optional list of root packages to include in the document.
+        schema_version: AUTOSAR XML schema revision number (defaults to
+            ``DEFAULT_SCHEMA_VERSION``, currently ``51`` / R22-11).
     """
 
     def __init__(self, packages: list[ar_element.Package] | None = None, schema_version=DEFAULT_SCHEMA_VERSION) -> None:

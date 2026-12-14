@@ -3,6 +3,7 @@ RTE Data Handle Types Header File generator (Rte_DataHandleType.h).
 Conforms to AUTOSAR R22-11 SWS_RTE Section 5.3.5 and Section 5.4.2.1.
 Requires cfile v0.5.2
 """
+from __future__ import annotations
 
 from collections.abc import Iterable
 import os

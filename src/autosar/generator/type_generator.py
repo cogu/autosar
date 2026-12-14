@@ -3,6 +3,8 @@ RTE type generator (Rte_Type.h)
 Conforms to AUTOSAR R22-11 SWS_RTE Section 5.3.4.
 Requires cfile v0.5.2
 """
+from __future__ import annotations
+
 import os
 from typing import Iterable
 import cfile

@@ -180,8 +180,11 @@ class _XMLWriter:
 
 
 class Writer(_XMLWriter):
-    """
-    ARXML writer class
+    """Serializer for Classic AUTOSAR XML (ARXML) documents and standalone elements.
+
+    Args:
+        schema_version: Target AUTOSAR XML schema revision number (``48``–``51``;
+            defaults to ``DEFAULT_SCHEMA_VERSION``).
     """
 
     def __init__(self,
@@ -517,8 +520,15 @@ class Writer(_XMLWriter):
         self.switcher_all.update(self.switcher_non_collectable)
 
     def write_str(self, document: ar_document.Document, skip_root_attr: bool = True) -> str:
-        """
-        Serializes the document to string.
+        """Serialize an AUTOSAR :class:`~autosar.xml.document.Document` to an XML string.
+
+        Args:
+            document: Document to serialize.
+            skip_root_attr: If ``True``, omit XML namespace and ``xsi:schemaLocation``
+                attributes on the ``<AUTOSAR>`` root tag (useful for compact test output).
+
+        Returns:
+            Formatted ARXML string.
         """
         self._str_open()
         self._write_document(document, skip_root_attr)
@@ -526,16 +536,28 @@ class Writer(_XMLWriter):
         return self.fh.getvalue()
 
     def write_file(self, document: ar_document.Document, file_path: str):
-        """
-        Serialized the document to file
+        """Serialize an AUTOSAR :class:`~autosar.xml.document.Document` to a UTF-8 file.
+
+        Args:
+            document: Document to serialize.
+            file_path: Destination ``.arxml`` file path.
         """
         self._open(file_path)
         self._write_document(document)
         self._close()
 
     def write_str_elem(self, elem: ar_element.ARObject, tag: str | None = None):
-        """
-        Writes single ARXML element as string
+        """Serialize a single AUTOSAR element object to an XML string.
+
+        Args:
+            elem: Element instance to serialize.
+            tag: Optional XML tag override for elements supporting multiple tag variants.
+
+        Returns:
+            Formatted XML string for ``elem``.
+
+        Raises:
+            NotImplementedError: If no writer is registered for ``elem``'s class.
         """
         self._str_open()
         class_name = elem.__class__.__name__
@@ -552,8 +574,14 @@ class Writer(_XMLWriter):
         return self.fh.getvalue()
 
     def write_file_elem(self, elem: ar_element.ARElement, file_path: str):
-        """
-        Writes single ARXML element to file
+        """Serialize a single collectable AUTOSAR element directly to a file.
+
+        Args:
+            elem: Collectable element instance to serialize.
+            file_path: Destination file path.
+
+        Raises:
+            NotImplementedError: If no collectable writer is registered for ``elem``'s class.
         """
         self._open(file_path)
         class_name = elem.__class__.__name__

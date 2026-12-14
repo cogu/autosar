@@ -7,9 +7,7 @@ import autosar.xml.enumeration as ar_enum
 
 
 class SwBaseTypeRef(BaseRef):
-    """
-    SwBaseType reference
-    """
+    """Typed reference targeting a :class:`~autosar.xml.element.SwBaseType` element."""
 
     def __init__(self, value: str,
                  dest: ar_enum.IdentifiableSubTypes = ar_enum.IdentifiableSubTypes.SW_BASE_TYPE
@@ -23,8 +21,10 @@ class SwBaseTypeRef(BaseRef):
 
 
 class PackageRef(BaseRef):
-    """
-    References to AR-PACKAGE--SUBTYPES-ENUM
+    """Typed reference targeting an AUTOSAR :class:`~autosar.xml.element.Package` element.
+
+    .. XML Mapping:
+       References to AR-PACKAGE--SUBTYPES-ENUM
     """
 
     def __init__(self, value: str,
@@ -39,9 +39,7 @@ class PackageRef(BaseRef):
 
 
 class CompuMethodRef(BaseRef):
-    """
-    CompuMethod reference
-    """
+    """Typed reference targeting a :class:`~autosar.xml.element.CompuMethod` element."""
 
     def __init__(self, value: str,
                  dest: ar_enum.IdentifiableSubTypes = ar_enum.IdentifiableSubTypes.COMPU_METHOD
@@ -55,9 +53,7 @@ class CompuMethodRef(BaseRef):
 
 
 class FunctionPtrSignatureRef(BaseRef):
-    """
-    Function pointer signature reference
-    """
+    """Typed reference targeting a BSW module entry describing a function pointer signature."""
 
     def __init__(self, value: str,
                  dest: ar_enum.IdentifiableSubTypes = ar_enum.IdentifiableSubTypes.BSW_MODULE_ENTRY
@@ -71,9 +67,7 @@ class FunctionPtrSignatureRef(BaseRef):
 
 
 class ImplementationDataTypeRef(BaseRef):
-    """
-    ImplementationDataType reference
-    """
+    """Typed reference targeting an :class:`~autosar.xml.element.ImplementationDataType` element."""
 
     def __init__(self, value: str,
                  dest: ar_enum.IdentifiableSubTypes = ar_enum.IdentifiableSubTypes.IMPLEMENTATION_DATA_TYPE
@@ -87,9 +81,7 @@ class ImplementationDataTypeRef(BaseRef):
 
 
 class SwAddrMethodRef(BaseRef):
-    """
-    SwAddrMethod reference
-    """
+    """Typed reference targeting a :class:`~autosar.xml.element.SwAddrMethod` element."""
 
     def __init__(self, value: str,
                  dest: ar_enum.IdentifiableSubTypes = ar_enum.IdentifiableSubTypes.SW_ADDR_METHOD
@@ -103,9 +95,7 @@ class SwAddrMethodRef(BaseRef):
 
 
 class DataConstraintRef(BaseRef):
-    """
-    DataConstraint reference
-    """
+    """Typed reference targeting a :class:`~autosar.xml.element.DataConstraint` element."""
 
     def __init__(self, value: str,
                  dest: ar_enum.IdentifiableSubTypes = ar_enum.IdentifiableSubTypes.DATA_CONSTR
@@ -119,9 +109,7 @@ class DataConstraintRef(BaseRef):
 
 
 class PhysicalDimensionRef(BaseRef):
-    """
-    PhysicalDimension reference
-    """
+    """Typed reference targeting a physical dimension definition element."""
 
     def __init__(self, value: str,
                  dest: ar_enum.IdentifiableSubTypes = ar_enum.IdentifiableSubTypes.PHYSICAL_DIMENSION
@@ -135,9 +123,7 @@ class PhysicalDimensionRef(BaseRef):
 
 
 class UnitRef(BaseRef):
-    """
-    DataConstraint reference
-    """
+    """Typed reference targeting a :class:`~autosar.xml.element.Unit` element."""
 
     def __init__(self, value: str,
                  dest: ar_enum.IdentifiableSubTypes = ar_enum.IdentifiableSubTypes.UNIT
@@ -151,9 +137,7 @@ class UnitRef(BaseRef):
 
 
 class IndexDataTypeRef(BaseRef):
-    """
-    IndexDataType reference
-    """
+    """Typed reference targeting an application primitive data type used as an array index."""
 
     def __init__(self, value: str,
                  dest: ar_enum.IdentifiableSubTypes = ar_enum.IdentifiableSubTypes.APPLICATION_PRIMITIVE_DATA_TYPE
@@ -167,9 +151,7 @@ class IndexDataTypeRef(BaseRef):
 
 
 class ApplicationDataTypeRef(BaseRef):
-    """
-    Application data type reference
-    """
+    """Typed reference targeting an :class:`~autosar.xml.element.ApplicationDataType` subclass."""
 
     @classmethod
     def accepted_sub_types(cls) -> set[ar_enum.IdentifiableSubTypes]:
@@ -183,8 +165,10 @@ class ApplicationDataTypeRef(BaseRef):
 
 
 class ApplicationCompositeElementDataPrototypeRef(BaseRef):
-    """
-    References to AR:APPLICATION-COMPOSITE-ELEMENT-DATA-PROTOTYPE--SUBTYPES-ENUM
+    """Typed reference targeting an element inside an application composite data type (array or record).
+
+    .. XML Mapping:
+       References to AR:APPLICATION-COMPOSITE-ELEMENT-DATA-PROTOTYPE--SUBTYPES-ENUM
     """
 
     @classmethod
@@ -197,8 +181,11 @@ class ApplicationCompositeElementDataPrototypeRef(BaseRef):
 
 
 class AutosarDataTypeRef(BaseRef):
-    """
-    References to AR:AUTOSAR-DATA-TYPE--SUBTYPES-ENUM
+    """Typed reference targeting any :class:`~autosar.xml.element.AutosarDataType`
+    (application or implementation data type).
+
+    .. XML Mapping:
+       References to AR:AUTOSAR-DATA-TYPE--SUBTYPES-ENUM
     """
 
     @classmethod
@@ -216,8 +203,10 @@ class AutosarDataTypeRef(BaseRef):
 
 
 class ConstantRef(BaseRef):
-    """
-    Reference to ConstantSpecification
+    """Typed reference targeting a :class:`~autosar.xml.element.ConstantSpecification` element.
+
+    .. XML Mapping:
+       Reference to ConstantSpecification
     """
 
     def __init__(self, value: str,
@@ -232,8 +221,10 @@ class ConstantRef(BaseRef):
 
 
 class VariableDataPrototypeRef(BaseRef):
-    """
-    Reference to VariableDataPrototype
+    """Typed reference targeting a :class:`~autosar.xml.element.VariableDataPrototype` element.
+
+    .. XML Mapping:
+       Reference to VariableDataPrototype
     """
 
     def __init__(self, value: str,
@@ -247,8 +238,10 @@ class VariableDataPrototypeRef(BaseRef):
 
 
 class ParameterDataPrototypeRef(BaseRef):
-    """
-    Reference to ParameterDataPrototype
+    """Typed reference targeting a :class:`~autosar.xml.element.ParameterDataPrototype` element.
+
+    .. XML Mapping:
+       Reference to ParameterDataPrototype
     """
 
     def __init__(self, value: str,
@@ -262,9 +255,11 @@ class ParameterDataPrototypeRef(BaseRef):
 
 
 class ApplicationErrorRef(BaseRef):
-    """
-    Reference to ApplicationError
-    tag variants: 'POSSIBLE-ERROR-REF'
+    """Typed reference targeting an :class:`~autosar.xml.element.ApplicationError` element.
+
+    .. XML Mapping:
+       Reference to ApplicationError
+       tag variants: 'POSSIBLE-ERROR-REF'
     """
 
     def __init__(self, value: str,
@@ -278,13 +273,14 @@ class ApplicationErrorRef(BaseRef):
 
 
 class ModeDeclarationRef(BaseRef):
-    """
-    Reference to ModeDeclaration
-    tag variants: 'TARGET-MODE-DECLARATION-REF' | 'INITIAL-MODE-REF' |
-                  'FIRST-MODE-REF' | 'SECOND-MODE-REF' | 'MODE-DECLARATION-REF' |
-                  'DEFAULT-MODE-REF' | 'TARGET-MODE-REF' | 'ENTERED-MODE-REF' |
-                  'EXITED-MODE-REF' | 'ENTRY-MODE-DECLARATION-REF' | 'EXIT-MODE-DECLARATION-REF'
+    """Typed reference targeting a :class:`~autosar.xml.element.ModeDeclaration` element.
 
+    .. XML Mapping:
+       Reference to ModeDeclaration
+       tag variants: 'TARGET-MODE-DECLARATION-REF' | 'INITIAL-MODE-REF' |
+       'FIRST-MODE-REF' | 'SECOND-MODE-REF' | 'MODE-DECLARATION-REF' |
+       'DEFAULT-MODE-REF' | 'TARGET-MODE-REF' | 'ENTERED-MODE-REF' |
+       'EXITED-MODE-REF' | 'ENTRY-MODE-DECLARATION-REF' | 'EXIT-MODE-DECLARATION-REF'
     """
 
     def __init__(self, value: str,
@@ -298,9 +294,11 @@ class ModeDeclarationRef(BaseRef):
 
 
 class ModeDeclarationGroupRef(BaseRef):
-    """
-    Reference to ModeDeclarationGroup
-    Tag variants: 'MODE-DECLARATION-GROUP-REF' | 'TYPE-TREF' | 'MODE-GROUP-REF'
+    """Typed reference targeting a :class:`~autosar.xml.element.ModeDeclarationGroup` element.
+
+    .. XML Mapping:
+       Reference to ModeDeclarationGroup
+       Tag variants: 'MODE-DECLARATION-GROUP-REF' | 'TYPE-TREF' | 'MODE-GROUP-REF'
     """
 
     def __init__(self, value: str,
@@ -314,11 +312,12 @@ class ModeDeclarationGroupRef(BaseRef):
 
 
 class ModeDeclarationGroupPrototypeRef(BaseRef):
-    """
-    Reference to ModeDeclarationGroupPrototype
-    Tag variants: 'MODE-GROUP-REF' | 'REQUIRED-MODE-GROUP-REF' | 'FIRST-MODE-GROUP-REF' |
-                  'SECOND-MODE-GROUP-REF' | 'MODE-DECLARATION-GROUP-PROTOTYPE-REF'
-                  (and more)
+    """Typed reference targeting a :class:`~autosar.xml.element.ModeDeclarationGroupPrototype` element.
+
+    .. XML Mapping:
+       Reference to ModeDeclarationGroupPrototype
+       Tag variants: 'MODE-GROUP-REF' | 'REQUIRED-MODE-GROUP-REF' | 'FIRST-MODE-GROUP-REF' |
+       'SECOND-MODE-GROUP-REF' | 'MODE-DECLARATION-GROUP-PROTOTYPE-REF'
     """
 
     def __init__(self, value: str,
@@ -333,8 +332,10 @@ class ModeDeclarationGroupPrototypeRef(BaseRef):
 
 
 class AutosarDataPrototypeRef(BaseRef):
-    """
-    Reference to elements that derives from AutosarDataPrototype
+    """Typed reference targeting a data prototype derived from ``AutosarDataPrototype``.
+
+    .. XML Mapping:
+       Reference to elements that derives from AutosarDataPrototype
     """
 
     @classmethod
@@ -346,8 +347,10 @@ class AutosarDataPrototypeRef(BaseRef):
 
 
 class E2EProfileCompatibilityPropsRef(BaseRef):
-    """
-    Reference to E2EProfileCompatibilityProps
+    """Typed reference targeting an :class:`~autosar.xml.element.E2EProfileCompatibilityProps` element.
+
+    .. XML Mapping:
+       Reference to E2EProfileCompatibilityProps
     """
 
     def __init__(self, value: str,
@@ -362,8 +365,10 @@ class E2EProfileCompatibilityPropsRef(BaseRef):
 
 
 class ClientServerOperationRef(BaseRef):
-    """
-    Reference to ClientServerOperation
+    """Typed reference targeting a :class:`~autosar.xml.element.ClientServerOperation` element.
+
+    .. XML Mapping:
+       Reference to ClientServerOperation
     """
 
     def __init__(self, value: str,
@@ -378,8 +383,10 @@ class ClientServerOperationRef(BaseRef):
 
 
 class PortGroupRef(BaseRef):
-    """
-    Reference to PortGroup
+    """Typed reference targeting a :class:`~autosar.xml.element.PortGroup` element.
+
+    .. XML Mapping:
+       Reference to PortGroup
     """
 
     def __init__(self, value: str,
@@ -394,8 +401,13 @@ class PortGroupRef(BaseRef):
 
 
 class PortPrototypeRef(BaseRef):
-    """
-    Reference to port prototype elements
+    """Typed reference targeting a port prototype
+    (:class:`~autosar.xml.element.ProvidePortPrototype`,
+    :class:`~autosar.xml.element.RequirePortPrototype`, or
+    :class:`~autosar.xml.element.ProvideRequirePortPrototype`).
+
+    .. XML Mapping:
+       Reference to port prototype elements
     """
 
     @classmethod
@@ -430,8 +442,10 @@ class PortPrototypeRef(BaseRef):
 
 
 class AbstractImplementationDataTypeElementRef(BaseRef):
-    """
-    Reference to abstract or specific data-type elements
+    """Typed reference targeting an :class:`~autosar.xml.element.ImplementationDataTypeElement`.
+
+    .. XML Mapping:
+       Reference to abstract or specific data-type elements
     """
 
     @classmethod
@@ -442,8 +456,10 @@ class AbstractImplementationDataTypeElementRef(BaseRef):
 
 
 class DataPrototypeRef(BaseRef):
-    """
-    References to DATA-PROTOTYPE--SUBTYPES-ENUM
+    """Typed reference targeting any AUTOSAR data prototype element.
+
+    .. XML Mapping:
+       References to DATA-PROTOTYPE--SUBTYPES-ENUM
     """
 
     @classmethod
@@ -461,10 +477,10 @@ class DataPrototypeRef(BaseRef):
 
 
 class PortInterfaceRef(BaseRef):
-    """
-    References to PORT-INTERFACE--SUBTYPES-ENUM
+    """Typed reference targeting a :class:`~autosar.xml.element.PortInterface` subclass.
 
-    Only a subset of the enum is currently implemented
+    .. XML Mapping:
+       References to PORT-INTERFACE--SUBTYPES-ENUM
     """
 
     @classmethod
@@ -480,10 +496,10 @@ class PortInterfaceRef(BaseRef):
 
 
 class SwComponentTypeRef(BaseRef):
-    """
-    References to SW-COMPONENT-TYPE--SUBTYPES-ENUM
+    """Typed reference targeting a :class:`~autosar.xml.element.SwComponentType` subclass.
 
-    Only a small piece of the enum is currently implemented
+    .. XML Mapping:
+       References to SW-COMPONENT-TYPE--SUBTYPES-ENUM
     """
 
     @classmethod
@@ -495,8 +511,10 @@ class SwComponentTypeRef(BaseRef):
 
 
 class SwComponentPrototypeRef(BaseRef):
-    """
-    Reference to SW-COMPONENT-PROTOTYPE--SUBTYPES-ENUM
+    """Typed reference targeting a :class:`~autosar.xml.element.SwComponentPrototype` inside a composition.
+
+    .. XML Mapping:
+       Reference to SW-COMPONENT-PROTOTYPE--SUBTYPES-ENUM
     """
 
     def __init__(self, value: str,
@@ -511,8 +529,10 @@ class SwComponentPrototypeRef(BaseRef):
 
 
 class SwcInternalBehaviorRef(BaseRef):
-    """
-    Reference to AR:SWC-INTERNAL-BEHAVIOR--SUBTYPES-ENUM
+    """Typed reference targeting a :class:`~autosar.xml.element.SwcInternalBehavior` element.
+
+    .. XML Mapping:
+       Reference to AR:SWC-INTERNAL-BEHAVIOR--SUBTYPES-ENUM
     """
 
     def __init__(self, value: str,
@@ -527,8 +547,10 @@ class SwcInternalBehaviorRef(BaseRef):
 
 
 class SwcImplementationRef(BaseRef):
-    """
-    AR:SWC-IMPLEMENTATION--SUBTYPES-ENUM
+    """Typed reference targeting a :class:`~autosar.xml.element.SwcImplementation` element.
+
+    .. XML Mapping:
+       AR:SWC-IMPLEMENTATION--SUBTYPES-ENUM
     """
 
     def __init__(self, value: str,
@@ -543,8 +565,10 @@ class SwcImplementationRef(BaseRef):
 
 
 class ExclusiveAreaRef(BaseRef):
-    """
-    AR:EXCLUSIVE-AREA--SUBTYPES-ENUM
+    """Typed reference targeting an :class:`~autosar.xml.element.ExclusiveArea` element.
+
+    .. XML Mapping:
+       AR:EXCLUSIVE-AREA--SUBTYPES-ENUM
     """
 
     def __init__(self, value: str,
@@ -559,8 +583,10 @@ class ExclusiveAreaRef(BaseRef):
 
 
 class ExclusiveAreaNestingOrderRef(BaseRef):
-    """
-    AR:EXCLUSIVE-AREA-NESTING-ORDER--SUBTYPES-ENUM
+    """Typed reference targeting an :class:`~autosar.xml.element.ExclusiveAreaNestingOrder` element.
+
+    .. XML Mapping:
+       AR:EXCLUSIVE-AREA-NESTING-ORDER--SUBTYPES-ENUM
     """
 
     def __init__(self, value: str,
@@ -575,8 +601,10 @@ class ExclusiveAreaNestingOrderRef(BaseRef):
 
 
 class AbstractRequiredPortPrototypeRef(BaseRef):
-    """
-    AR:ABSTRACT-REQUIRED-PORT-PROTOTYPE--SUBTYPES-ENUM
+    """Typed reference targeting a required or provided-required port prototype.
+
+    .. XML Mapping:
+       AR:ABSTRACT-REQUIRED-PORT-PROTOTYPE--SUBTYPES-ENUM
     """
 
     @classmethod
@@ -588,8 +616,10 @@ class AbstractRequiredPortPrototypeRef(BaseRef):
 
 
 class AbstractProvidedPortPrototypeRef(BaseRef):
-    """
-    AR:ABSTRACT-PROVIDED-PORT-PROTOTYPE--SUBTYPES-ENUM
+    """Typed reference targeting a provided or provided-required port prototype.
+
+    .. XML Mapping:
+       AR:ABSTRACT-PROVIDED-PORT-PROTOTYPE--SUBTYPES-ENUM
     """
 
     @classmethod
@@ -601,8 +631,10 @@ class AbstractProvidedPortPrototypeRef(BaseRef):
 
 
 class RunnableEntityRef(BaseRef):
-    """
-    AR:RUNNABLE-ENTITY--SUBTYPES-ENUM
+    """Typed reference targeting a :class:`~autosar.xml.element.RunnableEntity` element.
+
+    .. XML Mapping:
+       AR:RUNNABLE-ENTITY--SUBTYPES-ENUM
     """
 
     def __init__(self, value: str,
@@ -617,8 +649,10 @@ class RunnableEntityRef(BaseRef):
 
 
 class VariableAccessRef(BaseRef):
-    """
-    VARIABLE-ACCESS--SUBTYPES-ENUM
+    """Typed reference targeting a :class:`~autosar.xml.element.VariableAccess` element.
+
+    .. XML Mapping:
+       VARIABLE-ACCESS--SUBTYPES-ENUM
     """
 
     def __init__(self, value: str,
@@ -633,8 +667,10 @@ class VariableAccessRef(BaseRef):
 
 
 class ModeSwitchPointRef(BaseRef):
-    """
-    AR:MODE-SWITCH-POINT--SUBTYPES-ENUM
+    """Typed reference targeting a :class:`~autosar.xml.element.ModeSwitchPoint` element.
+
+    .. XML Mapping:
+       AR:MODE-SWITCH-POINT--SUBTYPES-ENUM
     """
 
     def __init__(self, value: str,
@@ -649,8 +685,10 @@ class ModeSwitchPointRef(BaseRef):
 
 
 class AsynchronousServerCallPointRef(BaseRef):
-    """
-    AR:ASYNCHRONOUS-SERVER-CALL-POINT--SUBTYPES-ENUM
+    """Typed reference targeting an :class:`~autosar.xml.element.AsynchronousServerCallPoint` element.
+
+    .. XML Mapping:
+       AR:ASYNCHRONOUS-SERVER-CALL-POINT--SUBTYPES-ENUM
     """
 
     def __init__(self, value: str,
@@ -665,8 +703,10 @@ class AsynchronousServerCallPointRef(BaseRef):
 
 
 class AsynchronousServerCallResultPointRef(BaseRef):
-    """
-    AR:ASYNCHRONOUS-SERVER-CALL-RESULT-POINT--SUBTYPES-ENUM
+    """Typed reference targeting an :class:`~autosar.xml.element.AsynchronousServerCallResultPoint` element.
+
+    .. XML Mapping:
+       AR:ASYNCHRONOUS-SERVER-CALL-RESULT-POINT--SUBTYPES-ENUM
     """
 
     def __init__(self, value: str,
@@ -681,8 +721,10 @@ class AsynchronousServerCallResultPointRef(BaseRef):
 
 
 class TriggerRef(BaseRef):
-    """
-    AR:TRIGGER--SUBTYPES-ENUM
+    """Typed reference targeting a :class:`~autosar.xml.element.Trigger` element.
+
+    .. XML Mapping:
+       AR:TRIGGER--SUBTYPES-ENUM
     """
 
     def __init__(self, value: str,
@@ -697,8 +739,10 @@ class TriggerRef(BaseRef):
 
 
 class InternalTriggeringPointRef(BaseRef):
-    """
-    AR:INTERNAL-TRIGGERING-POINT--SUBTYPES-ENUM
+    """Typed reference targeting an :class:`~autosar.xml.element.InternalTriggeringPoint` element.
+
+    .. XML Mapping:
+       AR:INTERNAL-TRIGGERING-POINT--SUBTYPES-ENUM
     """
 
     def __init__(self, value: str,
@@ -713,8 +757,10 @@ class InternalTriggeringPointRef(BaseRef):
 
 
 class RteEventRef(BaseRef):
-    """
-    AR:RTE-EVENT--SUBTYPES-ENUM
+    """Typed reference targeting an :class:`~autosar.xml.element.RTEEvent` subclass.
+
+    .. XML Mapping:
+       AR:RTE-EVENT--SUBTYPES-ENUM
     """
 
     @classmethod
@@ -739,8 +785,10 @@ class RteEventRef(BaseRef):
 
 
 class DataTypeMappingSetRef(BaseRef):
-    """
-    AR:DATA-TYPE-MAPPING-SET--SUBTYPES-ENUM
+    """Typed reference targeting a :class:`~autosar.xml.element.DataTypeMappingSet` element.
+
+    .. XML Mapping:
+       AR:DATA-TYPE-MAPPING-SET--SUBTYPES-ENUM
     """
 
     def __init__(self, value: str,
@@ -755,8 +803,10 @@ class DataTypeMappingSetRef(BaseRef):
 
 
 class ConstantSpecificationMappingSetRef(BaseRef):
-    """
-    AR:CONSTANT-SPECIFICATION-MAPPING-SET--SUBTYPES-ENUM
+    """Typed reference targeting a :class:`~autosar.xml.element.ConstantSpecificationMappingSet` element.
+
+    .. XML Mapping:
+       AR:CONSTANT-SPECIFICATION-MAPPING-SET--SUBTYPES-ENUM
     """
 
     def __init__(self, value: str,
@@ -771,8 +821,10 @@ class ConstantSpecificationMappingSetRef(BaseRef):
 
 
 class ArgumentDataPrototypeRef(BaseRef):
-    """
-    AR:ARGUMENT-DATA-PROTOTYPE--SUBTYPES-ENUM
+    """Typed reference targeting an :class:`~autosar.xml.element.ArgumentDataPrototype` element.
+
+    .. XML Mapping:
+       AR:ARGUMENT-DATA-PROTOTYPE--SUBTYPES-ENUM
     """
 
     def __init__(self, value: str,
@@ -787,8 +839,10 @@ class ArgumentDataPrototypeRef(BaseRef):
 
 
 class ApplicationArrayElementRef(BaseRef):
-    """
-    AR:APPLICATION-ARRAY-ELEMENT--SUBTYPES-ENUM
+    """Typed reference targeting an :class:`~autosar.xml.element.ApplicationArrayElement` element.
+
+    .. XML Mapping:
+       AR:APPLICATION-ARRAY-ELEMENT--SUBTYPES-ENUM
     """
 
     def __init__(self, value: str,
@@ -803,8 +857,10 @@ class ApplicationArrayElementRef(BaseRef):
 
 
 class ApplicationRecordElementRef(BaseRef):
-    """
-    AR:APPLICATION-RECORD-ELEMENT--SUBTYPES-ENUM
+    """Typed reference targeting an :class:`~autosar.xml.element.ApplicationRecordElement` element.
+
+    .. XML Mapping:
+       AR:APPLICATION-RECORD-ELEMENT--SUBTYPES-ENUM
     """
 
     def __init__(self, value: str,
@@ -819,8 +875,10 @@ class ApplicationRecordElementRef(BaseRef):
 
 
 class PerInstanceMemoryRef(BaseRef):
-    """
-    AR:PER-INSTANCE-MEMORY--SUBTYPES-ENUM
+    """Typed reference targeting a :class:`~autosar.xml.element.PerInstanceMemory` element.
+
+    .. XML Mapping:
+       AR:PER-INSTANCE-MEMORY--SUBTYPES-ENUM
     """
 
     def __init__(self, value: str,
@@ -835,8 +893,10 @@ class PerInstanceMemoryRef(BaseRef):
 
 
 class DiagnosticEventNeedsRef(BaseRef):
-    """
-    AR:DIAGNOSTIC-EVENT-NEEDS--SUBTYPES-ENUM
+    """Typed reference targeting a :class:`~autosar.xml.element.DiagnosticEventNeeds` element.
+
+    .. XML Mapping:
+       AR:DIAGNOSTIC-EVENT-NEEDS--SUBTYPES-ENUM
     """
 
     def __init__(self, value: str,
@@ -851,8 +911,10 @@ class DiagnosticEventNeedsRef(BaseRef):
 
 
 class DiagnosticValueNeedsRef(BaseRef):
-    """
-    AR:DIAGNOSTIC-VALUE-NEEDS--SUBTYPES-ENUM
+    """Typed reference targeting a :class:`~autosar.xml.element.DiagnosticValueNeeds` element.
+
+    .. XML Mapping:
+       AR:DIAGNOSTIC-VALUE-NEEDS--SUBTYPES-ENUM
     """
 
     def __init__(self, value: str,
@@ -867,8 +929,10 @@ class DiagnosticValueNeedsRef(BaseRef):
 
 
 class FunctionInhibitionNeedsRef(BaseRef):
-    """
-    AR:FUNCTION-INHIBITION-NEEDS--SUBTYPES-ENUM
+    """Typed reference targeting a :class:`~autosar.xml.element.FunctionInhibitionNeeds` element.
+
+    .. XML Mapping:
+       AR:FUNCTION-INHIBITION-NEEDS--SUBTYPES-ENUM
     """
 
     def __init__(self, value: str,
@@ -883,8 +947,10 @@ class FunctionInhibitionNeedsRef(BaseRef):
 
 
 class SupervisedEntityCheckpointNeedsRef(BaseRef):
-    """
-    AR:SUPERVISED-ENTITY-CHECKPOINT-NEEDS--SUBTYPES-ENUM
+    """Typed reference targeting a :class:`~autosar.xml.element.SupervisedEntityCheckpointNeeds` element.
+
+    .. XML Mapping:
+       AR:SUPERVISED-ENTITY-CHECKPOINT-NEEDS--SUBTYPES-ENUM
     """
 
     def __init__(self, value: str,

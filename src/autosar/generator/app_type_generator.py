@@ -3,6 +3,7 @@ Application Types Header File generator (Rte_<SWC>_Type.h)
 Conforms to AUTOSAR R22-11 SWS_RTE Section 5.3.6 and Sections 5.5.3-5.5.6.
 Requires cfile v0.5.2
 """
+from __future__ import annotations
 
 import os
 import cfile

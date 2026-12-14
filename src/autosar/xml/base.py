@@ -18,8 +18,13 @@ _ReferrableT = TypeVar('_ReferrableT', bound='Referrable')
 
 
 def convenience_function(func: F) -> F:
-    """
-    Decorator that marks a function or method as a convenience function.
+    """Mark a function or method as a high-level convenience helper.
+
+    Args:
+        func: Function, method, or ``classmethod`` to annotate with ``_is_convenience = True``.
+
+    Returns:
+        The annotated callable.
     """
     if isinstance(func, classmethod):
         setattr(func.__func__, "_is_convenience", True)
@@ -29,15 +34,11 @@ def convenience_function(func: F) -> F:
 
 
 class ARObject:
-    """
-    Base class for all AUTOSAR objects
-    """
+    """Base class for all AUTOSAR XML model objects."""
 
     @property
     def is_empty(self) -> bool:
-        """
-        True if no value has been set (everything is None)
-        """
+        """Whether all instance attributes are unset (``None`` or empty lists)."""
         for value in vars(self).values():
             if isinstance(value, list):
                 if len(value) > 0:
@@ -48,10 +49,13 @@ class ARObject:
         return True
 
     def is_empty_with_ignore(self, ignore_set: set) -> bool:
-        """
-        Same as is_empty but the caller can give
-        a list of property names to ignore during
-        check
+        """Check whether all instance attributes except those in ``ignore_set`` are unset.
+
+        Args:
+            ignore_set: Set of attribute names to exclude from the emptiness check.
+
+        Returns:
+            ``True`` if every non-ignored attribute is ``None`` or an empty list.
         """
         for key in vars(self).keys():
             if key not in ignore_set:
@@ -188,8 +192,16 @@ class ARObject:
 
 
 class BaseRef(ARObject, abc.ABC):
-    """
-    Base type for all reference classes
+    """Abstract base class for typed AUTOSAR XML references (``*-REF`` / ``*-TREF``).
+
+    Args:
+        value: Full AUTOSAR reference path (e.g. ``"/DataTypes/BaseTypes/uint8"``).
+        dest: Target element subtype written to the XML ``DEST`` attribute. May be omitted
+            when :meth:`accepted_sub_types` contains a single unambiguous subtype.
+
+    Raises:
+        ValueError: If ``dest`` is omitted for an ambiguous reference type or is not in
+            :meth:`accepted_sub_types`.
     """
 
     def __init__(self,
@@ -212,11 +224,8 @@ class BaseRef(ARObject, abc.ABC):
     @classmethod
     @abc.abstractmethod
     def accepted_sub_types(cls) -> set[ar_enum.IdentifiableSubTypes]:
-        """
-        Subset of ar_enum.IdentifiableSubTypes defining
-        which enum values are acceptable for dest
-        """
+        """Return the set of :class:`~autosar.xml.enumeration.IdentifiableSubTypes` valid for ``dest``."""
 
     def __str__(self) -> str:
-        """Returns reference as string"""
+        """Return the reference path string."""
         return self.value

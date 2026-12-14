@@ -17,8 +17,13 @@ _ResultT = TypeVar("_ResultT")
 
 
 class DocumentConfig:
-    """
-    Used to store settings about a document creation action
+    """Configuration describing a single ARXML document to write from a workspace.
+
+    Args:
+        file_path: Output filename or relative path (joined with
+            :attr:`Workspace.document_root` when set).
+        package_refs: One or more AUTOSAR package references whose subtrees will be
+            exported into this document.
     """
 
     def __init__(self, file_path: str, package_refs: list[str] | str | None = None) -> None:
@@ -34,9 +39,17 @@ class DocumentConfig:
 
 
 class PackageToDocumentMapping:
-    """
-    Used to store settings for a package-to-document-mapping action.
-    This is used to split a package into multiple documents based on element types
+    """Configuration for splitting a package into one ARXML document per matched element.
+
+    Each matched element is written to ``<short_name>.arxml`` together with any
+    companion elements in the same package whose names end with a configured suffix
+    (for example ``_Implementation``).
+
+    Args:
+        package_ref: AUTOSAR reference path to the package to split.
+        element_types: Element class or tuple of classes to split into individual documents.
+        suffix_filters: Suffix or list of suffixes matching companion elements to co-locate
+            in each element's document.
     """
 
     def __init__(self,
@@ -55,8 +68,13 @@ class PackageToDocumentMapping:
 
 
 class Namespace:
-    """
-    Namespace
+    """Maps :class:`~autosar.xml.enumeration.PackageRole` values to ARXML package paths.
+
+    Args:
+        name: Namespace identifier (for example ``"Default"`` or ``"AUTOSAR_Platform"``).
+        package_map: Mapping from role name strings (built-in ``PackageRole`` names or
+            custom roles prefixed with ``"!"``) to package paths relative to ``base_ref``.
+        base_ref: Root package prefix for relative paths. Defaults to ``"/" + name``.
     """
 
     def __init__(self, name: str, package_map: dict[str, str], base_ref: str | None = None) -> None:
@@ -74,8 +92,16 @@ class Namespace:
 
 
 class Workspace(ar_element.PackageCollection):
-    """
-    Workspace
+    """Top-level container managing AUTOSAR packages, namespaces, templates, and ARXML output.
+
+    Supports both the **Simple API** (:meth:`create_package_map`, :meth:`add_element`,
+    :meth:`find_element`, :meth:`get_package`) and the **Template & Namespace API**
+    (:meth:`create_namespace`, :meth:`apply`, :meth:`load_config`).
+
+    Args:
+        config_file_path: Optional path to a TOML workspace configuration file defining
+            namespaces, documents, document mappings, and behavior settings.
+        document_root: Optional root directory where :meth:`write_documents` writes ARXML files.
     """
 
     def __init__(self, config_file_path: str | None = None, document_root: str | None = None) -> None:
@@ -102,14 +128,26 @@ class Workspace(ar_element.PackageCollection):
         self._behavior_settings = value
 
     def create_namespace(self, name: str, package_map: dict[str, str], base_ref: str | None = None) -> None:
-        """
-        Creates new namespace
+        """Create and register a :class:`Namespace` in this workspace.
+
+        Args:
+            name: Unique namespace name (e.g. ``"Default"`` or ``"AUTOSAR_Platform"``).
+            package_map: Mapping from role names to relative or absolute package paths.
+            base_ref: Optional base package prefix (defaults to ``"/" + name``).
         """
         self.namespaces[name] = Namespace(name, package_map, base_ref)
 
     def get_namespace(self, name: str) -> Namespace:
-        """
-        Returns previously created namespace
+        """Return a previously registered :class:`Namespace`.
+
+        Args:
+            name: Registered namespace name.
+
+        Returns:
+            The matching :class:`Namespace`.
+
+        Raises:
+            KeyError: If no namespace with ``name`` exists.
         """
         if name in self.namespaces:
             return self.namespaces[name]
@@ -117,8 +155,19 @@ class Workspace(ar_element.PackageCollection):
             raise KeyError(f"No such namespace: {name}")
 
     def get_package_ref_by_role(self, namespace_name: str, role: ar_enum.PackageRole | str):
-        """
-        Returns package reference based on role in given namespace
+        """Resolve the normalized ARXML package path for ``role`` in ``namespace_name``.
+
+        Args:
+            namespace_name: Registered namespace name.
+            role: Built-in :class:`~autosar.xml.enumeration.PackageRole` or custom role name.
+
+        Returns:
+            Normalized absolute AUTOSAR package reference string.
+
+        Raises:
+            TypeError: If ``role`` is neither a ``PackageRole`` nor a ``str``.
+            KeyError: If ``namespace_name`` is not registered.
+            ValueError: If ``role`` is not defined in the namespace.
         """
         if not isinstance(role, (ar_enum.PackageRole, str)):
             raise TypeError(f"role must be of type PackageRole or str. Got {str(type(role))}")
@@ -131,50 +180,69 @@ class Workspace(ar_element.PackageCollection):
         return posixpath.normpath(posixpath.join(base_ref, rel_path))
 
     def create_package_map(self, mapping: dict[str, str]) -> None:
-        """
-        Creates a basic package map without a namespace.
+        """Create packages and bind them to user-defined lookup keys (Simple API).
 
-        Use in conjunction with the add_element and find_element methods.
+        Clears any previous entries in :attr:`package_map`. Use together with
+        :meth:`add_element`, :meth:`find_element`, and :meth:`get_package`.
 
+        Args:
+            mapping: Dictionary mapping short key names to ARXML package paths.
         """
         self.package_map.clear()
         for package_key, package_ref in mapping.items():
             self.package_map[package_key] = self.make_packages(package_ref)
 
     def update_package_map(self, mapping: dict[str, str]) -> None:
-        """
-        Update basic package map without clearing it.
+        """Add or update entries in :attr:`package_map` without clearing existing keys.
 
-        Use in conjunction with the add_element and find_element methods.
+        Args:
+            mapping: Dictionary mapping short key names to ARXML package paths.
         """
         for package_key, package_ref in mapping.items():
             self.package_map[package_key] = self.make_packages(package_ref)
 
     def add_element(self, package_key: str, element: ar_element.CollectableElement):
-        """
-        Adds element to package specified by package_key
+        """Append ``element`` to the package bound to ``package_key``.
 
-        Only use after calling create_package_map.
+        Args:
+            package_key: Key previously registered via :meth:`create_package_map`.
+            element: Collectable AUTOSAR element or sub-package to append.
+
+        Raises:
+            RuntimeError: If :meth:`create_package_map` has not been called.
         """
         if len(self.package_map) == 0:
             raise RuntimeError("Internal package map not initialized")
         self.package_map[package_key].append(element)
 
     def find_element(self, package_key: str, element_name: str) -> ar_element.Identifiable | None:
-        """
-        Finds an element in the package referenced by package_key.
+        """Look up an element by short name inside the package bound to ``package_key``.
 
-        Only use after calling create_package_map.
+        Args:
+            package_key: Key previously registered via :meth:`create_package_map`.
+            element_name: Element short name or relative path within the package.
+
+        Returns:
+            The matching element, or ``None`` if not found.
+
+        Raises:
+            RuntimeError: If :meth:`create_package_map` has not been called.
         """
         if len(self.package_map) == 0:
             raise RuntimeError("Internal package map not initialized")
         return self.package_map[package_key].find(element_name)
 
     def get_package(self, package_key: str) -> ar_element.Package:
-        """
-        Returns the package referenced by package_key.
+        """Return the :class:`~autosar.xml.element.Package` bound to ``package_key``.
 
-        Only use after calling create_package_map.
+        Args:
+            package_key: Key previously registered via :meth:`create_package_map`.
+
+        Returns:
+            The matching package object.
+
+        Raises:
+            RuntimeError: If :meth:`create_package_map` has not been called.
         """
         if len(self.package_map) == 0:
             raise RuntimeError("Internal package map not initialized")
@@ -193,8 +261,26 @@ class Workspace(ar_element.PackageCollection):
         ...
 
     def apply(self, template: ar_template.TemplateBase, **kwargs: Any) -> Any:
-        """
-        Apply a template object in this workspace.
+        """Apply a template in this workspace and return its created or cached result.
+
+        For :class:`~autosar.xml.template.ElementTemplate` instances, application is
+        idempotent: if an element with ``template.element_name`` already exists in the
+        target package, that existing element is returned without re-running ``create()``.
+
+        Args:
+            template: An :class:`~autosar.xml.template.ElementTemplate` or
+                :class:`~autosar.xml.template.GenericTemplate` instance.
+            **kwargs: Optional keyword arguments forwarded to
+                :meth:`~autosar.xml.template.GenericTemplate.apply`. Not accepted by
+                :class:`~autosar.xml.template.ElementTemplate`.
+
+        Returns:
+            The created or existing ``ARElement`` (for ``ElementTemplate[T]``) or the
+            template's return value (for ``GenericTemplate[T]``).
+
+        Raises:
+            TypeError: If keyword arguments are passed for an ``ElementTemplate``.
+            NotImplementedError: If ``template`` is not a recognized template subclass.
         """
         if isinstance(template, ar_template.ElementTemplate):
             if kwargs:
@@ -208,9 +294,13 @@ class Workspace(ar_element.PackageCollection):
         raise NotImplementedError(f"Unknown template type: {str(type(template))}")
 
     def create_document(self, file_path: str, packages: str | list[str] | None = None) -> None:
-        """
-        Creates a new document object and appends one or more packages to it.
-        Use the write_documents method to write documents to file system
+        """Register an ARXML output document containing one or more packages.
+
+        Call :meth:`write_documents` to serialize all registered documents to disk.
+
+        Args:
+            file_path: Output filename or path relative to :attr:`document_root`.
+            packages: Package reference string or list of package references to include.
         """
         self.documents.append(DocumentConfig(file_path, packages))
 
@@ -218,20 +308,30 @@ class Workspace(ar_element.PackageCollection):
                                 package_ref: str,
                                 element_types: type | tuple[type, ...],
                                 suffix_filters: str | list[str]):
-        """
-        Splits a package into multiple documents. The document name(s) equal the short-name of the found element(s)
+        """Register a mapping that splits a package into one ARXML file per matched element.
+
+        Args:
+            package_ref: AUTOSAR reference path to the package to split.
+            element_types: Element class or tuple of classes to export individually.
+            suffix_filters: Companion element name suffix(es) (e.g. ``"_Implementation"``)
+                to bundle into each generated document.
         """
         self.document_mappings.append(PackageToDocumentMapping(package_ref, element_types, suffix_filters))
 
     def set_document_root(self, directory: str) -> None:
-        """
-        Sets root directory where documents are written
+        """Set the base output directory used by :meth:`write_documents`.
+
+        Args:
+            directory: Filesystem path where ARXML files will be written.
         """
         self.document_root = directory
 
     def write_documents(self, schema_version=ar_base.DEFAULT_SCHEMA_VERSION) -> None:
-        """
-        Writes all documents to file system
+        """Serialize all configured documents and document mappings to ARXML files.
+
+        Args:
+            schema_version: AUTOSAR XML schema revision number (``48``–``51``; defaults
+                to ``DEFAULT_SCHEMA_VERSION``).
         """
         writer = Writer()
         for document_config in self.documents:
@@ -240,8 +340,10 @@ class Workspace(ar_element.PackageCollection):
             self._gen_package_to_document_mapping(writer, schema_version, package_document_mapping)
 
     def load_config(self, file_path: str) -> None:
-        """
-        Loads (.toml) config file into workspace
+        """Load namespaces, document definitions, mappings, and behavior settings from TOML.
+
+        Args:
+            file_path: Path to a ``.toml`` workspace configuration file.
         """
         with open(file_path, "rb") as fp:  # pylint: disable=C0103
             config = tomllib.load(fp)

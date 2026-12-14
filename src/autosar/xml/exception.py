@@ -1,31 +1,27 @@
-"""
-Collection of user-defined exceptions
-"""
+"""Custom exception classes raised by ``autosar.xml``."""
 
 from typing import Any
 
 
 class ParseError(RuntimeError):
-    """
-    Raised by ARXML parser
-    """
+    """Raised when an ARXML document or element cannot be parsed."""
 
 
 class DuplicateElement(ValueError):
-    """
-    Element with this name already in exist in current context
-    """
+    """Raised when appending an element whose short name already exists in the parent container."""
 
 
 class VersionError(ValueError):
-    """
-    Invalid/Unsupported XML version
-    """
+    """Raised when an XML feature or enumeration value is unsupported in the target schema version."""
 
 
 class ConversionError(ValueError):
-    """
-    Failed to convert value to target type
+    """Raised when a value cannot be converted to the expected attribute type or enumeration.
+
+    Args:
+        name: Name of the attribute or parameter being converted.
+        target_type: Target type or type name string.
+        value: Offending value that failed conversion.
     """
 
     def __init__(self,
@@ -38,8 +34,12 @@ class ConversionError(ValueError):
 
 
 class AssignmentTypeError(TypeError):
-    """
-    Assignment of invalid type
+    """Raised when assigning a value of an incompatible type to an AUTOSAR element attribute.
+
+    Args:
+        name: Name of the attribute being assigned.
+        expected_types: Expected type, type name, or collection of allowed types.
+        value: Offending value passed for assignment.
     """
 
     def __init__(self,
@@ -59,8 +59,12 @@ class AssignmentTypeError(TypeError):
 
 
 class ElementTypeError(TypeError):
-    """
-    Element or argument has an invalid type
+    """Raised when an element or constructor argument has an unexpected type.
+
+    Args:
+        name: Name of the parameter or element role.
+        expected_types: Expected type, type name, or collection of allowed types.
+        value: Offending value received.
     """
 
     def __init__(self,
@@ -80,6 +84,4 @@ class ElementTypeError(TypeError):
 
 
 class InvalidReferenceError(ValueError):
-    """
-    Reference is invalid
-    """
+    """Raised when an AUTOSAR reference path cannot be resolved or has an invalid target."""
