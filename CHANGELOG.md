@@ -5,6 +5,8 @@ For legacy `v0.4.x` releases, see the `maintenance/0.4` branch.
 
 ## [Unreleased]
 
+## [v0.5.11] - 2026-12-14
+
 ### Added
 
 * Added Sphinx documentation in `docs/` with Read the Docs support (`.readthedocs.yaml`):
