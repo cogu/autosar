@@ -9,3 +9,6 @@ and RTE contract-phase C header generation.
    :maxdepth: 2
 
    getting_started
+   templates_and_namespaces
+   semantic_model
+   contract_phase_generator

@@ -1,0 +1,127 @@
+Semantic Model (``autosar.model``)
+==================================
+
+``autosar.xml`` mirrors the raw AUTOSAR XML schema 1:1. While faithful for ARXML serialization,
+consuming raw XML elements directly from a code generator or downstream converter (such as
+``py-apx``) requires repeatedly following references, resolving ``TYPE_REFERENCE`` chains,
+decoding ``DataTypeMappingSet`` tables, evaluating ``CompuMethod`` formulas, and checking
+structural invariants.
+
+``autosar.model`` sits between ``autosar.xml`` and code generators to perform all of that
+resolution and validation once.
+
+Architecture Overview
+---------------------
+
+.. code-block:: text
+
+    autosar.xml.Workspace  (raw ARXML packages & elements)
+            │
+            ▼
+    autosar.model
+      ├── ImplementationModel   (resolved data types & dependency graph)
+      ├── ComponentModel        (resolved SWC ports, runnables, constants, APIs)
+      └── value_evaluator       (C suffixes, CompuMethod conversion, DataConstr limits)
+            │
+            ├──► autosar.generator  (RTE contract-phase C99 headers)
+            └──► Downstream tools   (e.g. py-apx AUTOSAR-to-APX conversion)
+
+Resolving Data Types with ``ImplementationModel``
+-------------------------------------------------
+
+``ImplementationModel`` takes a ``Workspace`` and resolves ``ImplementationDataType`` elements
+into a typed object graph cached by XML reference:
+
+* ``BaseType``: Resolved ``SwBaseType`` carrying ``size``, ``encoding``
+  (``BaseTypeEncoding``), ``native_declaration``, ``alignment``, and ``byte_order``.
+* ``ScalarType``: Primitive ``VALUE`` ``ImplementationDataType`` backed by a ``BaseType``.
+* ``RefType``: ``TYPE_REFERENCE`` alias with ``.target`` and ``.resolve()`` to follow reference
+  chains to the underlying concrete ``ImplementationType``.
+* ``ArrayType``: Fixed- or variable-size arrays, including multi-dimensional arrays,
+  ``size_semantics``, ``size_handling``, ``impl_policy``, and ``element_type``.
+* ``RecordType`` & ``UnionType``: Structured/union types with ordered ``RecordElement`` members
+  (supporting ``is_optional`` and ``is_struct_with_optional_element``).
+* ``PointerType``: ``DATA_REFERENCE`` pointer types with ``target_type``, ``const``, and
+  ``additional_native_type_qualifier``.
+* ``PimType``: C-typed Per-Instance Memory definitions.
+
+.. code-block:: python
+
+    from autosar.model import ImplementationModel
+    import autosar.model.element as model_elem
+
+    impl_model = ImplementationModel(workspace)
+    vehicle_status = impl_model.find_or_create("/DataTypes/ImplementationDataTypes/VehicleStatus_T")
+
+    assert isinstance(vehicle_status, model_elem.RecordType)
+    for member in vehicle_status.sub_elements:
+        concrete = member.data_type.resolve()
+        print(f"{member.name}: {member.data_type.name} -> {concrete.name}")
+
+When the XML model contains missing references, unsupported constructs, or invalid type cycles,
+``ImplementationModel`` raises ``autosar.model.ModelValidationError`` (a subclass of
+``ModelError``) with a descriptive message.
+
+Resolving Software Components with ``ComponentModel``
+-----------------------------------------------------
+
+``ComponentModel.from_xml(workspace, swc, impl_model=...)`` resolves an
+``AtomicSoftwareComponentType`` into everything an RTE contract-phase generator or downstream tool
+needs:
+
+.. code-block:: python
+
+    from autosar.model import ComponentModel, ImplementationModel
+
+    impl_model = ImplementationModel(workspace)
+    comp = ComponentModel.from_xml(workspace, vehicle_monitor_swc, impl_model=impl_model)
+
+    print("SWC symbol:", comp.symbol_name)
+    print("Ports:", [(p.name, p.direction, p.interface_kind) for p in comp.ports])
+    print("Runnables:", [r.symbol_name for r in comp.runnables])
+    print("Invalid values:", [(c.macro_name, c.value) for c in comp.invalid_value_constants])
+
+Key resolved collections on ``ComponentModel``:
+
+* **Ports & Interfaces** (``comp.ports``): Resolved ``ResolvedPort`` objects across all six
+  AUTOSAR port interface kinds (Sender/Receiver, Client/Server, ModeSwitch, Parameter, NvData,
+  Trigger), including ``enable_take_address``, ``indirect_api``, ``port_arg_values``, and
+  ``transformer_error_handling`` from ``SwcInternalBehavior.port_api_option``.
+* **Used-Type Closure** (``comp.used_impl_types``, ``comp.used_app_types``, ``comp.app_to_impl_map``):
+  All data types reachable through ports, IRVs, PIMs, CData, and ``IncludedDataTypeSet``, with
+  ``DataTypeMappingSet`` links resolved.
+* **Constants & Macros**:
+
+  * ``comp.symbol_remaps`` (``SymbolProps`` short-name remaps)
+  * ``comp.enum_literals`` (``TEXTTABLE`` & ``BITFIELD_TEXTTABLE`` enumerators)
+  * ``comp.bitfield_constants`` (``_BflMask``, ``_BflPn``, ``_BflLn``)
+  * ``comp.range_constants`` (``ApplicationPrimitiveDataType`` range limits per ``[SWS_Rte_05052]``)
+  * ``comp.impl_range_constants`` (non-platform ``ImplementationDataType`` range limits, emitted
+    when ``GeneratorConfig.emit_impl_type_limits=True``)
+  * ``comp.invalid_value_constants`` (``InvalidValue_*`` per ``[SWS_Rte_08403]``)
+  * ``comp.mode_groups`` (``RTE_MODE_*`` and ``RTE_TRANSITION_*``)
+  * ``comp.init_values`` (``Rte_InitValue_*`` per ``[SWS_Rte_05078]``)
+  * ``comp.application_errors`` (``RTE_E_*`` per ``[SWS_Rte_02575]``)
+  * ``comp.optional_member_macros`` (``Rte_IsAvailable_*`` / ``Rte_SetAvailable_*``)
+
+* **Runnables & Access Points** (``comp.runnables``): Explicit/implicit S/R accesses, synchronous
+  and asynchronous C/S calls, mode reads/switches, parameter accesses, IRV accesses, external
+  triggers, and exclusive areas.
+
+Value Evaluation Helpers (``autosar.model.value_evaluator``)
+------------------------------------------------------------
+
+``autosar.model.value_evaluator`` provides reusable AUTOSAR value conversion helpers:
+
+* ``get_literal_suffix(impl_type)`` & ``format_c_literal(value, suffix)``: Standard C literal
+  suffixes (``U``, ``UL``, ``ULL``, ``L``, ``LL``, ``F``) per ``[SWS_Rte_03619]``.
+* ``phys_to_internal(value, compu_method)``: Physical-to-internal conversion for ``IDENTICAL``,
+  ``LINEAR``, ``RAT_FUNC``, and ``SCALE_LINEAR`` / ``SCALE_RATIONAL`` methods per
+  ``[SWS_Rte_07038]``.
+* ``extract_closed_limits(constraint, compu_method, impl_type)``: Converts open/closed physical or
+  internal ``DataConstraint`` bounds to closed internal intervals per ``[SWS_Rte_05052]``.
+* ``extract_bitfield_metrics(mask)``: Computes ``(start_bit, bit_length)`` for contiguous bitfield
+  masks per ``[SWS_Rte_07411]`` / ``[SWS_Rte_07412]``.
+* ``extract_scalar_value(value_spec, workspace, compu_method, impl_type)``: Extracts numeric
+  internal values from ``NumericalValueSpecification``, ``TextValueSpecification``, or
+  ``ConstantReference``.

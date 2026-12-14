@@ -8,13 +8,13 @@ Planned features, refactoring, and milestones leading up to `autosar v0.6.0` (al
 
 * [x] Retire legacy `doc/` directory, relocate XSD schemas to `references/schema/`, and update `dev_utils/`.
 * [x] Set up Sphinx documentation in `docs/` + `.readthedocs.yaml` (matching `cfile` / `py-apx`).
-* [ ] Write user guides for:
+* [x] Write user guides for:
   * [x] Getting Started / Simple API
-  * [ ] Advanced / Template API & namespaces (including `@swc_template` / `@element_template` decorators)
-  * [ ] `autosar.model` (semantic type & component resolution for code generators and `py-apx`)
-  * [ ] `ContractPhaseGenerator` (standalone vs. vendor BSW header modes, `GeneratorConfig`, CMake integration)
+  * [x] Advanced / Template API & namespaces (including `@swc_template` / `@element_template` decorators)
+  * [x] `autosar.model` (semantic type & component resolution for code generators and `py-apx`)
+  * [x] `ContractPhaseGenerator` (standalone vs. vendor BSW header modes, `GeneratorConfig`, CMake integration)
 * [ ] Add Google-style docstrings across `autosar.xml` (preserving XML schema metadata for `dev_utils/refresh_implementation.py`) and publish API reference pages.
-* [ ] Compare generated contract-phase headers (`Rte_Type.h`, `Rte_<SWC>_Type.h`, `Rte_<SWC>.h`) against reference Vector DaVinci headers and address any compatibility gaps.
+* [ ] Compare generated contract-phase headers (`Rte_Type.h`, `Rte_<SWC>_Type.h`, `Rte_<SWC>.h`) against reference headers and address any compatibility gaps.
 
 ---
 
