@@ -18,8 +18,10 @@ from autosar.xml.reference import (
 
 
 class ServiceNeeds(Identifiable):
-    """
-    Group AR:SERVICE-NEEDS
+    """Abstract base class for AUTOSAR BSW service needs declared by an SWC.
+
+    .. XML Mapping:
+       Group AR:SERVICE-NEEDS
     """
 
     def __init__(self, name: str, **kwargs: Unpack[_IdentifiableKwargs]) -> None:
@@ -27,18 +29,20 @@ class ServiceNeeds(Identifiable):
 
 
 class BswMgrNeeds(ServiceNeeds):
-    """
-    Complex type AR:BSW-MGR-NEEDS
-    Tag variants: 'BSW-MGR-NEEDS'
+    """Service needs requesting BswM mode management support.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:BSW-MGR-NEEDS
+       Tag variants: 'BSW-MGR-NEEDS'
     """
 
 
 class ComMgrUserNeeds(ServiceNeeds):
-    """
-    Complex type AR:COM-MGR-USER-NEEDS
-    Tag variants: 'COM-MGR-USER-NEEDS'
+    """Service needs requesting ComM communication mode management.
+
+    .. XML Mapping:
+       Complex type AR:COM-MGR-USER-NEEDS
+       Tag variants: 'COM-MGR-USER-NEEDS'
     """
 
     def __init__(self,
@@ -53,36 +57,38 @@ class ComMgrUserNeeds(ServiceNeeds):
 
 
 class CryptoCertificateKeySlotNeeds(ServiceNeeds):
-    """
-    Complex type AR:CRYPTO-CERTIFICATE-KEY-SLOT-NEEDS
-    Tag variants: 'CRYPTO-CERTIFICATE-KEY-SLOT-NEEDS'
+    """Service needs requesting a Crypto certificate key slot.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:CRYPTO-CERTIFICATE-KEY-SLOT-NEEDS
+       Tag variants: 'CRYPTO-CERTIFICATE-KEY-SLOT-NEEDS'
     """
 
 
 class CryptoKeyManagementNeeds(ServiceNeeds):
-    """
-    Complex type AR:CRYPTO-KEY-MANAGEMENT-NEEDS
-    Tag variants: 'CRYPTO-KEY-MANAGEMENT-NEEDS'
+    """Service needs requesting Crypto key management services.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:CRYPTO-KEY-MANAGEMENT-NEEDS
+       Tag variants: 'CRYPTO-KEY-MANAGEMENT-NEEDS'
     """
 
 
 class CryptoServiceJobNeeds(ServiceNeeds):
-    """
-    Complex type AR:CRYPTO-SERVICE-JOB-NEEDS
-    Tag variants: 'CRYPTO-SERVICE-JOB-NEEDS'
+    """Service needs requesting a Crypto job configuration.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:CRYPTO-SERVICE-JOB-NEEDS
+       Tag variants: 'CRYPTO-SERVICE-JOB-NEEDS'
     """
 
 
 class CryptoServiceNeeds(ServiceNeeds):
-    """
-    Complex type AR:CRYPTO-SERVICE-NEEDS
-    Tag variants: 'CRYPTO-SERVICE-NEEDS'
+    """Service needs requesting Crypto service primitives.
+
+    .. XML Mapping:
+       Complex type AR:CRYPTO-SERVICE-NEEDS
+       Tag variants: 'CRYPTO-SERVICE-NEEDS'
     """
 
     def __init__(self,
@@ -109,15 +115,19 @@ class CryptoServiceNeeds(ServiceNeeds):
 
 
 class DiagEventDebounceAlgorithm(Identifiable):
-    """
-    Group AR:DIAG-EVENT-DEBOUNCE-ALGORITHM
+    """Abstract base class for Dem diagnostic event debounce algorithms.
+
+    .. XML Mapping:
+       Group AR:DIAG-EVENT-DEBOUNCE-ALGORITHM
     """
 
 
 class DiagEventDebounceCounterBased(DiagEventDebounceAlgorithm):
-    """
-    Complex type AR:DIAG-EVENT-DEBOUNCE-COUNTER-BASED
-    Tag variants: 'DIAG-EVENT-DEBOUNCE-COUNTER-BASED'
+    """Counter-based debounce algorithm configuration for a diagnostic event.
+
+    .. XML Mapping:
+       Complex type AR:DIAG-EVENT-DEBOUNCE-COUNTER-BASED
+       Tag variants: 'DIAG-EVENT-DEBOUNCE-COUNTER-BASED'
     """
 
     def __init__(self,
@@ -165,18 +175,20 @@ class DiagEventDebounceCounterBased(DiagEventDebounceAlgorithm):
 
 
 class DiagEventDebounceMonitorInternal(DiagEventDebounceAlgorithm):
-    """
-    Complex type AR:DIAG-EVENT-DEBOUNCE-MONITOR-INTERNAL
-    Tag variants: 'DIAG-EVENT-DEBOUNCE-MONITOR-INTERNAL'
+    """Monitor-internal debounce algorithm marker for a diagnostic event.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:DIAG-EVENT-DEBOUNCE-MONITOR-INTERNAL
+       Tag variants: 'DIAG-EVENT-DEBOUNCE-MONITOR-INTERNAL'
     """
 
 
 class DiagEventDebounceTimeBased(DiagEventDebounceAlgorithm):
-    """
-    Complex type AR:DIAG-EVENT-DEBOUNCE-TIME-BASED
-    Tag variants: 'DIAG-EVENT-DEBOUNCE-TIME-BASED'
+    """Time-based debounce algorithm configuration for a diagnostic event.
+
+    .. XML Mapping:
+       Complex type AR:DIAG-EVENT-DEBOUNCE-TIME-BASED
+       Tag variants: 'DIAG-EVENT-DEBOUNCE-TIME-BASED'
     """
 
     def __init__(self,
@@ -206,8 +218,10 @@ class _DiagnosticCapabilityKwargs(_IdentifiableKwargs, total=False):
 
 
 class DiagnosticCapabilityElement(ServiceNeeds):
-    """
-    Group AR:DIAGNOSTIC-CAPABILITY-ELEMENT
+    """Base class for diagnostic service needs carrying audience and capability metadata.
+
+    .. XML Mapping:
+       Group AR:DIAGNOSTIC-CAPABILITY-ELEMENT
     """
 
     def __init__(self,
@@ -250,18 +264,20 @@ class DiagnosticCapabilityElement(ServiceNeeds):
 
 
 class DiagnosticClearConditionNeeds(DiagnosticCapabilityElement):
-    """
-    Complex type AR:DIAGNOSTIC-CLEAR-CONDITION-NEEDS
-    Tag variants: 'DIAGNOSTIC-CLEAR-CONDITION-NEEDS'
+    """Service needs requesting a Dem DTC clear condition.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:DIAGNOSTIC-CLEAR-CONDITION-NEEDS
+       Tag variants: 'DIAGNOSTIC-CLEAR-CONDITION-NEEDS'
     """
 
 
 class DiagnosticCommunicationManagerNeeds(DiagnosticCapabilityElement):
-    """
-    Complex type AR:DIAGNOSTIC-COMMUNICATION-MANAGER-NEEDS
-    Tag variants: 'DIAGNOSTIC-COMMUNICATION-MANAGER-NEEDS'
+    """Service needs requesting Dcm diagnostic communication services.
+
+    .. XML Mapping:
+       Complex type AR:DIAGNOSTIC-COMMUNICATION-MANAGER-NEEDS
+       Tag variants: 'DIAGNOSTIC-COMMUNICATION-MANAGER-NEEDS'
     """
 
     def __init__(self,
@@ -280,27 +296,29 @@ class DiagnosticCommunicationManagerNeeds(DiagnosticCapabilityElement):
 
 
 class DiagnosticComponentNeeds(DiagnosticCapabilityElement):
-    """
-    Complex type AR:DIAGNOSTIC-COMPONENT-NEEDS
-    Tag variants: 'DIAGNOSTIC-COMPONENT-NEEDS'
+    """Service needs requesting a Dem diagnostic component.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:DIAGNOSTIC-COMPONENT-NEEDS
+       Tag variants: 'DIAGNOSTIC-COMPONENT-NEEDS'
     """
 
 
 class DiagnosticControlNeeds(DiagnosticCapabilityElement):
-    """
-    Complex type AR:DIAGNOSTIC-CONTROL-NEEDS
-    Tag variants: 'DIAGNOSTIC-CONTROL-NEEDS'
+    """Service needs requesting diagnostic control services.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:DIAGNOSTIC-CONTROL-NEEDS
+       Tag variants: 'DIAGNOSTIC-CONTROL-NEEDS'
     """
 
 
 class DiagnosticEnableConditionNeeds(DiagnosticCapabilityElement):
-    """
-    Complex type AR:DIAGNOSTIC-ENABLE-CONDITION-NEEDS
-    Tag variants: 'DIAGNOSTIC-ENABLE-CONDITION-NEEDS'
+    """Service needs requesting a Dem DTC enable condition.
+
+    .. XML Mapping:
+       Complex type AR:DIAGNOSTIC-ENABLE-CONDITION-NEEDS
+       Tag variants: 'DIAGNOSTIC-ENABLE-CONDITION-NEEDS'
     """
 
     def __init__(self,
@@ -321,9 +339,11 @@ InhibitingSecondaryFidRefType = FunctionInhibitionNeedsRef | str
 
 
 class DiagnosticEventNeeds(DiagnosticCapabilityElement):
-    """
-    Complex type AR:DIAGNOSTIC-EVENT-NEEDS
-    Tag variants: 'DIAGNOSTIC-EVENT-NEEDS'
+    """Service needs describing a Dem diagnostic monitor event and debounce configuration.
+
+    .. XML Mapping:
+       Complex type AR:DIAGNOSTIC-EVENT-NEEDS
+       Tag variants: 'DIAGNOSTIC-EVENT-NEEDS'
     """
 
     def __init__(self,
@@ -402,9 +422,11 @@ class DiagnosticEventNeeds(DiagnosticCapabilityElement):
 
 
 class DiagnosticEventInfoNeeds(DiagnosticCapabilityElement):
-    """
-    Complex type AR:DIAGNOSTIC-EVENT-INFO-NEEDS
-    Tag variants: 'DIAGNOSTIC-EVENT-INFO-NEEDS'
+    """Service needs requesting read-only information about a Dem diagnostic event.
+
+    .. XML Mapping:
+       Complex type AR:DIAGNOSTIC-EVENT-INFO-NEEDS
+       Tag variants: 'DIAGNOSTIC-EVENT-INFO-NEEDS'
     """
 
     def __init__(self,
@@ -423,36 +445,38 @@ class DiagnosticEventInfoNeeds(DiagnosticCapabilityElement):
 
 
 class DiagnosticEventManagerNeeds(DiagnosticCapabilityElement):
-    """
-    Complex type AR:DIAGNOSTIC-EVENT-MANAGER-NEEDS
-    Tag variants: 'DIAGNOSTIC-EVENT-MANAGER-NEEDS'
+    """Service needs requesting Dem event-manager services.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:DIAGNOSTIC-EVENT-MANAGER-NEEDS
+       Tag variants: 'DIAGNOSTIC-EVENT-MANAGER-NEEDS'
     """
 
 
 class DiagnosticGenericUdsNeeds(DiagnosticCapabilityElement):
-    """
-    Complex type AR:DIAGNOSTIC-GENERIC-UDS-NEEDS
-    Tag variants: 'DIAGNOSTIC-GENERIC-UDS-NEEDS'
+    """Service needs requesting generic UDS diagnostic service handling.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:DIAGNOSTIC-GENERIC-UDS-NEEDS
+       Tag variants: 'DIAGNOSTIC-GENERIC-UDS-NEEDS'
     """
 
 
 class DiagnosticIndicatorNeeds(DiagnosticCapabilityElement):
-    """
-    Complex type AR:DIAGNOSTIC-INDICATOR-NEEDS
-    Tag variants: 'DIAGNOSTIC-INDICATOR-NEEDS'
+    """Service needs requesting a Dem warning indicator.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:DIAGNOSTIC-INDICATOR-NEEDS
+       Tag variants: 'DIAGNOSTIC-INDICATOR-NEEDS'
     """
 
 
 class DiagnosticIoControlNeeds(DiagnosticCapabilityElement):
-    """
-    Complex type AR:DIAGNOSTIC-IO-CONTROL-NEEDS
-    Tag variants: 'DIAGNOSTIC-IO-CONTROL-NEEDS'
+    """Service needs requesting UDS I/O control (DID) handling.
+
+    .. XML Mapping:
+       Complex type AR:DIAGNOSTIC-IO-CONTROL-NEEDS
+       Tag variants: 'DIAGNOSTIC-IO-CONTROL-NEEDS'
     """
 
     def __init__(self,
@@ -479,9 +503,11 @@ class DiagnosticIoControlNeeds(DiagnosticCapabilityElement):
 
 
 class DiagnosticOperationCycleNeeds(DiagnosticCapabilityElement):
-    """
-    Complex type AR:DIAGNOSTIC-OPERATION-CYCLE-NEEDS
-    Tag variants: 'DIAGNOSTIC-OPERATION-CYCLE-NEEDS'
+    """Service needs requesting a Dem operation cycle.
+
+    .. XML Mapping:
+       Complex type AR:DIAGNOSTIC-OPERATION-CYCLE-NEEDS
+       Tag variants: 'DIAGNOSTIC-OPERATION-CYCLE-NEEDS'
     """
 
     def __init__(self,
@@ -496,27 +522,29 @@ class DiagnosticOperationCycleNeeds(DiagnosticCapabilityElement):
 
 
 class DiagnosticRequestFileTransferNeeds(DiagnosticCapabilityElement):
-    """
-    Complex type AR:DIAGNOSTIC-REQUEST-FILE-TRANSFER-NEEDS
-    Tag variants: 'DIAGNOSTIC-REQUEST-FILE-TRANSFER-NEEDS'
+    """Service needs requesting UDS file transfer handling.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:DIAGNOSTIC-REQUEST-FILE-TRANSFER-NEEDS
+       Tag variants: 'DIAGNOSTIC-REQUEST-FILE-TRANSFER-NEEDS'
     """
 
 
 class DiagnosticResponseOnEventNeeds(DiagnosticCapabilityElement):
-    """
-    Complex type AR:DIAGNOSTIC-RESPONSE-ON-EVENT-NEEDS
-    Tag variants: 'DIAGNOSTIC-RESPONSE-ON-EVENT-NEEDS'
+    """Service needs requesting UDS Response-On-Event (RoE) handling.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:DIAGNOSTIC-RESPONSE-ON-EVENT-NEEDS
+       Tag variants: 'DIAGNOSTIC-RESPONSE-ON-EVENT-NEEDS'
     """
 
 
 class DiagnosticRoutineNeeds(DiagnosticCapabilityElement):
-    """
-    Complex type AR:DIAGNOSTIC-ROUTINE-NEEDS
-    Tag variants: 'DIAGNOSTIC-ROUTINE-NEEDS'
+    """Service needs requesting UDS routine control (RID) handling.
+
+    .. XML Mapping:
+       Complex type AR:DIAGNOSTIC-ROUTINE-NEEDS
+       Tag variants: 'DIAGNOSTIC-ROUTINE-NEEDS'
     """
 
     def __init__(self,
@@ -531,9 +559,11 @@ class DiagnosticRoutineNeeds(DiagnosticCapabilityElement):
 
 
 class DiagnosticStorageConditionNeeds(DiagnosticCapabilityElement):
-    """
-    Complex type AR:DIAGNOSTIC-STORAGE-CONDITION-NEEDS
-    Tag variants: 'DIAGNOSTIC-STORAGE-CONDITION-NEEDS'
+    """Service needs requesting a Dem DTC storage condition.
+
+    .. XML Mapping:
+       Complex type AR:DIAGNOSTIC-STORAGE-CONDITION-NEEDS
+       Tag variants: 'DIAGNOSTIC-STORAGE-CONDITION-NEEDS'
     """
 
     def __init__(self,
@@ -548,18 +578,20 @@ class DiagnosticStorageConditionNeeds(DiagnosticCapabilityElement):
 
 
 class DiagnosticUploadDownloadNeeds(DiagnosticCapabilityElement):
-    """
-    Complex type AR:DIAGNOSTIC-UPLOAD-DOWNLOAD-NEEDS
-    Tag variants: 'DIAGNOSTIC-UPLOAD-DOWNLOAD-NEEDS'
+    """Service needs requesting UDS upload/download transfer services.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:DIAGNOSTIC-UPLOAD-DOWNLOAD-NEEDS
+       Tag variants: 'DIAGNOSTIC-UPLOAD-DOWNLOAD-NEEDS'
     """
 
 
 class DiagnosticValueNeeds(DiagnosticCapabilityElement):
-    """
-    Complex type AR:DIAGNOSTIC-VALUE-NEEDS
-    Tag variants: 'DIAGNOSTIC-VALUE-NEEDS'
+    """Service needs requesting UDS data identifier (DID) value access.
+
+    .. XML Mapping:
+       Complex type AR:DIAGNOSTIC-VALUE-NEEDS
+       Tag variants: 'DIAGNOSTIC-VALUE-NEEDS'
     """
 
     def __init__(self,
@@ -586,69 +618,73 @@ class DiagnosticValueNeeds(DiagnosticCapabilityElement):
 
 
 class DiagnosticsCommunicationSecurityNeeds(DiagnosticCapabilityElement):
-    """
-    Complex type AR:DIAGNOSTICS-COMMUNICATION-SECURITY-NEEDS
-    Tag variants: 'DIAGNOSTICS-COMMUNICATION-SECURITY-NEEDS'
+    """Service needs requesting UDS security access level handling.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:DIAGNOSTICS-COMMUNICATION-SECURITY-NEEDS
+       Tag variants: 'DIAGNOSTICS-COMMUNICATION-SECURITY-NEEDS'
     """
 
 
 class DltUserNeeds(ServiceNeeds):
-    """
-    Complex type AR:DLT-USER-NEEDS
-    Tag variants: 'DLT-USER-NEEDS'
+    """Service needs requesting Diagnostic Log and Trace (Dlt) user services.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:DLT-USER-NEEDS
+       Tag variants: 'DLT-USER-NEEDS'
     """
 
 
 class DoIpServiceNeeds(ServiceNeeds):
-    """
-    Group AR:DO-IP-SERVICE-NEEDS
+    """Base class for Diagnostics over IP (DoIP) service needs.
+
+    .. XML Mapping:
+       Group AR:DO-IP-SERVICE-NEEDS
     """
 
 
 class DoIpActivationLineNeeds(DoIpServiceNeeds):
-    """
-    Complex type AR:DO-IP-ACTIVATION-LINE-NEEDS
-    Tag variants: 'DO-IP-ACTIVATION-LINE-NEEDS'
+    """Service needs requesting DoIP activation line notification.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:DO-IP-ACTIVATION-LINE-NEEDS
+       Tag variants: 'DO-IP-ACTIVATION-LINE-NEEDS'
     """
 
 
 class DoIpGidNeeds(DoIpServiceNeeds):
-    """
-    Complex type AR:DO-IP-GID-NEEDS
-    Tag variants: 'DO-IP-GID-NEEDS'
+    """Service needs requesting DoIP GID (group-identification) provision.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:DO-IP-GID-NEEDS
+       Tag variants: 'DO-IP-GID-NEEDS'
     """
 
 
 class DoIpGidSynchronizationNeeds(DoIpServiceNeeds):
-    """
-    Complex type AR:DO-IP-GID-SYNCHRONIZATION-NEEDS
-    Tag variants: 'DO-IP-GID-SYNCHRONIZATION-NEEDS'
+    """Service needs requesting DoIP GID synchronization.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:DO-IP-GID-SYNCHRONIZATION-NEEDS
+       Tag variants: 'DO-IP-GID-SYNCHRONIZATION-NEEDS'
     """
 
 
 class DoIpPowerModeStatusNeeds(DoIpServiceNeeds):
-    """
-    Complex type AR:DO-IP-POWER-MODE-STATUS-NEEDS
-    Tag variants: 'DO-IP-POWER-MODE-STATUS-NEEDS'
+    """Service needs requesting DoIP diagnostic power-mode status.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:DO-IP-POWER-MODE-STATUS-NEEDS
+       Tag variants: 'DO-IP-POWER-MODE-STATUS-NEEDS'
     """
 
 
 class DoIpRoutingActivationAuthenticationNeeds(DoIpServiceNeeds):
-    """
-    Complex type AR:DO-IP-ROUTING-ACTIVATION-AUTHENTICATION-NEEDS
-    Tag variants: 'DO-IP-ROUTING-ACTIVATION-AUTHENTICATION-NEEDS'
+    """Service needs requesting DoIP routing activation authentication.
+
+    .. XML Mapping:
+       Complex type AR:DO-IP-ROUTING-ACTIVATION-AUTHENTICATION-NEEDS
+       Tag variants: 'DO-IP-ROUTING-ACTIVATION-AUTHENTICATION-NEEDS'
     """
 
     def __init__(self,
@@ -671,9 +707,11 @@ class DoIpRoutingActivationAuthenticationNeeds(DoIpServiceNeeds):
 
 
 class DoIpRoutingActivationConfirmationNeeds(DoIpServiceNeeds):
-    """
-    Complex type AR:DO-IP-ROUTING-ACTIVATION-CONFIRMATION-NEEDS
-    Tag variants: 'DO-IP-ROUTING-ACTIVATION-CONFIRMATION-NEEDS'
+    """Service needs requesting DoIP routing activation confirmation.
+
+    .. XML Mapping:
+       Complex type AR:DO-IP-ROUTING-ACTIVATION-CONFIRMATION-NEEDS
+       Tag variants: 'DO-IP-ROUTING-ACTIVATION-CONFIRMATION-NEEDS'
     """
 
     def __init__(self,
@@ -696,9 +734,11 @@ class DoIpRoutingActivationConfirmationNeeds(DoIpServiceNeeds):
 
 
 class DtcStatusChangeNotificationNeeds(DiagnosticCapabilityElement):
-    """
-    Complex type AR:DTC-STATUS-CHANGE-NOTIFICATION-NEEDS
-    Tag variants: 'DTC-STATUS-CHANGE-NOTIFICATION-NEEDS'
+    """Service needs requesting Dem DTC status-change notifications.
+
+    .. XML Mapping:
+       Complex type AR:DTC-STATUS-CHANGE-NOTIFICATION-NEEDS
+       Tag variants: 'DTC-STATUS-CHANGE-NOTIFICATION-NEEDS'
     """
 
     def __init__(self,
@@ -715,17 +755,19 @@ class DtcStatusChangeNotificationNeeds(DiagnosticCapabilityElement):
 
 
 class EcuStateMgrUserNeeds(ServiceNeeds):
-    """
-    Complex type AR:ECU-STATE-MGR-USER-NEEDS
-    Tag variants: 'ECU-STATE-MGR-USER-NEEDS'
+    """Service needs requesting EcuM state management services.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:ECU-STATE-MGR-USER-NEEDS
+       Tag variants: 'ECU-STATE-MGR-USER-NEEDS'
     """
 
 
 class TracedFailure(Identifiable):
-    """
-    Group AR:TRACED-FAILURE
+    """Abstract base class for Det/error-tracer failure descriptors.
+
+    .. XML Mapping:
+       Group AR:TRACED-FAILURE
     """
 
     def __init__(self,
@@ -740,27 +782,29 @@ class TracedFailure(Identifiable):
 
 
 class DevelopmentError(TracedFailure):
-    """
-    Complex type AR:DEVELOPMENT-ERROR
-    Tag variants: 'DEVELOPMENT-ERROR'
+    """Development error descriptor reported to Det.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:DEVELOPMENT-ERROR
+       Tag variants: 'DEVELOPMENT-ERROR'
     """
 
 
 class RuntimeError(TracedFailure):  # pylint: disable=redefined-builtin
-    """
-    Complex type AR:RUNTIME-ERROR
-    Tag variants: 'RUNTIME-ERROR'
+    """Runtime error descriptor reported to Det.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:RUNTIME-ERROR
+       Tag variants: 'RUNTIME-ERROR'
     """
 
 
 class PossibleErrorReaction(Identifiable):
-    """
-    Complex type AR:POSSIBLE-ERROR-REACTION
-    Tag variants: 'POSSIBLE-ERROR-REACTION'
+    """Possible reaction descriptor for a :class:`TransientFault`.
+
+    .. XML Mapping:
+       Complex type AR:POSSIBLE-ERROR-REACTION
+       Tag variants: 'POSSIBLE-ERROR-REACTION'
     """
 
     def __init__(self,
@@ -775,9 +819,11 @@ class PossibleErrorReaction(Identifiable):
 
 
 class TransientFault(TracedFailure):
-    """
-    Complex type AR:TRANSIENT-FAULT
-    Tag variants: 'TRANSIENT-FAULT'
+    """Transient fault descriptor reported to Det.
+
+    .. XML Mapping:
+       Complex type AR:TRANSIENT-FAULT
+       Tag variants: 'TRANSIENT-FAULT'
     """
 
     def __init__(self,
@@ -814,9 +860,11 @@ TracedFailureType = DevelopmentError | RuntimeError | TransientFault
 
 
 class ErrorTracerNeeds(ServiceNeeds):
-    """
-    Complex type AR:ERROR-TRACER-NEEDS
-    Tag variants: 'ERROR-TRACER-NEEDS'
+    """Service needs requesting Default Error Tracer (Det) reporting.
+
+    .. XML Mapping:
+       Complex type AR:ERROR-TRACER-NEEDS
+       Tag variants: 'ERROR-TRACER-NEEDS'
     """
 
     def __init__(self,
@@ -849,9 +897,11 @@ class ErrorTracerNeeds(ServiceNeeds):
 
 
 class FunctionInhibitionAvailabilityNeeds(ServiceNeeds):
-    """
-    Complex type AR:FUNCTION-INHIBITION-AVAILABILITY-NEEDS
-    Tag variants: 'FUNCTION-INHIBITION-AVAILABILITY-NEEDS'
+    """Service needs requesting FiM function inhibition availability.
+
+    .. XML Mapping:
+       Complex type AR:FUNCTION-INHIBITION-AVAILABILITY-NEEDS
+       Tag variants: 'FUNCTION-INHIBITION-AVAILABILITY-NEEDS'
     """
 
     def __init__(self,
@@ -868,54 +918,56 @@ class FunctionInhibitionAvailabilityNeeds(ServiceNeeds):
 
 
 class FunctionInhibitionNeeds(ServiceNeeds):
-    """
-    Complex type AR:FUNCTION-INHIBITION-NEEDS
-    Tag variants: 'FUNCTION-INHIBITION-NEEDS'
+    """Service needs requesting FiM function inhibition permission.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:FUNCTION-INHIBITION-NEEDS
+       Tag variants: 'FUNCTION-INHIBITION-NEEDS'
     """
 
 
 class FurtherActionByteNeeds(DoIpServiceNeeds):
-    """
-    Complex type AR:FURTHER-ACTION-BYTE-NEEDS
-    Tag variants: 'FURTHER-ACTION-BYTE-NEEDS'
+    """Service needs requesting Dem further-action-byte reporting.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:FURTHER-ACTION-BYTE-NEEDS
+       Tag variants: 'FURTHER-ACTION-BYTE-NEEDS'
     """
 
 
 class GlobalSupervisionNeeds(ServiceNeeds):
-    """
-    Complex type AR:GLOBAL-SUPERVISION-NEEDS
-    Tag variants: 'GLOBAL-SUPERVISION-NEEDS'
+    """Service needs requesting WdgM global supervision status.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:GLOBAL-SUPERVISION-NEEDS
+       Tag variants: 'GLOBAL-SUPERVISION-NEEDS'
     """
 
 
 class HardwareTestNeeds(ServiceNeeds):
-    """
-    Complex type AR:HARDWARE-TEST-NEEDS
-    Tag variants: 'HARDWARE-TEST-NEEDS'
+    """Service needs requesting Hardware Test Manager (HtssM) services.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:HARDWARE-TEST-NEEDS
+       Tag variants: 'HARDWARE-TEST-NEEDS'
     """
 
 
 class IdsMgrCustomTimestampNeeds(ServiceNeeds):
-    """
-    Complex type AR:IDS-MGR-CUSTOM-TIMESTAMP-NEEDS
-    Tag variants: 'IDS-MGR-CUSTOM-TIMESTAMP-NEEDS'
+    """Service needs requesting custom timestamp provision for IdsM.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:IDS-MGR-CUSTOM-TIMESTAMP-NEEDS
+       Tag variants: 'IDS-MGR-CUSTOM-TIMESTAMP-NEEDS'
     """
 
 
 class IdsMgrNeeds(ServiceNeeds):
-    """
-    Complex type AR:IDS-MGR-NEEDS
-    Tag variants: 'IDS-MGR-NEEDS'
+    """Service needs requesting Intrusion Detection System Manager (IdsM) reporting.
+
+    .. XML Mapping:
+       Complex type AR:IDS-MGR-NEEDS
+       Tag variants: 'IDS-MGR-NEEDS'
     """
 
     def __init__(self,
@@ -930,9 +982,11 @@ class IdsMgrNeeds(ServiceNeeds):
 
 
 class IndicatorStatusNeeds(ServiceNeeds):
-    """
-    Complex type AR:INDICATOR-STATUS-NEEDS
-    Tag variants: 'INDICATOR-STATUS-NEEDS'
+    """Service needs requesting Dem warning indicator status.
+
+    .. XML Mapping:
+       Complex type AR:INDICATOR-STATUS-NEEDS
+       Tag variants: 'INDICATOR-STATUS-NEEDS'
     """
 
     def __init__(self,
@@ -949,36 +1003,38 @@ class IndicatorStatusNeeds(ServiceNeeds):
 
 
 class J1939DcmDm19Support(ServiceNeeds):
-    """
-    Complex type AR:J-1939-DCM-DM-19-SUPPORT
-    Tag variants: 'J-1939-DCM-DM-19-SUPPORT'
+    """Service needs requesting J1939Dcm DM19 calibration information support.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:J-1939-DCM-DM-19-SUPPORT
+       Tag variants: 'J-1939-DCM-DM-19-SUPPORT'
     """
 
 
 class J1939RmIncomingRequestServiceNeeds(ServiceNeeds):
-    """
-    Complex type AR:J-1939-RM-INCOMING-REQUEST-SERVICE-NEEDS
-    Tag variants: 'J-1939-RM-INCOMING-REQUEST-SERVICE-NEEDS'
+    """Service needs requesting J1939Rm incoming request handling.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:J-1939-RM-INCOMING-REQUEST-SERVICE-NEEDS
+       Tag variants: 'J-1939-RM-INCOMING-REQUEST-SERVICE-NEEDS'
     """
 
 
 class J1939RmOutgoingRequestServiceNeeds(ServiceNeeds):
-    """
-    Complex type AR:J-1939-RM-OUTGOING-REQUEST-SERVICE-NEEDS
-    Tag variants: 'J-1939-RM-OUTGOING-REQUEST-SERVICE-NEEDS'
+    """Service needs requesting J1939Rm outgoing request handling.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:J-1939-RM-OUTGOING-REQUEST-SERVICE-NEEDS
+       Tag variants: 'J-1939-RM-OUTGOING-REQUEST-SERVICE-NEEDS'
     """
 
 
 class NvBlockNeeds(ServiceNeeds):
-    """
-    Complex type AR:NV-BLOCK-NEEDS
-    Tag variants: 'NV-BLOCK-NEEDS'
+    """Service needs describing NvM non-volatile memory block requirements.
+
+    .. XML Mapping:
+       Complex type AR:NV-BLOCK-NEEDS
+       Tag variants: 'NV-BLOCK-NEEDS'
     """
 
     def __init__(self,
@@ -1077,27 +1133,29 @@ class NvBlockNeeds(ServiceNeeds):
 
 
 class ObdControlServiceNeeds(DiagnosticCapabilityElement):
-    """
-    Complex type AR:OBD-CONTROL-SERVICE-NEEDS
-    Tag variants: 'OBD-CONTROL-SERVICE-NEEDS'
+    """Service needs requesting OBD control service handling.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:OBD-CONTROL-SERVICE-NEEDS
+       Tag variants: 'OBD-CONTROL-SERVICE-NEEDS'
     """
 
 
 class ObdInfoServiceNeeds(DiagnosticCapabilityElement):
-    """
-    Complex type AR:OBD-INFO-SERVICE-NEEDS
-    Tag variants: 'OBD-INFO-SERVICE-NEEDS'
+    """Service needs requesting OBD InfoType (Service 09) handling.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:OBD-INFO-SERVICE-NEEDS
+       Tag variants: 'OBD-INFO-SERVICE-NEEDS'
     """
 
 
 class ObdMonitorServiceNeeds(DiagnosticCapabilityElement):
-    """
-    Complex type AR:OBD-MONITOR-SERVICE-NEEDS
-    Tag variants: 'OBD-MONITOR-SERVICE-NEEDS'
+    """Service needs requesting OBD on-board monitoring test (Service 06) handling.
+
+    .. XML Mapping:
+       Complex type AR:OBD-MONITOR-SERVICE-NEEDS
+       Tag variants: 'OBD-MONITOR-SERVICE-NEEDS'
     """
 
     def __init__(self,
@@ -1124,18 +1182,20 @@ class ObdMonitorServiceNeeds(DiagnosticCapabilityElement):
 
 
 class ObdPidServiceNeeds(DiagnosticCapabilityElement):
-    """
-    Complex type AR:OBD-PID-SERVICE-NEEDS
-    Tag variants: 'OBD-PID-SERVICE-NEEDS'
+    """Service needs requesting OBD PID (Service 01/02) handling.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:OBD-PID-SERVICE-NEEDS
+       Tag variants: 'OBD-PID-SERVICE-NEEDS'
     """
 
 
 class ObdRatioDenominatorNeeds(DiagnosticCapabilityElement):
-    """
-    Complex type AR:OBD-RATIO-DENOMINATOR-NEEDS
-    Tag variants: 'OBD-RATIO-DENOMINATOR-NEEDS'
+    """Service needs requesting OBD IUMPR denominator handling.
+
+    .. XML Mapping:
+       Complex type AR:OBD-RATIO-DENOMINATOR-NEEDS
+       Tag variants: 'OBD-RATIO-DENOMINATOR-NEEDS'
     """
 
     def __init__(self,
@@ -1152,9 +1212,11 @@ class ObdRatioDenominatorNeeds(DiagnosticCapabilityElement):
 
 
 class ObdRatioServiceNeeds(DiagnosticCapabilityElement):
-    """
-    Complex type AR:OBD-RATIO-SERVICE-NEEDS
-    Tag variants: 'OBD-RATIO-SERVICE-NEEDS'
+    """Service needs requesting OBD IUMPR ratio reporting.
+
+    .. XML Mapping:
+       Complex type AR:OBD-RATIO-SERVICE-NEEDS
+       Tag variants: 'OBD-RATIO-SERVICE-NEEDS'
     """
 
     def __init__(self,
@@ -1183,9 +1245,11 @@ class ObdRatioServiceNeeds(DiagnosticCapabilityElement):
 
 
 class SecureOnBoardCommunicationNeeds(ServiceNeeds):
-    """
-    Complex type AR:SECURE-ON-BOARD-COMMUNICATION-NEEDS
-    Tag variants: 'SECURE-ON-BOARD-COMMUNICATION-NEEDS'
+    """Service needs requesting SecOC verification status and freshness services.
+
+    .. XML Mapping:
+       Complex type AR:SECURE-ON-BOARD-COMMUNICATION-NEEDS
+       Tag variants: 'SECURE-ON-BOARD-COMMUNICATION-NEEDS'
     """
 
     def __init__(self,
@@ -1202,9 +1266,11 @@ class SecureOnBoardCommunicationNeeds(ServiceNeeds):
 
 
 class SupervisedEntityCheckpointNeedsRefConditional(ARObject):
-    """
-    Complex type AR:SUPERVISED-ENTITY-CHECKPOINT-NEEDS-REF-CONDITIONAL
-    Tag variants: 'SUPERVISED-ENTITY-CHECKPOINT-NEEDS-REF-CONDITIONAL'
+    """Conditional reference to a :class:`SupervisedEntityCheckpointNeeds`.
+
+    .. XML Mapping:
+       Complex type AR:SUPERVISED-ENTITY-CHECKPOINT-NEEDS-REF-CONDITIONAL
+       Tag variants: 'SUPERVISED-ENTITY-CHECKPOINT-NEEDS-REF-CONDITIONAL'
     """
 
     def __init__(self,
@@ -1222,18 +1288,20 @@ SupervisedEntityCheckpointArgumentType = (SupervisedEntityCheckpointNeedsRefCond
 
 
 class SupervisedEntityCheckpointNeeds(ServiceNeeds):
-    """
-    Complex type AR:SUPERVISED-ENTITY-CHECKPOINT-NEEDS
-    Tag variants: 'SUPERVISED-ENTITY-CHECKPOINT-NEEDS'
+    """Service needs defining a WdgM checkpoint within a supervised entity.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:SUPERVISED-ENTITY-CHECKPOINT-NEEDS
+       Tag variants: 'SUPERVISED-ENTITY-CHECKPOINT-NEEDS'
     """
 
 
 class SupervisedEntityNeeds(ServiceNeeds):
-    """
-    Complex type AR:SUPERVISED-ENTITY-NEEDS
-    Tag variants: 'SUPERVISED-ENTITY-NEEDS'
+    """Service needs requesting WdgM alive, deadline, or logical supervision.
+
+    .. XML Mapping:
+       Complex type AR:SUPERVISED-ENTITY-NEEDS
+       Tag variants: 'SUPERVISED-ENTITY-NEEDS'
     """
 
     def __init__(self,
@@ -1293,56 +1361,56 @@ class SupervisedEntityNeeds(ServiceNeeds):
 
 
 class SyncTimeBaseMgrUserNeeds(ServiceNeeds):
-    """
-    Complex type AR:SYNC-TIME-BASE-MGR-USER-NEEDS
-    Tag variants: 'SYNC-TIME-BASE-MGR-USER-NEEDS'
+    """Service needs requesting StbM synchronized time-base access.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:SYNC-TIME-BASE-MGR-USER-NEEDS
+       Tag variants: 'SYNC-TIME-BASE-MGR-USER-NEEDS'
     """
 
 
 class VendorSpecificServiceNeeds(ServiceNeeds):
-    """
-    Complex type AR:VENDOR-SPECIFIC-SERVICE-NEEDS
-    Tag variants: 'VENDOR-SPECIFIC-SERVICE-NEEDS'
+    """Service needs for vendor-specific BSW services.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:VENDOR-SPECIFIC-SERVICE-NEEDS
+       Tag variants: 'VENDOR-SPECIFIC-SERVICE-NEEDS'
     """
 
 
 class V2xDataManagerNeeds(ServiceNeeds):
-    """
-    Complex type AR:V-2-X-DATA-MANAGER-NEEDS
-    Tag variants: 'V-2-X-DATA-MANAGER-NEEDS'
+    """Service needs requesting V2X Data Manager services.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:V-2-X-DATA-MANAGER-NEEDS
+       Tag variants: 'V-2-X-DATA-MANAGER-NEEDS'
     """
 
 
 class V2xFacUserNeeds(ServiceNeeds):
-    """
-    Complex type AR:V-2-X-FAC-USER-NEEDS
-    Tag variants: 'V-2-X-FAC-USER-NEEDS'
+    """Service needs requesting V2X Facilities user services.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:V-2-X-FAC-USER-NEEDS
+       Tag variants: 'V-2-X-FAC-USER-NEEDS'
     """
 
 
 class V2xMUserNeeds(ServiceNeeds):
-    """
-    Complex type AR:V-2-X-M-USER-NEEDS
-    Tag variants: 'V-2-X-M-USER-NEEDS'
+    """Service needs requesting V2X Management user services.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:V-2-X-M-USER-NEEDS
+       Tag variants: 'V-2-X-M-USER-NEEDS'
     """
 
 
 class WarningIndicatorRequestedBitNeeds(DiagnosticCapabilityElement):
-    """
-    Complex type AR:WARNING-INDICATOR-REQUESTED-BIT-NEEDS
-    Tag variants: 'WARNING-INDICATOR-REQUESTED-BIT-NEEDS'
+    """Service needs requesting Dem warning-indicator requested-bit status.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:WARNING-INDICATOR-REQUESTED-BIT-NEEDS
+       Tag variants: 'WARNING-INDICATOR-REQUESTED-BIT-NEEDS'
     """
 
 

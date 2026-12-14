@@ -66,9 +66,11 @@ SwConnectorElement = Union[
 
 
 class ModeSwitchedAckRequest(ARObject):
-    """
-    Complex type AR:MODE-SWITCHED-ACK-REQUEST
-    Tag variants: 'MODE-SWITCHED-ACK'
+    """Timeout configuration for mode-switch acknowledgement notifications.
+
+    .. XML Mapping:
+       Complex type AR:MODE-SWITCHED-ACK-REQUEST
+       Tag variants: 'MODE-SWITCHED-ACK'
     """
 
     def __init__(self, timeout: float | None = None) -> None:
@@ -78,9 +80,11 @@ class ModeSwitchedAckRequest(ARObject):
 
 
 class TransmissionAcknowledgementRequest(ARObject):
-    """
-    Complex type AR:TRANSMISSION-ACKNOWLEDGEMENT-REQUEST
-    Tag variants: 'TRANSMISSION-ACKNOWLEDGE'
+    """Timeout configuration for sender transmission acknowledgement notifications.
+
+    .. XML Mapping:
+       Complex type AR:TRANSMISSION-ACKNOWLEDGEMENT-REQUEST
+       Tag variants: 'TRANSMISSION-ACKNOWLEDGE'
     """
 
     def __init__(self,
@@ -91,11 +95,11 @@ class TransmissionAcknowledgementRequest(ARObject):
 
 
 class TransmissionComSpecProps(ARObject):
-    """
-    Complex type AR:TRANSMISSION-COM-SPEC-PROPS
-    Tag variants: 'TRANSMISSION-PROPS'
+    """Sender transmission timing and filter properties (AUTOSAR 4.6 / schema version >= 49).
 
-    This only exists in AUTOSAR 4.6 or newer (schema version >= 49)
+    .. XML Mapping:
+       Complex type AR:TRANSMISSION-COM-SPEC-PROPS
+       Tag variants: 'TRANSMISSION-PROPS'
     """
 
     def __init__(self,
@@ -154,8 +158,10 @@ class _NonqueuedReceiverComSpecKwargs(_ReceiverComSpecKwargs, total=False):
 
 
 class ProvidePortComSpec(ARObject):
-    """
-    Group AR:P-PORT-COM-SPEC
+    """Abstract base class for communication specifications attached to provide ports.
+
+    .. XML Mapping:
+       Group AR:P-PORT-COM-SPEC
     """
 
     @convenience_function
@@ -163,27 +169,22 @@ class ProvidePortComSpec(ARObject):
     def make_from_port_interface(cls,
                                  port_interface: PortInterface,
                                  **kwargs) -> ProvidePortComSpec | list[ProvidePortComSpec]:
-        """
+        """Create P-port communication specification(s) matching ``port_interface``.
 
-        Creates P-PORT com-spec from port interface
+        For single-member interfaces, pass flat keyword arguments for the com-spec.
+        For multi-member interfaces (data elements or operations), pass keyword arguments
+        keyed by member name whose values are option dictionaries. References such as
+        ``data_element_ref``, ``operation_ref``, and ``mode_group_ref`` are populated
+        automatically.
 
-        Returns one com-spec for a single-element interface, otherwise a list.
+        Args:
+            port_interface: Target port interface.
+            **kwargs: Flat com-spec options (single-member interface) or per-member option
+                dictionaries (multi-member interface).
 
-        For SenderReceiverInterface:
-        If interface has a single element: kwargs is a dict with key-value pairs for one com-spec
-        If interface has multiple elements: kwargs is a dict of dict where
-                                            outer dict keys are element names and each value
-                                            is another dict containing key-value pairs for one com-spec
-
-        For ClientServerInterface:
-        If interface has a single operation: kwargs is a dict with key-value pairs for one com-spec
-        If interface has multiple operations: kwargs is a dict of dict where
-                                              outer dict keys are operation names and each value
-                                              is another dict containing key-value pairs for one com-spec
-
-        For ModeSwitchInterface:
-        kwargs is a dict with key-value pairs for one com-spec
-        Note: Avoid manually setting the mode_group_ref option, it will be automatically set for you.
+        Returns:
+            A single :class:`ProvidePortComSpec` for single-member interfaces, or a list of
+            :class:`ProvidePortComSpec` instances for multi-member interfaces.
         """
         if isinstance(port_interface, SenderReceiverInterface):
             if len(port_interface.data_elements) == 0:
@@ -262,8 +263,10 @@ class ProvidePortComSpec(ARObject):
 
 
 class SenderComSpec(ProvidePortComSpec):
-    """
-    Group AR:SENDER-COM-SPEC
+    """Base class for sender communication specifications on sender/receiver provide ports.
+
+    .. XML Mapping:
+       Group AR:SENDER-COM-SPEC
     """
 
     def __init__(self,
@@ -310,9 +313,11 @@ class SenderComSpec(ProvidePortComSpec):
 
 
 class ModeSwitchSenderComSpec(ProvidePortComSpec):
-    """
-    Complex type AR:MODE-SWITCH-SENDER-COM-SPEC
-    Tag variants: 'MODE-SWITCH-SENDER-COM-SPEC'
+    """Provide-port communication specification for a :class:`~autosar.xml.element.ModeSwitchInterface`.
+
+    .. XML Mapping:
+       Complex type AR:MODE-SWITCH-SENDER-COM-SPEC
+       Tag variants: 'MODE-SWITCH-SENDER-COM-SPEC'
     """
 
     def __init__(self,
@@ -344,18 +349,21 @@ class ModeSwitchSenderComSpec(ProvidePortComSpec):
 
 
 class QueuedSenderComSpec(SenderComSpec):
-    """
-    Complex type AR:QUEUED-SENDER-COM-SPEC
-    Tag variants: 'QUEUED-SENDER-COM-SPEC'
+    """Provide-port communication specification for queued sender/receiver communication.
 
-    Doesn't need its own constuctor, we can use the one defined by base class
+    .. XML Mapping:
+       Complex type AR:QUEUED-SENDER-COM-SPEC
+       Tag variants: 'QUEUED-SENDER-COM-SPEC'
     """
 
 
 class NonqueuedSenderComSpec(SenderComSpec):
-    """
-    Complex type AR:NONQUEUED-SENDER-COM-SPEC
-    Tag variants: 'NONQUEUED-SENDER-COM-SPEC'
+    """Provide-port communication specification for non-queued sender/receiver communication with optional init
+    value.
+
+    .. XML Mapping:
+       Complex type AR:NONQUEUED-SENDER-COM-SPEC
+       Tag variants: 'NONQUEUED-SENDER-COM-SPEC'
     """
 
     def __init__(self,
@@ -370,9 +378,11 @@ class NonqueuedSenderComSpec(SenderComSpec):
 
 
 class NvProvideComSpec(ProvidePortComSpec):
-    """
-    Complex type AR:NV-PROVIDE-COM-SPEC
-    Tag variants: 'NV-PROVIDE-COM-SPEC'
+    """Provide-port communication specification for an :class:`~autosar.xml.element.NvDataInterface`.
+
+    .. XML Mapping:
+       Complex type AR:NV-PROVIDE-COM-SPEC
+       Tag variants: 'NV-PROVIDE-COM-SPEC'
     """
 
     def __init__(self,
@@ -390,9 +400,11 @@ class NvProvideComSpec(ProvidePortComSpec):
 
 
 class ParameterProvideComSpec(ProvidePortComSpec):
-    """
-    Complex type AR:PARAMETER-PROVIDE-COM-SPEC
-    Tag variants: 'PARAMETER-PROVIDE-COM-SPEC'
+    """Provide-port communication specification for a :class:`~autosar.xml.element.ParameterInterface`.
+
+    .. XML Mapping:
+       Complex type AR:PARAMETER-PROVIDE-COM-SPEC
+       Tag variants: 'PARAMETER-PROVIDE-COM-SPEC'
     """
 
     def __init__(self,
@@ -407,9 +419,11 @@ class ParameterProvideComSpec(ProvidePortComSpec):
 
 
 class ServerComSpec(ProvidePortComSpec):
-    """
-    Complex type AR:SERVER-COM-SPEC
-    Tag variants: 'SERVER-COM-SPEC'
+    """Provide-port communication specification configuring request queue length for a client/server operation.
+
+    .. XML Mapping:
+       Complex type AR:SERVER-COM-SPEC
+       Tag variants: 'SERVER-COM-SPEC'
     """
 
     def __init__(self,
@@ -452,9 +466,11 @@ class ServerComSpec(ProvidePortComSpec):
 
 
 class ReceptionComSpecProps(ARObject):
-    """
-    Complex type AR:RECEPTION-COM-SPEC-PROPS
-    Tag variants: 'RECEPTION-PROPS'
+    """Receiver timeout and reception timing properties.
+
+    .. XML Mapping:
+       Complex type AR:RECEPTION-COM-SPEC-PROPS
+       Tag variants: 'RECEPTION-PROPS'
     """
 
     def __init__(self,
@@ -469,8 +485,10 @@ class ReceptionComSpecProps(ARObject):
 
 
 class RequirePortComSpec(ARObject):
-    """
-    Group AR:R-PORT-COM-SPEC
+    """Abstract base class for communication specifications attached to require ports.
+
+    .. XML Mapping:
+       Group AR:R-PORT-COM-SPEC
     """
 
     @convenience_function
@@ -478,30 +496,22 @@ class RequirePortComSpec(ARObject):
     def make_from_port_interface(cls,
                                  port_interface: PortInterface,
                                  **kwargs) -> RequirePortComSpec | list[RequirePortComSpec]:
-        """
+        """Create R-port communication specification(s) matching ``port_interface``.
 
-        Creates R-PORT com-spec from port-interface
+        For single-member interfaces, pass flat keyword arguments for the com-spec.
+        For multi-member interfaces (data elements or operations), pass keyword arguments
+        keyed by member name whose values are option dictionaries. References such as
+        ``data_element_ref``, ``operation_ref``, and ``mode_group_ref`` are populated
+        automatically.
 
-        Returns one com-spec for a single-element interface, otherwise a list.
+        Args:
+            port_interface: Target port interface.
+            **kwargs: Flat com-spec options (single-member interface) or per-member option
+                dictionaries (multi-member interface).
 
-        For SenderReceiverInterface:
-        If interface has a single element: kwargs is a dict with key-value pairs for one com-spec
-        If interface has multiple elements: kwargs is a dict of dict where
-                                            outer dict keys are element names and each value
-                                            is another dict containing key-value pairs for one com-spec
-
-        Note: Avoid manually setting the data_element_ref option, it will be automatically set for you.
-
-        For ClientServerInterface:
-        If interface has a single operation: kwargs is a dict with key-value pairs for one com-spec
-        If interface has multiple operations: kwargs is a dict of dict where
-                                              outer dict keys are operation names and each value
-                                              is another dict containing key-value pairs for one com-spec
-        Note: Avoid manually setting the operation_ref option, it will be automatically set for you.
-
-        For ModeSwitchInterface:
-        kwargs is a dict with key-value pairs for one com-spec
-        Note: Avoid manually setting the mode_group_ref option, it will be automatically set for you.
+        Returns:
+            A single :class:`RequirePortComSpec` for single-member interfaces, or a list of
+            :class:`RequirePortComSpec` instances for multi-member interfaces.
         """
         if isinstance(port_interface, SenderReceiverInterface):
             if len(port_interface.data_elements) == 0:
@@ -583,8 +593,10 @@ class RequirePortComSpec(ARObject):
 
 
 class ReceiverComSpec(RequirePortComSpec):
-    """
-    Group AR:RECEIVER-COM-SPEC
+    """Base class for receiver communication specifications on sender/receiver require ports.
+
+    .. XML Mapping:
+       Group AR:RECEIVER-COM-SPEC
     """
 
     def __init__(self,
@@ -663,9 +675,11 @@ class ReceiverComSpec(RequirePortComSpec):
 
 
 class QueuedReceiverComSpec(ReceiverComSpec):
-    """
-    Complex type AR:QUEUED-RECEIVER-COM-SPEC
-    Tag variants: 'QUEUED-RECEIVER-COM-SPEC'
+    """Require-port communication specification for queued sender/receiver communication.
+
+    .. XML Mapping:
+       Complex type AR:QUEUED-RECEIVER-COM-SPEC
+       Tag variants: 'QUEUED-RECEIVER-COM-SPEC'
     """
 
     def __init__(self,
@@ -677,9 +691,11 @@ class QueuedReceiverComSpec(ReceiverComSpec):
 
 
 class NonqueuedReceiverComSpec(ReceiverComSpec):
-    """
-    Complex type AR:NONQUEUED-RECEIVER-COM-SPEC
-    Tag variants: 'NONQUEUED-RECEIVER-COM-SPEC'
+    """Require-port communication specification for non-queued sender/receiver communication.
+
+    .. XML Mapping:
+       Complex type AR:NONQUEUED-RECEIVER-COM-SPEC
+       Tag variants: 'NONQUEUED-RECEIVER-COM-SPEC'
     """
 
     def __init__(self,
@@ -712,9 +728,11 @@ class NonqueuedReceiverComSpec(ReceiverComSpec):
 
 
 class NvRequireComSpec(RequirePortComSpec):
-    """
-    Complex type AR:NV-REQUIRE-COM-SPEC
-    Tag variants: 'NV-REQUIRE-COM-SPEC'
+    """Require-port communication specification for an :class:`~autosar.xml.element.NvDataInterface`.
+
+    .. XML Mapping:
+       Complex type AR:NV-REQUIRE-COM-SPEC
+       Tag variants: 'NV-REQUIRE-COM-SPEC'
     """
 
     def __init__(self,
@@ -729,9 +747,11 @@ class NvRequireComSpec(RequirePortComSpec):
 
 
 class ParameterRequireComSpec(RequirePortComSpec):
-    """
-    Complex type AR:PARAMETER-REQUIRE-COM-SPEC
-    Tag variants: 'PARAMETER-REQUIRE-COM-SPEC'
+    """Require-port communication specification for a :class:`~autosar.xml.element.ParameterInterface`.
+
+    .. XML Mapping:
+       Complex type AR:PARAMETER-REQUIRE-COM-SPEC
+       Tag variants: 'PARAMETER-REQUIRE-COM-SPEC'
     """
 
     def __init__(self,
@@ -746,9 +766,11 @@ class ParameterRequireComSpec(RequirePortComSpec):
 
 
 class ModeSwitchReceiverComSpec(RequirePortComSpec):
-    """
-    Complex type AR:MODE-SWITCH-RECEIVER-COM-SPEC
-    Tag variants: 'MODE-SWITCH-RECEIVER-COM-SPEC'
+    """Require-port communication specification for a :class:`~autosar.xml.element.ModeSwitchInterface`.
+
+    .. XML Mapping:
+       Complex type AR:MODE-SWITCH-RECEIVER-COM-SPEC
+       Tag variants: 'MODE-SWITCH-RECEIVER-COM-SPEC'
     """
 
     def __init__(self,
@@ -766,9 +788,11 @@ class ModeSwitchReceiverComSpec(RequirePortComSpec):
 
 
 class ClientComSpec(RequirePortComSpec):
-    """
-    Complex type AR:CLIENT-COM-SPEC
-    Tag variants: 'CLIENT-COM-SPEC'
+    """Require-port communication specification for a :class:`~autosar.xml.element.ClientServerInterface`.
+
+    .. XML Mapping:
+       Complex type AR:CLIENT-COM-SPEC
+       Tag variants: 'CLIENT-COM-SPEC'
     """
 
     def __init__(self,
@@ -823,8 +847,10 @@ _PRPortComSpecInput = _ComSpecOptions | _ComSpecT | _ComSpecSequence[_ComSpecT]
 
 
 class PortPrototype(Identifiable):
-    """
-    Group AR:PORT-PROTOTYPE
+    """Abstract base class for software-component port prototypes.
+
+    .. XML Mapping:
+       Group AR:PORT-PROTOTYPE
     """
     # .CLIENT-SERVER-ANNOTATIONS not supported
     # .DELEGATED-PORT-ANNOTATION not supported
@@ -839,11 +865,12 @@ class PortPrototype(Identifiable):
 
 
 class ProvidePortPrototype(PortPrototype):
-    """
-    Complex type AR:P-PORT-PROTOTYPE
-    Tag variants: 'P-PORT-PROTOTYPE'
+    """Provide port (``P-PORT-PROTOTYPE``) offering a port interface on a software component.
 
-    Includes AR:ABSTRACT-PROVIDED-PORT-PROTOTYPE
+    .. XML Mapping:
+       Complex type AR:P-PORT-PROTOTYPE
+       Tag variants: 'P-PORT-PROTOTYPE'
+       Includes AR:ABSTRACT-PROVIDED-PORT-PROTOTYPE
     """
 
     def __init__(self,
@@ -885,11 +912,12 @@ class ProvidePortPrototype(PortPrototype):
 
 
 class RequirePortPrototype(PortPrototype):
-    """
-    Complex type AR:R-PORT-PROTOTYPE
-    Tag variants: 'R-PORT-PROTOTYPE'
+    """Require port (``R-PORT-PROTOTYPE``) consuming a port interface on a software component.
 
-    Includes AR:ABSTRACT-REQUIRED-PORT-PROTOTYPE
+    .. XML Mapping:
+       Complex type AR:R-PORT-PROTOTYPE
+       Tag variants: 'R-PORT-PROTOTYPE'
+       Includes AR:ABSTRACT-REQUIRED-PORT-PROTOTYPE
     """
 
     def __init__(self,
@@ -935,11 +963,12 @@ class RequirePortPrototype(PortPrototype):
 
 
 class PRPortPrototype(PortPrototype):
-    """
-    Complex type AR:PR-PORT-PROTOTYPE
-    Tag variants: 'PR-PORT-PROTOTYPE'
+    """Combined provide-and-require port (``PR-PORT-PROTOTYPE``) on a software component.
 
-    Includes AR:ABSTRACT-PROVIDED-PORT-PROTOTYPE and AR:ABSTRACT-REQUIRED-PORT-PROTOTYPE
+    .. XML Mapping:
+       Complex type AR:PR-PORT-PROTOTYPE
+       Tag variants: 'PR-PORT-PROTOTYPE'
+       Includes AR:ABSTRACT-PROVIDED-PORT-PROTOTYPE and AR:ABSTRACT-REQUIRED-PORT-PROTOTYPE
     """
 
     def __init__(self,
@@ -1001,8 +1030,10 @@ class _SwComponentTypeKwargs(_IdentifiableKwargs, total=False):
 
 
 class SwComponentType(ARElement, Searchable):
-    """
-    Group AR:SW-COMPONENT-TYPE
+    """Abstract base class for all atomic and composition AUTOSAR software component types.
+
+    .. XML Mapping:
+       Group AR:SW-COMPONENT-TYPE
     """
 
     def __init__(self,
@@ -1383,8 +1414,11 @@ class SwComponentType(ARElement, Searchable):
 
 
 class AtomicSoftwareComponentType(SwComponentType):
-    """
-    Group AR:ATOMIC-SW-COMPONENT-TYPE
+    """Base class for atomic software component types owning ports and an
+    :class:`~autosar.xml.element.SwcInternalBehavior`.
+
+    .. XML Mapping:
+       Group AR:ATOMIC-SW-COMPONENT-TYPE
     """
 
     def __init__(self,
@@ -1435,11 +1469,11 @@ class AtomicSoftwareComponentType(SwComponentType):
 
 
 class ApplicationSoftwareComponentType(AtomicSoftwareComponentType):
-    """
-    Complex type AR:APPLICATION-SW-COMPONENT-TYPE
-    Tag variants: 'APPLICATION-SW-COMPONENT-TYPE'
+    """Application-layer atomic software component type.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:APPLICATION-SW-COMPONENT-TYPE
+       Tag variants: 'APPLICATION-SW-COMPONENT-TYPE'
     """
 
     def ref(self) -> SwComponentTypeRef | None:
@@ -1454,11 +1488,11 @@ class ApplicationSoftwareComponentType(AtomicSoftwareComponentType):
 
 
 class ComplexDeviceDriverSwComponentType(AtomicSoftwareComponentType):
-    """
-    Complex type AR:COMPLEX-DEVICE-DRIVER-SW-COMPONENT-TYPE
-    Tag variants: 'COMPLEX-DEVICE-DRIVER-SW-COMPONENT-TYPE'
+    """Complex Device Driver (CDD) atomic software component type.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:COMPLEX-DEVICE-DRIVER-SW-COMPONENT-TYPE
+       Tag variants: 'COMPLEX-DEVICE-DRIVER-SW-COMPONENT-TYPE'
     """
 
     def ref(self) -> SwComponentTypeRef | None:
@@ -1473,11 +1507,11 @@ class ComplexDeviceDriverSwComponentType(AtomicSoftwareComponentType):
 
 
 class EcuAbstractionSwComponentType(AtomicSoftwareComponentType):
-    """
-    Complex type AR:ECU-ABSTRACTION-SW-COMPONENT-TYPE
-    Tag variants: 'ECU-ABSTRACTION-SW-COMPONENT-TYPE'
+    """ECU Abstraction atomic software component type.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:ECU-ABSTRACTION-SW-COMPONENT-TYPE
+       Tag variants: 'ECU-ABSTRACTION-SW-COMPONENT-TYPE'
     """
 
     def ref(self) -> SwComponentTypeRef | None:
@@ -1492,11 +1526,11 @@ class EcuAbstractionSwComponentType(AtomicSoftwareComponentType):
 
 
 class NvBlockSwComponentType(AtomicSoftwareComponentType):
-    """
-    Complex type AR:NV-BLOCK-SW-COMPONENT-TYPE
-    Tag variants: 'NV-BLOCK-SW-COMPONENT-TYPE'
+    """Non-volatile memory block atomic software component type.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:NV-BLOCK-SW-COMPONENT-TYPE
+       Tag variants: 'NV-BLOCK-SW-COMPONENT-TYPE'
     """
 
     def ref(self) -> SwComponentTypeRef | None:
@@ -1511,11 +1545,11 @@ class NvBlockSwComponentType(AtomicSoftwareComponentType):
 
 
 class SensorActuatorSwComponentType(AtomicSoftwareComponentType):
-    """
-    Complex type AR:SENSOR-ACTUATOR-SW-COMPONENT-TYPE
-    Tag variants: 'SENSOR-ACTUATOR-SW-COMPONENT-TYPE'
+    """Sensor/Actuator atomic software component type.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:SENSOR-ACTUATOR-SW-COMPONENT-TYPE
+       Tag variants: 'SENSOR-ACTUATOR-SW-COMPONENT-TYPE'
     """
 
     def ref(self) -> SwComponentTypeRef | None:
@@ -1530,11 +1564,11 @@ class SensorActuatorSwComponentType(AtomicSoftwareComponentType):
 
 
 class ServiceSwComponentType(AtomicSoftwareComponentType):
-    """
-    Complex type AR:SERVICE-SW-COMPONENT-TYPE
-    Tag variants: 'SERVICE-SW-COMPONENT-TYPE'
+    """AUTOSAR Basic Software service component type.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:SERVICE-SW-COMPONENT-TYPE
+       Tag variants: 'SERVICE-SW-COMPONENT-TYPE'
     """
 
     def ref(self) -> SwComponentTypeRef | None:
@@ -1549,11 +1583,11 @@ class ServiceSwComponentType(AtomicSoftwareComponentType):
 
 
 class ServiceProxySwComponentType(AtomicSoftwareComponentType):
-    """
-    Complex type AR:SERVICE-PROXY-SW-COMPONENT-TYPE
-    Tag variants: 'SERVICE-PROXY-SW-COMPONENT-TYPE'
+    """Service proxy atomic software component type.
 
-    Same constructor as parent class
+    .. XML Mapping:
+       Complex type AR:SERVICE-PROXY-SW-COMPONENT-TYPE
+       Tag variants: 'SERVICE-PROXY-SW-COMPONENT-TYPE'
     """
 
     def ref(self) -> SwComponentTypeRef | None:
@@ -1568,9 +1602,11 @@ class ServiceProxySwComponentType(AtomicSoftwareComponentType):
 
 
 class SwComponentPrototype(Identifiable):
-    """
-    Complex type AR:SW-COMPONENT-PROTOTYPE
-    Tag variants: 'SW-COMPONENT-PROTOTYPE'
+    """Instantiation of a :class:`SwComponentType` inside a :class:`CompositionSwComponentType`.
+
+    .. XML Mapping:
+       Complex type AR:SW-COMPONENT-PROTOTYPE
+       Tag variants: 'SW-COMPONENT-PROTOTYPE'
     """
 
     def __init__(self,
@@ -1591,11 +1627,13 @@ class SwComponentPrototype(Identifiable):
 
 
 class PortInCompositionTypeInstanceRef(ARObject):
-    """
-    Complex type AR:P-PORT-IN-COMPOSITION-INSTANCE-REF
-    Merge of Complex Types AR:P-PORT-IN-COMPOSITION-INSTANCE-REF and AR:R-PORT-IN-COMPOSITION-INSTANCE-REF
-    Tag variants: 'P-PORT-IN-COMPOSITION-INSTANCE-REF' | 'PROVIDER-IREF' |
-                  'R-PORT-IN-COMPOSITION-INSTANCE-REF' | 'REQUESTER-IREF'
+    """Instance reference locating an inner component prototype's port inside a composition.
+
+    .. XML Mapping:
+       Complex type AR:P-PORT-IN-COMPOSITION-INSTANCE-REF
+       Merge of Complex Types AR:P-PORT-IN-COMPOSITION-INSTANCE-REF and AR:R-PORT-IN-COMPOSITION-INSTANCE-REF
+       Tag variants: 'P-PORT-IN-COMPOSITION-INSTANCE-REF' | 'PROVIDER-IREF' |
+       'R-PORT-IN-COMPOSITION-INSTANCE-REF' | 'REQUESTER-IREF'
     """
 
     def __init__(self,
@@ -1610,8 +1648,10 @@ class PortInCompositionTypeInstanceRef(ARObject):
 
 
 class SwConnector(Identifiable):
-    """
-    Group AR:SW-CONNECTOR
+    """Abstract base class for connectors inside a :class:`CompositionSwComponentType`.
+
+    .. XML Mapping:
+       Group AR:SW-CONNECTOR
     """
 
     def __init__(self,
@@ -1623,9 +1663,11 @@ class SwConnector(Identifiable):
 
 
 class AssemblySwConnector(SwConnector):
-    """
-    Complex type AR:ASSEMBLY-SW-CONNECTOR
-    Tag variants: 'ASSEMBLY-SW-CONNECTOR'
+    """Connector wiring a provide port of one child component prototype to a require port of another.
+
+    .. XML Mapping:
+       Complex type AR:ASSEMBLY-SW-CONNECTOR
+       Tag variants: 'ASSEMBLY-SW-CONNECTOR'
     """
 
     def __init__(self,
@@ -1641,9 +1683,11 @@ class AssemblySwConnector(SwConnector):
 
 
 class DelegationSwConnector(SwConnector):
-    """
-    Complex type AR:DELEGATION-SW-CONNECTOR
-    Tag variants: 'DELEGATION-SW-CONNECTOR'
+    """Connector delegating an outer composition port to a matching inner component prototype port.
+
+    .. XML Mapping:
+       Complex type AR:DELEGATION-SW-CONNECTOR
+       Tag variants: 'DELEGATION-SW-CONNECTOR'
     """
 
     def __init__(self,
@@ -1672,9 +1716,11 @@ class DelegationSwConnector(SwConnector):
 
 
 class PassThroughSwConnector(SwConnector):
-    """
-    Complex type AR:PASS-THROUGH-SW-CONNECTOR
-    Tag variants: 'PASS-THROUGH-SW-CONNECTOR'
+    """Connector directly forwarding one outer composition port to another outer composition port.
+
+    .. XML Mapping:
+       Complex type AR:PASS-THROUGH-SW-CONNECTOR
+       Tag variants: 'PASS-THROUGH-SW-CONNECTOR'
     """
 
     def __init__(self,
@@ -1691,9 +1737,12 @@ class PassThroughSwConnector(SwConnector):
 
 
 class CompositionSwComponentType(SwComponentType, Searchable):
-    """
-    Complex type AR:COMPOSITION-SW-COMPONENT-TYPE
-    Tag variants: 'COMPOSITION-SW-COMPONENT-TYPE'
+    """Hierarchical composition component assembling child :class:`SwComponentPrototype` instances and
+    connectors.
+
+    .. XML Mapping:
+       Complex type AR:COMPOSITION-SW-COMPONENT-TYPE
+       Tag variants: 'COMPOSITION-SW-COMPONENT-TYPE'
     """
 
     def __init__(self,
@@ -1916,16 +1965,20 @@ class CompositionSwComponentType(SwComponentType, Searchable):
 
 
 class ModeGroupInAtomicSwcInstanceRef(ARObject):
-    """
-    Group AR:MODE-GROUP-IN-ATOMIC-SWC-INSTANCE-REF
-    Abstract base class
+    """Abstract base class for :class:`~autosar.xml.element.ModeDeclarationGroupPrototype`
+    instance references inside an atomic SWC.
+
+    .. XML Mapping:
+       Group AR:MODE-GROUP-IN-ATOMIC-SWC-INSTANCE-REF
     """
 
 
 class POperationInAtomicSwcInstanceRef(ARObject):
-    """
-    Complex type AR:P-OPERATION-IN-ATOMIC-SWC-INSTANCE-REF
-    Tag variants: 'OPERATION-IREF'
+    """Instance reference targeting an operation on a provide port of an atomic SWC.
+
+    .. XML Mapping:
+       Complex type AR:P-OPERATION-IN-ATOMIC-SWC-INSTANCE-REF
+       Tag variants: 'OPERATION-IREF'
     """
 
     def __init__(self,
@@ -1941,10 +1994,13 @@ class POperationInAtomicSwcInstanceRef(ARObject):
 
 
 class PModeGroupInAtomicSwcInstanceRef(ModeGroupInAtomicSwcInstanceRef):
-    """
-    Complex type AR:P-MODE-GROUP-IN-ATOMIC-SWC-INSTANCE-REF
-    Tag variants: 'MODE-GROUP-IREF' | 'P-MODE-GROUP-IN-ATOMIC-SWC-INSTANCE-REF' |
-                  'SWC-MODE-GROUP-IREF'
+    """Instance reference targeting a :class:`~autosar.xml.element.ModeDeclarationGroupPrototype`
+    on a provide port of an atomic SWC.
+
+    .. XML Mapping:
+       Complex type AR:P-MODE-GROUP-IN-ATOMIC-SWC-INSTANCE-REF
+       Tag variants: 'MODE-GROUP-IREF' | 'P-MODE-GROUP-IN-ATOMIC-SWC-INSTANCE-REF' |
+       'SWC-MODE-GROUP-IREF'
     """
 
     def __init__(self,
@@ -1963,10 +2019,12 @@ class PModeGroupInAtomicSwcInstanceRef(ModeGroupInAtomicSwcInstanceRef):
 
 
 class PTriggerInAtomicSwcTypeInstanceRef(ARObject):
-    """
-    Complex type AR:P-TRIGGER-IN-ATOMIC-SWC-TYPE-INSTANCE-REF
-    Tag variants: 'P-TRIGGER-IN-ATOMIC-SWC-TYPE-INSTANCE-REF' | 'SWC-TRIGGER-IREF' |
-                  'TRIGGER-IREF'
+    """Instance reference targeting a trigger on a provide port of an atomic SWC.
+
+    .. XML Mapping:
+       Complex type AR:P-TRIGGER-IN-ATOMIC-SWC-TYPE-INSTANCE-REF
+       Tag variants: 'P-TRIGGER-IN-ATOMIC-SWC-TYPE-INSTANCE-REF' | 'SWC-TRIGGER-IREF' |
+       'TRIGGER-IREF'
     """
 
     def __init__(self,
@@ -1983,9 +2041,11 @@ class PTriggerInAtomicSwcTypeInstanceRef(ARObject):
 
 
 class ROperationInAtomicSwcInstanceRef(ARObject):
-    """
-    Complex type AR:R-OPERATION-IN-ATOMIC-SWC-INSTANCE-REF
-    Tag variants: 'OPERATION-IREF'
+    """Instance reference targeting an operation on a require port of an atomic SWC.
+
+    .. XML Mapping:
+       Complex type AR:R-OPERATION-IN-ATOMIC-SWC-INSTANCE-REF
+       Tag variants: 'OPERATION-IREF'
     """
 
     def __init__(self,
@@ -2001,9 +2061,11 @@ class ROperationInAtomicSwcInstanceRef(ARObject):
 
 
 class RModeInAtomicSwcInstanceRef(ARObject):
-    """
-    Complex type AR:R-MODE-IN-ATOMIC-SWC-INSTANCE-REF
-    Tag variants: 'DISABLED-MODE-IREF' | 'MODE-IREF'
+    """Instance reference targeting a specific mode declaration on a require port of an atomic SWC.
+
+    .. XML Mapping:
+       Complex type AR:R-MODE-IN-ATOMIC-SWC-INSTANCE-REF
+       Tag variants: 'DISABLED-MODE-IREF' | 'MODE-IREF'
     """
 
     def __init__(self,
@@ -2025,9 +2087,12 @@ class RModeInAtomicSwcInstanceRef(ARObject):
 
 
 class RModeGroupInAtomicSwcInstanceRef(ModeGroupInAtomicSwcInstanceRef):
-    """
-    Complex type AR:R-MODE-GROUP-IN-ATOMIC-SWC-INSTANCE-REF
-    Tag variants: 'R-MODE-GROUP-IN-ATOMIC-SWC-INSTANCE-REF'
+    """Instance reference targeting a :class:`~autosar.xml.element.ModeDeclarationGroupPrototype`
+    on a require port of an atomic SWC.
+
+    .. XML Mapping:
+       Complex type AR:R-MODE-GROUP-IN-ATOMIC-SWC-INSTANCE-REF
+       Tag variants: 'R-MODE-GROUP-IN-ATOMIC-SWC-INSTANCE-REF'
     """
 
     def __init__(self,
@@ -2044,9 +2109,11 @@ class RModeGroupInAtomicSwcInstanceRef(ModeGroupInAtomicSwcInstanceRef):
 
 
 class RVariableInAtomicSwcInstanceRef(ARObject):
-    """
-    Complex type AR:R-VARIABLE-IN-ATOMIC-SWC-INSTANCE-REF
-    Tag variants: 'DATA-IREF'
+    """Instance reference targeting a variable data element on a require port of an atomic SWC.
+
+    .. XML Mapping:
+       Complex type AR:R-VARIABLE-IN-ATOMIC-SWC-INSTANCE-REF
+       Tag variants: 'DATA-IREF'
     """
 
     def __init__(self,
@@ -2063,9 +2130,11 @@ class RVariableInAtomicSwcInstanceRef(ARObject):
 
 
 class RTriggerInAtomicSwcInstanceRef(ARObject):
-    """
-    Complex type AR:R-TRIGGER-IN-ATOMIC-SWC-INSTANCE-REF
-    Tag variants: 'REQUIRED-TRIGGER-IREF' | 'TRIGGER-IREF'
+    """Instance reference targeting a trigger on a require port of an atomic SWC.
+
+    .. XML Mapping:
+       Complex type AR:R-TRIGGER-IN-ATOMIC-SWC-INSTANCE-REF
+       Tag variants: 'REQUIRED-TRIGGER-IREF' | 'TRIGGER-IREF'
     """
 
     def __init__(self,

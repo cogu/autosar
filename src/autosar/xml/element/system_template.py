@@ -9,9 +9,11 @@ from autosar.xml.reference import E2EProfileCompatibilityPropsRef
 
 
 class E2EProfileCompatibilityProps(ARElement):
-    """
-    Complex type AR:E-2-E-PROFILE-COMPATIBILITY-PROPS
-    Tag variants: 'E-2-E-PROFILE-COMPATIBILITY-PROPS'
+    """End-to-End (E2E) profile compatibility configuration parameters.
+
+    .. XML Mapping:
+       Complex type AR:E-2-E-PROFILE-COMPATIBILITY-PROPS
+       Tag variants: 'E-2-E-PROFILE-COMPATIBILITY-PROPS'
     """
 
     def __init__(self,
@@ -34,9 +36,11 @@ class E2EProfileCompatibilityProps(ARElement):
 
 
 class EndToEndTransformationComSpecProps(Describable):
-    """
-    Complex type AR:END-TO-END-TRANSFORMATION-COM-SPEC-PROPS
-    Tag variants: 'END-TO-END-TRANSFORMATION-COM-SPEC-PROPS'
+    """E2E transformer communication specification properties attached to port com-specs.
+
+    .. XML Mapping:
+       Complex type AR:END-TO-END-TRANSFORMATION-COM-SPEC-PROPS
+       Tag variants: 'END-TO-END-TRANSFORMATION-COM-SPEC-PROPS'
     """
 
     def __init__(self,  # pylint: disable=R0917

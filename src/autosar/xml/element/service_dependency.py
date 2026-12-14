@@ -20,9 +20,11 @@ from autosar.xml.reference import (
 
 
 class RoleBasedDataAssignment(ARObject):
-    """
-    Complex type AR:ROLE-BASED-DATA-ASSIGNMENT
-    Tag variants: 'ROLE-BASED-DATA-ASSIGNMENT'
+    """Role-based assignment linking a service need to a variable or parameter prototype.
+
+    .. XML Mapping:
+       Complex type AR:ROLE-BASED-DATA-ASSIGNMENT
+       Tag variants: 'ROLE-BASED-DATA-ASSIGNMENT'
     """
 
     def __init__(self,
@@ -47,9 +49,11 @@ class RoleBasedDataAssignment(ARObject):
 
 
 class RoleBasedDataTypeAssignment(ARObject):
-    """
-    Complex type AR:ROLE-BASED-DATA-TYPE-ASSIGNMENT
-    Tag variants: 'ROLE-BASED-DATA-TYPE-ASSIGNMENT'
+    """Role-based assignment linking a service need to an implementation data type.
+
+    .. XML Mapping:
+       Complex type AR:ROLE-BASED-DATA-TYPE-ASSIGNMENT
+       Tag variants: 'ROLE-BASED-DATA-TYPE-ASSIGNMENT'
     """
 
     def __init__(self,
@@ -68,9 +72,11 @@ class RoleBasedDataTypeAssignment(ARObject):
 
 
 class RoleBasedPortAssignment(ARObject):
-    """
-    Complex type AR:ROLE-BASED-PORT-ASSIGNMENT
-    Tag variants: 'ROLE-BASED-PORT-ASSIGNMENT'
+    """Role-based assignment linking a service need to a component port prototype.
+
+    .. XML Mapping:
+       Complex type AR:ROLE-BASED-PORT-ASSIGNMENT
+       Tag variants: 'ROLE-BASED-PORT-ASSIGNMENT'
     """
 
     def __init__(self,
@@ -87,9 +93,11 @@ class RoleBasedPortAssignment(ARObject):
 
 
 class SymbolicNameProps(Referrable):
-    """
-    Complex type AR:SYMBOLIC-NAME-PROPS
-    Tag variants: 'SYMBOLIC-NAME-PROPS'
+    """Symbolic name prefix override for a :class:`ServiceDependency`.
+
+    .. XML Mapping:
+       Complex type AR:SYMBOLIC-NAME-PROPS
+       Tag variants: 'SYMBOLIC-NAME-PROPS'
     """
 
     def __init__(self,
@@ -108,8 +116,10 @@ class _ServiceDependencyKwargs(_IdentifiableKwargs, total=False):
 
 
 class ServiceDependency(Identifiable):
-    """
-    Group AR:SERVICE-DEPENDENCY
+    """Base class for service dependencies binding service needs to ports and data.
+
+    .. XML Mapping:
+       Group AR:SERVICE-DEPENDENCY
     """
 
     def __init__(self,
@@ -155,9 +165,12 @@ class ServiceDependency(Identifiable):
 
 
 class SwcServiceDependency(ServiceDependency):
-    """
-    Complex type AR:SWC-SERVICE-DEPENDENCY
-    Tag variants: 'SWC-SERVICE-DEPENDENCY'
+    """SWC service dependency pairing :class:`~autosar.xml.element.ServiceNeeds` with role-based port and data
+    assignments.
+
+    .. XML Mapping:
+       Complex type AR:SWC-SERVICE-DEPENDENCY
+       Tag variants: 'SWC-SERVICE-DEPENDENCY'
     """
 
     def __init__(self,

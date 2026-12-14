@@ -16,9 +16,11 @@ from autosar.xml.reference import (
 
 
 class ModeDeclaration(Identifiable):
-    """
-    Complex type AR:MODE-DECLARATION
-    Tag variants: 'MODE-DECLARATION'
+    """Single named mode state (with optional explicit numeric value) inside a :class:`ModeDeclarationGroup`.
+
+    .. XML Mapping:
+       Complex type AR:MODE-DECLARATION
+       Tag variants: 'MODE-DECLARATION'
     """
 
     def __init__(self,
@@ -40,9 +42,11 @@ class ModeDeclaration(Identifiable):
 
 
 class ModeErrorBehavior(ARObject):
-    """
-    Complex type AR:MODE-ERROR-BEHAVIOR
-    Tag variants: 'MODE-MANAGER-ERROR-BEHAVIOR' | 'MODE-USER-ERROR-BEHAVIOR'
+    """Default mode and error reaction policy when a mode-switch error occurs.
+
+    .. XML Mapping:
+       Complex type AR:MODE-ERROR-BEHAVIOR
+       Tag variants: 'MODE-MANAGER-ERROR-BEHAVIOR' | 'MODE-USER-ERROR-BEHAVIOR'
     """
 
     def __init__(self,
@@ -56,9 +60,11 @@ class ModeErrorBehavior(ARObject):
 
 
 class ModeTransition(Identifiable):
-    """
-    Complex type AR:MODE-TRANSITION
-    Tag variants: 'MODE-TRANSITION'
+    """Allowed directed transition between two :class:`ModeDeclaration` states.
+
+    .. XML Mapping:
+       Complex type AR:MODE-TRANSITION
+       Tag variants: 'MODE-TRANSITION'
     """
 
     def __init__(self,
@@ -77,9 +83,11 @@ ModeDeclarationType = ModeDeclaration | list[ModeDeclaration] | list[str] | list
 
 
 class ModeDeclarationGroup(ARElement):
-    """
-    Complex type AR:MODE-DECLARATION-GROUP
-    Tag variants: 'MODE-DECLARATION-GROUP'
+    """Named set of :class:`ModeDeclaration` states with an initial mode and optional transition value.
+
+    .. XML Mapping:
+       Complex type AR:MODE-DECLARATION-GROUP
+       Tag variants: 'MODE-DECLARATION-GROUP'
     """
 
     def __init__(self,
@@ -187,9 +195,12 @@ class ModeDeclarationGroup(ARElement):
 
 
 class ModeDeclarationGroupPrototype(Identifiable):
-    """
-    Complex type AR:MODE-DECLARATION-GROUP-PROTOTYPE
-    Tag variants: 'MODE-DECLARATION-GROUP-PROTOTYPE' | 'MODE-GROUP'
+    """Typed prototype referencing a :class:`ModeDeclarationGroup` inside a
+    :class:`~autosar.xml.element.ModeSwitchInterface`.
+
+    .. XML Mapping:
+       Complex type AR:MODE-DECLARATION-GROUP-PROTOTYPE
+       Tag variants: 'MODE-DECLARATION-GROUP-PROTOTYPE' | 'MODE-GROUP'
     """
 
     def __init__(self,
@@ -213,9 +224,11 @@ class ModeDeclarationGroupPrototype(Identifiable):
 
 
 class ModeRequestTypeMap(ARObject):
-    """
-    Complex type AR:MODE-REQUEST-TYPE-MAP
-    Tag variants: 'MODE-REQUEST-TYPE-MAP'
+    """Mapping entry linking a :class:`ModeDeclarationGroup` to its underlying implementation integer type.
+
+    .. XML Mapping:
+       Complex type AR:MODE-REQUEST-TYPE-MAP
+       Tag variants: 'MODE-REQUEST-TYPE-MAP'
     """
 
     def __init__(self,

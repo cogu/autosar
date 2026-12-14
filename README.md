@@ -11,7 +11,12 @@ It also has some support for parsing AUTOSAR XML files.
 
 1. Python AUTOSAR v0.5+ uses a new API and is incompatible with the v0.4 API.
 2. For Python AUTOSAR v0.4, see the [v0.4 maintenance branch](https://github.com/cogu/autosar/tree/maintenance/0.4).
-3. There's no offical documentation yet for v0.5. The [documentation](https://autosar.readthedocs.io/en/latest/) found at Read the Docs is for v0.4.
+
+## Documentation
+
+Full documentation, guides, and API reference are available at **[autosar.readthedocs.io](https://autosar.readthedocs.io/en/latest/)**.
+
+For legacy v0.4 documentation, see **[autosar.readthedocs.io/en/v0.4.0](https://autosar.readthedocs.io/en/v0.4.0/)**.
 
 ## Compatibility & Versioning with `py-apx`
 

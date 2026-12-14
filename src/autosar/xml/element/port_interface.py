@@ -34,8 +34,10 @@ class _PortInterfaceKwargs(_IdentifiableKwargs, total=False):
 
 
 class PortInterface(ARElement, ABC):
-    """
-    Group AR:PORT-INTERFACE
+    """Abstract base class for all AUTOSAR port interfaces.
+
+    .. XML Mapping:
+       Group AR:PORT-INTERFACE
     """
 
     def __init__(self,
@@ -61,17 +63,19 @@ class PortInterface(ARElement, ABC):
 
 
 class DataInterface(PortInterface):
-    """
-    Group AR:DATA-INTERFACE
+    """Base class for data-oriented port interfaces (as opposed to operation- or trigger-based interfaces).
 
-    Base class for data-based interfaces (as opposed to operations-based)
+    .. XML Mapping:
+       Group AR:DATA-INTERFACE
     """
 
 
 class InvalidationPolicy(ARObject):
-    """
-    Complex type AR:INVALIDATION-POLICY
-    Tag variants: 'INVALIDATION-POLICY'
+    """Invalidation handling policy for a data element inside a :class:`SenderReceiverInterface`.
+
+    .. XML Mapping:
+       Complex type AR:INVALIDATION-POLICY
+       Tag variants: 'INVALIDATION-POLICY'
     """
 
     def __init__(self,
@@ -84,9 +88,11 @@ class InvalidationPolicy(ARObject):
 
 
 class SenderReceiverInterface(DataInterface):
-    """
-    Complex type AR:SENDER-RECEIVER-INTERFACE
-    Tag variants: 'SENDER-RECEIVER-INTERFACE'
+    """Port interface declaring variable data elements and optional invalidation policies.
+
+    .. XML Mapping:
+       Complex type AR:SENDER-RECEIVER-INTERFACE
+       Tag variants: 'SENDER-RECEIVER-INTERFACE'
     """
 
     def __init__(self,
@@ -187,9 +193,11 @@ class SenderReceiverInterface(DataInterface):
 
 
 class NvDataInterface(DataInterface):
-    """
-    Complex type AR:NV-DATA-INTERFACE
-    Tag variants: 'NV-DATA-INTERFACE'
+    """Port interface declaring non-volatile data elements stored in NvM blocks.
+
+    .. XML Mapping:
+       Complex type AR:NV-DATA-INTERFACE
+       Tag variants: 'NV-DATA-INTERFACE'
     """
 
     def __init__(self,
@@ -248,9 +256,11 @@ class NvDataInterface(DataInterface):
 
 
 class ParameterInterface(DataInterface):
-    """
-    Complex type AR:PARAMETER-INTERFACE
-    Tag variants: 'PARAMETER-INTERFACE'
+    """Port interface declaring calibration :class:`~autosar.xml.element.ParameterDataPrototype` elements.
+
+    .. XML Mapping:
+       Complex type AR:PARAMETER-INTERFACE
+       Tag variants: 'PARAMETER-INTERFACE'
     """
 
     def __init__(self,
@@ -309,9 +319,11 @@ class ParameterInterface(DataInterface):
 
 
 class ApplicationError(Identifiable):
-    """
-    Complex type AR:APPLICATION-ERROR
-    Tag variants: 'APPLICATION-ERROR'
+    """Named application-level error code (1..63) declared by a :class:`ClientServerInterface`.
+
+    .. XML Mapping:
+       Complex type AR:APPLICATION-ERROR
+       Tag variants: 'APPLICATION-ERROR'
     """
 
     def __init__(self,
@@ -337,9 +349,11 @@ PossibleErrorRefsTypes = ApplicationErrorRef | list[ApplicationErrorRef] | str |
 
 
 class ClientServerOperation(Identifiable):
-    """
-    Complex type AR:CLIENT-SERVER-OPERATION
-    Tag variants: 'CLIENT-SERVER-OPERATION'
+    """Operation signature with typed arguments and possible :class:`ApplicationError` references.
+
+    .. XML Mapping:
+       Complex type AR:CLIENT-SERVER-OPERATION
+       Tag variants: 'CLIENT-SERVER-OPERATION'
     """
 
     def __init__(self,
@@ -487,9 +501,12 @@ class ClientServerOperation(Identifiable):
 
 
 class ClientServerInterface(PortInterface):
-    """
-    Complex type AR:CLIENT-SERVER-INTERFACE
-    Tag variants: 'CLIENT-SERVER-INTERFACE'
+    """Port interface declaring callable :class:`ClientServerOperation` methods and possible application
+    errors.
+
+    .. XML Mapping:
+       Complex type AR:CLIENT-SERVER-INTERFACE
+       Tag variants: 'CLIENT-SERVER-INTERFACE'
     """
 
     def __init__(self,
@@ -594,9 +611,11 @@ class ClientServerInterface(PortInterface):
 
 
 class ModeSwitchInterface(PortInterface):
-    """
-    Complex type AR:MODE-SWITCH-INTERFACE
-    Tag variants: 'MODE-SWITCH-INTERFACE'
+    """Port interface exposing a :class:`~autosar.xml.element.ModeDeclarationGroupPrototype`.
+
+    .. XML Mapping:
+       Complex type AR:MODE-SWITCH-INTERFACE
+       Tag variants: 'MODE-SWITCH-INTERFACE'
     """
 
     def __init__(self,
@@ -652,9 +671,11 @@ class ModeSwitchInterface(PortInterface):
 
 
 class TriggerInterface(PortInterface):
-    """
-    Complex type AR:TRIGGER-INTERFACE
-    Tag variants: 'TRIGGER-INTERFACE'
+    """Port interface declaring :class:`~autosar.xml.element.Trigger` prototypes.
+
+    .. XML Mapping:
+       Complex type AR:TRIGGER-INTERFACE
+       Tag variants: 'TRIGGER-INTERFACE'
     """
 
     def __init__(self,

@@ -110,8 +110,11 @@ class _AccessPointKwargs(_IdentifiableKwargs, total=False):
 
 
 class AbstractAccessPoint(Identifiable):
-    """
-    Group AR:ABSTRACT-ACCESS-POINT
+    """Abstract base class for runnable access points (variable, parameter, mode, server call, and trigger
+    accesses).
+
+    .. XML Mapping:
+       Group AR:ABSTRACT-ACCESS-POINT
     """
 
     def __init__(self,
@@ -130,9 +133,11 @@ class _VariableAccessKwargs(_AccessPointKwargs, total=False):
 
 
 class VariableAccess(AbstractAccessPoint):
-    """
-    Complex type AR:VARIABLE-ACCESS
-    Tag variants: 'REPLACE-WITH' | 'VARIABLE-ACCESS'
+    """Runnable access point describing read, write, send, or receive access to a data element or IRV.
+
+    .. XML Mapping:
+       Complex type AR:VARIABLE-ACCESS
+       Tag variants: 'REPLACE-WITH' | 'VARIABLE-ACCESS'
     """
 
     def __init__(self,
@@ -194,9 +199,11 @@ class VariableAccess(AbstractAccessPoint):
 
 
 class SwcImplementation(Implementation):
-    """
-    Complex type AR:SWC-IMPLEMENTATION
-    Tag variants: 'SWC-IMPLEMENTATION'
+    """Implementation element linking a build artifact to an :class:`SwcInternalBehavior`.
+
+    .. XML Mapping:
+       Complex type AR:SWC-IMPLEMENTATION
+       Tag variants: 'SWC-IMPLEMENTATION'
     """
 
     def __init__(self,
@@ -228,9 +235,11 @@ class _ImplementationPropsKwargs(TypedDict, total=False):
 
 
 class ExecutableEntityActivationReason(ImplementationProps):
-    """
-    Complex type AR:EXECUTABLE-ENTITY-ACTIVATION-REASON
-    Tag variants: 'EXECUTABLE-ENTITY-ACTIVATION-REASON'
+    """Bit-position activation reason metadata for a :class:`RunnableEntity`.
+
+    .. XML Mapping:
+       Complex type AR:EXECUTABLE-ENTITY-ACTIVATION-REASON
+       Tag variants: 'EXECUTABLE-ENTITY-ACTIVATION-REASON'
     """
 
     def __init__(self,
@@ -243,9 +252,11 @@ class ExecutableEntityActivationReason(ImplementationProps):
 
 
 class ExclusiveAreaRefConditional(ARObject):
-    """
-    Complex type AR:EXCLUSIVE-AREA-REF-CONDITIONAL
-    Tag variants: 'EXCLUSIVE-AREA-REF-CONDITIONAL'
+    """Conditional reference to an :class:`ExclusiveArea`.
+
+    .. XML Mapping:
+       Complex type AR:EXCLUSIVE-AREA-REF-CONDITIONAL
+       Tag variants: 'EXCLUSIVE-AREA-REF-CONDITIONAL'
     """
 
     def __init__(self,
@@ -285,8 +296,11 @@ class _ExecutableEntityKwargs(_IdentifiableKwargs, total=False):
 
 
 class ExecutableEntity(Identifiable):
-    """
-    Group AR:EXECUTABLE-ENTITY
+    """Base class for executable entities (such as :class:`RunnableEntity`) with concurrency and exclusive-area
+    metadata.
+
+    .. XML Mapping:
+       Group AR:EXECUTABLE-ENTITY
     """
 
     def __init__(self,
@@ -380,9 +394,11 @@ class ExecutableEntity(Identifiable):
 
 
 class RunnableEntityArgument(ARObject):
-    """
-    Complex type AR:RUNNABLE-ENTITY-ARGUMENT
-    Tag variants: 'RUNNABLE-ENTITY-ARGUMENT'
+    """Named C function argument symbol for a :class:`RunnableEntity`.
+
+    .. XML Mapping:
+       Complex type AR:RUNNABLE-ENTITY-ARGUMENT
+       Tag variants: 'RUNNABLE-ENTITY-ARGUMENT'
     """
 
     def __init__(self, symbol: str | None = None) -> None:
@@ -398,8 +414,10 @@ class _ServerCallPointKwargs(_AccessPointKwargs, total=False):
 
 
 class ServerCallPoint(AbstractAccessPoint):
-    """
-    Group AR:SERVER-CALL-POINT
+    """Base class for client/server invocation points on a :class:`RunnableEntity`.
+
+    .. XML Mapping:
+       Group AR:SERVER-CALL-POINT
     """
 
     def __init__(self,
@@ -419,10 +437,11 @@ class ServerCallPoint(AbstractAccessPoint):
 
 
 class AsynchronousServerCallPoint(ServerCallPoint):
-    """
-    Complex type AR:ASYNCHRONOUS-SERVER-CALL-POINT
-    Tag variants: 'ASYNCHRONOUS-SERVER-CALL-POINT'
-    Use constructor from base class
+    """Asynchronous client/server call point initiating a non-blocking operation call.
+
+    .. XML Mapping:
+       Complex type AR:ASYNCHRONOUS-SERVER-CALL-POINT
+       Tag variants: 'ASYNCHRONOUS-SERVER-CALL-POINT'
     """
 
     def ref(self) -> AsynchronousServerCallPointRef | None:
@@ -435,9 +454,11 @@ class AsynchronousServerCallPoint(ServerCallPoint):
 
 
 class AsynchronousServerCallResultPoint(AbstractAccessPoint):
-    """
-    Complex type AR:ASYNCHRONOUS-SERVER-CALL-RESULT-POINT
-    Tag variants: 'ASYNCHRONOUS-SERVER-CALL-RESULT-POINT'
+    """Result-retrieval point paired with an :class:`AsynchronousServerCallPoint`.
+
+    .. XML Mapping:
+       Complex type AR:ASYNCHRONOUS-SERVER-CALL-RESULT-POINT
+       Tag variants: 'ASYNCHRONOUS-SERVER-CALL-RESULT-POINT'
     """
 
     def __init__(self,
@@ -462,9 +483,11 @@ class AsynchronousServerCallResultPoint(AbstractAccessPoint):
 
 
 class SynchronousServerCallPoint(ServerCallPoint):
-    """
-    Complex type AR:SYNCHRONOUS-SERVER-CALL-POINT
-    Tag variants: 'SYNCHRONOUS-SERVER-CALL-POINT'
+    """Synchronous client/server call point invoking a blocking operation call.
+
+    .. XML Mapping:
+       Complex type AR:SYNCHRONOUS-SERVER-CALL-POINT
+       Tag variants: 'SYNCHRONOUS-SERVER-CALL-POINT'
     """
 
     def __init__(self,
@@ -481,10 +504,11 @@ class SynchronousServerCallPoint(ServerCallPoint):
 
 
 class ExternalTriggeringPointIdent(AbstractAccessPoint):
-    """
-    Complex type AR:EXTERNAL-TRIGGERING-POINT-IDENT
-    Tag variants: 'IDENT'
-    Use constructor from base class
+    """Identifier element attached to an :class:`ExternalTriggeringPoint`.
+
+    .. XML Mapping:
+       Complex type AR:EXTERNAL-TRIGGERING-POINT-IDENT
+       Tag variants: 'IDENT'
     """
 
     @convenience_function
@@ -498,9 +522,11 @@ class ExternalTriggeringPointIdent(AbstractAccessPoint):
 
 
 class ExternalTriggeringPoint(ARObject):
-    """
-    Complex type AR:EXTERNAL-TRIGGERING-POINT
-    Tag variants: 'EXTERNAL-TRIGGERING-POINT'
+    """Runnable access point releasing a trigger on a provide trigger port.
+
+    .. XML Mapping:
+       Complex type AR:EXTERNAL-TRIGGERING-POINT
+       Tag variants: 'EXTERNAL-TRIGGERING-POINT'
     """
 
     def __init__(self,
@@ -519,9 +545,11 @@ class ExternalTriggeringPoint(ARObject):
 
 
 class InternalTriggeringPoint(AbstractAccessPoint):
-    """
-    Complex type AR:INTERNAL-TRIGGERING-POINT
-    Tag variants: 'INTERNAL-TRIGGERING-POINT'
+    """Runnable access point releasing an internal trigger within the same SWC.
+
+    .. XML Mapping:
+       Complex type AR:INTERNAL-TRIGGERING-POINT
+       Tag variants: 'INTERNAL-TRIGGERING-POINT'
     """
 
     def __init__(self,
@@ -546,10 +574,11 @@ class InternalTriggeringPoint(AbstractAccessPoint):
 
 
 class ModeAccessPointIdent(AbstractAccessPoint):
-    """
-    Complex type AR:MODE-ACCESS-POINT-IDENT
-    Tag variants: 'IDENT'
-    Use constructor from base class
+    """Identifier element attached to a :class:`ModeAccessPoint`.
+
+    .. XML Mapping:
+       Complex type AR:MODE-ACCESS-POINT-IDENT
+       Tag variants: 'IDENT'
     """
 
     @convenience_function
@@ -563,9 +592,11 @@ class ModeAccessPointIdent(AbstractAccessPoint):
 
 
 class ModeAccessPoint(ARObject):
-    """
-    Complex type AR:MODE-ACCESS-POINT
-    Tag variants: 'MODE-ACCESS-POINT'
+    """Runnable access point reading the current mode of a mode-switch port.
+
+    .. XML Mapping:
+       Complex type AR:MODE-ACCESS-POINT
+       Tag variants: 'MODE-ACCESS-POINT'
     """
 
     def __init__(self,
@@ -591,9 +622,11 @@ class ModeAccessPoint(ARObject):
 
 
 class ModeSwitchPoint(AbstractAccessPoint):
-    """
-    Complex type AR:MODE-SWITCH-POINT
-    Tag variants: 'MODE-SWITCH-POINT'
+    """Runnable access point requesting a mode transition on a provide mode-switch port.
+
+    .. XML Mapping:
+       Complex type AR:MODE-SWITCH-POINT
+       Tag variants: 'MODE-SWITCH-POINT'
     """
 
     def __init__(self,
@@ -617,9 +650,11 @@ class ModeSwitchPoint(AbstractAccessPoint):
 
 
 class ParameterAccess(AbstractAccessPoint):
-    """
-    Complex type AR:PARAMETER-ACCESS
-    Tag variants: 'PARAMETER-ACCESS'
+    """Runnable access point reading a calibration parameter from a parameter port or CData.
+
+    .. XML Mapping:
+       Complex type AR:PARAMETER-ACCESS
+       Tag variants: 'PARAMETER-ACCESS'
     """
 
     def __init__(self,
@@ -646,9 +681,11 @@ class ParameterAccess(AbstractAccessPoint):
 
 
 class WaitPoint(Identifiable):
-    """
-    Complex type AR:WAIT-POINT
-    Tag variants: 'WAIT-POINT'
+    """Blocking wait point inside a :class:`RunnableEntity` waiting on an :class:`RteEvent`.
+
+    .. XML Mapping:
+       Complex type AR:WAIT-POINT
+       Tag variants: 'WAIT-POINT'
     """
 
     def __init__(self,
@@ -674,9 +711,7 @@ ServerCallPointArgumentType = Union[AsynchronousServerCallPoint,
 
 @dataclass
 class PortAccessOptions:
-    """
-    Internal class used for creating port access
-    """
+    """Helper container specifying options when adding port accesses to a :class:`RunnableEntity`."""
 
     access: ar_enum.PortAccess = ar_enum.PortAccess.EXPLICIT
     result: ar_enum.ReadResult = ar_enum.ReadResult.BY_ARGUMENT
@@ -706,9 +741,11 @@ class _CreateRunnableKwargs(_IdentifiableKwargs, total=False):
 
 
 class RunnableEntity(ExecutableEntity):
-    """
-    Complex type AR:RUNNABLE-ENTITY
-    Tag variants: 'RUNNABLE-ENTITY'
+    """Schedulable C function entry point inside an :class:`SwcInternalBehavior`.
+
+    .. XML Mapping:
+       Complex type AR:RUNNABLE-ENTITY
+       Tag variants: 'RUNNABLE-ENTITY'
     """
 
     def __init__(self,
@@ -899,55 +936,29 @@ class RunnableEntity(ExecutableEntity):
     def create_port_access(self,
                            elements: str | tuple[str, dict[str, Any]] | list[str | tuple[str, dict[str, Any]]]
                            ) -> None:
-        """
+        """Automatically create port access points on this runnable from SWC port specs.
 
-        Attempts to automatically create new port access points based on SWC port names.
-        Before this function can be used you must first setup the necessary name prefixes in the
-        BehaviorSeettings object (see unit tests for examples).
+        Requires naming prefixes to be configured on :class:`BehaviorSettings` first.
 
-        Arguments:
-        elements: list of strings (See below).
-                  Optionally each element can be of type tuple[str, dict] where the the dict is used
-                  as additional arguments for during the access point creation.
+        Args:
+            elements: Single port-access specification or list of specifications. Each entry
+                may be a string or a ``(spec, options_dict)`` tuple passing extra keyword
+                arguments to the access-point constructor.
 
-        SenderReceiver and NvData Interfaces:
-            String formats:
-                1. "<prefix>:<port-name>/<element-name>"
-                2. "<prefix>:<port-name>
-                3. "<port-name>/<element-name>"
-                4. "<port-name>"
-            Accepted Prefixes:
-                * "ARGUMENT" | "ARG" (default for r-port): Explicit read. Value is returned by argument.
-                * "VALUE" | "VAL" : Explicit read. Value is returned by function return.
-                * "READ" : Implicit read.
-                * "WRITE" : Implicit write.
-                * "SEND" (defalt for p-port) : Explicit write.
+        Supported specification strings by interface kind:
 
-        ClientServer Interface:
-            String formats:
-                1. "<prefix>:<port-name>/<operation-name>"
-                2. "<port-name>/<operation-name>"
-            Accepted Prefixes:
-                * "ASYNC" : Asynchronous call point
-                * "SYNC" (default) : Synchronous call point
-
-        ModeSwitch Interface:
-            String formats:
-                1. "<prefix>:<port-name>"
-                2. "<port-name>"
-            Accepcted prefixes:
-                * "ACCESS" (default) : ModeAccessPoint
-                * "SWITCH" :  ModeSwitchpoint
-
-        Trigger Interface:
-            String formats:
-                1. "<prefix>:<port-name>/<trigger-name>"
-                2. "<prefix>:<trigger-name>
-                3. "<port-name>/<trigger-name>"
-                4. "<port-name>"
-
-            Accepted Prefixes:
-                * "EXTERNAL" | "EXTERN" | "EXT" (default) : ExternalTriggeringPoint
+        * **SenderReceiver and NvData interfaces**: ``"<prefix>:<port>/<element>"``,
+          ``"<prefix>:<port>"``, ``"<port>/<element>"``, or ``"<port>"``.
+          Prefixes: ``ARGUMENT``/``ARG`` (default for R-port, explicit read by argument),
+          ``VALUE``/``VAL`` (explicit read by return value), ``READ`` (implicit read),
+          ``WRITE`` (implicit write), ``SEND`` (default for P-port, explicit write).
+        * **ClientServer interfaces**: ``"<prefix>:<port>/<operation>"`` or
+          ``"<port>/<operation>"``. Prefixes: ``SYNC`` (default) or ``ASYNC``.
+        * **ModeSwitch interfaces**: ``"<prefix>:<port>"`` or ``"<port>"``.
+          Prefixes: ``ACCESS`` (default, ``ModeAccessPoint``) or ``SWITCH`` (``ModeSwitchPoint``).
+        * **Trigger interfaces**: ``"<prefix>:<port>/<trigger>"``, ``"<prefix>:<trigger>"``,
+          ``"<port>/<trigger>"``, or ``"<port>"``.
+          Prefixes: ``EXTERNAL``/``EXTERN``/``EXT`` (default, ``ExternalTriggeringPoint``).
         """
         behavior = self.get_valid_parent()
         swc = behavior.get_valid_parent()
@@ -1497,8 +1508,10 @@ class _RteEventKwargs(_IdentifiableKwargs, total=False):
 
 
 class RteEvent(Identifiable):
-    """
-    Group AR:RTE-EVENT
+    """Abstract base class for RTE events triggering :class:`RunnableEntity` execution.
+
+    .. XML Mapping:
+       Group AR:RTE-EVENT
     """
 
     def __init__(self,
@@ -1531,9 +1544,11 @@ class RteEvent(Identifiable):
 
 
 class AsynchronousServerCallReturnsEvent(RteEvent):
-    """
-    Complex type AR:ASYNCHRONOUS-SERVER-CALL-RETURNS-EVENT
-    Tag variants: 'ASYNCHRONOUS-SERVER-CALL-RETURNS-EVENT'
+    """RTE event firing when an asynchronous client/server call completes.
+
+    .. XML Mapping:
+       Complex type AR:ASYNCHRONOUS-SERVER-CALL-RETURNS-EVENT
+       Tag variants: 'ASYNCHRONOUS-SERVER-CALL-RETURNS-EVENT'
     """
 
     def __init__(self,
@@ -1558,10 +1573,11 @@ class AsynchronousServerCallReturnsEvent(RteEvent):
 
 
 class BackgroundEvent(RteEvent):
-    """
-    Complex type AR:BACKGROUND-EVENT
-    Tag variants: 'BACKGROUND-EVENT'
-    Inherits constructor from base-class
+    """RTE event scheduling a runnable as a background task.
+
+    .. XML Mapping:
+       Complex type AR:BACKGROUND-EVENT
+       Tag variants: 'BACKGROUND-EVENT'
     """
 
     def ref(self) -> RteEventRef | None:
@@ -1576,9 +1592,11 @@ class BackgroundEvent(RteEvent):
 
 
 class DataReceiveErrorEvent(RteEvent):
-    """
-    Complex type AR:DATA-RECEIVE-ERROR-EVENT
-    Tag variants: 'DATA-RECEIVE-ERROR-EVENT'
+    """RTE event firing when a receiver data-receive error occurs.
+
+    .. XML Mapping:
+       Complex type AR:DATA-RECEIVE-ERROR-EVENT
+       Tag variants: 'DATA-RECEIVE-ERROR-EVENT'
     """
 
     def __init__(self,
@@ -1619,9 +1637,11 @@ class DataReceiveErrorEvent(RteEvent):
 
 
 class DataReceivedEvent(RteEvent):
-    """
-    Complex type AR:DATA-RECEIVED-EVENT
-    Tag variants: 'DATA-RECEIVED-EVENT'
+    """RTE event firing when new data is received on a require sender/receiver port.
+
+    .. XML Mapping:
+       Complex type AR:DATA-RECEIVED-EVENT
+       Tag variants: 'DATA-RECEIVED-EVENT'
     """
 
     def __init__(self,
@@ -1662,9 +1682,11 @@ class DataReceivedEvent(RteEvent):
 
 
 class DataSendCompletedEvent(RteEvent):
-    """
-    Complex type AR:DATA-SEND-COMPLETED-EVENT
-    Tag variants: 'DATA-SEND-COMPLETED-EVENT'
+    """RTE event firing when a sender data transmission completes.
+
+    .. XML Mapping:
+       Complex type AR:DATA-SEND-COMPLETED-EVENT
+       Tag variants: 'DATA-SEND-COMPLETED-EVENT'
     """
 
     def __init__(self,
@@ -1689,9 +1711,11 @@ class DataSendCompletedEvent(RteEvent):
 
 
 class DataWriteCompletedEvent(RteEvent):
-    """
-    Complex type AR:DATA-WRITE-COMPLETED-EVENT
-    Tag variants: 'DATA-WRITE-COMPLETED-EVENT'
+    """RTE event firing when an implicit data write completes.
+
+    .. XML Mapping:
+       Complex type AR:DATA-WRITE-COMPLETED-EVENT
+       Tag variants: 'DATA-WRITE-COMPLETED-EVENT'
     """
 
     def __init__(self,
@@ -1716,9 +1740,11 @@ class DataWriteCompletedEvent(RteEvent):
 
 
 class ExternalTriggerOccurredEvent(RteEvent):
-    """
-    Complex type AR:EXTERNAL-TRIGGER-OCCURRED-EVENT
-    Tag variants: 'EXTERNAL-TRIGGER-OCCURRED-EVENT'
+    """RTE event firing when an external trigger is received on a trigger port.
+
+    .. XML Mapping:
+       Complex type AR:EXTERNAL-TRIGGER-OCCURRED-EVENT
+       Tag variants: 'EXTERNAL-TRIGGER-OCCURRED-EVENT'
     """
 
     def __init__(self,
@@ -1758,10 +1784,11 @@ class ExternalTriggerOccurredEvent(RteEvent):
 
 
 class InitEvent(RteEvent):
-    """
-    Complex type AR:INIT-EVENT
-    Tag variants: 'INIT-EVENT'
-    Inherits constructor from base-class
+    """RTE event executing a runnable once during ECU/SWC initialization.
+
+    .. XML Mapping:
+       Complex type AR:INIT-EVENT
+       Tag variants: 'INIT-EVENT'
     """
 
     def ref(self) -> RteEventRef | None:
@@ -1776,9 +1803,11 @@ class InitEvent(RteEvent):
 
 
 class InternalTriggerOccurredEvent(RteEvent):
-    """
-    Complex type AR:INTERNAL-TRIGGER-OCCURRED-EVENT
-    Tag variants: 'INTERNAL-TRIGGER-OCCURRED-EVENT'
+    """RTE event firing when an :class:`InternalTriggeringPoint` is activated.
+
+    .. XML Mapping:
+       Complex type AR:INTERNAL-TRIGGER-OCCURRED-EVENT
+       Tag variants: 'INTERNAL-TRIGGER-OCCURRED-EVENT'
     """
 
     def __init__(self,
@@ -1803,9 +1832,11 @@ class InternalTriggerOccurredEvent(RteEvent):
 
 
 class ModeSwitchedAckEvent(RteEvent):
-    """
-    Complex type AR:MODE-SWITCHED-ACK-EVENT
-    Tag variants: 'MODE-SWITCHED-ACK-EVENT'
+    """RTE event firing when a mode-switch acknowledgement arrives.
+
+    .. XML Mapping:
+       Complex type AR:MODE-SWITCHED-ACK-EVENT
+       Tag variants: 'MODE-SWITCHED-ACK-EVENT'
     """
 
     def __init__(self,
@@ -1830,9 +1861,11 @@ class ModeSwitchedAckEvent(RteEvent):
 
 
 class OperationInvokedEvent(RteEvent):
-    """
-    Complex type AR:OPERATION-INVOKED-EVENT
-    Tag variants: 'OPERATION-INVOKED-EVENT'
+    """RTE event invoking a server runnable when a client calls a C/S operation.
+
+    .. XML Mapping:
+       Complex type AR:OPERATION-INVOKED-EVENT
+       Tag variants: 'OPERATION-INVOKED-EVENT'
     """
 
     def __init__(self,
@@ -1873,11 +1906,11 @@ class OperationInvokedEvent(RteEvent):
 
 
 class OsTaskExecutionEvent(RteEvent):
-    """
-    Complex type AR:OS-TASK-EXECUTION-EVENT
-    Tag variants: 'OS-TASK-EXECUTION-EVENT'
+    """RTE event triggered directly by an OS task activation.
 
-    Inherits constructor from base class
+    .. XML Mapping:
+       Complex type AR:OS-TASK-EXECUTION-EVENT
+       Tag variants: 'OS-TASK-EXECUTION-EVENT'
     """
 
     def ref(self) -> RteEventRef | None:
@@ -1897,9 +1930,11 @@ SwcModeSwitchEventModeType = Union[RModeInAtomicSwcInstanceRef,
 
 
 class SwcModeManagerErrorEvent(RteEvent):
-    """
-    Complex type AR:SWC-MODE-MANAGER-ERROR-EVENT
-    Tag variants: 'SWC-MODE-MANAGER-ERROR-EVENT'
+    """RTE event firing when a mode-manager error occurs.
+
+    .. XML Mapping:
+       Complex type AR:SWC-MODE-MANAGER-ERROR-EVENT
+       Tag variants: 'SWC-MODE-MANAGER-ERROR-EVENT'
     """
 
     def __init__(self,
@@ -1939,9 +1974,11 @@ class SwcModeManagerErrorEvent(RteEvent):
 
 
 class SwcModeSwitchEvent(RteEvent):
-    """
-    Complex type AR:SWC-MODE-SWITCH-EVENT
-    Tag variants: 'SWC-MODE-SWITCH-EVENT'
+    """RTE event firing on mode entry, exit, or transition for a require mode-switch port.
+
+    .. XML Mapping:
+       Complex type AR:SWC-MODE-SWITCH-EVENT
+       Tag variants: 'SWC-MODE-SWITCH-EVENT'
     """
 
     def __init__(self,
@@ -2005,9 +2042,11 @@ class SwcModeSwitchEvent(RteEvent):
 
 
 class TimingEvent(RteEvent):
-    """
-    Complex type AR:TIMING-EVENT
-    Tag variants: 'TIMING-EVENT'
+    """Periodic RTE event triggering a runnable at a fixed ``period`` in seconds.
+
+    .. XML Mapping:
+       Complex type AR:TIMING-EVENT
+       Tag variants: 'TIMING-EVENT'
     """
 
     def __init__(self,
@@ -2037,9 +2076,11 @@ class TimingEvent(RteEvent):
 
 
 class TransformerHardErrorEvent(RteEvent):
-    """
-    Complex type AR:TRANSFORMER-HARD-ERROR-EVENT
-    Tag variants: 'TRANSFORMER-HARD-ERROR-EVENT'
+    """RTE event firing when a data transformer reports a hard error.
+
+    .. XML Mapping:
+       Complex type AR:TRANSFORMER-HARD-ERROR-EVENT
+       Tag variants: 'TRANSFORMER-HARD-ERROR-EVENT'
     """
 
     def __init__(self,
@@ -2070,9 +2111,11 @@ class TransformerHardErrorEvent(RteEvent):
 
 
 class PortDefinedArgumentValue(ARObject):
-    """
-    Complex type AR:PORT-DEFINED-ARGUMENT-VALUE
-    Tag variants: 'PORT-DEFINED-ARGUMENT-VALUE'
+    """Implicit constant argument passed by the RTE to a server runnable for a specific port.
+
+    .. XML Mapping:
+       Complex type AR:PORT-DEFINED-ARGUMENT-VALUE
+       Tag variants: 'PORT-DEFINED-ARGUMENT-VALUE'
     """
 
     def __init__(self,
@@ -2089,15 +2132,15 @@ class PortDefinedArgumentValue(ARObject):
 
 
 class SwcSupportedFeature(ARObject):
-    """
-    Base class for supported features
-    """
+    """Abstract base class for optional SWC feature descriptors on :class:`PortApiOption`."""
 
 
 class CommunicationBufferLocking(SwcSupportedFeature):
-    """
-    Complex type AR:COMMUNICATION-BUFFER-LOCKING
-    Tag variants: 'COMMUNICATION-BUFFER-LOCKING'
+    """Supported-feature descriptor configuring RTE communication buffer locking.
+
+    .. XML Mapping:
+       Complex type AR:COMMUNICATION-BUFFER-LOCKING
+       Tag variants: 'COMMUNICATION-BUFFER-LOCKING'
     """
 
     def __init__(self,
@@ -2114,9 +2157,12 @@ SwcSupportedFeatureArgType = SwcSupportedFeature | list[SwcSupportedFeature] | N
 
 
 class PortApiOption(ARObject):
-    """
-    Complex type AR:PORT-API-OPTION
-    Tag variants: 'PORT-API-OPTION'
+    """Per-port RTE API generation options (``enable_take_address``, ``indirect_api``, ``port_arg_values``,
+    error handling).
+
+    .. XML Mapping:
+       Complex type AR:PORT-API-OPTION
+       Tag variants: 'PORT-API-OPTION'
     """
 
     def __init__(self,
@@ -2185,10 +2231,11 @@ class PortApiOption(ARObject):
 
 
 class ExclusiveArea(Identifiable):
-    """
-    Complex type AR:EXCLUSIVE-AREA
-    Tag variants: 'EXCLUSIVE-AREA'
-    Inherits constructor from parent class
+    """Named mutual-exclusion region protecting shared SWC data.
+
+    .. XML Mapping:
+       Complex type AR:EXCLUSIVE-AREA
+       Tag variants: 'EXCLUSIVE-AREA'
     """
 
     def ref(self) -> ExclusiveAreaRef | None:
@@ -2201,9 +2248,11 @@ class ExclusiveArea(Identifiable):
 
 
 class ExclusiveAreaNestingOrder(Referrable):
-    """
-    Complex type AR:EXCLUSIVE-AREA-NESTING-ORDER
-    Tag variants: 'EXCLUSIVE-AREA-NESTING-ORDER'
+    """Declared nesting order of :class:`ExclusiveArea` locks entered by runnables.
+
+    .. XML Mapping:
+       Complex type AR:EXCLUSIVE-AREA-NESTING-ORDER
+       Tag variants: 'EXCLUSIVE-AREA-NESTING-ORDER'
     """
 
     def __init__(self,
@@ -2245,9 +2294,11 @@ class ExclusiveAreaNestingOrder(Referrable):
 
 
 class SwcExclusiveAreaPolicy(ARObject):
-    """
-    Complex type AR:SWC-EXCLUSIVE-AREA-POLICY
-    Tag variants: 'SWC-EXCLUSIVE-AREA-POLICY'
+    """API generation policy (``ALL`` vs. ``NONE``) for an :class:`ExclusiveArea`.
+
+    .. XML Mapping:
+       Complex type AR:SWC-EXCLUSIVE-AREA-POLICY
+       Tag variants: 'SWC-EXCLUSIVE-AREA-POLICY'
     """
 
     def __init__(self,
@@ -2262,9 +2313,11 @@ class SwcExclusiveAreaPolicy(ARObject):
 
 
 class IncludedDataTypeSet(ARObject):
-    """
-    Complex type AR:INCLUDED-DATA-TYPE-SET
-    Tag variants: 'INCLUDED-DATA-TYPE-SET'
+    """Set of extra data types (with optional ``literal_prefix``) included in ``Rte_<SWC>_Type.h``.
+
+    .. XML Mapping:
+       Complex type AR:INCLUDED-DATA-TYPE-SET
+       Tag variants: 'INCLUDED-DATA-TYPE-SET'
     """
 
     def __init__(self,
@@ -2309,9 +2362,11 @@ class IncludedDataTypeSet(ARObject):
 
 
 class IncludedModeDeclarationGroupSet(ARObject):
-    """
-    Complex type AR:INCLUDED-MODE-DECLARATION-GROUP-SET
-    Tag variants: 'INCLUDED-MODE-DECLARATION-GROUP-SET'
+    """Set of extra mode declaration groups (with optional ``prefix``) included in ``Rte_<SWC>_Type.h``.
+
+    .. XML Mapping:
+       Complex type AR:INCLUDED-MODE-DECLARATION-GROUP-SET
+       Tag variants: 'INCLUDED-MODE-DECLARATION-GROUP-SET'
     """
 
     def __init__(self,
@@ -2350,9 +2405,11 @@ class IncludedModeDeclarationGroupSet(ARObject):
 
 
 class InstantiationDataDefProps(ARObject):
-    """
-    Complex type AR:INSTANTIATION-DATA-DEF-PROPS
-    Tag variants: 'INSTANTIATION-DATA-DEF-PROPS'
+    """Per-instantiation ``SwDataDefProps`` overrides for calibration parameters or variables.
+
+    .. XML Mapping:
+       Complex type AR:INSTANTIATION-DATA-DEF-PROPS
+       Tag variants: 'INSTANTIATION-DATA-DEF-PROPS'
     """
 
     def __init__(self,
@@ -2384,9 +2441,11 @@ class InstantiationDataDefProps(ARObject):
 
 
 class PerInstanceMemory(Identifiable):
-    """
-    Complex type AR:PER-INSTANCE-MEMORY
-    Tag variants: 'PER-INSTANCE-MEMORY'
+    """C-typed Per-Instance Memory (PIM) declaration on an :class:`SwcInternalBehavior`.
+
+    .. XML Mapping:
+       Complex type AR:PER-INSTANCE-MEMORY
+       Tag variants: 'PER-INSTANCE-MEMORY'
     """
 
     def __init__(self,
@@ -2437,8 +2496,10 @@ class _InternalBehaviorKwargs(_IdentifiableKwargs, total=False):
 
 
 class InternalBehavior(Identifiable):
-    """
-    Group AR:INTERNAL-BEHAVIOR
+    """Abstract base class for AUTOSAR internal behavior descriptions.
+
+    .. XML Mapping:
+       Group AR:INTERNAL-BEHAVIOR
     """
 
     def __init__(self,
@@ -2638,9 +2699,12 @@ class _SwcInternalBehaviorKwargs(_InternalBehaviorKwargs, total=False):
 
 # pylint: disable=too-many-public-methods
 class SwcInternalBehavior(InternalBehavior):
-    """
-    Complex type AR:SWC-INTERNAL-BEHAVIOR
-    Tag variants: 'SWC-INTERNAL-BEHAVIOR'
+    """Internal behavior of an atomic SWC owning runnables, events, IRVs, PIMs, CData, exclusive areas, port
+    API options, and service dependencies.
+
+    .. XML Mapping:
+       Complex type AR:SWC-INTERNAL-BEHAVIOR
+       Tag variants: 'SWC-INTERNAL-BEHAVIOR'
     """
 
     def __init__(self,
