@@ -158,6 +158,8 @@ Methods in the simple API:
 * Workspace.find_element
 * Workspace.get_package
 
+For more information, see the [Getting Started Guide](docs/guide/getting_started.rst).
+
 #### Advanced API - Requires namespaces
 
 The advanced API is recomended for larger projects. It requires you to write custom template classes in addition to creating namespaces.
