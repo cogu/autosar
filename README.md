@@ -326,9 +326,13 @@ Below is a rough roadmap of planned releases.
 
 **v0.5.11:** Documentation
 
-* Start documentation work.
+* Sphinx documentation, user guides, and API reference.
 
-**v0.5.12:** AUTOSAR R23-11 support
+**v0.5.12:** ARXML reading & workspace loading improvements
+
+* Direct multi-file ARXML loading into `Workspace` with preserved document metadata and built-in package/element traversal helpers.
+
+**v0.5.13:** AUTOSAR R23-11 support
 
 * Add AUTOSAR R23-11 (`00052`) schema and spec support.
 
