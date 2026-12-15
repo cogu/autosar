@@ -10,6 +10,7 @@ and RTE contract-phase C header generation.
 
    getting_started
    reading_arxml
+   convenience_methods
    templates_and_namespaces
    semantic_model
    contract_phase_generator

@@ -5,7 +5,7 @@ For legacy `v0.4.x` releases, see the `maintenance/0.4` branch.
 
 ## [Unreleased]
 
-## [v0.5.11] - 2026-12-14
+## [v0.5.11] - 2026-12-15
 
 ### Added
 
@@ -14,10 +14,13 @@ For legacy `v0.4.x` releases, see the `maintenance/0.4` branch.
     Semantic Model (`autosar.model`), Contract-Phase RTE Generator (`autosar.generator`), and
     Migrating from v0.4.x to v0.5.x.
   * API Reference covering `autosar.xml`, `autosar.model`, and `autosar.generator`.
+* Added a user guide with examples for the XML element convenience methods.
 * Added Google-style docstrings across `autosar.xml`.
 
 ### Changed
 
+* Moved the XML Element Index from the GitHub Wiki into the Sphinx documentation and linked
+  the indexed tags to their Python classes in the API reference.
 * Moved AUTOSAR XSD schema files from `doc/schema/` to `references/schema/` and retired the
   legacy `doc/` directory and `build_docs` scripts.
 * Improved RTE contract-phase header compatibility:

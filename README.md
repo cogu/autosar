@@ -60,7 +60,7 @@ Only Clasic AUTOSAR will be supported.
 
 ## Supported XML elements
 
-For currently supported XML elements, see the [XML Index](https://github.com/cogu/autosar/wiki/XML-Index).
+For currently supported XML elements, see the [XML Element Index](https://autosar.readthedocs.io/en/latest/xml_index.html).
 
 If you can't find it in the index it's not implemented.
 
@@ -196,72 +196,8 @@ Common methods:
 
 The module `autosar.xml.element` contains all supported elements that you can add to a package. Most often you simply call the constructor for an object you want to create and then add it to a package.
 
-Some elements are quite complicated to create manually. Instead of using the constructor method, some classes offers one or several convenience-methods with names
-beginning with either `make_` or `create_`. Exploring these methods is highly recomended.
-
-List of convenience-methods:
-
-* `MultiLanguageOverviewParagraph.make`
-* `Computation.make_value_table`
-* `Computation.make_rational`
-* `DataConstraint.make_physical`
-* `DataConstraint.make_internal`
-* `ValueSpecification.make_value_with_check`
-* `ValueSpecification.make_value`
-* `ConstantSpecification.make_constant`
-* `ModeDeclarationGroup.create_mode_declaration`
-* `SenderReceiverInterface.create_data_element`
-* `SenderReceiverInterface.create_invalidation_policy`
-* `NvDataInterface.create_data_element`
-* `ParameterInterface.create_parameter`
-* `ClientServerOperation.create_argument`
-* `ClientServerOperation.create_in_argument`
-* `ClientServerOperation.create_inout_argument`
-* `ClientServerOperation.create_out_argument`
-* `ClientServerOperation.create_possible_error_ref`
-* `ClientServerInterface.create_operation`
-* `ClientServerInterface.create_possible_error`
-* `ModeSwitchInterface.create_mode_group`
-* `ProvidePortComSpec.make_from_port_interface`
-* `ProvidePortComSpec.make_non_queued_sender_com_spec`
-* `RequirePortComSpec.make_from_port_interface`
-* `RequirePortComSpec.make_non_queued_receiver_com_spec`
-* `SwComponentType.create_p_port`
-* `SwComponentType.create_provide_port`
-* `SwComponentType.create_r_port`
-* `SwComponentType.create_require_port`
-* `SwComponentType.create_pr_port`
-* `AtomicSoftwareComponentType.create_internal_behavior`
-* `CompositionSwComponentType.create_component_prototype`
-* `CompositionSwComponentType.create_connector`
-* `VariableAccess.make_from_port`
-* `VariableAccess.make_from_port_with_args`
-* `ExternalTriggeringPointIdent.make_with_args`
-* `ModeAccessPointIdent.make_with_args`
-* `RunnableEntity.create_port_access`
-* `RunnableEntity.create_internal_triggering_point`
-* `DataReceiveErrorEvent.make`
-* `DataReceivedEvent.make`
-* `ExternalTriggerOccurredEvent.make`
-* `OperationInvokedEvent.make`
-* `SwcModeManagerErrorEvent.make`
-* `SwcModeSwitchEvent.make`
-* `InternalBehavior.create_constant_memory`
-* `InternalBehavior.create_exclusive_area`
-* `SwcInternalBehavior.create_runnable`
-* `SwcInternalBehavior.create_background_event`
-* `SwcInternalBehavior.create_data_receive_error_event`
-* `SwcInternalBehavior.create_data_received_event`
-* `SwcInternalBehavior.create_data_send_completed_event`
-* `SwcInternalBehavior.create_data_write_completed_event`
-* `SwcInternalBehavior.create_init_event`
-* `SwcInternalBehavior.create_operation_invoked_event`
-* `SwcInternalBehavior.create_swc_mode_manager_error_event`
-* `SwcInternalBehavior.create_swc_mode_mode_switch_event`
-* `SwcInternalBehavior.create_timing_event`
-* `SwcInternalBehavior.create_external_trigger_event`
-* `SwcInternalBehavior.create_internal_trigger_event`
-* `SwcInternalBehavior.create_port_api_options`
+For shortcuts to construct elements, add children, and wire up references, see the
+[XML Element Convenience Methods guide](https://autosar.readthedocs.io/en/latest/guide/convenience_methods.html).
 
 
 ## Python Module Hierachy

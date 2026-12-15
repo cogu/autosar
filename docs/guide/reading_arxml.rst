@@ -407,5 +407,4 @@ Supported Top-Level Elements
 * **Common & System Elements**: ``E-2-E-PROFILE-COMPATIBILITY-PROPS``, ``DATA-FILTER``, ``CODE``,
   ``TRIGGER``, ``AUTOSAR-ENGINEERING-OBJECT``
 
-For the full list of Python classes and their XML tag mappings, see the :doc:`../api/index` or the
-`XML Element Index on the GitHub Wiki <https://github.com/cogu/autosar/wiki/XML-Index>`_.
+For the full list of supported XML tags and their Python classes, see the :doc:`../xml_index`.
