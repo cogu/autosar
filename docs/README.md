@@ -45,3 +45,17 @@ sphinx-autobuild . _build/html
 ```
 
 The preview server is available at <http://127.0.0.1:8000> by default. Stop it with `Ctrl+C`.
+
+## Updating the XML Element Index
+
+From the repository root, using a Git checkout with the release tags available, run:
+
+```bash
+python docs/generate_xml_index.py
+```
+
+Commit the regenerated [`xml_index.md`](xml_index.md) when XML tag mappings change. The generator
+scans element docstrings and uses Git tags to find the first release containing each class;
+classes not found in any release are marked `unreleased`. When preparing a release, use
+`--unreleased-version vX.Y.Z` to label these classes with the upcoming version.
+Sphinx builds the checked-in page without running the generator.

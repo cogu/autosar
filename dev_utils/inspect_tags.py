@@ -2,7 +2,7 @@
 """Diagnostic script to inspect XML tag variants and git release introduction history.
 
 Usage:
-    python dev_utils/wiki/inspect_tags.py
+    python dev_utils/inspect_tags.py
 """
 
 from __future__ import annotations
@@ -13,7 +13,7 @@ import re
 import sys
 
 # Ensure src is on path
-REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "src"))
 sys.path.insert(0, str(REPO_ROOT / "dev_utils"))
 
@@ -23,35 +23,16 @@ import refresh_implementation  # noqa: E402 # pylint: disable=wrong-import-posit
 
 def main() -> None:
     """Run tag diagnostic and release history analysis."""
-    script_dir = Path(__file__).parent.resolve()
-    dev_utils_dir = script_dir.parent
-    cache_path = dev_utils_dir / ".implementation_cache.json"
-    wiki_path = script_dir / "xml_index.md"
+    cache_path = Path(refresh_implementation.get_default_cache_path())
+    index_path = REPO_ROOT / "docs" / "xml_index.md"
 
     print("=" * 80)
     print("AUTOSAR XML Tag Index Diagnostic & Git History Inspector")
     print("=" * 80)
 
-    # 1. Read dev_utils/wiki/xml_index.md if present
-    wiki_rows = []
-    if wiki_path.exists():
-        with open(wiki_path, "r", encoding="utf-8") as f:
-            wiki_content = f.read()
-
-        for line in wiki_content.splitlines():
-            if (line.startswith("|")
-                    and not line.startswith("|---")
-                    and not line.startswith("| XML Tag Name")
-                    and not line.startswith("| ---")):
-                parts = [p.strip() for p in line.split("|")[1:-1]]
-                if len(parts) >= 4:
-                    wiki_rows.append({
-                        "tag": parts[0],
-                        "version": parts[1],
-                        "category": parts[2],
-                        "class": parts[3]
-                    })
-        print(f"Loaded {len(wiki_rows)} tag rows from {wiki_path.name}.")
+    if index_path.exists():
+        rows = sum(line.startswith("| `") for line in index_path.read_text(encoding="utf-8").splitlines())
+        print(f"Loaded {rows} tag rows from {index_path.name}.")
 
     # 2. Get git release tags
     _, git_tags = refresh_implementation._get_git_class_versions(str(REPO_ROOT))  # pylint: disable=protected-access

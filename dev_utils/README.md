@@ -10,7 +10,7 @@ This directory contains developer tooling and utility scripts for developing, ex
 |---|---|---|
 | [`explore_subelement.py`](explore_subelement.py) | Schema inspection, child element analysis, and dependency tree explorer. | — |
 | [`refresh_implementation.py`](refresh_implementation.py) | AST scanner that indexes implemented classes and enums into `.implementation_cache.json`. | — |
-| [`wiki/generate_wiki_page.py`](wiki/generate_wiki_page.py) | Generates GitHub Wiki XML Tag Index (`xml_index.md`) from `.implementation_cache.json`. | — |
+| [`inspect_tags.py`](inspect_tags.py) | Reports XML tag mappings and the Git release tags scanned. | — |
 | [`validate_xml.py`](validate_xml.py) | Multi-schema XSD validator (`00048`–`00051`) using `lxml` and `references/schema/`. | `validate_xml.cmd`, `validate_xml.sh` |
 
 ---
@@ -86,17 +86,12 @@ python dev_utils/validate_xml.py examples/xml/port -s 48,51
 
 ---
 
-## 4. Wiki Tag Index Generator: `dev_utils/wiki/`
-
-Generates GitHub Wiki documentation page [`xml_index.md`](wiki/xml_index.md) directly from `.implementation_cache.json`.
+## 4. XML Tag Diagnostics: `inspect_tags.py`
 
 ```bash
-# Generate wiki page
-python dev_utils/wiki/generate_wiki_page.py
-
-# Force-refresh cache and generate wiki page in one step
-python dev_utils/wiki/generate_wiki_page.py --refresh
-
-# Run tag consistency diagnostic
-python dev_utils/wiki/inspect_tags.py
+python dev_utils/refresh_implementation.py
+python dev_utils/inspect_tags.py
 ```
+
+See [Updating the XML Element Index](../docs/README.md#updating-the-xml-element-index) to regenerate
+the public documentation page.

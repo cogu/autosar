@@ -76,53 +76,30 @@ def _extract_tag_variants(doc: str) -> List[str]:
 
 def _get_git_class_versions(repo_root: str) -> Tuple[Dict[str, Set[str]], List[str]]:
     """Resolve earliest git release tag containing each class in element modules."""
-    git_tags: List[str] = []
     tag_classes: Dict[str, Set[str]] = {}
-
-    try:
-        raw_tags = subprocess.check_output(
-            ['git', 'tag', '-l', 'v0.5.*', '--sort=version:refname'],
-            cwd=repo_root,
-            encoding='utf-8',
-            errors='ignore'
-        ).splitlines()
-        git_tags = [t.strip() for t in raw_tags if t.strip()]
-    except Exception:
-        pass
+    git_tags = subprocess.check_output(
+        ['git', 'tag', '-l', 'v0.5.*', '--sort=version:refname'],
+        cwd=repo_root,
+        encoding='utf-8',
+    ).splitlines()
 
     for t in git_tags:
         classes: Set[str] = set()
-        try:
+        paths = subprocess.check_output(
+            ['git', 'ls-tree', '-r', '--name-only', t, 'src/autosar/xml/element.py',
+             'src/autosar/xml/element', 'src/autosar/xml/elements'],
+            cwd=repo_root,
+            encoding='utf-8',
+        ).splitlines()
+        for path in paths:
+            if not path.endswith('.py') or path.endswith('/__init__.py'):
+                continue
             content = subprocess.check_output(
-                ['git', 'show', f'{t}:src/autosar/xml/element.py'],
+                ['git', 'show', f'{t}:{path}'],
                 cwd=repo_root,
                 encoding='utf-8',
-                errors='ignore'
             )
             classes.update(re.findall(r'^class\s+([A-Za-z0-9_]+)', content, flags=re.MULTILINE))
-        except Exception:
-            pass
-
-        try:
-            tree_output = subprocess.check_output(
-                ['git', 'ls-tree', '-r', '--name-only', t, 'src/autosar/xml/element', 'src/autosar/xml/elements'],
-                cwd=repo_root,
-                encoding='utf-8',
-                errors='ignore'
-            ).splitlines()
-            for py_file in tree_output:
-                py_path = py_file.strip()
-                if py_path.endswith('.py') and not py_path.endswith('__init__.py'):
-                    mod_content = subprocess.check_output(
-                        ['git', 'show', f'{t}:{py_path}'],
-                        cwd=repo_root,
-                        encoding='utf-8',
-                        errors='ignore'
-                    )
-                    classes.update(re.findall(r'^class\s+([A-Za-z0-9_]+)', mod_content, flags=re.MULTILINE))
-        except Exception:
-            pass
-
         tag_classes[t] = classes
 
     return tag_classes, git_tags
@@ -347,6 +324,7 @@ def parse_element_file(filepath: str,
 
             class_info = {
                 "name": node.name,
+                "module": "autosar.xml.element" if is_facade else f"autosar.xml.element.{module_name}",
                 "line": node.lineno,
                 "bases": bases,
                 "complex_types": ct_matches,

@@ -9,7 +9,7 @@ Features
 
 * **ARXML Modeling & I/O** (``autosar.xml``): Create, read, and write Classic AUTOSAR 4.x XML
   models using fast ``lxml``-backed :class:`~autosar.xml.Reader` and :class:`~autosar.xml.Writer`
-  classes (:doc:`guide/getting_started`, :doc:`guide/reading_arxml`).
+  classes (:doc:`guide/getting_started`, :doc:`guide/reading_arxml`, :doc:`xml_index`).
 * **Templates & Namespaces** (``autosar.xml.template``): Scale multi-component systems with
   reusable templates, decorators, and TOML-configured package layouts
   (:doc:`guide/templates_and_namespaces`).
@@ -40,7 +40,6 @@ Project Links
 
 * `Source code on GitHub <https://github.com/cogu/autosar>`_
 * `Issue tracker <https://github.com/cogu/autosar/issues>`_
-* `XML Element Index (GitHub Wiki) <https://github.com/cogu/autosar/wiki/XML-Index>`_
 
 .. toctree::
    :hidden:
@@ -48,3 +47,4 @@ Project Links
 
    guide/index
    api/index
+   xml_index

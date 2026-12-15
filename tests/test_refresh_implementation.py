@@ -24,6 +24,7 @@ class TestElementIndex(unittest.TestCase):
                 self.assertIn(name, result["classes"])
         self.assertEqual(result["classes"]["AdminData"]["category"], "AdminData")
         self.assertEqual(result["classes"]["ApplicationPrimitiveDataType"]["category"], "DataType")
+        self.assertEqual(result["classes"]["ApplicationPrimitiveDataType"]["module"], "autosar.xml.element.data_type")
         self.assertTrue(result["classes"]["ApplicationPrimitiveDataType"]["package_element"])
         self.assertEqual(result["tag_variants"]["APPLICATION-PRIMITIVE-DATA-TYPE"], "ApplicationPrimitiveDataType")
 
@@ -39,14 +40,16 @@ class TestElementIndex(unittest.TestCase):
 
     def test_release_history_paths(self):
         package_file = "src/autosar/xml/element/package.py"
+        legacy_file = "src/autosar/xml/element.py"
         with patch.object(refresh_implementation.subprocess, "check_output",
-                          side_effect=["v0.5.7\n", "", package_file + "\n", "class Package:\n    pass\n"]) as git:
+                          side_effect=["v0.5.7\nv0.5.10\n", legacy_file + "\n", "class Unit:\n    pass\n",
+                                       package_file + "\n", "class Package:\n    pass\n"]) as git:
             classes, tags = refresh_implementation._get_git_class_versions(str(REPO_ROOT))
-        self.assertEqual(tags, ["v0.5.7"])
-        self.assertEqual(classes, {"v0.5.7": {"Package"}})
-        self.assertEqual(git.call_args_list[2].args[0],
-                         ["git", "ls-tree", "-r", "--name-only", "v0.5.7",
-                          "src/autosar/xml/element", "src/autosar/xml/elements"])
+        self.assertEqual(tags, ["v0.5.7", "v0.5.10"])
+        self.assertEqual(classes, {"v0.5.7": {"Unit"}, "v0.5.10": {"Package"}})
+        self.assertEqual(git.call_args_list[3].args[0],
+                         ["git", "ls-tree", "-r", "--name-only", "v0.5.10",
+                          legacy_file, "src/autosar/xml/element", "src/autosar/xml/elements"])
 
 
 if __name__ == "__main__":
