@@ -3413,34 +3413,106 @@ class SwcInternalBehavior(InternalBehavior):
                                          runnable_name: str,
                                          data_element_ref: str,
                                          event_name: str | None = None,
-                                         **kwargs
+                                         **kwargs: Unpack[_RteEventKwargs]
                                          ) -> DataSendCompletedEvent:
+        """Attach an event referencing the named runnable's explicit data send point.
+
+        Pass ``PortName/DataElementName`` or just ``PortName`` for a single-element
+        interface. The runnable must already contain exactly one matching send point.
+        If ``event_name`` is omitted, configure ``data_send_completed_event_prefix``.
         """
-        Adds a new DataSendCompletedEvent to this SwcInternalBehavior object
-        data_element_ref is a string with format '<PortName>/<DataElementName>' or
-        just '<PortName>' which can be used in the special situation when the port interface
-        only has a single data element.
-        The given runnable must have a data send point referencing the port and data element.
-        Note: Unable to complete implementation. Requires support for port-access in runnables.
-        """
-        raise NotImplementedError("References to data send points are not yet supported")
+        name, runnable_ref, source_ref = self._get_data_completion_event_args(
+            runnable_name, data_element_ref, event_name, is_send=True)
+        event = DataSendCompletedEvent(name, runnable_ref, source_ref, **kwargs)
+        self.append_event(event)
+        return event
 
     @convenience_function
     def create_data_write_completed_event(self,
                                           runnable_name: str,
                                           data_element_ref: str,
                                           event_name: str | None = None,
-                                          **kwargs
+                                          **kwargs: Unpack[_RteEventKwargs]
                                           ) -> DataWriteCompletedEvent:
+        """Attach an event referencing the named runnable's implicit data write access.
+
+        Pass ``PortName/DataElementName`` or just ``PortName`` for a single-element
+        interface. The runnable must already contain exactly one matching write access.
+        If ``event_name`` is omitted, configure ``data_write_completed_event_prefix``.
         """
-        Adds a new DataWriteCompletedEvent to this SwcInternalBehavior object
-        data_element_ref is a string with format '<PortName>/<DataElementName>' or
-        just '<PortName>' which can be used in the special situation when the port interface
-        only has a single data element.
-        The given runnable must have a data send point referencing the port and data element.
-        Note: Not implemented due to lack of support for data write access
-        """
-        raise NotImplementedError("References to data write access are not yet supported")
+        name, runnable_ref, source_ref = self._get_data_completion_event_args(
+            runnable_name, data_element_ref, event_name, is_send=False)
+        event = DataWriteCompletedEvent(name, runnable_ref, source_ref, **kwargs)
+        self.append_event(event)
+        return event
+
+    def _get_data_completion_event_args(self,
+                                        runnable_name: str,
+                                        data_element_ref: str,
+                                        event_name: str | None,
+                                        *,
+                                        is_send: bool,
+                                        ) -> tuple[str, RunnableEntityRef, VariableAccessRef]:
+        """Resolve the event name, runnable, and source access shared by the completion helpers."""
+        runnable = self.find_runnable(runnable_name)
+        if runnable is None:
+            raise KeyError(f"Found no runnable with name '{runnable_name}'")
+        name_parts = split_ref_strict(data_element_ref)
+        if len(name_parts) > 2 or not all(name_parts):
+            raise ValueError(f"data_element_ref: Expected 'PortName' or 'PortName/DataElementName', "
+                             f"got '{data_element_ref}'")
+
+        swc = self.get_valid_parent()
+        port = swc.find_p_port(name_parts[0])
+        if port is None:
+            raise ValueError(f"data_element_ref: '{data_element_ref}' does not name an existing P-PORT or PR-PORT")
+        workspace = swc.root_collection()
+        if workspace is None:
+            raise ar_except.InvalidReferenceError(f"Component '{swc.name}' is not attached to a workspace")
+        if port.port_interface_ref is None:
+            raise ar_except.InvalidReferenceError(f"Port '{port.name}' has no port interface reference")
+        interface = workspace.get_port_interface(port.port_interface_ref)
+        if not isinstance(interface, (SenderReceiverInterface, NvDataInterface)):
+            raise TypeError(f"Port '{port.name}' must have a sender/receiver or NV data interface")
+        if len(name_parts) == 1:
+            if len(interface.data_elements) != 1:
+                raise ValueError(f"data_element_ref: Port '{port.name}' must have exactly one data element "
+                                 "to omit the element name")
+            data_element = interface.data_elements[0]
+        else:
+            data_element = interface.find(name_parts[1])
+            if data_element is None:
+                raise ValueError(f"data_element_ref: '{data_element_ref}' does not name a data element in the port")
+
+        port_ref = port.ref()
+        target_ref = data_element.ref()
+        runnable_ref = runnable.ref()
+        if port_ref is None or target_ref is None or runnable_ref is None:
+            raise ar_except.InvalidReferenceError(
+                f"Cannot form references for '{data_element_ref}' on runnable '{runnable_name}'")
+
+        accesses = runnable.data_send_point if is_send else runnable.data_write_access
+        access_kind = "data send point" if is_send else "data write access"
+        matches: list[VariableAccess] = []
+        for access in accesses:
+            variable = access.accessed_variable
+            iref = variable.ar_variable_iref if variable is not None else None
+            if (iref is not None and iref.port_prototype_ref is not None and iref.target_data_prototype_ref is not None
+                    and iref.port_prototype_ref.value == port_ref.value
+                    and iref.target_data_prototype_ref.value == target_ref.value):
+                matches.append(access)
+        if not matches:
+            raise ValueError(f"No {access_kind} matches '{data_element_ref}' on runnable '{runnable_name}'")
+        if len(matches) > 1:
+            raise ValueError(f"Multiple {access_kind} matches for '{data_element_ref}' on runnable '{runnable_name}'")
+        source_ref = matches[0].ref()
+        if source_ref is None:
+            raise ar_except.InvalidReferenceError(f"Cannot reference {access_kind} '{matches[0].name}'")
+        if event_name is None:
+            prefix_key = "data_send_completed_event_prefix" if is_send else "data_write_completed_event_prefix"
+            prefix = self.get_valid_behavior_settings().get_value(prefix_key)
+            event_name = "_".join([prefix, runnable_name, port.name, data_element.name])
+        return self._make_unique_event_name(event_name), runnable_ref, source_ref
 
     @convenience_function
     def create_init_event(self,

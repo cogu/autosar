@@ -149,6 +149,8 @@ class BehaviorSettings:
         self.background_event_prefix: str | None = None  # BackgroundEvent name prefix
         self.data_receive_error_event_prefix: str | None = None  # DataReceiveErrorEvent name prefix
         self.data_receive_event_prefix: str | None = None  # DataReceivedEvent name prefix
+        self.data_send_completed_event_prefix: str | None = None
+        self.data_write_completed_event_prefix: str | None = None
         self.init_event_prefix: str | None = None  # InitEvent name prefix
         self.operation_invoked_event_prefix: str | None = None  # OperationInvokedEvent name prefix
         self.os_task_execution_event_prefix: str | None = None  # OsTaskExecutionEvent name prefix

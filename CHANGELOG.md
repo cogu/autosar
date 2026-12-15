@@ -17,6 +17,10 @@ For legacy `v0.4.x` releases, see the `maintenance/0.4` branch.
 * Added a user guide with examples for the XML element convenience methods.
 * Added Google-style docstrings across `autosar.xml`.
 
+* Implemented missing convenience functions creating RTE events
+  * `SwcInternalBehavior.create_data_send_completed_event`
+  * `create_data_write_completed_event`
+
 ### Changed
 
 * Moved the XML Element Index from the GitHub Wiki into the Sphinx documentation and linked

@@ -131,24 +131,32 @@ the component, not an absolute workspace path.
    behavior.create_external_trigger_event("UpdateSpeed", "Notifications/Notify", event_name="Notified")
    behavior.create_internal_trigger_event("UpdateSpeed", "RefreshRequested", event_name="Refreshed")
 
-Unsupported completion events
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Send and write completion events
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The two completion helpers are not implemented:
 :meth:`~autosar.xml.element.internal_behavior.SwcInternalBehavior.create_data_send_completed_event`
-and :meth:`~autosar.xml.element.internal_behavior.SwcInternalBehavior.create_data_write_completed_event`
-raise ``NotImplementedError`` and do not add an event. For example:
+references an explicit ``SEND`` access.
+:meth:`~autosar.xml.element.internal_behavior.SwcInternalBehavior.create_data_write_completed_event`
+references an implicit ``WRITE`` access. Create the access on the named runnable first.
+The helper looks for exactly one access of the required kind for ``PortName/DataElementName``.
+You can omit the data element name if the interface has only one element.
 
-.. code-block:: pycon
+.. code-block:: python
 
-   >>> behavior.create_data_send_completed_event("UpdateSpeed", "BidirectionalSpeed/Speed")
-   Traceback (most recent call last):
-   ...
-   NotImplementedError: References to data send points are not yet supported
-   >>> behavior.create_data_write_completed_event("UpdateSpeed", "BidirectionalSpeed/Speed")
-   Traceback (most recent call last):
-   ...
-   NotImplementedError: References to data write access are not yet supported
+   producer_behavior = producer.create_internal_behavior()
+   publish = producer_behavior.create_runnable("Publish")
+   workspace.behavior_settings.set_value("data_send_point_prefix", "Send")
+   workspace.behavior_settings.set_value("data_write_access_prefix", "Write")
+   publish.create_port_access(["SEND:SpeedOut/Speed", "WRITE:SpareSpeedOut/Speed"])
+   producer_behavior.create_data_send_completed_event(
+       "Publish", "SpeedOut/Speed", event_name="SpeedSent",
+   )
+   producer_behavior.create_data_write_completed_event(
+       "Publish", "SpareSpeedOut", event_name="SpareSpeedWritten",
+   )
+
+To omit ``event_name``, configure ``data_send_completed_event_prefix`` or
+``data_write_completed_event_prefix`` in the workspace behavior settings.
 
 Event factories with explicit references
 ----------------------------------------

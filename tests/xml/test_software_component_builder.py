@@ -549,6 +549,84 @@ class TestEventCreationAPI(unittest.TestCase):
         self.assertEqual(str(event.data.context_port_ref), "/ComponentTypes/MyApplication/EngineSpeed")
         self.assertEqual(str(event.data.target_data_element_ref), "/PortInterfaces/EngineSpeed_I/EngineSpeed")
 
+    def create_completion_event_runnable(
+        self,
+        workspace: autosar.xml.Workspace,
+    ) -> tuple[ar_element.SwcInternalBehavior, ar_element.RunnableEntity]:
+        interfaces = workspace.create_package("PortInterfaces")
+        speed = ar_element.SenderReceiverInterface("Speed")
+        interfaces.append(speed)
+        speed.create_data_element("Value")
+        stored = ar_element.NvDataInterface("Stored")
+        interfaces.append(stored)
+        stored.create_data_element("Value")
+        stored.create_data_element("Status")
+        component = workspace.create_package("ComponentTypes")
+        swc = ar_element.ApplicationSoftwareComponentType("MyApplication")
+        component.append(swc)
+        swc.create_p_port("SpeedOut", speed)
+        swc.create_p_port("SpareOut", speed)
+        swc.create_p_port("StoredOut", stored)
+        behavior = swc.create_internal_behavior()
+        return behavior, behavior.create_runnable("Run")
+
+    def test_create_data_completion_events_reference_the_matching_access_points(self):
+        workspace = autosar.xml.Workspace()
+        workspace.behavior_settings.set_value("data_send_completed_event_prefix", "SendComplete")
+        behavior, runnable = self.create_completion_event_runnable(workspace)
+        runnable.create_port_access([
+            ("SEND:SpareOut", {"name": "SendSpare"}),
+            ("SEND:SpeedOut", {"name": "SendSpeed"}),
+            ("SEND:StoredOut/Value", {"name": "SendStoredValue"}),
+            ("WRITE:StoredOut/Status", {"name": "WriteStoredStatus"}),
+            ("WRITE:StoredOut/Value", {"name": "WriteStoredValue"}),
+        ])
+
+        send = behavior.create_data_send_completed_event("Run", "SpeedOut")
+        write = behavior.create_data_write_completed_event("Run", "StoredOut/Value", event_name="StoreComplete")
+        self.assertIsInstance(send, ar_element.DataSendCompletedEvent)
+        self.assertIsInstance(write, ar_element.DataWriteCompletedEvent)
+        self.assertEqual(send.name, "SendComplete_Run_SpeedOut_Value")
+        self.assertEqual(write.name, "StoreComplete")
+        self.assertEqual(behavior.event, [send, write])
+        for event, access_name in ((send, "SendSpeed"), (write, "WriteStoredValue")):
+            with self.subTest(event=event.name):
+                xml = autosar.xml.Writer().write_str_elem(event)
+                self.assertIn(f'<EVENT-SOURCE-REF DEST="VARIABLE-ACCESS">'
+                              f'{runnable.ref()}/{access_name}</EVENT-SOURCE-REF>', xml)
+                parsed = autosar.xml.Reader().read_str_elem(xml)
+                assert isinstance(parsed, (ar_element.DataSendCompletedEvent, ar_element.DataWriteCompletedEvent))
+                self.assertIs(type(parsed), type(event))
+                self.assertEqual(str(parsed.start_on_event_ref), str(runnable.ref()))
+                self.assertEqual(str(parsed.event_source_ref), f"{runnable.ref()}/{access_name}")
+
+    def test_create_data_write_completed_event_uses_configured_prefix(self):
+        workspace = autosar.xml.Workspace()
+        behavior, runnable = self.create_completion_event_runnable(workspace)
+        runnable.create_port_access(("WRITE:SpeedOut", {"name": "WriteSpeed"}))
+        with self.assertRaisesRegex(ValueError, "data_write_completed_event_prefix is not set"):
+            behavior.create_data_write_completed_event("Run", "SpeedOut")
+        self.assertEqual(behavior.event, [])
+        workspace.behavior_settings.set_value("data_write_completed_event_prefix", "WriteComplete")
+        event = behavior.create_data_write_completed_event("Run", "SpeedOut")
+        self.assertEqual(event.name, "WriteComplete_Run_SpeedOut_Value")
+        self.assertEqual(str(event.event_source_ref), f"{runnable.ref()}/WriteSpeed")
+
+    def test_create_data_completion_event_rejects_missing_or_ambiguous_source(self):
+        workspace = autosar.xml.Workspace()
+        behavior, runnable = self.create_completion_event_runnable(workspace)
+        runnable.create_port_access(("WRITE:SpeedOut", {"name": "WriteSpeed"}))
+        with self.assertRaises(KeyError):
+            behavior.create_data_send_completed_event("Missing", "SpeedOut", event_name="Completed")
+        with self.assertRaisesRegex(ValueError, "exactly one data element"):
+            behavior.create_data_write_completed_event("Run", "StoredOut", event_name="Completed")
+        with self.assertRaisesRegex(ValueError, "No data send point"):
+            behavior.create_data_send_completed_event("Run", "SpeedOut", event_name="Completed")
+        runnable.create_port_access(("WRITE:SpeedOut", {"name": "WriteSpeedAgain"}))
+        with self.assertRaisesRegex(ValueError, "Multiple data write access matches"):
+            behavior.create_data_write_completed_event("Run", "SpeedOut/Value", event_name="Completed")
+        self.assertEqual(behavior.event, [])
+
     def test_create_init_event(self):
         workspace = autosar.xml.Workspace()
         workspace.behavior_settings.set_value("init_event_prefix", "IT")
