@@ -109,45 +109,40 @@ Output:
       CompuMethods/ (/DataTypes/CompuMethods)
         - InactiveActive_T [CompuMethod]
 
-Iterating Over Elements Across the Entire Document
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Iterating Over Packages and Elements
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-When you want to collect or process elements regardless of which package they live in, write a
-small generator over ``PackageCollection`` (which works identically on both ``Document`` and
-``Workspace``):
+Both :class:`~autosar.xml.Document` and :class:`~autosar.xml.Workspace` (as well as individual
+:class:`~autosar.xml.element.Package` objects) provide built-in recursive iterators:
+
+* ``iter_packages()`` yields every package in depth-first order.
+* ``iter_elements(element_type=None)`` yields every element across all packages, optionally
+  filtered by an element class or tuple of classes:
 
 .. code-block:: python
 
-    from collections.abc import Iterator
     import autosar.xml
     import autosar.xml.element as ar_element
-
-
-    def iter_elements(
-        container: ar_element.PackageCollection,
-    ) -> Iterator[tuple[ar_element.Package, ar_element.ARElement]]:
-        """Yield ``(package, element)`` for every element in a Document or Workspace."""
-        def _walk(package: ar_element.Package) -> Iterator[tuple[ar_element.Package, ar_element.ARElement]]:
-            for elem in package.elements:
-                yield package, elem
-            for sub_pkg in package.packages:
-                yield from _walk(sub_pkg)
-
-        for root_pkg in container.packages:
-            yield from _walk(root_pkg)
-
 
     reader = autosar.xml.Reader()
     document = reader.read_file("examples/demo_system/arxml_export/output/DataTypes.arxml")
 
-    for pkg, elem in iter_elements(document):
-        if isinstance(elem, ar_element.ImplementationDataType):
-            print(f"{elem.ref()} (category={elem.category})")
+    # Iterate over all packages
+    for pkg in document.iter_packages():
+        print(f"Package: {pkg.ref()} ({len(pkg.elements)} elements)")
+
+    # Filter elements by class across all nested packages
+    for dt in document.iter_elements(ar_element.ImplementationDataType):
+        print(f"{dt.ref()} (category={dt.category})")
 
 Output:
 
 .. code-block:: text
 
+    Package: /DataTypes (0 elements)
+    Package: /DataTypes/ImplementationDataTypes (4 elements)
+    Package: /DataTypes/DataConstrs (3 elements)
+    Package: /DataTypes/CompuMethods (1 elements)
     /DataTypes/ImplementationDataTypes/EngineSpeed_T (category=TYPE_REFERENCE)
     /DataTypes/ImplementationDataTypes/VehicleSpeed_T (category=TYPE_REFERENCE)
     /DataTypes/ImplementationDataTypes/InactiveActive_T (category=TYPE_REFERENCE)
@@ -201,8 +196,8 @@ short name:
 Inspecting Common Loaded Elements
 ---------------------------------
 
-Once you have located an element (via traversal or ``find()``), narrow its type with
-``isinstance(...)`` to inspect its AUTOSAR fields:
+Passing an element class to ``iter_elements(...)`` yields instances of that type directly (when
+looking up an element with ``find()``, narrow its type with ``isinstance(...)`` instead):
 
 .. code-block:: python
 
@@ -212,18 +207,17 @@ Once you have located an element (via traversal or ``find()``), narrow its type 
     reader = autosar.xml.Reader()
     document = reader.read_file("examples/demo_system/arxml_export/output/VehicleMonitor.arxml")
 
-    for _, elem in iter_elements(document):
-        if isinstance(elem, ar_element.ApplicationSoftwareComponentType):
-            print(f"SWC: {elem.name} ({elem.ref()})")
-            for port in elem.provide_ports:
-                print(f"  P-Port: {port.name} -> {port.port_interface_ref}")
-            for port in elem.require_ports:
-                print(f"  R-Port: {port.name} -> {port.port_interface_ref}")
-            if elem.internal_behavior is not None:
-                for runnable in elem.internal_behavior.runnable:
-                    print(f"  Runnable: {runnable.name} (symbol={runnable.symbol})")
-                for event in elem.internal_behavior.event:
-                    print(f"  Event: {event.name} [{type(event).__name__}]")
+    for swc in document.iter_elements(ar_element.ApplicationSoftwareComponentType):
+        print(f"SWC: {swc.name} ({swc.ref()})")
+        for port in swc.provide_ports:
+            print(f"  P-Port: {port.name} -> {port.port_interface_ref}")
+        for port in swc.require_ports:
+            print(f"  R-Port: {port.name} -> {port.port_interface_ref}")
+        if swc.internal_behavior is not None:
+            for runnable in swc.internal_behavior.runnable:
+                print(f"  Runnable: {runnable.name} (symbol={runnable.symbol})")
+            for event in swc.internal_behavior.event:
+                print(f"  Event: {event.name} [{type(event).__name__}]")
 
 Output:
 
@@ -258,8 +252,8 @@ Common attributes on other frequently inspected element types:
 * :class:`~autosar.xml.element.CompositionSoftwareComponentType`: ``components``, ``connectors``,
   ``provide_ports``, ``require_ports``
 
-Reading Multiple ARXML Files
-----------------------------
+Reading Multiple ARXML Files into a Workspace
+---------------------------------------------
 
 Real AUTOSAR projects split their model across multiple ``.arxml`` files (for example, platform
 types, data types, port interfaces, and one file per software component). A single ``Document``
@@ -267,10 +261,11 @@ only contains the packages from one file, so cross-file references (such as a po
 ``port_interface_ref`` pointing to ``PortInterfaces.arxml``) cannot be resolved inside that
 document alone.
 
-To resolve references across files, merge the loaded documents into a single
-:class:`~autosar.xml.Workspace`. Because separate ARXML files often share common parent package
-names (for example, two files both defining elements under ``/DataTypes``), merge packages
-recursively rather than calling ``workspace.append()`` blindly:
+Use :meth:`Workspace.load_document <autosar.xml.workspace.Workspace.load_document>` or
+:meth:`Workspace.load_documents <autosar.xml.workspace.Workspace.load_documents>` to parse and
+recursively merge one or more ARXML files directly into a unified :class:`~autosar.xml.Workspace`
+(overlapping package hierarchies such as shared ``/DataTypes`` trees are merged automatically via
+:meth:`Package.merge <autosar.xml.element.Package.merge>`):
 
 .. code-block:: python
 
@@ -279,36 +274,9 @@ recursively rather than calling ``workspace.append()`` blindly:
     import autosar.xml
     import autosar.xml.element as ar_element
 
-
-    def merge_package(target: ar_element.Package, source: ar_element.Package) -> None:
-        """Recursively merge elements and sub-packages from ``source`` into ``target``."""
-        for elem in list(source.elements):
-            if target.find(elem.name) is None:
-                target.append(elem)
-        for sub_pkg in list(source.packages):
-            existing = target.find(sub_pkg.name)
-            if isinstance(existing, ar_element.Package):
-                merge_package(existing, sub_pkg)
-            else:
-                target.append(sub_pkg)
-
-
-    def load_arxml_files(workspace: autosar.xml.Workspace, file_paths: list[str]) -> None:
-        """Parse multiple ARXML files and merge their package hierarchies into ``workspace``."""
-        reader = autosar.xml.Reader()
-        for path in file_paths:
-            document = reader.read_file(path)
-            for root_pkg in list(document.packages):
-                existing = workspace.find(root_pkg.name)
-                if isinstance(existing, ar_element.Package):
-                    merge_package(existing, root_pkg)
-                else:
-                    workspace.append(root_pkg)
-
-
     workspace = autosar.xml.Workspace()
     arxml_files = sorted(glob.glob(os.path.join("examples/demo_system/arxml_export/output", "*.arxml")))
-    load_arxml_files(workspace, arxml_files)
+    loaded_docs = workspace.load_documents(arxml_files, on_duplicate="skip")
 
     # Resolve cross-file references through the unified Workspace
     swc = workspace.find("/ComponentTypes/VehicleMonitor")
@@ -328,7 +296,29 @@ Output:
     R-Port FreeRunningTimer -> ClientServerInterface 'FreeRunningTimer_I'
     R-Port MonitorConfig -> ParameterInterface 'MonitorConfig_I'
 
-Once loaded into a ``Workspace``, you can also pass the model directly into the higher-level
+Duplicate-element conflicts across files can be controlled via ``on_duplicate``:
+
+* ``"raise"`` *(default)* — raise :class:`~autosar.xml.exception.DuplicateElement` before mutating
+  the workspace if an element with the same ``SHORT-NAME`` already exists in the same package.
+* ``"skip"`` — keep the existing element and skip the incoming duplicate.
+* ``"replace"`` — replace the existing element with the incoming one.
+
+Preserved Document Metadata & Provenance
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Every document loaded via ``load_document()``, ``load_documents()``, or ``merge_document()`` is
+recorded as a :class:`~autosar.xml.document.LoadedDocument` in ``workspace.loaded_documents``.
+This preserves document-level XML metadata (``schema_version``, ``file_info_comment``,
+``admin_data``, and ``introduction``) as well as the source ``file_path``, contributed
+``package_refs`` / ``element_refs``, and any ``unsupported_elements``:
+
+.. code-block:: python
+
+    for doc_meta in workspace.loaded_documents:
+        print(f"{os.path.basename(doc_meta.file_path or '<memory>')}: "
+              f"schema={doc_meta.schema_version}, elements={len(doc_meta.element_refs)}")
+
+Once loaded into a ``Workspace``, you can pass the model directly into the higher-level
 :doc:`semantic_model` (``ImplementationModel`` / ``ComponentModel``) or the
 :doc:`contract_phase_generator`:
 
@@ -381,8 +371,11 @@ You can control both behaviors explicitly:
 
 .. note::
 
-   ``reader.observed_unsupported_elements`` is reset at the start of each ``read_file()`` or
-   ``read_str()`` call. Copy or merge the set after each file if you are reading a batch of files.
+   ``reader.observed_unsupported_elements`` holds the unsupported tags from the most recent
+   ``read_file()`` / ``read_str()`` call, while ``reader.cumulative_unsupported_elements``
+   aggregates all unsupported tags seen across multiple calls (clear with
+   ``reader.reset_diagnostics()``). When loading files via ``workspace.load_documents(...)``, you
+   can inspect the combined set directly via ``workspace.observed_unsupported_elements``.
 
 Supported Top-Level Elements
 ----------------------------

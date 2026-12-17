@@ -1,15 +1,18 @@
 """
 AUTOSAR XML Workspace
 """
+from collections.abc import Iterable
 import posixpath
 import os
 import tomllib
 from typing import Any, TypeVar, cast, overload
 import autosar.base as ar_base
 import autosar.xml.element as ar_element
+from autosar.xml.element.package import DuplicatePolicy
 import autosar.xml.enumeration as ar_enum
 import autosar.xml.template as ar_template
 import autosar.xml.document as ar_document
+from autosar.xml.reader import Reader
 from autosar.xml.writer import Writer
 
 _ElementT = TypeVar("_ElementT", bound=ar_element.ARElement)
@@ -111,6 +114,7 @@ class Workspace(ar_element.PackageCollection):
         self.namespaces: dict[str, Namespace] = {}
         self.documents: list[DocumentConfig] = []
         self.document_mappings: list[PackageToDocumentMapping] = []
+        self.loaded_documents: list[ar_document.LoadedDocument] = []
         self.document_root = document_root
         self.package_map: dict[str, ar_element.Package] = {}  # Each key is user-defined
         if config_file_path is not None:
@@ -120,6 +124,14 @@ class Workspace(ar_element.PackageCollection):
     def behavior_settings(self) -> ar_element.BehaviorSettings:
         """Behavior settings for this workspace."""
         return self._behavior_settings
+
+    @property
+    def observed_unsupported_elements(self) -> set[str]:
+        """Union of unsupported XML tag names observed across all loaded documents."""
+        result: set[str] = set()
+        for loaded in self.loaded_documents:
+            result.update(loaded.unsupported_elements)
+        return result
 
     @behavior_settings.setter
     def behavior_settings(self, value: ar_element.BehaviorSettings | None) -> None:
@@ -338,6 +350,164 @@ class Workspace(ar_element.PackageCollection):
             self._write_document_from_config(writer, schema_version, document_config)
         for package_document_mapping in self.document_mappings:
             self._gen_package_to_document_mapping(writer, schema_version, package_document_mapping)
+
+    def merge_document(
+        self,
+        document: ar_document.Document,
+        *,
+        on_duplicate: DuplicatePolicy = "raise",
+        file_path: str | None = None,
+        unsupported_elements: set[str] | None = None,
+    ) -> ar_document.LoadedDocument:
+        """Merge a parsed :class:`~autosar.xml.document.Document` into this workspace.
+
+        Recursively merges overlapping package hierarchies into the workspace while
+        recording the document's metadata (``schema_version``, ``file_info_comment``,
+        ``admin_data``, ``introduction``) and provenance in :attr:`loaded_documents`.
+
+        Args:
+            document: Document whose packages will be merged into this workspace.
+            on_duplicate: Conflict policy when an element with the same ``SHORT-NAME``
+                already exists in a merged package: ``"raise"`` (default), ``"skip"``,
+                or ``"replace"``.
+            file_path: Optional source file path override (defaults to
+                ``document.file_path``).
+            unsupported_elements: Optional set of unsupported XML tags observed while
+                parsing ``document``.
+
+        Returns:
+            The created :class:`~autosar.xml.document.LoadedDocument` metadata record.
+
+        Raises:
+            TypeError: If ``document`` is not a :class:`~autosar.xml.document.Document`.
+            ValueError: If ``on_duplicate`` is invalid.
+            DuplicateElement: If ``on_duplicate="raise"`` and a conflicting element exists.
+        """
+        if not isinstance(document, ar_document.Document):
+            raise TypeError(f"document: Expected Document, got {str(type(document))}")
+        if on_duplicate not in ("raise", "skip", "replace"):
+            raise ValueError(f"Invalid on_duplicate policy: '{on_duplicate}'")
+
+        if on_duplicate == "raise":
+            for root_pkg in document.packages:
+                existing = self._package_dict.get(root_pkg.name)
+                if existing is not None:
+                    existing.check_merge_conflicts(root_pkg)
+
+        package_refs: list[str] = []
+        element_refs: list[str] = []
+        for pkg in document.iter_packages():
+            pkg_ref = pkg.ref()
+            if pkg_ref is not None:
+                pkg_ref_str = str(pkg_ref)
+                package_refs.append(pkg_ref_str)
+                for elem in pkg.elements:
+                    element_refs.append(f"{pkg_ref_str}/{elem.name}")
+
+        for root_pkg in list(document.packages):
+            existing = self._package_dict.get(root_pkg.name)
+            if existing is not None:
+                existing.merge(root_pkg, on_duplicate=on_duplicate)
+            else:
+                document.remove(root_pkg)
+                self.append(root_pkg)
+
+        loaded = ar_document.LoadedDocument(
+            file_path=file_path if file_path is not None else document.file_path,
+            schema_version=document.schema_version,
+            file_info_comment=document.file_info_comment,
+            admin_data=document.admin_data,
+            introduction=document.introduction,
+            package_refs=package_refs,
+            element_refs=element_refs,
+            unsupported_elements=unsupported_elements,
+        )
+        self.loaded_documents.append(loaded)
+        return loaded
+
+    def load_document(  # pylint: disable=too-many-arguments
+        self,
+        file_path: str | os.PathLike[str],
+        *,
+        on_duplicate: DuplicatePolicy = "raise",
+        stop_on_error: bool = False,
+        warn_on_unprocessed_element: bool = True,
+        use_full_path_on_warning: bool = False,
+        reader: Reader | None = None,
+    ) -> ar_document.LoadedDocument:
+        """Parse an ARXML file and merge its packages into this workspace.
+
+        Preserves per-file document metadata and provenance in :attr:`loaded_documents`.
+
+        Args:
+            file_path: Path to the ``.arxml`` file to load.
+            on_duplicate: Conflict policy when an element with the same ``SHORT-NAME``
+                already exists in a merged package: ``"raise"`` (default), ``"skip"``,
+                or ``"replace"``.
+            stop_on_error: If ``True``, raise immediately on parse errors.
+            warn_on_unprocessed_element: Passed to :class:`~autosar.xml.Reader` when
+                ``reader`` is not provided.
+            use_full_path_on_warning: Passed to :class:`~autosar.xml.Reader` when
+                ``reader`` is not provided.
+            reader: Optional pre-configured :class:`~autosar.xml.Reader` instance.
+
+        Returns:
+            The :class:`~autosar.xml.document.LoadedDocument` metadata record for the file.
+        """
+        path_str = os.fspath(file_path)
+        active_reader = reader if reader is not None else Reader(
+            warn_on_unprocessed_element=warn_on_unprocessed_element,
+            use_full_path_on_warning=use_full_path_on_warning,
+        )
+        document = active_reader.read_file(path_str, stop_on_error=stop_on_error)
+        return self.merge_document(
+            document,
+            on_duplicate=on_duplicate,
+            file_path=path_str,
+            unsupported_elements=active_reader.observed_unsupported_elements,
+        )
+
+    def load_documents(  # pylint: disable=too-many-arguments
+        self,
+        file_paths: Iterable[str | os.PathLike[str]],
+        *,
+        on_duplicate: DuplicatePolicy = "raise",
+        stop_on_error: bool = False,
+        warn_on_unprocessed_element: bool = True,
+        use_full_path_on_warning: bool = False,
+        reader: Reader | None = None,
+    ) -> list[ar_document.LoadedDocument]:
+        """Parse multiple ARXML files and merge their packages into this workspace.
+
+        Args:
+            file_paths: Iterable of ``.arxml`` file paths to load in order.
+            on_duplicate: Conflict policy when an element with the same ``SHORT-NAME``
+                already exists in a merged package: ``"raise"`` (default), ``"skip"``,
+                or ``"replace"``.
+            stop_on_error: If ``True``, raise immediately on parse errors.
+            warn_on_unprocessed_element: Passed to :class:`~autosar.xml.Reader` when
+                ``reader`` is not provided.
+            use_full_path_on_warning: Passed to :class:`~autosar.xml.Reader` when
+                ``reader`` is not provided.
+            reader: Optional pre-configured :class:`~autosar.xml.Reader` instance reused
+                across all files.
+
+        Returns:
+            List of :class:`~autosar.xml.document.LoadedDocument` records for the loaded files.
+        """
+        active_reader = reader if reader is not None else Reader(
+            warn_on_unprocessed_element=warn_on_unprocessed_element,
+            use_full_path_on_warning=use_full_path_on_warning,
+        )
+        return [
+            self.load_document(
+                path,
+                on_duplicate=on_duplicate,
+                stop_on_error=stop_on_error,
+                reader=active_reader,
+            )
+            for path in file_paths
+        ]
 
     def load_config(self, file_path: str) -> None:
         """Load namespaces, document definitions, mappings, and behavior settings from TOML.

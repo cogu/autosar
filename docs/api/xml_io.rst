@@ -9,6 +9,10 @@ Documents
 .. autoclass:: autosar.xml.document.DocumentMeta
    :members:
 
+.. autoclass:: autosar.xml.document.LoadedDocument
+   :members:
+   :show-inheritance:
+
 .. autoclass:: autosar.xml.document.Document
    :members:
    :show-inheritance:
@@ -19,7 +23,7 @@ ARXML Reader
 **Module:** ``autosar.xml.reader``
 
 .. autoclass:: autosar.xml.reader.Reader
-   :members: read_file, read_str, read_str_elem
+   :members: read_file, read_files, read_str, read_str_elem, reset_diagnostics
 
 ARXML Writer
 ------------

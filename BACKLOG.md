@@ -6,10 +6,10 @@ Planned features, refactoring, and milestones leading up to `autosar v0.6.0` (al
 
 ## v0.5.12 — ARXML Reading & Workspace Loading Improvements
 
-* [ ] Add recursive traversal helpers on `PackageCollection` and `Package` (`iter_packages()`, `iter_elements(element_type=None)`) and recursive `Package.merge(other, on_duplicate=...)`.
-* [ ] Add `Workspace.load_document()` and `Workspace.load_documents()` to parse and merge one or more ARXML files directly into a `Workspace` while preserving per-file document metadata (`file_path`, `schema_version`, `file_info_comment`, `admin_data`, `introduction`, and contributed package/element provenance).
-* [ ] Complete `Reader` parsing of document-level `<FILE-INFO-COMMENT>`, `<ADMIN-DATA>`, and `<INTRODUCTION>` on `<AUTOSAR>`, and support aggregating `observed_unsupported_elements` across multi-file loads.
-* [ ] Update the `docs/guide/reading_arxml.rst` guide to showcase the new `Workspace.load_documents()` and `iter_elements()` APIs.
+* [x] Add recursive traversal helpers on `PackageCollection` and `Package` (`iter_packages()`, `iter_elements(element_type=None)`) and recursive `Package.merge(other, on_duplicate=...)`.
+* [x] Add `Workspace.load_document()` and `Workspace.load_documents()` to parse and merge one or more ARXML files directly into a `Workspace` while preserving per-file document metadata (`file_path`, `schema_version`, `file_info_comment`, `admin_data`, `introduction`, and contributed package/element provenance).
+* [x] Complete `Reader` parsing of document-level `<FILE-INFO-COMMENT>`, `<ADMIN-DATA>`, and `<INTRODUCTION>` on `<AUTOSAR>`, and support aggregating `observed_unsupported_elements` across multi-file loads.
+* [x] Update the `docs/guide/reading_arxml.rst` guide to showcase the new `Workspace.load_documents()` and `iter_elements()` APIs.
 
 ---
 

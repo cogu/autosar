@@ -317,6 +317,7 @@ class Writer(_XMLWriter):
             'Modification': self._write_modification,
             'DocRevision': self._write_doc_revision,
             'AdminData': self._write_admin_data,
+            'FileInfoComment': self._write_file_info_comment,
             # CompuMethod elements
             'Computation': self._write_computation,
             'CompuRational': self._write_compu_rational,
@@ -775,6 +776,23 @@ class Writer(_XMLWriter):
                 self._write_special_data_group(sdg)
             self._leave_child()
 
+    def _write_file_info_comment(self, elem: ar_element.FileInfoComment) -> None:
+        """
+        Writes complex type AR:FILE-INFO-COMMENT
+        Multi-tagged: False
+        """
+        tag = "FILE-INFO-COMMENT"
+        assert isinstance(elem, ar_element.FileInfoComment)
+        if elem.is_empty:
+            self._add_content(tag)
+        else:
+            self._add_child(tag)
+            self._add_child("SDGS")
+            for sdg in elem.sdgs:
+                self._write_special_data_group(sdg)
+            self._leave_child()
+            self._leave_child()
+
     # AUTOSAR Document
 
     def _write_document(self, document: ar_document.Document, skip_root_attr: bool = False):
@@ -787,6 +805,12 @@ class Writer(_XMLWriter):
                                          f'http://autosar.org/schema/r4.0 {document.schema_file}'),
                                         ('xmlns', 'http://autosar.org/schema/r4.0'),
                                         ('xmlns:xsi', 'http://www.w3.org/2001/XMLSchema-instance')])
+        if document.file_info_comment is not None:
+            self._write_file_info_comment(document.file_info_comment)
+        if document.admin_data is not None:
+            self._write_admin_data(document.admin_data)
+        if document.introduction is not None:
+            self._write_documentation_block(document.introduction, "INTRODUCTION")
         if len(document.packages) > 0:
             self._write_packages(document.packages)
         self._leave_child()

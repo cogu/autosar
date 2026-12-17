@@ -132,6 +132,7 @@ class Reader:
         self.warn_on_unprocessed_element = warn_on_unprocessed_element
         self.use_full_path_on_warning = use_full_path_on_warning
         self.observed_unsupported_elements: set[str] = set()
+        self.cumulative_unsupported_elements: set[str] = set()
         self.schema_file: str = ''
         self.schema_version = schema_version
         self.document: ar_document.Document | None = None
@@ -267,6 +268,7 @@ class Reader:
             'MODIFICATION': self._read_modification,
             'DOC-REVISION': self._read_doc_revision,
             'ADMIN-DATA': self._read_admin_data,
+            'FILE-INFO-COMMENT': self._read_file_info_comment,
             # CompuMethod elements
             'COMPU-INTERNAL-TO-PHYS': self._read_computation,
             'COMPU-RATIONAL-COEFFS': self._read_compu_rational,
@@ -472,7 +474,12 @@ class Reader:
             "VariableDataPrototype": self._read_variable_data_prototype,
         }
 
-    def read_file(self, file_path: str, stop_on_error: bool = False) -> ar_document.Document:
+    def reset_diagnostics(self) -> None:
+        """Clear both per-file and cumulative unsupported-element tracking sets."""
+        self.observed_unsupported_elements = set()
+        self.cumulative_unsupported_elements = set()
+
+    def read_file(self, file_path: str | os.PathLike[str], stop_on_error: bool = False) -> ar_document.Document:
         """Parse an ARXML document from a file on disk.
 
         Args:
@@ -483,10 +490,11 @@ class Reader:
         Returns:
             Parsed :class:`~autosar.xml.document.Document`.
         """
+        path_str = os.fspath(file_path)
         self.document = None
-        self.xml_root = ElementTree.ElementTree().parse(file_path)
-        self.file_path = file_path
-        self.file_base_name = os.path.basename(file_path)
+        self.xml_root = ElementTree.ElementTree().parse(path_str)
+        self.file_path = path_str
+        self.file_base_name = os.path.basename(path_str)
         self.observed_unsupported_elements = set()
         self.stop_on_error = stop_on_error
         self._clean_namespace('http://autosar.org/schema/r4.0')
@@ -494,6 +502,25 @@ class Reader:
         self._read_packages()
         assert self.document is not None
         return self.document
+
+    def read_files(
+        self,
+        file_paths: Iterable[str | os.PathLike[str]],
+        stop_on_error: bool = False,
+    ) -> list[ar_document.Document]:
+        """Parse multiple ARXML files in order and return their :class:`~autosar.xml.document.Document` objects.
+
+        Unsupported XML tags encountered across all files are aggregated in
+        :attr:`cumulative_unsupported_elements`.
+
+        Args:
+            file_paths: Iterable of ``.arxml`` file paths to parse.
+            stop_on_error: If ``True``, raise immediately on parse errors.
+
+        Returns:
+            List of parsed :class:`~autosar.xml.document.Document` instances.
+        """
+        return [self.read_file(path, stop_on_error=stop_on_error) for path in file_paths]
 
     def read_str(self, xml: str, stop_on_error: bool = False) -> None | ar_document.Document:
         """Parse an ARXML document from an XML string.
@@ -561,6 +588,7 @@ class Reader:
         """
         if xml_elem.tag not in self.observed_unsupported_elements:
             self.observed_unsupported_elements.add(xml_elem.tag)
+            self.cumulative_unsupported_elements.add(xml_elem.tag)
             if self.warn_on_unprocessed_element:
                 if self.file_path is not None:
                     file = self.file_path if self.use_full_path_on_warning else self.file_base_name
@@ -834,11 +862,20 @@ class Reader:
 
     def _read_root_element(self) -> None:
         self._read_schema_version()
-        self.document = ar_document.Document()
-        self.document.schema_version = self.schema_version
-#        for xml_node in self.xml_root.findall('./*'):
-#            if xml_node.tag == 'FILE-INFO-COMMENT':
-#                self._read_file_info_comment(xml_node, self.document)
+        file_path = self.file_path if self.file_path else None
+        self.document = ar_document.Document(schema_version=self.schema_version, file_path=file_path)
+        child_elements = ChildElementMap(self.xml_root)
+        xml_child = child_elements.get('FILE-INFO-COMMENT')
+        if xml_child is not None:
+            self.document.file_info_comment = self._read_file_info_comment(xml_child)
+        xml_child = child_elements.get('ADMIN-DATA')
+        if xml_child is not None:
+            self.document.admin_data = self._read_admin_data(xml_child)
+        xml_child = child_elements.get('INTRODUCTION')
+        if xml_child is not None:
+            self.document.introduction = self._read_documentation_block(xml_child)
+        child_elements.skip('AR-PACKAGES')
+        self._report_unprocessed_elements(child_elements)
 
     def _read_schema_version(self) -> None:
         for key in self.xml_root.attrib.keys():
@@ -849,11 +886,18 @@ class Reader:
                     self.schema_file = 'AUTOSAR_' + match.group(1) + '.xsd'
                     self.schema_version = int(match.group(1))
 
-    # def _read_file_info_comment(self, xml_node, parent):
-    #     """
-    #     Parse AR:FILE-INFO-COMMENT
-    #     """
-    #     sdg_list = self._read_special_data_groups(xml_node)
+    def _read_file_info_comment(self, xml_element: ElementTree.Element) -> ar_element.FileInfoComment:
+        """
+        Reads complex type AR:FILE-INFO-COMMENT
+        Multi-tagged: False
+        """
+        child_elements = ChildElementMap(xml_element)
+        sdgs: list[ar_element.SpecialDataGroup] | None = None
+        xml_sdgs = child_elements.get('SDGS')
+        if xml_sdgs is not None:
+            sdgs = self._read_admin_data_sdgs(xml_sdgs)
+        self._report_unprocessed_elements(child_elements)
+        return ar_element.FileInfoComment(sdgs=sdgs)
 
     # AUTOSAR Package
 

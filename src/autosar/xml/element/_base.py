@@ -640,6 +640,39 @@ class AdminData(ARObject):
             raise TypeError(f"sdg: Expected type SpecialDataGroup. Got {str(type(sdg))}")
 
 
+class FileInfoComment(ARObject):
+    """Structured file-level comment (``<FILE-INFO-COMMENT>``) holding :class:`SpecialDataGroup` items.
+
+    .. XML Mapping:
+       Complex type AR:FILE-INFO-COMMENT
+       Tag variants: 'FILE-INFO-COMMENT'
+    """
+
+    def __init__(self, sdgs: SpecialDataGroup | Iterable[SpecialDataGroup] | None = None) -> None:
+        super().__init__()
+        self.sdgs: list[SpecialDataGroup] = []
+        if sdgs is not None:
+            if isinstance(sdgs, SpecialDataGroup):
+                self.append_special_data_group(sdg=sdgs)
+            elif isinstance(sdgs, Iterable):
+                for sdg in sdgs:
+                    self.append_special_data_group(sdg)
+            else:
+                raise TypeError(f"sdgs: Expected SpecialDataGroup or Iterable. Got {str(type(sdgs))}")
+
+    @property
+    def is_empty(self) -> bool:
+        """True if this file-info comment contains no :class:`SpecialDataGroup` items."""
+        return len(self.sdgs) == 0
+
+    def append_special_data_group(self, sdg: SpecialDataGroup) -> None:
+        """Append a :class:`SpecialDataGroup` to this file-info comment."""
+        if isinstance(sdg, SpecialDataGroup):
+            self.sdgs.append(sdg)
+        else:
+            raise TypeError(f"sdg: Expected type SpecialDataGroup. Got {str(type(sdg))}")
+
+
 class _DescribableKwargs(TypedDict, total=False):
     desc: MultiLanguageOverviewParagraph | SingleLanguageText | str | None
     category: str | None
@@ -698,5 +731,6 @@ __all__ = [
     "DocRevision",
     "UsedLanguageArgtype",
     "AdminData",
+    "FileInfoComment",
     "Describable",
 ]

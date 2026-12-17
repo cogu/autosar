@@ -1,13 +1,18 @@
 """Unit tests for workspace"""
 
 # pylint: disable=missing-class-docstring, missing-function-docstring
+import glob
 import os
 import sys
+import tempfile
 import unittest
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../src')))
-import autosar.xml.workspace as ar_workspace # noqa E402
+from autosar.model import ComponentModel, ImplementationModel  # noqa E402
+import autosar.xml as ar_xml  # noqa E402
+import autosar.xml.workspace as ar_workspace  # noqa E402
 import autosar.xml.enumeration as ar_enum  # noqa E402
 import autosar.xml.element as ar_element  # noqa E402
+import autosar.xml.exception as ar_except  # noqa E402
 
 
 class NamespaceTests(unittest.TestCase):
@@ -205,6 +210,191 @@ class BehaviorSettingsTests(unittest.TestCase):
         self.assertEqual(workspace.behavior_settings.operation_invoked_event_prefix, "OIT")
         self.assertEqual(workspace.behavior_settings.swc_mode_switch_event_prefix, "MST")
         self.assertEqual(workspace.behavior_settings.timing_event_prefix, "TMT")
+
+
+class PackageTraversalAndMergeTests(unittest.TestCase):
+
+    def test_package_and_workspace_iterators(self):
+        workspace = ar_workspace.Workspace()
+        base_pkg, impl_pkg = workspace.make_packages("DataTypes/BaseTypes", "DataTypes/ImplementationDataTypes")
+        u8_bt = ar_element.SwBaseType("uint8", size=8)
+        base_pkg.append(u8_bt)
+        u8_idt = ar_element.ImplementationDataType("MyU8", category="VALUE")
+        impl_pkg.append(u8_idt)
+        unit_pkg = workspace.make_packages("Units")
+        unit_pkg.append(ar_element.Unit("Meter"))
+
+        root_dt = workspace.find("/DataTypes")
+        assert isinstance(root_dt, ar_element.Package)
+        self.assertEqual(
+            [p.name for p in root_dt.iter_packages()],
+            ["BaseTypes", "ImplementationDataTypes"],
+        )
+        self.assertEqual(
+            [p.name for p in root_dt.iter_packages(include_self=True)],
+            ["DataTypes", "BaseTypes", "ImplementationDataTypes"],
+        )
+        self.assertEqual(
+            [str(p.ref()) for p in workspace.iter_packages()],
+            ["/DataTypes", "/DataTypes/BaseTypes", "/DataTypes/ImplementationDataTypes", "/Units"],
+        )
+        self.assertEqual([e.name for e in workspace.iter_elements()], ["uint8", "MyU8", "Meter"])
+        self.assertEqual([e.name for e in workspace.iter_elements(ar_element.SwBaseType)], ["uint8"])
+        self.assertEqual(
+            [e.name for e in workspace.iter_elements((ar_element.SwBaseType, ar_element.Unit))],
+            ["uint8", "Meter"],
+        )
+
+    def test_package_merge_policies(self):
+        ws_a = ar_workspace.Workspace()
+        bt_a = ws_a.make_packages("DataTypes/BaseTypes")
+        u8_orig = ar_element.SwBaseType("uint8", size=8)
+        bt_a.append(u8_orig)
+        root_a = ws_a.find("/DataTypes")
+        assert isinstance(root_a, ar_element.Package)
+
+        # Merge disjoint sub-package and element
+        ws_b = ar_workspace.Workspace()
+        bt_b, unit_b = ws_b.make_packages("DataTypes/BaseTypes", "DataTypes/Units")
+        u16_b = ar_element.SwBaseType("uint16", size=16)
+        bt_b.append(u16_b)
+        unit_b.append(ar_element.Unit("Second"))
+        root_b = ws_b.find("/DataTypes")
+        assert isinstance(root_b, ar_element.Package)
+
+        root_a.merge(root_b)
+        self.assertEqual(str(u16_b.ref()), "/DataTypes/BaseTypes/uint16")
+        second = ws_a.find("/DataTypes/Units/Second")
+        assert isinstance(second, ar_element.Unit)
+        self.assertEqual(str(second.ref()), "/DataTypes/Units/Second")
+        self.assertEqual(len(bt_b.elements), 0)
+        self.assertEqual(len(root_b.packages), 1)  # empty BaseTypes remains; Units subtree moved
+
+        # Conflict with on_duplicate="raise" is atomic (does not add u32_c before failing on uint8)
+        ws_c = ar_workspace.Workspace()
+        bt_c = ws_c.make_packages("DataTypes/BaseTypes")
+        bt_c.append(ar_element.SwBaseType("uint32", size=32))
+        bt_c.append(ar_element.SwBaseType("uint8", size=16))
+        root_c = ws_c.find("/DataTypes")
+        assert isinstance(root_c, ar_element.Package)
+        with self.assertRaises(ar_except.DuplicateElement):
+            root_a.merge(root_c, on_duplicate="raise")
+        self.assertIsNone(ws_a.find("/DataTypes/BaseTypes/uint32"))
+        self.assertIs(ws_a.find("/DataTypes/BaseTypes/uint8"), u8_orig)
+
+        # Conflict with on_duplicate="skip" adds uint32 and keeps original uint8
+        root_a.merge(root_c, on_duplicate="skip")
+        self.assertIsNotNone(ws_a.find("/DataTypes/BaseTypes/uint32"))
+        self.assertIs(ws_a.find("/DataTypes/BaseTypes/uint8"), u8_orig)
+
+        # Conflict with on_duplicate="replace" replaces uint8
+        ws_d = ar_workspace.Workspace()
+        bt_d = ws_d.make_packages("DataTypes/BaseTypes")
+        u8_new = ar_element.SwBaseType("uint8", size=32)
+        bt_d.append(u8_new)
+        root_d = ws_d.find("/DataTypes")
+        assert isinstance(root_d, ar_element.Package)
+        root_a.merge(root_d, on_duplicate="replace")
+        self.assertIs(ws_a.find("/DataTypes/BaseTypes/uint8"), u8_new)
+        self.assertIsNone(u8_orig.parent)
+
+        with self.assertRaises(ValueError):
+            root_a.merge(root_d, on_duplicate="invalid")  # type: ignore[arg-type]
+
+
+class WorkspaceDocumentLoadingTests(unittest.TestCase):
+
+    def test_load_documents_merges_and_preserves_metadata(self):
+        writer = ar_xml.Writer()
+        with tempfile.TemporaryDirectory() as tmpdir:
+            # Document 1: /DataTypes/BaseTypes/uint8 with FILE-INFO-COMMENT and ADMIN-DATA
+            doc1 = ar_xml.Document(
+                schema_version=51,
+                file_info_comment=ar_element.FileInfoComment(
+                    ar_element.SpecialDataGroup(gid="File1", content=[("Origin", "doc1")])
+                ),
+                admin_data=ar_element.AdminData(language=ar_enum.Language.EN),
+            )
+            doc1.make_packages("DataTypes/BaseTypes").append(ar_element.SwBaseType("uint8", size=8))
+            path1 = os.path.join(tmpdir, "doc1.arxml")
+            writer.write_file(doc1, path1)
+
+            # Document 2: overlapping /DataTypes/BaseTypes/uint16 + INTRODUCTION + unsupported tag
+            xml2 = """<?xml version="1.0" encoding="utf-8"?>
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://autosar.org/schema/r4.0 AUTOSAR_00050.xsd">
+  <INTRODUCTION>
+    <P><L-1 L="FOR-ALL">Doc2 intro</L-1></P>
+  </INTRODUCTION>
+  <AR-PACKAGES>
+    <AR-PACKAGE>
+      <SHORT-NAME>DataTypes</SHORT-NAME>
+      <AR-PACKAGES>
+        <AR-PACKAGE>
+          <SHORT-NAME>BaseTypes</SHORT-NAME>
+          <ELEMENTS>
+            <SW-BASE-TYPE><SHORT-NAME>uint16</SHORT-NAME><BASE-TYPE-SIZE>16</BASE-TYPE-SIZE></SW-BASE-TYPE>
+            <UNSUPPORTED-VENDOR-TAG><SHORT-NAME>Ignored</SHORT-NAME></UNSUPPORTED-VENDOR-TAG>
+          </ELEMENTS>
+        </AR-PACKAGE>
+      </AR-PACKAGES>
+    </AR-PACKAGE>
+  </AR-PACKAGES>
+</AUTOSAR>"""
+            path2 = os.path.join(tmpdir, "doc2.arxml")
+            with open(path2, "w", encoding="utf-8") as fh:
+                fh.write(xml2)
+
+            ws = ar_workspace.Workspace()
+            loaded = ws.load_documents([path1, path2], warn_on_unprocessed_element=False)
+            self.assertEqual(len(loaded), 2)
+            self.assertEqual(len(ws.loaded_documents), 2)
+
+            # Merged package contents & refs
+            self.assertEqual([e.name for e in ws.iter_elements(ar_element.SwBaseType)], ["uint8", "uint16"])
+            u16 = ws.find("/DataTypes/BaseTypes/uint16")
+            assert isinstance(u16, ar_element.SwBaseType)
+            self.assertEqual(u16.size, 16)
+
+            # Preserved metadata & provenance
+            self.assertEqual(loaded[0].file_path, path1)
+            self.assertEqual(loaded[0].schema_version, 51)
+            assert loaded[0].file_info_comment is not None
+            self.assertEqual(loaded[0].file_info_comment.sdgs[0].gid, "File1")
+            assert loaded[0].admin_data is not None
+            self.assertEqual(loaded[0].admin_data.language, ar_enum.Language.EN)
+            self.assertEqual(loaded[0].element_refs, ["/DataTypes/BaseTypes/uint8"])
+
+            self.assertEqual(loaded[1].file_path, path2)
+            self.assertEqual(loaded[1].schema_version, 50)
+            self.assertIsNotNone(loaded[1].introduction)
+            self.assertEqual(loaded[1].element_refs, ["/DataTypes/BaseTypes/uint16"])
+            self.assertEqual(loaded[1].unsupported_elements, {"UNSUPPORTED-VENDOR-TAG"})
+            self.assertEqual(ws.observed_unsupported_elements, {"UNSUPPORTED-VENDOR-TAG"})
+
+    def test_load_demo_system_arxml_and_resolve_component_model(self):
+        demo_dir = os.path.abspath(
+            os.path.join(os.path.dirname(__file__), "../../examples/demo_system/arxml_export/output")
+        )
+        arxml_files = sorted(glob.glob(os.path.join(demo_dir, "*.arxml")))
+        self.assertGreater(len(arxml_files), 0)
+
+        ws = ar_workspace.Workspace()
+        loaded = ws.load_documents(arxml_files, stop_on_error=True)
+        self.assertEqual(len(loaded), len(arxml_files))
+        self.assertEqual(ws.observed_unsupported_elements, set())
+
+        swcs = list(ws.iter_elements(ar_element.ApplicationSoftwareComponentType))
+        self.assertEqual(sorted(swc.name for swc in swcs), ["TimerComponent", "VehicleMonitor"])
+
+        vehicle_monitor = ws.find("/ComponentTypes/VehicleMonitor")
+        assert isinstance(vehicle_monitor, ar_element.ApplicationSoftwareComponentType)
+        impl_model = ImplementationModel(ws)
+        comp = ComponentModel.from_xml(ws, vehicle_monitor, impl_model=impl_model)
+        self.assertEqual(comp.symbol_name, "VehicleMonitor")
+        self.assertEqual(len(comp.ports), 7)
+        self.assertEqual(len(comp.runnables), 2)
 
 
 if __name__ == '__main__':

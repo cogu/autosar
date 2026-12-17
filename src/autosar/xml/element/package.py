@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterator
 import re
-from typing import Unpack, overload
+from typing import Literal, TypeVar, Unpack, overload
 
 from autosar.base import Searchable
 from autosar.xml.base import BaseRef
@@ -12,6 +12,10 @@ from autosar.xml.element._base import ARElement, CollectableElement, Identifiabl
 from autosar.xml.element.port_interface import PortInterface
 import autosar.xml.exception as ar_except
 from autosar.xml.reference import PackageRef
+
+_ElementT = TypeVar("_ElementT", bound=ARElement)
+DuplicatePolicy = Literal["raise", "skip", "replace"]
+_VALID_DUPLICATE_POLICIES = ("raise", "skip", "replace")
 
 
 class Package(CollectableElement):
@@ -137,6 +141,126 @@ class Package(CollectableElement):
         ref_str = self._calc_ref_string()
         return None if ref_str is None else PackageRef(ref_str)
 
+    def iter_packages(self, *, include_self: bool = False) -> Iterator[Package]:
+        """Recursively yield nested sub-packages in depth-first pre-order.
+
+        Args:
+            include_self: If ``True``, yield this package before its sub-packages.
+
+        Yields:
+            Each :class:`Package` in the subtree.
+        """
+        if include_self:
+            yield self
+        for sub_package in self.packages:
+            yield sub_package
+            yield from sub_package.iter_packages()
+
+    @overload
+    def iter_elements(self, element_type: None = None) -> Iterator[ARElement]:
+        ...
+
+    @overload
+    def iter_elements(self, element_type: type[_ElementT]) -> Iterator[_ElementT]:
+        ...
+
+    @overload
+    def iter_elements(self, element_type: tuple[type[ARElement], ...]) -> Iterator[ARElement]:
+        ...
+
+    def iter_elements(
+        self,
+        element_type: type[ARElement] | tuple[type[ARElement], ...] | None = None,
+    ) -> Iterator[ARElement]:
+        """Recursively yield elements in this package and all nested sub-packages.
+
+        Args:
+            element_type: Optional :class:`ARElement` subclass or tuple of subclasses
+                to filter yielded elements via ``isinstance``.
+
+        Yields:
+            Matching :class:`ARElement` instances in depth-first order.
+        """
+        for elem in self.elements:
+            if element_type is None or isinstance(elem, element_type):
+                yield elem
+        for sub_package in self.packages:
+            yield from sub_package.iter_elements(element_type)
+
+    def check_merge_conflicts(self, other: Package) -> None:
+        """Recursively verify that merging ``other`` into this package has no duplicate conflicts.
+
+        Raises:
+            DuplicateElement: If an element or conflicting package/element with the same
+                ``SHORT-NAME`` already exists in the target hierarchy.
+        """
+        for elem in other.elements:
+            if elem.name in self._collection_map:
+                raise ar_except.DuplicateElement(
+                    f"Element with SHORT-NAME '{elem.name}' already exists in package '{self.name}'"
+                )
+        for sub_pkg in other.packages:
+            existing = self._collection_map.get(sub_pkg.name)
+            if existing is None:
+                continue
+            if isinstance(existing, Package):
+                existing.check_merge_conflicts(sub_pkg)
+            else:
+                raise ar_except.DuplicateElement(
+                    f"Cannot merge package '{sub_pkg.name}' into package '{self.name}': "
+                    f"an element with that SHORT-NAME already exists"
+                )
+
+    def merge(self, other: Package, *, on_duplicate: DuplicatePolicy = "raise") -> None:
+        """Recursively merge elements and sub-packages from ``other`` into this package.
+
+        Moved elements and sub-packages are detached from ``other`` and re-parented
+        under this package. When ``on_duplicate="raise"``, conflicts are validated
+        before mutating either package.
+
+        Args:
+            other: Source :class:`Package` whose contents will be merged into ``self``.
+            on_duplicate: Conflict policy when an element with the same ``SHORT-NAME``
+                already exists in the target package:
+                ``"raise"`` (default, raises :class:`~autosar.xml.exception.DuplicateElement`),
+                ``"skip"`` (keep existing item), or ``"replace"`` (replace existing item).
+
+        Raises:
+            TypeError: If ``other`` is not a :class:`Package`.
+            ValueError: If ``on_duplicate`` is not one of ``"raise"``, ``"skip"``, or ``"replace"``.
+            DuplicateElement: If ``on_duplicate="raise"`` and a conflicting item exists.
+        """
+        if not isinstance(other, Package):
+            raise TypeError(f"other: Expected Package, got {str(type(other))}")
+        if on_duplicate not in _VALID_DUPLICATE_POLICIES:
+            raise ValueError(f"Invalid on_duplicate policy: '{on_duplicate}'")
+        if other is self:
+            return
+        if on_duplicate == "raise":
+            self.check_merge_conflicts(other)
+
+        for elem in list(other.elements):
+            existing = self._collection_map.get(elem.name)
+            if existing is None:
+                other.remove(elem)
+                self.append(elem)
+            elif on_duplicate == "replace":
+                self.remove(existing)
+                other.remove(elem)
+                self.append(elem)
+
+        for sub_pkg in list(other.packages):
+            existing = self._collection_map.get(sub_pkg.name)
+            if existing is None:
+                other.remove(sub_pkg)
+                self.append(sub_pkg)
+            elif isinstance(existing, Package):
+                existing.merge(sub_pkg, on_duplicate=on_duplicate)
+            elif on_duplicate == "replace":
+                self.remove(existing)
+                other.remove(sub_pkg)
+                self.append(sub_pkg)
+
 
 class BehaviorSettings:
     """Configuration object customizing auto-generated naming prefixes for events and access points in
@@ -234,6 +358,52 @@ class PackageCollection(Searchable):
             self.packages.append(package)
             self._package_dict[package.name] = package
 
+    def remove(self, package: Package) -> None:
+        """Remove a previously appended root :class:`Package` from this collection."""
+        if package.name not in self._package_dict or self._package_dict[package.name] is not package:
+            raise ValueError(f"Package '{package.name}' not found in collection")
+        self.packages.remove(package)
+        del self._package_dict[package.name]
+        package.parent = None
+
+    def iter_packages(self) -> Iterator[Package]:
+        """Recursively yield all packages in this collection in depth-first pre-order.
+
+        Yields:
+            Every root :class:`Package` and nested sub-package.
+        """
+        for package in self.packages:
+            yield package
+            yield from package.iter_packages()
+
+    @overload
+    def iter_elements(self, element_type: None = None) -> Iterator[ARElement]:
+        ...
+
+    @overload
+    def iter_elements(self, element_type: type[_ElementT]) -> Iterator[_ElementT]:
+        ...
+
+    @overload
+    def iter_elements(self, element_type: tuple[type[ARElement], ...]) -> Iterator[ARElement]:
+        ...
+
+    def iter_elements(
+        self,
+        element_type: type[ARElement] | tuple[type[ARElement], ...] | None = None,
+    ) -> Iterator[ARElement]:
+        """Recursively yield all elements across all packages in this collection.
+
+        Args:
+            element_type: Optional :class:`ARElement` subclass or tuple of subclasses
+                to filter yielded elements via ``isinstance``.
+
+        Yields:
+            Matching :class:`ARElement` instances in depth-first order.
+        """
+        for package in self.packages:
+            yield from package.iter_elements(element_type)
+
     def find(self, ref: str | BaseRef) -> Identifiable | None:
         """Return the package, element, or nested object matching the reference, if found."""
         if isinstance(ref, BaseRef):
@@ -317,6 +487,7 @@ class PackageCollection(Searchable):
 
 
 __all__ = [
+    "DuplicatePolicy",
     "Package",
     "BehaviorSettings",
     "PackageCollection",

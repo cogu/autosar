@@ -5,6 +5,20 @@ For legacy `v0.4.x` releases, see the `maintenance/0.4` branch.
 
 ## [Unreleased]
 
+### Added
+
+* Recursive traversal and merge helpers on `Package` and `PackageCollection`:
+  * Added `iter_packages()`, typed `iter_elements(element_type=None)`,
+    `Package.merge(other, on_duplicate=...)`, and `PackageCollection.remove(package)`.
+* Direct ARXML loading into `Workspace` with preserved document metadata:
+  * Added `Workspace.load_document()`, `Workspace.load_documents()`, `Workspace.merge_document()`,
+    `Workspace.loaded_documents`, `Workspace.observed_unsupported_elements`, and `LoadedDocument`.
+* Document-level XML metadata and batch reader diagnostics:
+  * Added `FileInfoComment` (`<FILE-INFO-COMMENT>`) and completed `Reader` / `Writer` round-trip
+    support for `<FILE-INFO-COMMENT>`, `<ADMIN-DATA>`, and `<INTRODUCTION>` on `<AUTOSAR>`.
+  * Added `Reader.read_files()`, `Reader.cumulative_unsupported_elements`,
+    `Reader.reset_diagnostics()`, and `os.PathLike` support on `Reader.read_file()`.
+
 ## [v0.5.11] - 2026-12-15
 
 ### Added
