@@ -134,6 +134,7 @@ class Reader:
         self.observed_unsupported_elements: set[str] = set()
         self.cumulative_unsupported_elements: set[str] = set()
         self.schema_file: str = ''
+        self._default_schema_version = schema_version
         self.schema_version = schema_version
         self.document: ar_document.Document | None = None
         self.stop_on_error = False
@@ -878,6 +879,8 @@ class Reader:
         self._report_unprocessed_elements(child_elements)
 
     def _read_schema_version(self) -> None:
+        self.schema_file = ''
+        self.schema_version = self._default_schema_version
         for key in self.xml_root.attrib.keys():
             if key.endswith('schemaLocation'):
                 match = re.search(r'AUTOSAR_(\d+).xsd',
@@ -1032,16 +1035,22 @@ class Reader:
         """
         Reads complex type AR:EMPHASIS-TEXT
         Multi-tagged: False
-
-        We only support plain elements for now. No nesting (mixed-content) supported.
         """
         data: dict[str, Any] = {}
         self._read_emphasis_text_attr(elem.attrib, data)
-        if len(elem.findall('./*')) > 0:
-            raise NotImplementedError(
-                "Nesting inside <E> elements not yet supported")
-        data['elements'] = elem.text
-        return ar_element.EmphasisText(**data)
+        emphasis = ar_element.EmphasisText(elem.text, **data)
+        for child in elem.findall('./*'):
+            if child.tag == 'SUB':
+                emphasis.elements.append(self._read_subscript(child))
+            elif child.tag == 'SUP':
+                emphasis.elements.append(self._read_superscript(child))
+            elif child.tag == 'TT':
+                emphasis.elements.append(self._read_technical_term(child))
+            else:
+                self._report_unprocessed_element(child)
+            if child.tail:
+                emphasis.elements.append(child.tail)
+        return emphasis
 
     def _read_emphasis_text_attr(self, attrib: dict, data: dict) -> None:
         """

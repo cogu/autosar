@@ -318,6 +318,13 @@ This preserves document-level XML metadata (``schema_version``, ``file_info_comm
         print(f"{os.path.basename(doc_meta.file_path or '<memory>')}: "
               f"schema={doc_meta.schema_version}, elements={len(doc_meta.element_refs)}")
 
+``package_refs`` includes both newly added and merged packages. Skipped elements and skipped
+package subtrees are not recorded as contributions. These references describe what was accepted
+at load time, so later replacements do not change earlier records.
+
+When a file has no schema declaration, it uses the reader's configured default schema revision,
+not the revision of the preceding file.
+
 Once loaded into a ``Workspace``, you can pass the model directly into the higher-level
 :doc:`semantic_model` (``ImplementationModel`` / ``ComponentModel``) or the
 :doc:`contract_phase_generator`:

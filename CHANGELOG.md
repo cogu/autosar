@@ -19,6 +19,15 @@ For legacy `v0.4.x` releases, see the `maintenance/0.4` branch.
   * Added `Reader.read_files()`, `Reader.cumulative_unsupported_elements`,
     `Reader.reset_diagnostics()`, and `os.PathLike` support on `Reader.read_file()`.
 
+### Fixed
+
+* Preserve mixed emphasis markup (`<SUB>`, `<SUP>`, and `<TT>` inside `<E>`) when reading and
+  writing document introductions and other documentation fields.
+* Use the reader's configured default schema revision for each ARXML document without a schema
+  declaration, even when reusing the reader across files.
+* Reject attempts to merge a package into its own descendant before changing the package tree.
+* Exclude skipped elements and package subtrees from loaded document provenance.
+
 ## [v0.5.11] - 2026-12-15
 
 ### Added

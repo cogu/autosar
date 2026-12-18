@@ -109,6 +109,20 @@ class DocumentTests(unittest.TestCase):
         self.assertEqual(len(document2.introduction.elements), 1)
         self.assertIsInstance(document2.find("/Units/Meter"), ar_element.Unit)
 
+    def test_document_introduction_round_trips_mixed_emphasis(self):
+        emphasis = '<E TYPE="ITALIC">H<SUB>2</SUB>O &amp; m<SUP>2</SUP> <TT>units</TT>.</E>'
+        xml = f"""<AUTOSAR xmlns="http://autosar.org/schema/r4.0">
+  <INTRODUCTION><P><L-1 L="FOR-ALL">{emphasis}</L-1></P></INTRODUCTION>
+  <AR-PACKAGES><AR-PACKAGE><SHORT-NAME>Units</SHORT-NAME></AR-PACKAGE></AR-PACKAGES>
+</AUTOSAR>"""
+
+        reader = autosar.xml.Reader()
+        document = reader.read_str(xml, stop_on_error=True)
+        assert document is not None
+        self.assertIsInstance(document.find("/Units"), ar_element.Package)
+        self.assertEqual(reader.observed_unsupported_elements, set())
+        self.assertIn(emphasis, autosar.xml.Writer().write_str(document))
+
     def test_document_traversal_and_reader_batch_diagnostics(self):
         xml_a = """<?xml version="1.0" encoding="utf-8"?>
 <AUTOSAR xmlns="http://autosar.org/schema/r4.0"

@@ -227,7 +227,7 @@ class Package(CollectableElement):
 
         Raises:
             TypeError: If ``other`` is not a :class:`Package`.
-            ValueError: If ``on_duplicate`` is not one of ``"raise"``, ``"skip"``, or ``"replace"``.
+            ValueError: If ``on_duplicate`` is invalid or ``other`` is an ancestor of this package.
             DuplicateElement: If ``on_duplicate="raise"`` and a conflicting item exists.
         """
         if not isinstance(other, Package):
@@ -236,6 +236,11 @@ class Package(CollectableElement):
             raise ValueError(f"Invalid on_duplicate policy: '{on_duplicate}'")
         if other is self:
             return
+        parent = self.parent
+        while isinstance(parent, Package):
+            if parent is other:
+                raise ValueError(f"Cannot merge ancestor package '{other.name}' into '{self.name}'")
+            parent = parent.parent
         if on_duplicate == "raise":
             self.check_merge_conflicts(other)
 

@@ -33,6 +33,8 @@ class LoadedDocument(DocumentMeta):
     Preserves document-level XML metadata (``file_info_comment``, ``admin_data``,
     ``introduction``, and ``schema_version``) alongside the file path, contributed
     package/element references, and any unsupported XML tags observed during parsing.
+    References reflect what the workspace accepted at load time, excluding skipped items;
+    later replacements do not change earlier records.
 
     Args:
         file_path: Source ``.arxml`` file path, or ``None`` for an in-memory document.

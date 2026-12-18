@@ -1,7 +1,7 @@
 """
 AUTOSAR XML Workspace
 """
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 import posixpath
 import os
 import tomllib
@@ -17,6 +17,20 @@ from autosar.xml.writer import Writer
 
 _ElementT = TypeVar("_ElementT", bound=ar_element.ARElement)
 _ResultT = TypeVar("_ResultT")
+
+
+def _iter_contributing_packages(
+    source: ar_element.Package,
+    target: ar_element.Package | None,
+) -> Iterator[tuple[ar_element.Package, ar_element.Package | None]]:
+    if target is None:
+        yield from ((package, None) for package in source.iter_packages(include_self=True))
+        return
+    yield source, target
+    for package in source.packages:
+        existing = target.find(package.name)
+        if existing is None or isinstance(existing, ar_element.Package):
+            yield from _iter_contributing_packages(package, existing)
 
 
 class DocumentConfig:
@@ -396,13 +410,17 @@ class Workspace(ar_element.PackageCollection):
 
         package_refs: list[str] = []
         element_refs: list[str] = []
-        for pkg in document.iter_packages():
-            pkg_ref = pkg.ref()
-            if pkg_ref is not None:
-                pkg_ref_str = str(pkg_ref)
-                package_refs.append(pkg_ref_str)
-                for elem in pkg.elements:
-                    element_refs.append(f"{pkg_ref_str}/{elem.name}")
+        for root_pkg in document.packages:
+            target = self._package_dict.get(root_pkg.name) if on_duplicate == "skip" else None
+            for pkg, existing in _iter_contributing_packages(root_pkg, target):
+                pkg_ref = pkg.ref()
+                if pkg_ref is not None:
+                    pkg_ref_str = str(pkg_ref)
+                    package_refs.append(pkg_ref_str)
+                    element_refs.extend(
+                        f"{pkg_ref_str}/{elem.name}" for elem in pkg.elements
+                        if existing is None or existing.find(elem.name) is None
+                    )
 
         for root_pkg in list(document.packages):
             existing = self._package_dict.get(root_pkg.name)

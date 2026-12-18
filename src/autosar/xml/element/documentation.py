@@ -92,7 +92,9 @@ class RevisionLabelString(ARObject):
 
 
 class EmphasisText(ARObject):
-    """Inline emphasized text span (plain text only; nested inline elements are not supported).
+    """Inline emphasized text with optional subscript, superscript, and technical-term markup.
+
+    The ``elements`` list stores text and inline elements in document order.
 
     .. XML Mapping:
        Complex type AR:EMPHASIS-TEXT
@@ -104,7 +106,7 @@ class EmphasisText(ARObject):
                  color: str | None = None,
                  font: ar_enum.EmphasisFont | None = None,
                  type: ar_enum.EmphasisType | None = None) -> None:  # pylint: disable=redefined-builtin
-        self.elements: list[str] = []
+        self.elements: list[str | Subscript | Superscript | TechnicalTerm] = []
         self.color = color  # Attribute @COLOR
         self.font = font  # Attribute @FONT
         self.type = type  # Attribute @TYPE

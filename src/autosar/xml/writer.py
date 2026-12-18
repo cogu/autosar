@@ -87,16 +87,15 @@ class _XMLWriter:
         self._dedent()
         self._add_line(f'</{tag}>')
 
-    def _begin_line(self, tag: str, attr: TupleList | None = None):
-        if self.line_number > 1:
-            self.fh.write('\n')
-        self.line_number += 1
-        self.fh.write(self.indentation_str)
+    def _begin_line(self, tag: str, attr: TupleList | None = None, *, inline: bool = False):
         if attr is None or len(attr) == 0:
             text = f'<{tag}>'
         else:
             text = f'<{tag} {self._attr_to_str(attr)}>'
-        self._add_inline_text(text)
+        if inline:
+            self._add_inline_text(text)
+        else:
+            self._add_line(text)
 
     def _end_line(self, tag: str):
         text = f'</{tag}>'
@@ -925,8 +924,19 @@ class Writer(_XMLWriter):
         elif len(elem.elements) == 1 and isinstance(elem.elements[0], str):
             self._add_content('E', escape(elem.elements[0], quote=False), attr, inline=inline)
         else:
-            raise NotImplementedError(
-                'EMPHASIS-TEXT currently supports single str element only')
+            self._begin_line('E', attr, inline=inline)
+            for part in elem.elements:
+                if isinstance(part, str):
+                    self._add_inline_text(escape(part, quote=False))
+                elif isinstance(part, ar_element.Subscript):
+                    self._write_subscript(part)
+                elif isinstance(part, ar_element.Superscript):
+                    self._write_superscript(part)
+                elif isinstance(part, ar_element.TechnicalTerm):
+                    self._write_technical_term(part)
+                else:
+                    raise TypeError(f"Unsupported emphasis element: {type(part)}")
+            self._end_line('E')
 
     def _collect_emphasis_text_attributes(self, elem: ar_element.EmphasisText) -> None | TupleList:
         attr: TupleList = []

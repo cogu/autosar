@@ -301,8 +301,66 @@ class PackageTraversalAndMergeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             root_a.merge(root_d, on_duplicate="invalid")  # type: ignore[arg-type]
 
+    def test_merge_rejects_source_ancestor_without_mutating_tree(self):
+        workspace = ar_workspace.Workspace()
+        root = workspace.make_packages("Root")
+        child = root.create_package("Child")
+        nested = child.create_package("Nested")
+        unit = ar_element.Unit("Meter")
+        root.append(unit)
+
+        with self.assertRaisesRegex(ValueError, "ancestor"):
+            nested.merge(root)
+
+        self.assertEqual(list(workspace.iter_packages()), [root, child, nested])
+        self.assertEqual(list(workspace.iter_elements()), [unit])
+        self.assertIs(unit.parent, root)
+        self.assertIs(nested.parent, child)
+
 
 class WorkspaceDocumentLoadingTests(unittest.TestCase):
+
+    def test_merge_document_provenance_excludes_skipped_items(self):
+        workspace = ar_workspace.Workspace()
+        root = workspace.make_packages("Root")
+        original = ar_element.Unit("Duplicate")
+        root.append(original)
+        root.append(ar_element.Unit("Blocked"))
+
+        source = ar_xml.Document()
+        incoming, blocked, kept = source.make_packages("Root", "Root/Blocked/Nested", "Root/Kept")
+        replacement = ar_element.Unit("Duplicate")
+        incoming.append(replacement)
+        incoming.append(ar_element.Unit("New"))
+        blocked.append(ar_element.Unit("Hidden"))
+        kept.append(ar_element.Unit("Visible"))
+
+        loaded = workspace.merge_document(source, on_duplicate="skip")
+
+        self.assertEqual(loaded.package_refs, ["/Root", "/Root/Kept"])
+        self.assertEqual(loaded.element_refs, ["/Root/New", "/Root/Kept/Visible"])
+        self.assertIs(workspace.find("/Root/Duplicate"), original)
+
+        replaced = workspace.merge_document(source, on_duplicate="replace")
+
+        self.assertEqual(replaced.package_refs, ["/Root", "/Root/Blocked", "/Root/Blocked/Nested"])
+        self.assertEqual(replaced.element_refs, ["/Root/Duplicate", "/Root/Blocked/Nested/Hidden"])
+        self.assertIs(workspace.find("/Root/Duplicate"), replacement)
+
+    def test_load_documents_uses_reader_default_for_undeclared_schema(self):
+        reader = ar_xml.Reader(schema_version=49)
+        writer = ar_xml.Writer()
+        with tempfile.TemporaryDirectory() as tmpdir:
+            declared = os.path.join(tmpdir, "declared.arxml")
+            undeclared = os.path.join(tmpdir, "undeclared.arxml")
+            writer.write_file(ar_xml.Document(schema_version=50), declared)
+            with open(undeclared, "w", encoding="utf-8") as fh:
+                fh.write('<AUTOSAR xmlns="http://autosar.org/schema/r4.0"/>')
+
+            loaded = ar_workspace.Workspace().load_documents([declared, undeclared], reader=reader)
+
+        self.assertEqual([document.schema_version for document in loaded], [50, 49])
+        self.assertEqual(reader.schema_file, "")
 
     def test_load_documents_merges_and_preserves_metadata(self):
         writer = ar_xml.Writer()
