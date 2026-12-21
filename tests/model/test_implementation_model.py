@@ -11,7 +11,9 @@ import autosar.xml.enumeration as ar_enum  # noqa E402
 from autosar.xml.exception import InvalidReferenceError  # noqa E402
 import autosar.model.element as rte_element  # noqa E402
 import autosar.model.enumeration as rte_enum  # noqa E402
-from autosar.model import ImplementationModel, ModelValidationError  # noqa E402
+from autosar.model import ImplementationModel, MemberSpec, ModelValidationError  # noqa E402
+from autosar.model.value_evaluator import get_literal_suffix  # noqa E402
+from autosar.generator.type_generator import TypeGenerator  # noqa E402
 
 
 class TestBaseType(unittest.TestCase):
@@ -728,6 +730,173 @@ class TestModelPhase2Features(unittest.TestCase):
         self.assertEqual(pim1.rte_type_name, "Rte_PimType_MySwc_StateType")
         with self.assertRaises(ModelValidationError):
             implementation.add_pim_type("MySwc", "StateType", "uint16")
+
+
+class TestProgrammaticC99Builders(unittest.TestCase):
+
+    def test_c99_base_types_and_literal_suffixes(self):
+        model = ImplementationModel.c99()
+        self.assertIsNone(model.workspace)
+        # Idempotent re-registration
+        c99_map = model.register_c99_base_types()
+        self.assertEqual(len(c99_map), 12)
+
+        speed_t = model.create_scalar_type("VehicleSpeed_t", "uint16_t")
+        torque_t = model.create_scalar_type("TorqueNm_t", "int32_t")
+        energy_t = model.create_scalar_type("EnergyDelta_t", "int64_t")
+        ts_t = model.create_scalar_type("TimestampNs_t", "uint64_t")
+
+        self.assertEqual(get_literal_suffix(speed_t), "U")
+        self.assertEqual(get_literal_suffix(torque_t), "L")
+        self.assertEqual(get_literal_suffix(energy_t), "LL")
+        self.assertEqual(get_literal_suffix(ts_t), "ULL")
+        self.assertIs(model.find("VehicleSpeed_t"), speed_t)
+        self.assertIs(model.find("/ImplementationDataTypes/VehicleSpeed_t"), speed_t)
+
+    def test_programmatic_arrays_records_ordering_and_type_generator(self):
+        model = ImplementationModel.c99()
+
+        # Define outer struct referencing Coord2D_t and SampleHistoryElem_t; ensure dependency order works
+        coord_t = model.create_record_type("Coord2D_t", [
+            ("X", "int16_t"),
+            ("Y", "int16_t"),
+        ])
+        pos_t = model.create_record_type("VehiclePosition_t", [
+            ("Coord", coord_t),
+            ("Heading", "uint16_t"),
+        ])
+        vin_t = model.create_array_type(
+            "VinPrefix_t",
+            "char",
+            8,
+            size_symbols="VIN_PREFIX_LEN + 1u",
+        )
+        model.create_scalar_type("SampleHistoryElem_t", "int16_t")
+        hist_t = model.create_record_type("SampleHistory_t", [
+            ("length", "uint8_t"),
+            MemberSpec(
+                "elements",
+                "SampleHistoryElem_t",
+                dimensions=6,
+                size_symbols="SAMPLE_HISTORY_MAX_LEN",
+            ),
+        ])
+        blob_t = model.create_array_type(
+            "PayloadBytes_t",
+            "uint8_t",
+            8,
+            is_variable_size=True,
+        )
+        alias_t = model.create_ref_type("PositionAlias_t", "VehiclePosition_t")
+
+        self.assertTrue(blob_t.is_variable_size)
+        self.assertEqual(vin_t.dimensions, [8])
+        self.assertEqual(vin_t.c_dimensions, ["VIN_PREFIX_LEN + 1u"])
+        self.assertIs(alias_t.resolve(), pos_t)
+
+        ordered = model.get_ordered_implementation_types()
+        names = [dt.name for dt in ordered]
+        self.assertLess(names.index("Coord2D_t"), names.index("VehiclePosition_t"))
+        self.assertLess(names.index("VehiclePosition_t"), names.index("PositionAlias_t"))
+        self.assertLess(names.index("SampleHistoryElem_t"), names.index("SampleHistory_t"))
+        self.assertIn(vin_t, ordered)
+        self.assertIn(hist_t, ordered)
+
+        # Verify TypeGenerator renders XML-free C99 types including symbolic array bounds
+        rendered = TypeGenerator(model).write_type_defs_str()
+        self.assertIn("typedef char VinPrefix_t[VIN_PREFIX_LEN + 1u];", rendered)
+        self.assertIn("SampleHistoryElem_t elements[SAMPLE_HISTORY_MAX_LEN];", rendered)
+        self.assertIn("Coord2D_t Coord;", rendered)
+
+    def test_self_referential_struct_and_union_programmatic(self):
+        model = ImplementationModel.c99()
+        node_t = model.create_record_type("ListNode_t", members=None)
+        ptr_t = model.create_pointer_type("ListNodePtr_t", node_t, target_const=True)
+        model.add_record_member(node_t, ("value", "uint32_t"))
+        model.add_record_member(node_t, ("next", ptr_t))
+        model.add_record_member(node_t, MemberSpec("prev", node_t, is_pointer=True, target_const=True))
+
+        word_u = model.create_union_type("WordView_t", [
+            ("u16", "uint16_t"),
+            ("bytes", "uint8_t", 2),
+        ])
+
+        ordered = model.get_ordered_implementation_types()
+        self.assertIn(node_t, ordered)
+        self.assertIn(ptr_t, ordered)
+        self.assertIn(word_u, ordered)
+        self.assertIn(node_t.ref, model.forward_declared_refs)
+
+        rendered = TypeGenerator(model).write_type_defs_str()
+        self.assertIn("typedef struct Rte_struct_ListNode_t ListNode_t;", rendered)
+        self.assertIn("const ListNode_t* prev;", rendered)
+
+    def test_programmatic_validation_errors(self):
+        model = ImplementationModel.c99()
+        model.create_scalar_type("Dup_t", "uint8_t")
+        with self.assertRaises(ModelValidationError):
+            model.create_scalar_type("Dup_t", "uint16_t")
+        with self.assertRaises(ModelValidationError):
+            model.create_from_ref("/Missing/XmlRef")
+        with self.assertRaises(ModelValidationError):
+            model.create_array_type("BadArr_t", "uint8_t", 0)
+        with self.assertRaises(ModelValidationError):
+            model.create_record_type("EmptyStruct_t", [])
+        with self.assertRaises(ModelValidationError):
+            model.create_union_type("SingleMemberUnion_t", [("only", "uint8_t")])
+        shell = model.create_record_type("UnpopulatedStruct_t", members=None)
+        self.assertEqual(shell.sub_elements, [])
+        with self.assertRaises(ModelValidationError):
+            model.get_ordered_implementation_types()
+
+    def test_standalone_factory_presets_and_autosar_base_types(self):
+        # Default standalone() creates an empty model
+        empty_model = ImplementationModel.standalone()
+        self.assertIsNone(empty_model.workspace)
+        self.assertEqual(empty_model.data_types, {})
+
+        # Case-insensitive "c99" / "C99"
+        for preset in ("c99", "C99"):
+            c99_model = ImplementationModel.standalone(base_types=preset)
+            self.assertIsNone(c99_model.workspace)
+            self.assertEqual(len(c99_model.data_types), 12)
+            self.assertIsNotNone(c99_model.find("uint16_t"))
+            self.assertIsNotNone(c99_model.find("bool"))
+
+        # Case-insensitive "autosar" / "AUTOSAR"
+        for preset in ("autosar", "AUTOSAR"):
+            ar_model = ImplementationModel.standalone(base_types=preset)
+            self.assertIsNone(ar_model.workspace)
+            self.assertEqual(len(ar_model.data_types), 17)
+            self.assertIsNotNone(ar_model.find("boolean"))
+            self.assertIsNotNone(ar_model.find("uint16"))
+            self.assertIsNotNone(ar_model.find("sint32"))
+            self.assertIsNotNone(ar_model.find("uint32_least"))
+            self.assertIsNotNone(ar_model.find("float32"))
+
+        # Idempotent re-registration + builders + literal suffixes + TypeGenerator
+        ar_model = ImplementationModel.standalone(base_types="autosar")
+        ar_map = ar_model.register_autosar_base_types()
+        self.assertEqual(len(ar_map), 17)
+        speed_t = ar_model.create_scalar_type("EngineSpeed_T", "uint16")
+        offset_t = ar_model.create_scalar_type("TrimOffset_T", "sint32")
+        status_t = ar_model.create_record_type("VehicleStatus_T", [
+            ("speed", speed_t),
+            ("active", "boolean"),
+        ])
+        self.assertEqual(get_literal_suffix(speed_t), "U")
+        self.assertEqual(get_literal_suffix(offset_t), "L")
+        rendered = TypeGenerator(ar_model).write_type_defs_str()
+        self.assertIn("typedef uint16 EngineSpeed_T;", rendered)
+        self.assertIn("typedef sint32 TrimOffset_T;", rendered)
+        self.assertIn("boolean active;", rendered)
+        self.assertIn(status_t, ar_model.get_ordered_implementation_types())
+
+        # Validation errors for invalid preset argument
+        with self.assertRaises(ValueError):
+            ImplementationModel.standalone(base_types="unknown")
+        with self.assertRaises(TypeError):
+            ImplementationModel.standalone(base_types=123)  # type: ignore[arg-type]
 
 
 if __name__ == '__main__':

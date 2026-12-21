@@ -267,7 +267,7 @@ class TypeGenerator:
         self,
         ptr_type: rte_element.PointerType,
         typedef_name: str,
-        dims: list[int] | None = None,
+        dims: list[int | str] | None = None,
     ) -> cfile.core.Statement:
         if isinstance(ptr_type.target_type, rte_element.BaseType):
             target_name = _require_native_declaration(ptr_type.target_type, typedef_name)
@@ -301,7 +301,7 @@ class TypeGenerator:
     def _gen_array_type_def(self, data_type: rte_element.ArrayType) -> cfile.core.Sequence:
         leaf_elem = data_type.leaf_element
         leaf_type = leaf_elem.data_type
-        dims = data_type.dimensions
+        dims = data_type.c_dimensions
 
         if isinstance(leaf_type, (rte_element.ScalarType, rte_element.RefType)):
             target_name = (
@@ -365,7 +365,7 @@ class TypeGenerator:
         array_type: rte_element.ArrayType,
     ) -> cfile.core.StructMember:
         leaf_type = array_type.element_type
-        dims = array_type.dimensions
+        dims = array_type.c_dimensions
         if isinstance(leaf_type, rte_element.ScalarType):
             target_type = C.type(_require_native_declaration(leaf_type.base_type, member_name))
         elif isinstance(leaf_type, rte_element.RefType):

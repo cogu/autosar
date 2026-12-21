@@ -5,6 +5,25 @@ For legacy `v0.4.x` releases, see the `maintenance/0.4` branch.
 
 ## [Unreleased]
 
+## [v0.5.13] - 2026-12-23
+
+### Added
+
+* Standalone (XML-free) programmatic data-type construction on `autosar.model.ImplementationModel`:
+  * Made `workspace` optional (`ImplementationModel(workspace=None)`) and added
+    `ImplementationModel.standalone(base_types=None)` supporting case-insensitive `"c99"`,
+    `"autosar"`, or `None` presets, along with `ImplementationModel.c99()` as an alias for
+    `standalone(base_types="c99")`.
+  * Added `register_c99_base_types()` (standard C99 `<stdint.h>`, `<stdbool.h>`, `char`, and
+    IEEE-754 types) and `register_autosar_base_types()` (AUTOSAR `Platform_Types.h` base types).
+  * Added `MemberSpec` and programmatic builders `create_base_type()`, `create_scalar_type()`,
+    `create_ref_type()`, `create_array_type()`, `create_record_type()`, `add_record_member()`,
+    `create_union_type()`, and `create_pointer_type()`, plus lookup/ordering helpers `find()`,
+    `get_base_type()`, `get_impl_type()`, and `get_ordered_implementation_types()`.
+  * Added optional symbolic array bound expressions (`ArrayTypeElement.size_symbol`,
+    `ArrayTypeElement.c_size`, and `ArrayType.c_dimensions`) rendered automatically by
+    `TypeGenerator`.
+
 ## [v0.5.12] - 2026-12-18
 
 ### Added

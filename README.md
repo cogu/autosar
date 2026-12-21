@@ -268,7 +268,11 @@ Below is a rough roadmap of planned releases.
 
 * Direct multi-file ARXML loading into `Workspace` with preserved document metadata and built-in package/element traversal helpers.
 
-**v0.5.13:** AUTOSAR R23-11 support
+**v0.5.13:** Support functions for py-apx
+
+* Add helper utilities needed for the downstream py-apx package.
+
+**v0.5.14:** AUTOSAR R23-11 support
 
 * Add AUTOSAR R23-11 (`00052`) schema and spec support.
 

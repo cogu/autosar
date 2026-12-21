@@ -9,6 +9,9 @@ High-Level Models & Exceptions
 .. autoclass:: autosar.model.implementation.ImplementationModel
    :members:
 
+.. autoclass:: autosar.model.implementation.MemberSpec
+   :members:
+
 .. autoclass:: autosar.model.component.ComponentModel
    :members:
 

@@ -114,7 +114,7 @@ class ScalarType(ImplementationType):
         self.base_type = base_type
 
 
-class ArrayTypeElement(Element):
+class ArrayTypeElement(Element):  # pylint: disable=too-many-instance-attributes
     """
     One dimension element of an ArrayType.
     """
@@ -125,14 +125,22 @@ class ArrayTypeElement(Element):
         name: str | None,
         array_size: int,
         data_type: ImplementationType | None = None,
+        *,
+        size_symbol: str | None = None,
     ) -> None:
         super().__init__(xml_ref)
         self.name = name
         self.data_type = data_type
         self.array_size = array_size
+        self.size_symbol: str | None = size_symbol
         self.impl_policy: rte_enumeration.ArrayImplPolicy | None = None
         self.size_handling: rte_enumeration.ArraySizeHandling | None = None
         self.size_semantics: rte_enumeration.ArraySizeSemantics | None = None
+
+    @property
+    def c_size(self) -> int | str:
+        """Return ``size_symbol`` when set, otherwise the numeric ``array_size``."""
+        return self.size_symbol if self.size_symbol is not None else self.array_size
 
 
 class ArrayType(ImplementationType):
@@ -169,6 +177,11 @@ class ArrayType(ImplementationType):
     def dimensions(self) -> list[int]:
         """Return array dimension sizes ordered from root to leaf."""
         return [elem.array_size for elem in self.sub_elements]
+
+    @property
+    def c_dimensions(self) -> list[int | str]:
+        """Return C array dimension expressions (symbolic when ``size_symbol`` is set, else integer)."""
+        return [elem.c_size for elem in self.sub_elements]
 
     @property
     def leaf_element(self) -> ArrayTypeElement:

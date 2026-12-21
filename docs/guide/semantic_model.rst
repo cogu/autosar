@@ -62,6 +62,35 @@ When the XML model contains missing references, unsupported constructs, or inval
 ``ImplementationModel`` raises ``autosar.model.ModelValidationError`` (a subclass of
 ``ModelError``) with a descriptive message.
 
+Building Types Programmatically (Standalone / XML-Free Mode)
+------------------------------------------------------------
+
+Downstream code generators (such as ``py-apx``) can also populate ``ImplementationModel``
+directly without constructing an ``autosar.xml.Workspace`` or temporary ARXML elements. Use
+``ImplementationModel.standalone(base_types=...)`` to create a workspace-free model with an
+optional case-insensitive base-type preset:
+
+* ``ImplementationModel.standalone()`` *(default ``base_types=None``)* — empty model.
+* ``ImplementationModel.standalone(base_types="c99")`` *(or ``"C99"``, alias
+  ``ImplementationModel.c99()``)* — pre-registers standard C99 ``<stdint.h>``, ``<stdbool.h>``,
+  ``char``, and IEEE-754 base types via ``register_c99_base_types()``.
+* ``ImplementationModel.standalone(base_types="autosar")`` *(or ``"AUTOSAR"``)* — pre-registers
+  standard AUTOSAR ``Platform_Types.h`` base types (``boolean``, ``sint8``–``uint64``,
+  ``*_least``, ``float32``, ``float64``) via ``register_autosar_base_types()``.
+
+.. code-block:: python
+
+    from autosar.model import ImplementationModel, MemberSpec
+
+    model = ImplementationModel.standalone(base_types="c99")  # or ImplementationModel.c99()
+    model.create_scalar_type("VehicleSpeed_t", "uint16_t")
+    coord_t = model.create_record_type("Coord2D_t", [("X", "int16_t"), ("Y", "int16_t")])
+    model.create_record_type("VehiclePosition_t", [("Coord", coord_t), ("Heading", "uint16_t")])
+    model.create_array_type("VinPrefix_t", "char", 8, size_symbols="VIN_PREFIX_LEN + 1u")
+
+    for dt in model.get_ordered_implementation_types():
+        print(dt.name)
+
 Resolving Software Components with ``ComponentModel``
 -----------------------------------------------------
 

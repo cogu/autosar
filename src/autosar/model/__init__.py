@@ -33,7 +33,7 @@ from autosar.model.component import (
     SymbolRemap,
 )
 from autosar.model.exception import ModelError, ModelValidationError
-from autosar.model.implementation import ImplementationModel, Node
+from autosar.model.implementation import ImplementationModel, MemberSpec, Node
 
 __all__ = [
     "BitfieldConstant",
@@ -41,6 +41,7 @@ __all__ = [
     "EnumLiteral",
     "ImplementationModel",
     "InvalidValueConstant",
+    "MemberSpec",
     "ModeLiteral",
     "ModelError",
     "ModelValidationError",
