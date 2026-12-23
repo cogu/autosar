@@ -5,6 +5,8 @@ For legacy `v0.4.x` releases, see the `maintenance/0.4` branch.
 
 ## [Unreleased]
 
+## [v0.5.13] - 2026-12-23
+
 ### Added
 
 * Standalone (XML-free) programmatic data-type construction on `autosar.model.ImplementationModel`:
