@@ -782,7 +782,7 @@ class ImplementationModel:
         }
         creator = category_creators.get(element.category)
         if creator is None:
-            raise NotImplementedError("ImplementationDataType::" + element.category)
+            raise NotImplementedError("ImplementationDataType::" + str(element.category))
         return creator(element)
 
     def gen_type_dependency_trees(self) -> list[Node]:

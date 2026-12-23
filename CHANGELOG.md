@@ -5,8 +5,6 @@ For legacy `v0.4.x` releases, see the `maintenance/0.4` branch.
 
 ## [Unreleased]
 
-## [v0.5.13] - 2026-12-23
-
 ### Added
 
 * Standalone (XML-free) programmatic data-type construction on `autosar.model.ImplementationModel`:
@@ -23,6 +21,11 @@ For legacy `v0.4.x` releases, see the `maintenance/0.4` branch.
   * Added optional symbolic array bound expressions (`ArrayTypeElement.size_symbol`,
     `ArrayTypeElement.c_size`, and `ArrayType.c_dimensions`) rendered automatically by
     `TypeGenerator`.
+
+### Changed
+
+* Disabled Pyrefly's `unnecessary-type-conversion` rule in `pyproject.toml` and restored defensive
+  runtime `str(...)` conversions across `autosar.xml` and `autosar.model`.
 
 ## [v0.5.12] - 2026-12-18
 

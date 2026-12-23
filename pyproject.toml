@@ -37,3 +37,6 @@ Issues = "https://github.com/cogu/autosar/issues"
 
 [tool.pyrefly]
 search-path = ["src", ".", "dev_utils", "tests/generator", "examples/demo_system"]
+
+[tool.pyrefly.errors]
+unnecessary-type-conversion = false

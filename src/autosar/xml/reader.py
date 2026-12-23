@@ -630,7 +630,7 @@ class Reader:
         elif value in ('1', 'true'):
             return True
         else:
-            raise ar_exception.ParseError('Not a boolean value: ' + value)
+            raise ar_exception.ParseError('Not a boolean value: ' + str(value))
 
     def _read_number(self, text: str) -> int | float:
         """

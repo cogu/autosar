@@ -190,7 +190,7 @@ class TextValueSpecification(ValueSpecification):
 
     def __init__(self, label: str | None = None, value: str | None = None) -> None:
         super().__init__(label)
-        self.value = value
+        self.value = None if value is None else str(value)
 
 
 class NumericalValueSpecification(ValueSpecification):
