@@ -12,7 +12,14 @@ Planned features, refactoring, and milestones leading up to `autosar v0.6.0` (al
 
 ---
 
-## v0.5.14 — AUTOSAR R23-11 Support
+## v0.5.14 — Composite ValueSpecification Evaluation & SWC Helpers
+
+* [ ] Extend `autosar.model.value_evaluator` beyond `extract_scalar_value()` to recursively evaluate `ArrayValueSpecification`, `RecordValueSpecification`, string `TextValueSpecification` (distinguishing string literals from `TEXTTABLE` labels), `ApplicationValueSpecification`, and nested `ConstantReference` trees into native Python `int | float | bool | str | list | dict` values.
+* [ ] Allow passing optional explicit `data_type_mapping_refs` into `ComponentModel` for SWCs without an `SwcInternalBehavior` attaching a `DataTypeMappingSet`, and verify `CompuMethod` / `DataConstraint` metadata is cleanly accessible for downstream tools such as `py-apx`.
+
+---
+
+## v0.5.15 — AUTOSAR R23-11 Support
 
 * [ ] Add `AUTOSAR_00052.xsd` (R23-11) support in `references/schema/` and `dev_utils/validate_xml.py`.
 * [ ] Review R23-11 `SWS_RTE`, `SWS_PlatformTypes`, and `SWS_StandardTypes` deltas against `autosar.xml`, `autosar.model`, and `autosar.generator`.
