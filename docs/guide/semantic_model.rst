@@ -94,21 +94,42 @@ optional case-insensitive base-type preset:
 Resolving Software Components with ``ComponentModel``
 -----------------------------------------------------
 
-``ComponentModel.from_xml(workspace, swc, impl_model=...)`` resolves an
-``AtomicSoftwareComponentType`` into everything an RTE contract-phase generator or downstream tool
-needs:
+``ComponentModel.from_xml(workspace, swc, impl_model=..., data_type_mapping_refs=...)`` resolves
+an ``AtomicSoftwareComponentType`` into everything an RTE contract-phase generator or downstream
+tool needs. When an SWC uses ``ApplicationDataType`` port elements without attaching a
+``DataTypeMappingSet`` on an ``SwcInternalBehavior``, pass one or more mapping set references (or
+``DataTypeMappingSet`` objects) via ``data_type_mapping_refs``:
 
 .. code-block:: python
 
     from autosar.model import ComponentModel, ImplementationModel
 
     impl_model = ImplementationModel(workspace)
-    comp = ComponentModel.from_xml(workspace, vehicle_monitor_swc, impl_model=impl_model)
+    comp = ComponentModel.from_xml(
+        workspace,
+        vehicle_monitor_swc,
+        impl_model=impl_model,
+        data_type_mapping_refs=["/DataTypeMappings/VehicleMappings"],
+    )
 
     print("SWC symbol:", comp.symbol_name)
     print("Ports:", [(p.name, p.direction, p.interface_kind) for p in comp.ports])
     print("Runnables:", [r.symbol_name for r in comp.runnables])
     print("Invalid values:", [(c.macro_name, c.value) for c in comp.invalid_value_constants])
+
+For downstream consumers (such as ``py-apx``), ``ComponentModel`` also exposes direct metadata and
+value-evaluation helpers on resolved port data elements and types:
+
+* ``comp.evaluate_init_value(data_element)``: Recursively evaluates scalar or composite
+  ``init_value`` trees (arrays, records, strings, enums, booleans, and nested
+  ``ConstantReference`` elements) into native Python values.
+* ``comp.get_type_compu_method(impl_type, app_type=None)``: Resolves the type's ``CompuMethod``
+  (and optional ``Unit``) into a ``ResolvedCompuMethod`` containing ``rational_scales``
+  (``RationalScalingInfo``) and ``value_table`` (``ValueTableEntry``).
+* ``comp.get_type_limits(impl_type, app_type=None)``: Extracts closed internal
+  ``(lower_limit, upper_limit)`` bounds from the type's ``DataConstraint``.
+* ``comp.find_compu_method(...)`` and ``comp.find_data_constraint(...)``: Return the underlying
+  XML ``CompuMethod`` or ``DataConstraint`` element, walking ``TYPE_REFERENCE`` chains.
 
 Key resolved collections on ``ComponentModel``:
 
@@ -154,3 +175,15 @@ Value Evaluation Helpers (``autosar.model.value_evaluator``)
 * ``extract_scalar_value(value_spec, workspace, compu_method, impl_type)``: Extracts numeric
   internal values from ``NumericalValueSpecification``, ``TextValueSpecification``, or
   ``ConstantReference``.
+* ``evaluate_value(value_spec, workspace, compu_method=..., impl_type=..., app_type=...)``:
+  Recursively evaluates scalar and composite ``ValueSpecification`` trees
+  (``ArrayValueSpecification``, ``RecordValueSpecification``, string vs. ``TEXTTABLE``
+  ``TextValueSpecification``, ``ApplicationValueSpecification``, ``NotAvailableValueSpecification``,
+  and nested ``ConstantReference`` elements with cycle detection) into native Python
+  ``int | float | bool | str | list | dict | None`` values.
+* ``resolve_compu_method(compu_method, workspace)`` & ``rational_to_scaling(coeffs)`` &
+  ``extract_unit_display_name(unit)``: Resolves AUTOSAR ``CompuMethod`` definitions (``LINEAR``,
+  ``RAT_FUNC``, ``TEXTTABLE``, ``BITFIELD_TEXTTABLE``, ``SCALE_LINEAR_AND_TEXTTABLE``,
+  ``SCALE_RATIONAL_AND_TEXTTABLE``, and ``IDENTICAL``) into exact integer rational scaling
+  segments (``RationalScalingInfo``), value-table entries (``ValueTableEntry``), and unit display
+  names.

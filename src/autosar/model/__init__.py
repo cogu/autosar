@@ -34,6 +34,15 @@ from autosar.model.component import (
 )
 from autosar.model.exception import ModelError, ModelValidationError
 from autosar.model.implementation import ImplementationModel, MemberSpec, Node
+from autosar.model.value_evaluator import (
+    RationalScalingInfo,
+    ResolvedCompuMethod,
+    ValueTableEntry,
+    evaluate_value,
+    extract_unit_display_name,
+    rational_to_scaling,
+    resolve_compu_method,
+)
 
 __all__ = [
     "BitfieldConstant",
@@ -48,9 +57,11 @@ __all__ = [
     "Node",
     "OptionalMemberMacro",
     "RangeConstant",
+    "RationalScalingInfo",
     "ResolvedApplicationError",
     "ResolvedArgument",
     "ResolvedCData",
+    "ResolvedCompuMethod",
     "ResolvedDataElement",
     "ResolvedInitValue",
     "ResolvedIrv",
@@ -67,4 +78,9 @@ __all__ = [
     "ResolvedTriggerAccess",
     "ResolvedVariableAccess",
     "SymbolRemap",
+    "ValueTableEntry",
+    "evaluate_value",
+    "extract_unit_display_name",
+    "rational_to_scaling",
+    "resolve_compu_method",
 ]

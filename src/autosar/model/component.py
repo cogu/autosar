@@ -6,6 +6,7 @@ cfile-free intermediate representation suitable for both RTE contract-phase head
 generation (autosar.generator) and downstream tools such as py-apx.
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any
 from autosar.xml import Workspace
@@ -15,12 +16,19 @@ import autosar.model.element as rte_element
 from autosar.model.exception import ModelValidationError
 from autosar.model.implementation import ImplementationModel
 from autosar.model.value_evaluator import (
+    ResolvedCompuMethod,
+    evaluate_value,
     extract_bitfield_metrics,
     extract_closed_limits,
     extract_scalar_value,
+    find_compu_method_for_type,
+    find_data_constraint_for_type,
     get_literal_suffix,
     is_valid_c_identifier,
+    resolve_compu_method,
 )
+
+_DataTypeMappingRef = str | ar_element.BaseRef | ar_element.DataTypeMappingSet
 
 _ENUM_COMPU_CATEGORIES = {
     "TEXTTABLE",
@@ -425,6 +433,7 @@ class ComponentModel:  # pylint: disable=too-many-instance-attributes
         workspace: Workspace,
         swc: ar_element.AtomicSoftwareComponentType,
         impl_model: ImplementationModel | None = None,
+        data_type_mapping_refs: _DataTypeMappingRef | Sequence[_DataTypeMappingRef] | None = None,
     ) -> None:
         self.workspace = workspace
         self.xml_swc = swc
@@ -439,6 +448,12 @@ class ComponentModel:  # pylint: disable=too-many-instance-attributes
         self.supports_multiple_instantiation = bool(
             self.internal_behavior is not None and self.internal_behavior.supports_multiple_instantiation
         )
+        if data_type_mapping_refs is None:
+            self._extra_data_type_mapping_refs: tuple[_DataTypeMappingRef, ...] = ()
+        elif isinstance(data_type_mapping_refs, (str, ar_element.BaseRef, ar_element.DataTypeMappingSet)):
+            self._extra_data_type_mapping_refs = (data_type_mapping_refs,)
+        else:
+            self._extra_data_type_mapping_refs = tuple(data_type_mapping_refs)
 
         # Mapping tables resolved from DataTypeMappingSets
         self.app_to_impl_map: dict[str, str] = {}
@@ -478,9 +493,61 @@ class ComponentModel:  # pylint: disable=too-many-instance-attributes
         workspace: Workspace,
         swc: ar_element.AtomicSoftwareComponentType,
         impl_model: ImplementationModel | None = None,
+        data_type_mapping_refs: _DataTypeMappingRef | Sequence[_DataTypeMappingRef] | None = None,
     ) -> "ComponentModel":
         """Build and validate a ComponentModel from an XML AtomicSoftwareComponentType."""
-        return cls(workspace, swc, impl_model)
+        return cls(workspace, swc, impl_model, data_type_mapping_refs=data_type_mapping_refs)
+
+    def find_compu_method(
+        self,
+        impl_type: rte_element.ImplementationType | None,
+        app_type: ar_element.ApplicationDataType | None = None,
+    ) -> ar_element.CompuMethod | None:
+        """Look up the XML :class:`~autosar.xml.element.CompuMethod` associated with a data type."""
+        return find_compu_method_for_type(self.workspace, impl_type, app_type)
+
+    def find_data_constraint(
+        self,
+        impl_type: rte_element.ImplementationType | None,
+        app_type: ar_element.ApplicationDataType | None = None,
+    ) -> ar_element.DataConstraint | None:
+        """Look up the XML :class:`~autosar.xml.element.DataConstraint` associated with a data type."""
+        return find_data_constraint_for_type(self.workspace, impl_type, app_type)
+
+    def get_type_compu_method(
+        self,
+        impl_type: rte_element.ImplementationType | None,
+        app_type: ar_element.ApplicationDataType | None = None,
+        *,
+        max_denominator: int = 1_000_000,
+    ) -> ResolvedCompuMethod | None:
+        """Resolve a data type's :class:`~autosar.xml.element.CompuMethod` into scaling, value-table,
+        and unit metadata."""
+        compu_method = self.find_compu_method(impl_type, app_type)
+        if compu_method is None:
+            return None
+        return resolve_compu_method(compu_method, self.workspace, max_denominator=max_denominator)
+
+    def get_type_limits(
+        self,
+        impl_type: rte_element.ImplementationType | None,
+        app_type: ar_element.ApplicationDataType | None = None,
+    ) -> tuple[int | float | None, int | float | None]:
+        """Extract closed internal ``(lower_limit, upper_limit)`` bounds from a data type's DataConstraint."""
+        data_constr = self.find_data_constraint(impl_type, app_type)
+        if data_constr is None:
+            return None, None
+        compu = self.find_compu_method(impl_type, app_type)
+        return extract_closed_limits(data_constr, compu, impl_type)
+
+    def evaluate_init_value(self, data_element: ResolvedDataElement) -> Any:
+        """Recursively evaluate a port data element's ``init_value`` into native Python values."""
+        return evaluate_value(
+            data_element.init_value,
+            self.workspace,
+            impl_type=data_element.impl_type,
+            app_type=data_element.app_type,
+        )
 
     def _resolve(self) -> None:
         self._load_data_type_mappings()
@@ -515,19 +582,28 @@ class ComponentModel:  # pylint: disable=too-many-instance-attributes
                     )
                     port.port_arg_values.append(ResolvedPortArgValue(impl_type=impl_type, value=pdav.value))
 
+    def _apply_data_type_mapping_set(self, mapping_set: ar_element.DataTypeMappingSet) -> None:
+        for dt_map in mapping_set.data_type_maps:
+            if dt_map.appl_data_type_ref is not None and dt_map.impl_data_type_ref is not None:
+                self.app_to_impl_map[str(dt_map.appl_data_type_ref)] = str(dt_map.impl_data_type_ref)
+        for mode_map in mapping_set.mode_request_type_maps:
+            if mode_map.mode_group_ref is not None and mode_map.implementation_data_type_ref is not None:
+                self.mode_to_impl_map[str(mode_map.mode_group_ref)] = str(mode_map.implementation_data_type_ref)
+
     def _load_data_type_mappings(self) -> None:
-        if self.internal_behavior is None:
-            return
-        for mapping_ref in self.internal_behavior.data_type_mapping:
-            mapping_set = self.workspace.find(str(mapping_ref))
+        sources: list[_DataTypeMappingRef] = []
+        if self.internal_behavior is not None:
+            sources.extend(self.internal_behavior.data_type_mapping)
+        sources.extend(self._extra_data_type_mapping_refs)
+
+        for source in sources:
+            if isinstance(source, ar_element.DataTypeMappingSet):
+                mapping_set: Any = source
+            else:
+                mapping_set = self.workspace.find(str(source))
             if not isinstance(mapping_set, ar_element.DataTypeMappingSet):
-                raise ModelValidationError(f"Invalid DataTypeMappingSet reference: '{mapping_ref}'")
-            for dt_map in mapping_set.data_type_maps:
-                if dt_map.appl_data_type_ref is not None and dt_map.impl_data_type_ref is not None:
-                    self.app_to_impl_map[str(dt_map.appl_data_type_ref)] = str(dt_map.impl_data_type_ref)
-            for mode_map in mapping_set.mode_request_type_maps:
-                if mode_map.mode_group_ref is not None and mode_map.implementation_data_type_ref is not None:
-                    self.mode_to_impl_map[str(mode_map.mode_group_ref)] = str(mode_map.implementation_data_type_ref)
+                raise ModelValidationError(f"Invalid DataTypeMappingSet reference: '{source}'")
+            self._apply_data_type_mapping_set(mapping_set)
 
     def _record_type_prefix(self, xml_ref: str, prefix: str) -> None:
         prefixes = self.type_prefixes.setdefault(xml_ref, [])

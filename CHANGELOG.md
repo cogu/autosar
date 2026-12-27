@@ -5,6 +5,27 @@ For legacy `v0.4.x` releases, see the `maintenance/0.4` branch.
 
 ## [Unreleased]
 
+### Added
+
+* Composite `ValueSpecification` evaluation in `autosar.model.value_evaluator` (re-exported from
+  `autosar.model`):
+  * Added `evaluate_value()` to recursively evaluate `NumericalValueSpecification`,
+    `TextValueSpecification` (distinguishing character/string literals from `TEXTTABLE` enum
+    labels), `ArrayValueSpecification` (including multi-dimensional arrays),
+    `RecordValueSpecification`, `ApplicationValueSpecification`,
+    `NotAvailableValueSpecification`, and nested `ConstantReference` trees (with cycle detection)
+    into native Python `int | float | bool | str | list | dict | None` values.
+  * Added `CompuMethod` and `Unit` resolution helpers (`resolve_compu_method()`,
+    `rational_to_scaling()`, `extract_unit_display_name()`, `ResolvedCompuMethod`,
+    `RationalScalingInfo`, and `ValueTableEntry`) to extract exact reduced integer rational scaling
+    factors, offsets, value-table ranges, and unit display names.
+* Software component metadata and mapping helpers on `autosar.model.ComponentModel`:
+  * Added optional `data_type_mapping_refs` parameter to `ComponentModel.__init__()` and
+    `ComponentModel.from_xml()` for SWCs without an `SwcInternalBehavior` attaching a
+    `DataTypeMappingSet`.
+  * Added `evaluate_init_value()`, `get_type_compu_method()`, `get_type_limits()`,
+    `find_compu_method()`, and `find_data_constraint()` helpers.
+
 ## [v0.5.13] - 2026-12-23
 
 ### Added
