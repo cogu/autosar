@@ -922,16 +922,23 @@ class TestComponentModelSwcHelpers(unittest.TestCase):
 
         sr_if = ar_element.SenderReceiverInterface("NodeConfig_I")
         de = sr_if.create_data_element("Config", type_ref=idt_cfg.ref())
+        de_mode = sr_if.create_data_element("Mode", type_ref=idt_mode_alias.ref())
         pkgs["iface"].append(sr_if)
 
         swc = ar_element.ApplicationSoftwareComponentType("ConfigProvider")
         swc.create_provide_port(
             "NodeConfig",
             sr_if,
-            com_spec=ar_element.NonqueuedSenderComSpec(
-                data_element_ref=de.ref(),
-                init_value=ar_element.ConstantReference(cs_cfg.ref()),
-            ),
+            com_spec=[
+                ar_element.NonqueuedSenderComSpec(
+                    data_element_ref=de.ref(),
+                    init_value=ar_element.ConstantReference(cs_cfg.ref()),
+                ),
+                ar_element.NonqueuedSenderComSpec(
+                    data_element_ref=de_mode.ref(),
+                    init_value=ar_element.TextValueSpecification(value="RUN"),
+                ),
+            ],
         )
         pkgs["swc"].append(swc)
 
@@ -941,6 +948,11 @@ class TestComponentModelSwcHelpers(unittest.TestCase):
             comp.evaluate_init_value(port_de),
             {"Enabled": True, "Mode": 1, "Name": "MainNode"},
         )
+
+        # Scalar init value on multi-hop RefType (ModeAlias_T -> Mode_T -> uint8) resolves via find_compu_method
+        self.assertEqual(len(comp.init_values), 1)
+        self.assertEqual(comp.init_values[0].macro_name, "Rte_InitValue_NodeConfig_Mode")
+        self.assertEqual(comp.init_values[0].value, 1)
 
         # RefType chain lookup for ModeAlias_T -> Mode_T finds CM_Mode and DC_Mode
         mode_alias_model = comp.impl_model.create_from_element(idt_mode_alias)

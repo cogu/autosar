@@ -1531,11 +1531,7 @@ class ComponentModel:  # pylint: disable=too-many-instance-attributes
                     resolved_t = de.impl_type.resolve()
                     if not isinstance(resolved_t, rte_element.ScalarType):
                         continue
-                    compu_ref = de.impl_type.compu_method_ref
-                    if compu_ref is None and isinstance(de.app_type, ar_element.ApplicationPrimitiveDataType):
-                        cond = _get_first_cond(de.app_type.sw_data_def_props)
-                        compu_ref = str(cond.compu_method_ref) if (cond and cond.compu_method_ref) else None
-                    compu = self._lookup_compu_method(compu_ref)
+                    compu = self.find_compu_method(de.impl_type, de.app_type)
                     val = extract_scalar_value(de.init_value, self.workspace, compu, de.impl_type)
                     if val is not None:
                         key = (port.name, de.name)
