@@ -5,6 +5,8 @@ For legacy `v0.4.x` releases, see the `maintenance/0.4` branch.
 
 ## [Unreleased]
 
+## [v0.5.14] - 2026-12-27
+
 ### Added
 
 * Composite `ValueSpecification` evaluation in `autosar.model.value_evaluator` (re-exported from
