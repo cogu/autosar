@@ -178,9 +178,12 @@ Key resolved collections on ``ComponentModel``:
   * ``comp.application_errors`` (``RTE_E_*`` per ``[SWS_Rte_02575]``)
   * ``comp.optional_member_macros`` (``Rte_IsAvailable_*`` / ``Rte_SetAvailable_*``)
 
-* **Runnables & Access Points** (``comp.runnables``): Explicit/implicit S/R accesses, synchronous
-  and asynchronous C/S calls, mode reads/switches, parameter accesses, IRV accesses, external
-  triggers, and exclusive areas.
+* **Runnables, Events & Access Points** (``comp.runnables``, ``comp.events``,
+  ``comp.mode_switch_events``): Explicit/implicit S/R accesses, synchronous and asynchronous C/S
+  calls, mode reads/switches, parameter accesses, IRV accesses, external triggers, exclusive areas,
+  and resolved RTE events (``InitEvent``, ``TimingEvent``, ``DataReceivedEvent``,
+  ``SwcModeSwitchEvent`` with ``ON_ENTRY``/``ON_EXIT``/``ON_TRANSITION`` and ``disabled_modes``,
+  ``OperationInvokedEvent``, and ``ExternalTriggerOccurredEvent``).
 
 Value Evaluation Helpers (``autosar.model.value_evaluator``)
 ------------------------------------------------------------

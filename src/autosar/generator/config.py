@@ -51,6 +51,7 @@ class GeneratorConfig:  # pylint: disable=too-many-instance-attributes
     use_memmap: bool = False
     generate_memmap_stubs: bool = False
     emit_impl_type_limits: bool = False
+    generate_test_doubles: bool = False
 
     @classmethod
     def standalone(
@@ -59,6 +60,7 @@ class GeneratorConfig:  # pylint: disable=too-many-instance-attributes
         platform: PlatformProfile | None = None,
         *,
         emit_impl_type_limits: bool = False,
+        generate_test_doubles: bool = False,
     ) -> "GeneratorConfig":
         """Create a config generating all standalone base headers (Platform_Types, Std_Types, ComStack_Types, Rte)."""
         return cls(
@@ -69,6 +71,7 @@ class GeneratorConfig:  # pylint: disable=too-many-instance-attributes
             generate_comstack_types=True,
             generate_rte_header=True,
             emit_impl_type_limits=emit_impl_type_limits,
+            generate_test_doubles=generate_test_doubles,
         )
 
     @classmethod
@@ -78,6 +81,7 @@ class GeneratorConfig:  # pylint: disable=too-many-instance-attributes
         platform: PlatformProfile | None = None,
         *,
         emit_impl_type_limits: bool = False,
+        generate_test_doubles: bool = False,
     ) -> "GeneratorConfig":
         """Create a config that skips all base headers so vendor-provided BSW headers are used."""
         return cls(
@@ -88,4 +92,5 @@ class GeneratorConfig:  # pylint: disable=too-many-instance-attributes
             generate_comstack_types=False,
             generate_rte_header=False,
             emit_impl_type_limits=emit_impl_type_limits,
+            generate_test_doubles=generate_test_doubles,
         )

@@ -20,6 +20,7 @@ from autosar.generator.config import (
 from autosar.generator.contract_phase import ContractPhaseGenerator
 from autosar.generator.data_handle_generator import DataHandleGenerator
 from autosar.generator.memmap_generator import MemMapGenerator
+from autosar.generator.test_double_generator import TestDoubleGenerator
 from autosar.generator.type_generator import TypeGenerator
 
 __all__ = [
@@ -38,5 +39,6 @@ __all__ = [
     "PlatformTypesGenerator",
     "RteHeaderGenerator",
     "StdTypesGenerator",
+    "TestDoubleGenerator",
     "TypeGenerator",
 ]

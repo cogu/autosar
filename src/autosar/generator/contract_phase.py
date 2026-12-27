@@ -12,6 +12,7 @@ from autosar.generator.base_headers import BaseHeaderGenerator
 from autosar.generator.config import GeneratorConfig
 from autosar.generator.data_handle_generator import DataHandleGenerator
 from autosar.generator.memmap_generator import MemMapGenerator
+from autosar.generator.test_double_generator import TestDoubleGenerator
 from autosar.generator.type_generator import TypeGenerator
 from autosar.model.component import ComponentModel
 from autosar.model.implementation import ImplementationModel
@@ -83,5 +84,10 @@ class ContractPhaseGenerator:
                 written.append(memmap_gen.write_rte_memmap(dest_dir))
             for comp in self.components:
                 written.append(memmap_gen.write_swc_memmap(comp, dest_dir))
+
+        # 6. Optional RTE Test Double files (Rte_<SWC>_Test.h and Rte_<SWC>_Test.c)
+        if self.config.generate_test_doubles:
+            for comp in self.components:
+                written.extend(TestDoubleGenerator(comp, config=self.config).write_files(dest_dir))
 
         return written

@@ -288,6 +288,7 @@ class ResolvedCData:
     impl_type: rte_element.ImplementationType
     app_type: ar_element.ApplicationDataType | None = None
     kind: str = "SHARED"  # "SHARED", "PER_INSTANCE", or "CONSTANT"
+    init_value: Any = None
 
 
 @dataclass
@@ -367,6 +368,98 @@ class ResolvedTriggerAccess:
 
     port_name: str
     trigger_name: str
+
+
+@dataclass(frozen=True)
+class ResolvedDisabledMode:
+    """Resolved mode disabling condition (DISABLED-MODE-IREF) on an RTE event."""
+
+    port_name: str
+    mode_group_prototype_name: str
+    mode_name: str
+    mode_group: ResolvedModeGroup | None = None
+
+
+@dataclass(frozen=True)
+class ResolvedInitEvent:
+    """Resolved InitEvent triggering a runnable during SWC initialization."""
+
+    name: str
+    runnable_name: str
+    runnable_symbol: str
+
+
+@dataclass(frozen=True)
+class ResolvedTimingEvent:
+    """Resolved periodic TimingEvent triggering a runnable."""
+
+    name: str
+    runnable_name: str
+    runnable_symbol: str
+    period: float
+    offset: float = 0.0
+    disabled_modes: tuple[ResolvedDisabledMode, ...] = ()
+
+
+@dataclass(frozen=True)
+class ResolvedDataReceivedEvent:
+    """Resolved DataReceivedEvent triggering a runnable on require S/R data arrival."""
+
+    name: str
+    runnable_name: str
+    runnable_symbol: str
+    port_name: str
+    data_element_name: str
+    disabled_modes: tuple[ResolvedDisabledMode, ...] = ()
+
+
+@dataclass(frozen=True)
+class ResolvedModeSwitchEvent:  # pylint: disable=too-many-instance-attributes
+    """Resolved SwcModeSwitchEvent triggering a runnable on mode entry, exit, or transition."""
+
+    name: str
+    runnable_name: str
+    runnable_symbol: str
+    port_name: str
+    mode_group_prototype_name: str
+    mode_group: ResolvedModeGroup
+    activation: ar_enum.ModeActivationKind
+    mode_name: str
+    target_mode_name: str | None = None
+    disabled_modes: tuple[ResolvedDisabledMode, ...] = ()
+
+
+@dataclass(frozen=True)
+class ResolvedOperationInvokedEvent:
+    """Resolved OperationInvokedEvent binding a server runnable to a Client-Server operation."""
+
+    name: str
+    runnable_name: str
+    runnable_symbol: str
+    port_name: str
+    operation_name: str
+
+
+@dataclass(frozen=True)
+class ResolvedExternalTriggerEvent:
+    """Resolved ExternalTriggerOccurredEvent triggering a runnable from a require trigger port."""
+
+    name: str
+    runnable_name: str
+    runnable_symbol: str
+    port_name: str
+    trigger_name: str
+    disabled_modes: tuple[ResolvedDisabledMode, ...] = ()
+
+
+ResolvedRteEvent = (
+    ResolvedInitEvent
+    | ResolvedTimingEvent
+    | ResolvedDataReceivedEvent
+    | ResolvedModeSwitchEvent
+    | ResolvedOperationInvokedEvent
+    | ResolvedExternalTriggerEvent
+)
 
 
 @dataclass
@@ -483,6 +576,8 @@ class ComponentModel:  # pylint: disable=too-many-instance-attributes
         self.irvs: list[ResolvedIrv] = []
         self.exclusive_areas: list[str] = []
         self.runnables: list[ResolvedRunnable] = []
+        self.events: list[ResolvedRteEvent] = []
+        self.mode_switch_events: list[ResolvedModeSwitchEvent] = []
         self.implicit_data_handles: list[tuple[rte_element.ImplementationType, bool]] = []
 
         self._resolve()
@@ -555,6 +650,7 @@ class ComponentModel:  # pylint: disable=too-many-instance-attributes
         self._resolve_port_api_options()
         self._resolve_internal_behavior_data()
         self._resolve_runnables()
+        self._resolve_events()
         self._extract_symbol_remaps()
         self._extract_compu_and_range_constants()
         self._extract_optional_member_macros()
@@ -896,7 +992,9 @@ class ComponentModel:  # pylint: disable=too-many-instance-attributes
             for proto in params:
                 _check_not_c_enum_qualifier(proto.sw_data_def_props, f"{self.name}.{proto.name}")
                 impl_type, app_type = self._resolve_autosar_data_type(proto.type_ref, f"{self.name}.{proto.name}")
-                self.cdata_params.append(ResolvedCData(proto.name, impl_type, app_type, kind=kind))
+                self.cdata_params.append(
+                    ResolvedCData(proto.name, impl_type, app_type, kind=kind, init_value=proto.init_value)
+                )
 
         for proto in ib.static_memory:
             _check_not_c_enum_qualifier(proto.sw_data_def_props, f"{self.name}.{proto.name}")
@@ -968,6 +1066,8 @@ class ComponentModel:  # pylint: disable=too-many-instance-attributes
         initial_mode: str | None = None
         if group.initial_mode_ref is not None:
             init_obj = self.workspace.find(str(group.initial_mode_ref))
+            if init_obj is None:
+                init_obj = group.find(str(group.initial_mode_ref))
             if isinstance(init_obj, ar_element.ModeDeclaration):
                 initial_mode = init_obj.name
 
@@ -1317,6 +1417,109 @@ class ComponentModel:  # pylint: disable=too-many-instance-attributes
             self._populate_runnable_modes_and_triggers(runnable, resolved_run)
             self._populate_runnable_params_irvs_eas(runnable, resolved_run, irv_by_name, cdata_by_name)
             self.runnables.append(resolved_run)
+
+    def _resolve_disabled_modes(
+        self,
+        disabled_modes: list[ar_element.RModeInAtomicSwcInstanceRef],
+    ) -> tuple[ResolvedDisabledMode, ...]:
+        result: list[ResolvedDisabledMode] = []
+        for dm in disabled_modes:
+            port = self._find_port(dm.context_port_ref)
+            if port is None or dm.target_mode_declaration_ref is None:
+                continue
+            mg_proto = (
+                self._resolve_ref_name(dm.context_mode_declaration_group_prototype_ref)
+                if dm.context_mode_declaration_group_prototype_ref is not None
+                else (port.mode_group_prototype_name or "")
+            )
+            mode_name = self._resolve_ref_name(dm.target_mode_declaration_ref)
+            result.append(ResolvedDisabledMode(port.name, mg_proto, mode_name, port.mode_group))
+        return tuple(result)
+
+    def _resolve_events(self) -> None:  # pylint: disable=too-many-branches,too-many-locals
+        ib = self.internal_behavior
+        if ib is None:
+            return
+        run_by_name = {r.name: r for r in self.runnables}
+        for event in ib.event:
+            if event.start_on_event_ref is None:
+                continue
+            run_name = self._resolve_ref_name(event.start_on_event_ref)
+            runnable = run_by_name.get(run_name)
+            run_symbol = runnable.symbol if runnable is not None else run_name
+            disabled = self._resolve_disabled_modes(event.disabled_modes)
+
+            if isinstance(event, ar_element.InitEvent):
+                self.events.append(ResolvedInitEvent(event.name, run_name, run_symbol))
+            elif isinstance(event, ar_element.TimingEvent):
+                period = float(event.period) if event.period is not None else 0.0
+                offset = float(event.offset) if event.offset is not None else 0.0
+                self.events.append(ResolvedTimingEvent(event.name, run_name, run_symbol, period, offset, disabled))
+            elif isinstance(event, ar_element.DataReceivedEvent):
+                if event.data is None:
+                    continue
+                port = self._find_port(event.data.context_port_ref)
+                if port is None or event.data.target_data_element_ref is None:
+                    continue
+                de_name = self._resolve_ref_name(event.data.target_data_element_ref)
+                self.events.append(
+                    ResolvedDataReceivedEvent(event.name, run_name, run_symbol, port.name, de_name, disabled)
+                )
+            elif isinstance(event, ar_element.SwcModeSwitchEvent):
+                if event.mode is None or event.activation is None:
+                    continue
+                if isinstance(event.mode, tuple):
+                    first_iref, second_iref = event.mode
+                else:
+                    first_iref, second_iref = event.mode, None
+                port = self._find_port(first_iref.context_port_ref)
+                if port is None or port.mode_group is None or first_iref.target_mode_declaration_ref is None:
+                    continue
+                mg_proto = (
+                    self._resolve_ref_name(first_iref.context_mode_declaration_group_prototype_ref)
+                    if first_iref.context_mode_declaration_group_prototype_ref is not None
+                    else (port.mode_group_prototype_name or port.mode_group.name)
+                )
+                mode_name = self._resolve_ref_name(first_iref.target_mode_declaration_ref)
+                target_mode_name = (
+                    self._resolve_ref_name(second_iref.target_mode_declaration_ref)
+                    if (second_iref is not None and second_iref.target_mode_declaration_ref is not None)
+                    else None
+                )
+                ms_evt = ResolvedModeSwitchEvent(
+                    name=event.name,
+                    runnable_name=run_name,
+                    runnable_symbol=run_symbol,
+                    port_name=port.name,
+                    mode_group_prototype_name=mg_proto,
+                    mode_group=port.mode_group,
+                    activation=event.activation,
+                    mode_name=mode_name,
+                    target_mode_name=target_mode_name,
+                    disabled_modes=disabled,
+                )
+                self.events.append(ms_evt)
+                self.mode_switch_events.append(ms_evt)
+            elif isinstance(event, ar_element.OperationInvokedEvent):
+                if event.operation is None or event.operation.target_provided_operation_ref is None:
+                    continue
+                port = self._find_port(event.operation.context_port_ref)
+                if port is None:
+                    continue
+                op_name = self._resolve_ref_name(event.operation.target_provided_operation_ref)
+                self.events.append(
+                    ResolvedOperationInvokedEvent(event.name, run_name, run_symbol, port.name, op_name)
+                )
+            elif isinstance(event, ar_element.ExternalTriggerOccurredEvent):
+                if event.trigger is None or event.trigger.target_trigger_ref is None:
+                    continue
+                port = self._find_port(event.trigger.context_port_ref)
+                if port is None:
+                    continue
+                trig_name = self._resolve_ref_name(event.trigger.target_trigger_ref)
+                self.events.append(
+                    ResolvedExternalTriggerEvent(event.name, run_name, run_symbol, port.name, trig_name, disabled)
+                )
 
     def _populate_runnable_data_accesses(
         self,

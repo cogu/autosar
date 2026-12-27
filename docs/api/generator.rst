@@ -44,3 +44,6 @@ Individual Header Generators
 
 .. autoclass:: autosar.generator.memmap_generator.MemMapGenerator
    :members:
+
+.. autoclass:: autosar.generator.test_double_generator.TestDoubleGenerator
+   :members:

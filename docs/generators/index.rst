@@ -22,6 +22,7 @@ Architecture Overview
             ▼
     autosar.generator  (powered by cfile)
       ├── ContractPhaseGenerator  ──► Full SWC contract-phase header bundle
+      ├── TestDoubleGenerator     ──► Pure-C99 RTE unit-test double (Rte_<SWC>_Test.h/.c)
       ├── TypeGenerator           ──► Standalone Rte_Type.h / C99 type headers
       └── BaseHeaderGenerator     ──► Standalone Platform_Types.h, Std_Types.h, Rte.h
 
@@ -43,6 +44,11 @@ exported in ``autosar.generator`` for advanced custom pipelines):
      - **User-facing**
      - High-level facade generating a complete AUTOSAR RTE contract-phase header bundle for one or
        more SWCs (:doc:`contract_phase`).
+   * - :class:`~autosar.generator.TestDoubleGenerator`
+     - **User-facing**
+     - Generates portable, framework-agnostic ISO C99 RTE test doubles (``Rte_<SWC>_Test.h`` and
+       ``Rte_<SWC>_Test.c``) with ARXML scalar/composite init values, spies, stubs, queued FIFOs,
+       and mode transitions (:doc:`test_double`).
    * - :class:`~autosar.generator.TypeGenerator`
      - **User-facing (standalone)**
      - Generates ``Rte_Type.h`` (or any C99 typedef header) directly from an
@@ -72,3 +78,4 @@ exported in ``autosar.generator`` for advanced custom pipelines):
 
    type_generator
    contract_phase
+   test_double
