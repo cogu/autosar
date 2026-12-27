@@ -8,23 +8,26 @@ For legacy `v0.4.x` releases, see the `maintenance/0.4` branch.
 ### Added
 
 * Pure-C99 RTE Test Double Generator (`autosar.generator.TestDoubleGenerator`):
-  * Generates portable, test-framework-agnostic `Rte_<SWC>_Test.h` and `Rte_<SWC>_Test.c`
-    companion files using a hybrid `Rte_Test_<SWC>_State` struct + `Rte_Test_<SWC>_*` helper API
-    (also enabled via `GeneratorConfig(generate_test_doubles=True)` in `ContractPhaseGenerator`).
-  * Initializes all scalar and composite (struct, array, string) ARXML `initValue`s on `Reset()`,
-    and implements non-queued S/R ("last is best" spies + fault injection + write callbacks),
-    queued S/R FIFOs, ModeSwitch ports and `TransitionMode_*` lifecycle transitions, Client/Server
-    stubs/spies/callbacks, `Prm`/`CData`, `Pim`, `Irv`, `Trigger`, `Enter`/`Exit` balance checks,
-    indirect port handles, and multi-instantiation `Rte_Test_<SWC>_Context` isolation.
-  * Added shared ISO C99 constant initializer builder (`autosar.generator._c_initializer`) built on
-    `cfile` initializers and string literals.
-* Resolved RTE events on `autosar.model.ComponentModel`:
-  * Added `ComponentModel.events`, `ComponentModel.mode_switch_events`, and frozen event models
-    (`ResolvedInitEvent`, `ResolvedTimingEvent`, `ResolvedDataReceivedEvent`,
-    `ResolvedModeSwitchEvent`, `ResolvedOperationInvokedEvent`, `ResolvedExternalTriggerEvent`,
-    and `ResolvedDisabledMode`), plus `ResolvedCData.init_value`.
+  * Generates test-framework-agnostic `Rte_<SWC>_Test.h` and `Rte_<SWC>_Test.c` files with a
+    hybrid `Rte_Test_<SWC>_State` struct and `Rte_Test_<SWC>_*` helper API.
+  * Can be invoked standalone or via `GeneratorConfig(generate_test_doubles=True)` in
+    `ContractPhaseGenerator`.
+  * Initializes scalar and composite (struct, array, string) ARXML `initValue` entries on
+    `Reset()`.
+  * Supports Sender/Receiver ports (non-queued "last is best" spies, fault injection, write
+    callbacks, and queued FIFOs).
+  * Supports Client/Server stubs, spies, and callbacks (`GetIn_*`, `SetOut_*`, `SetCallback_*`),
+    plus ModeSwitch ports with `TransitionMode_*` runnable dispatch.
+  * Supports `Prm`/`CData`, `Pim`, `Irv`, `Trigger`, `Enter`/`Exit` balance checks, indirect
+    port handles, and multi-instantiation `Rte_Test_<SWC>_Context` isolation.
   * Added user guide [docs/generators/test_double.rst](docs/generators/test_double.rst) and API
-    reference documentation for `TestDoubleGenerator`.
+    reference documentation.
+* Resolved RTE events on `autosar.model.ComponentModel`:
+  * Added `ComponentModel.events` and `ComponentModel.mode_switch_events` with frozen event
+    models (`ResolvedInitEvent`, `ResolvedTimingEvent`, `ResolvedDataReceivedEvent`,
+    `ResolvedModeSwitchEvent`, `ResolvedOperationInvokedEvent`, `ResolvedExternalTriggerEvent`,
+    and `ResolvedDisabledMode`).
+  * Added `ResolvedCData.init_value` for local calibration parameter initial values.
 
 ### Changed
 
