@@ -271,7 +271,7 @@ class TestResolvedEventsAndModes(unittest.TestCase):
         self.assertEqual(trans_ev.target_mode_name, "RUN")
 
 
-class TestTestDoubleGeneratorC99Execution(unittest.TestCase):
+class TestDoubleGeneratorC99Execution(unittest.TestCase):
 
     @unittest.skipIf(_find_c_compiler() is None, "No C99 compiler (cc/gcc/clang) found in PATH")
     def test_demo_system_vehicle_monitor_unmodified_c99_unit_test(self):
