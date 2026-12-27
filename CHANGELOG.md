@@ -16,7 +16,8 @@ For legacy `v0.4.x` releases, see the `maintenance/0.4` branch.
     queued S/R FIFOs, ModeSwitch ports and `TransitionMode_*` lifecycle transitions, Client/Server
     stubs/spies/callbacks, `Prm`/`CData`, `Pim`, `Irv`, `Trigger`, `Enter`/`Exit` balance checks,
     indirect port handles, and multi-instantiation `Rte_Test_<SWC>_Context` isolation.
-  * Added shared ISO C99 constant initializer formatter (`autosar.generator._c_initializer`).
+  * Added shared ISO C99 constant initializer builder (`autosar.generator._c_initializer`) built on
+    `cfile` initializers and string literals.
 * Resolved RTE events on `autosar.model.ComponentModel`:
   * Added `ComponentModel.events`, `ComponentModel.mode_switch_events`, and frozen event models
     (`ResolvedInitEvent`, `ResolvedTimingEvent`, `ResolvedDataReceivedEvent`,
@@ -24,6 +25,11 @@ For legacy `v0.4.x` releases, see the `maintenance/0.4` branch.
     and `ResolvedDisabledMode`), plus `ResolvedCData.init_value`.
   * Added user guide [docs/generators/test_double.rst](docs/generators/test_double.rst) and API
     reference documentation for `TestDoubleGenerator`.
+
+### Changed
+
+* Updated minimum `cfile` dependency to `>=0.5.3` (and CI workflow to `v0.5.3`) to use native
+  `cfile` initializer and string-literal AST nodes.
 
 ## [v0.5.15] - 2026-12-27
 

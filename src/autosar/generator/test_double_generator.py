@@ -10,9 +10,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 import os
 import re
+from typing import TYPE_CHECKING
 import cfile
 import cfile.core
-from autosar.generator._c_initializer import format_c_initializer
+from autosar.generator._c_initializer import build_c_initializer
+
+if TYPE_CHECKING:
+    from autosar.generator._c_initializer import CInitValue
 from autosar.generator.config import GeneratorConfig
 from autosar.model.component import (
     ComponentModel,
@@ -999,43 +1003,43 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
         self._append_helper_impls(code)
         return code
 
-    def _eval_and_format_init(
+    def _eval_and_build_init(
         self,
         init_value: object,
         impl_type: rte_element.ImplementationType,
         app_type: object = None,
-    ) -> tuple[bool, str]:
-        """Evaluate an ARXML init_value and return (is_composite, c_initializer_str)."""
+    ) -> tuple[bool, CInitValue]:
+        """Evaluate an ARXML init_value and return (is_composite, cfile_initializer)."""
         evaluated = evaluate_value(
             init_value,
             self.component.workspace,
             impl_type=impl_type,
             app_type=app_type,  # type: ignore[arg-type]
         )
-        c_init = format_c_initializer(evaluated, impl_type)
+        c_init = build_c_initializer(evaluated, impl_type)
         is_composite = _is_c_array(impl_type) or _is_record_or_union(impl_type)
         return is_composite, c_init
 
-    def _collect_composite_init_constants(self) -> list[tuple[str, str, str]]:
-        result: list[tuple[str, str, str]] = []
+    def _collect_composite_init_constants(self) -> list[tuple[str, str, CInitValue]]:
+        result: list[tuple[str, str, CInitValue]] = []
         for port in self.component.ports:
             if port.interface_kind in ("SENDER_RECEIVER", "NV_DATA", "PARAMETER"):
                 for de in port.data_elements:
                     if de.is_queued or de.init_value is None:
                         continue
-                    is_comp, c_init = self._eval_and_format_init(de.init_value, de.impl_type, de.app_type)
+                    is_comp, c_init = self._eval_and_build_init(de.init_value, de.impl_type, de.app_type)
                     if is_comp:
                         result.append((f"{self.prefix}_Init_{port.name}_{de.name}", de.impl_type.symbol_name, c_init))
         for cdata in self.component.cdata_params:
             if cdata.init_value is None:
                 continue
-            is_comp, c_init = self._eval_and_format_init(cdata.init_value, cdata.impl_type, cdata.app_type)
+            is_comp, c_init = self._eval_and_build_init(cdata.init_value, cdata.impl_type, cdata.app_type)
             if is_comp:
                 result.append((f"{self.prefix}_Init_CData_{cdata.name}", cdata.impl_type.symbol_name, c_init))
         for irv in self.component.irvs:
             if irv.init_value is None:
                 continue
-            is_comp, c_init = self._eval_and_format_init(irv.init_value, irv.impl_type, irv.app_type)
+            is_comp, c_init = self._eval_and_build_init(irv.init_value, irv.impl_type, irv.app_type)
             if is_comp:
                 result.append((f"{self.prefix}_Init_Irv_{irv.name}", irv.impl_type.symbol_name, c_init))
         return result
@@ -1748,7 +1752,7 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
         impl_type: rte_element.ImplementationType,
         app_type: object = None,
     ) -> None:
-        is_comp, c_init = self._eval_and_format_init(init_value, impl_type, app_type)
+        is_comp, c_init = self._eval_and_build_init(init_value, impl_type, app_type)
         if is_comp:
             stmts.append(C.statement(f"(void)memcpy(&{dst_expr}, &{init_const_name}, sizeof({dst_expr}))"))
         else:
@@ -1761,17 +1765,16 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
     ) -> None:
         indirect_ports = [p for p in self.component.ports if p.indirect_api]
         if indirect_ports:
-            pds_inits: list[str] = []
+            pds_inits: list[cfile.core.Initializer] = []
             for port in indirect_ports:
                 pds_entries = self._pds_init_entries_for_port(port, cds_bindings)
                 if pds_entries:
-                    inner = ", ".join(fn for _, fn in pds_entries)
-                    pds_inits.append("{ " + inner + " }")
+                    pds_inits.append(C.struct_initializer([fn for _, fn in pds_entries], multiline=False))
                 else:
-                    pds_inits.append("{ 0U }")
-            cds_init = "{ " + ", ".join(pds_inits) + " }"
+                    pds_inits.append(C.struct_initializer(["0U"], multiline=False))
+            cds_init = C.struct_initializer(pds_inits, multiline=False)
         else:
-            cds_init = "{ 0U }"
+            cds_init = C.struct_initializer(["0U"], multiline=False)
 
         code.append(C.blank())
         code.append(

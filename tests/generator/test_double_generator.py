@@ -12,8 +12,9 @@ import unittest
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
 sys.path.insert(0, os.path.join(REPO_ROOT, "src"))
 
+import cfile  # noqa E402
 import autosar.generator as ar_gen  # noqa E402
-from autosar.generator._c_initializer import format_c_initializer  # noqa E402
+from autosar.generator._c_initializer import build_c_initializer  # noqa E402
 from autosar.model import (  # noqa E402
     ComponentModel,
     ImplementationModel,
@@ -122,16 +123,26 @@ class TestCInitializerFormatting(unittest.TestCase):
         mat_t = model.create_array_type("Mat_T", u16_t, [2, 2])
         rec_t = model.create_record_type("Cfg_T", [("Enabled", bool_t), ("Count", u16_t), ("Tag", str_t)])
 
-        self.assertEqual(format_c_initializer(True, bool_t), "TRUE")
-        self.assertEqual(format_c_initializer(False, bool_t), "FALSE")
-        self.assertEqual(format_c_initializer(42, u16_t), "42U")
-        self.assertEqual(format_c_initializer(1.5, f32_t), "1.5F")
-        self.assertEqual(format_c_initializer("Main\n\"A\"", str_t), '"Main\\n\\"A\\""')
-        self.assertEqual(format_c_initializer([], mat_t), "{ 0 }")
-        self.assertEqual(format_c_initializer([[1, 2], [3, 4]], mat_t), "{ { 1U, 2U }, { 3U, 4U } }")
+        writer = cfile.Writer(cfile.StyleOptions())
+        cf = cfile.CFactory()
+
+        def _render(value: object, impl_type: object) -> str:
+            init = build_c_initializer(value, impl_type)  # type: ignore[arg-type]
+            if isinstance(init, str):
+                return init
+            rendered = writer.write_str(cf.declaration_statement(cf.variable("x", "T"), init))
+            return rendered.split(" = ", 1)[1].rstrip(";")
+
+        self.assertEqual(_render(True, bool_t), "TRUE")
+        self.assertEqual(_render(False, bool_t), "FALSE")
+        self.assertEqual(_render(42, u16_t), "42U")
+        self.assertEqual(_render(1.5, f32_t), "1.5F")
+        self.assertEqual(_render('Main\n"A"', str_t), '"Main\\n\\"A\\""')
+        self.assertEqual(_render([], mat_t), "{0}")
+        self.assertEqual(_render([[1, 2], [3, 4]], mat_t), "{{1U, 2U}, {3U, 4U}}")
         self.assertEqual(
-            format_c_initializer({"Enabled": True, "Count": 7, "Tag": "OK"}, rec_t),
-            '{ TRUE, 7U, "OK" }',
+            _render({"Enabled": True, "Count": 7, "Tag": "OK"}, rec_t),
+            '{TRUE, 7U, "OK"}',
         )
 
 
