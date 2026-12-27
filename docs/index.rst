@@ -9,15 +9,17 @@ Features
 
 * **ARXML Modeling & I/O** (``autosar.xml``): Create, read, and write Classic AUTOSAR 4.x XML
   models using fast ``lxml``-backed :class:`~autosar.xml.Reader` and :class:`~autosar.xml.Writer`
-  classes (:doc:`guide/getting_started`, :doc:`guide/reading_arxml`, :doc:`xml_index`).
+  classes (:doc:`guide/getting_started`, :doc:`guide/reading_arxml`, :doc:`guide/creating_arxml`,
+  :doc:`xml_index`).
 * **Templates & Namespaces** (``autosar.xml.template``): Scale multi-component systems with
   reusable templates, decorators, and TOML-configured package layouts
-  (:doc:`guide/templates_and_namespaces`).
+  (:doc:`concepts/templates_and_namespaces`).
 * **Semantic Model** (``autosar.model``): Resolve type chains, port interfaces, runnables, and
   constants into a validated in-memory model for generators and downstream tools
-  (:doc:`guide/semantic_model`).
-* **RTE Contract-Phase Generator** (``autosar.generator``): Generate compilable C99 SWC contract
-  headers directly from a ``Workspace`` (:doc:`guide/contract_phase_generator`).
+  (:doc:`concepts/semantic_model`).
+* **C99 Code Generators** (``autosar.generator``): Generate standalone C99 type headers and
+  compilable SWC RTE contract-phase headers directly from a ``Workspace`` or standalone model
+  (:doc:`generators/index`, :doc:`generators/contract_phase`).
 
 Supported AUTOSAR Releases
 --------------------------
@@ -47,5 +49,7 @@ Project Links
    :maxdepth: 2
 
    guide/index
+   concepts/index
+   generators/index
    api/index
    xml_index

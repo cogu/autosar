@@ -117,7 +117,7 @@ references could often be passed as bare short names (resolved implicitly by pac
     )
 
 In **v0.5.x**, every AUTOSAR XML complex type is constructed directly from ``autosar.xml.element``
-and appended to a package (or constructed via a reusable ``ElementTemplate[T]`` factory). References
+and attached to a package (or constructed via a reusable ``ElementTemplate[T]`` factory). References
 are typed ``BaseRef`` objects returned by ``.ref()``:
 
 .. code-block:: python
@@ -155,7 +155,7 @@ Software Components, Ports, and Behavior
 Key changes when defining atomic SWCs:
 
 * **Explicit internal behavior**: In v0.4, ``swc.behavior`` was created implicitly. In v0.5,
-  create it explicitly with ``behavior = swc.create_internal_behavior()`` *after* appending ``swc``
+  create it explicitly with ``behavior = swc.create_internal_behavior()`` *after* attaching ``swc``
   to its package (or let ``@swc_template`` / ``ApplicationSwcTemplate`` attach ``swc`` for you).
 * **``BehaviorSettings`` prefixes**: Auto-generated event and access-point short-name prefixes
   (``TMT``, ``IT``, ``REC``, ``SEND``, etc.) are configured on ``workspace.behavior_settings`` (or
@@ -251,7 +251,7 @@ mapping, and idempotency are handled centrally by ``Workspace.apply()``:
     uint8 = SwBaseTypeTemplate("uint8", 8, namespace_name="AUTOSAR_Platform")
     base_type = workspace.apply(uint8)  # Statically typed as SwBaseType; idempotent
 
-See :doc:`templates_and_namespaces` for the full template guide.
+See :doc:`../concepts/templates_and_namespaces` for the full template guide.
 
 RTE Header Generation
 ---------------------
@@ -271,7 +271,7 @@ In **v0.5.x**, semantic resolution and C header generation are cleanly separated
     generator = ar_gen.ContractPhaseGenerator(workspace, [swc], config=config)
     generator.generate("include")
 
-See :doc:`semantic_model` and :doc:`contract_phase_generator` for details.
+See :doc:`../concepts/semantic_model` and :doc:`../generators/contract_phase` for details.
 
 Features Removed or Deferred to Later Milestones
 ------------------------------------------------

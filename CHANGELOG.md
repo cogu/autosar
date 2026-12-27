@@ -24,6 +24,9 @@ For legacy `v0.4.x` releases, see the `maintenance/0.4` branch.
 * Updated docstrings for R23-11 status transitions (`NotAvailableValueSpecification` and
   `OsTaskExecutionEvent` promoted to valid; `HandleTerminationAndRestart` and `ScaleConstraint`
   marked removed/obsolete while retained for backwards compatibility).
+* Reorganized Sphinx documentation into five top-level sections (`User Guide`, `Concepts`,
+  `Code Generators`, `API Reference`, and `XML Element Index`), adding new guides for Workspaces &
+  References and standalone `TypeGenerator` usage.
 
 ## [v0.5.14] - 2026-12-27
 

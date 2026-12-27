@@ -326,8 +326,8 @@ When a file has no schema declaration, it uses the reader's configured default s
 not the revision of the preceding file.
 
 Once loaded into a ``Workspace``, you can pass the model directly into the higher-level
-:doc:`semantic_model` (``ImplementationModel`` / ``ComponentModel``) or the
-:doc:`contract_phase_generator`:
+:doc:`../concepts/semantic_model` (``ImplementationModel`` / ``ComponentModel``) or the
+:doc:`../generators/contract_phase`:
 
 .. code-block:: python
 

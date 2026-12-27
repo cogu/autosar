@@ -170,7 +170,7 @@ Software Component Templates and Decorators
 -------------------------------------------
 
 When building a software component, AUTOSAR XML builders such as ``swc.create_internal_behavior()``
-and ``swc.create_connector(...)`` require the SWC to be **already appended to its package** before
+and ``swc.create_connector(...)`` require the SWC to be **already attached to its package** before
 you populate its ports, behavior, or connectors.
 
 ``SwComponentTemplate`` (and its convenience subclasses ``ApplicationSwcTemplate`` and

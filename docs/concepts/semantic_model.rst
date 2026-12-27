@@ -1,9 +1,33 @@
 Semantic Model (``autosar.model``)
 ==================================
 
-``autosar.xml`` mirrors the raw AUTOSAR XML schema 1:1. While faithful for ARXML serialization,
-consuming raw XML elements directly from a code generator or downstream converter (such as
-``py-apx``) requires repeatedly following references, resolving ``TYPE_REFERENCE`` chains,
+Why Two Models? (``autosar.xml`` vs. ``autosar.model``)
+-------------------------------------------------------
+
+**Python AUTOSAR** intentionally separates its data representation into two distinct layers:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 39 39
+
+   * - Aspect
+     - ``autosar.xml`` (XML / Serialization Model)
+     - ``autosar.model`` (Resolved Semantic Model)
+   * - **Primary goal**
+     - Faithful 1:1 representation of the AUTOSAR XSD schema for lossless ARXML reading and writing.
+     - Validated, resolved in-memory object graph tailored for C code generators and downstream tools.
+   * - **References**
+     - Raw path strings / ``BaseRef`` objects that must be looked up in a ``Workspace``.
+     - Direct Python object links (``TYPE_REFERENCE`` chains followed, ``DataTypeMappingSet`` decoded).
+   * - **Values & Formulas**
+     - Raw XML ``ValueSpecification``, ``CompuMethod``, ``Unit``, and ``DataConstraint`` elements.
+     - Evaluated native Python values, exact rational scaling factors, value tables, and closed limits.
+   * - **XML Dependency**
+     - Tied to ARXML structure and schema revisions (``48``–``52``).
+     - Can be populated from a ``Workspace`` **or** built programmatically without XML (standalone mode).
+
+Consuming raw ``autosar.xml`` elements directly from a code generator or downstream converter
+(such as ``py-apx``) requires repeatedly following references, resolving ``TYPE_REFERENCE`` chains,
 decoding ``DataTypeMappingSet`` tables, evaluating ``CompuMethod`` formulas, and checking
 structural invariants.
 

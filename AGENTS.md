@@ -52,4 +52,19 @@ The entries of the enum IdentifiableSubTypes should be kept sorted.
 
 ## AUTOSAR Specifications
 
-Official AUTOSAR Spefications are found here: ../../Documents/specs/autosar/released
+Official AUTOSAR Specifications are found here: ../../Documents/specs/autosar/released
+
+## About versions
+
+`autosar` uses odd/even minor versioning:
+
+* **Even minor versions** (`0.4.x`, `0.6.x`, `0.8.x`, ...) are **stable tracks**, published to PyPI
+  and updated only when patches are needed.
+* **Odd minor versions** (`0.3.x`, `0.5.x`, `0.7.x`, ...) are **development tracks**, where active
+  feature work happens leading toward the next stable release. Development tracks may introduce
+  breaking API changes at any time and are **not** uploaded to PyPI.
+
+* `autosar v0.5.x` is the active development track on `master`, leading toward stable `v0.6.0`.
+  Planned work is tracked in [BACKLOG.md](BACKLOG.md).
+* `autosar v0.4.x` (the `maintenance/0.4` branch) is the current stable release on PyPI and is only
+  updated if patches are needed.
