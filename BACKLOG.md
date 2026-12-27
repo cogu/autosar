@@ -4,16 +4,6 @@ Planned features, refactoring, and milestones leading up to `autosar v0.6.0` (al
 
 ---
 
-## v0.5.16 — Pure-C99 RTE Test Double Generator (`TestDoubleGenerator`)
-
-See [design/rte_test_double_generator.md](design/rte_test_double_generator.md) for the full design specification.
-
-* [x] Implement `TestDoubleGenerator` (and `GeneratorConfig.generate_test_doubles` integration in `ContractPhaseGenerator`) emitting portable, framework-agnostic C99 `Rte_<SWC>_Test.h` and `Rte_<SWC>_Test.c` companion files using the hybrid `Rte_Test_<SWC>_State` struct + helper API.
-* [x] Support `Rte_Test_<SWC>_Reset()` initializing all scalar and composite (struct/array/string) ARXML `initValue`s via `evaluate_value()`, non-queued S/R ("last is best" spy + fault injection), implicit `Rte_DE_*` buffers, queued FIFOs, C/S stubs/spies/callbacks, ModeSwitch, `Prm`/`CData`, `Pim`, `Irv`, `Trigger`, `Enter`/`Exit` lock-balance checks, and multi-instantiation / indirect port contexts.
-* [x] Add end-to-end CMake C99 compile-and-execute unit test verification and documentation.
-
----
-
 ## v0.6.0 — Stable Release (PyPI)
 
 * [ ] Upgrade `cfile` dependency to stable `cfile>=0.6.0` on PyPI and remove the temporary git-tag install workaround in `.github/workflows/python-package.yml`.

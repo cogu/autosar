@@ -3,7 +3,7 @@
 All notable changes to `autosar` from `v0.5.0` onward are documented in this file.
 For legacy `v0.4.x` releases, see the `maintenance/0.4` branch.
 
-## [Unreleased]
+## [v0.5.16] - 2026-12-27
 
 ### Added
 
