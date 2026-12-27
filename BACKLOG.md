@@ -4,13 +4,6 @@ Planned features, refactoring, and milestones leading up to `autosar v0.6.0` (al
 
 ---
 
-## v0.5.15 — AUTOSAR R23-11 Support
-
-* [x] Add `AUTOSAR_00052.xsd` (R23-11) support in `references/schema/` and `dev_utils/validate_xml.py`.
-* [x] Review R23-11 `SWS_RTE`, `SWS_PlatformTypes`, and `SWS_StandardTypes` deltas against `autosar.xml`, `autosar.model`, and `autosar.generator`.
-
----
-
 ## v0.5.16 — Pure-C99 RTE Test Double Generator (`TestDoubleGenerator`)
 
 See [design/rte_test_double_generator.md](design/rte_test_double_generator.md) for the full design specification.

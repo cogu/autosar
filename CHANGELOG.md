@@ -5,6 +5,8 @@ For legacy `v0.4.x` releases, see the `maintenance/0.4` branch.
 
 ## [Unreleased]
 
+## [v0.5.15] - 2026-12-27
+
 ### Added
 
 * AUTOSAR R23-11 (`AUTOSAR_00052.xsd` / `schema_version=52`) support:
@@ -25,8 +27,8 @@ For legacy `v0.4.x` releases, see the `maintenance/0.4` branch.
   `OsTaskExecutionEvent` promoted to valid; `HandleTerminationAndRestart` and `ScaleConstraint`
   marked removed/obsolete while retained for backwards compatibility).
 * Reorganized Sphinx documentation into five top-level sections (`User Guide`, `Concepts`,
-  `Code Generators`, `API Reference`, and `XML Element Index`), adding new guides for Workspaces &
-  References and standalone `TypeGenerator` usage.
+  `Code Generators`, `API Reference`, and `XML Element Index`), streamlined Getting Started, and
+  added guides for Creating ARXML, Workspaces & References, and standalone `TypeGenerator` usage.
 
 ## [v0.5.14] - 2026-12-27
 
