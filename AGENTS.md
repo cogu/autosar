@@ -48,3 +48,8 @@ Keep the `[Unreleased]` section in `CHANGELOG.md` updated whenever user-facing f
 ## Updating enumeration.py
 
 The entries of the enum IdentifiableSubTypes should be kept sorted.
+
+
+## AUTOSAR Specifications
+
+Official AUTOSAR Spefications are found here: ../../Documents/specs/autosar/released

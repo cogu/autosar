@@ -1518,6 +1518,11 @@ class Reader:
         """
         data: dict[str, Any] = {}
         child_elements = ChildElementMap(xml_element)
+        xml_child = child_elements.get("A-2-L-DISPLAY-TEXT")
+        if xml_child is not None:
+            if isinstance(self.schema_version, int) and self.schema_version < 52:
+                raise ar_exception.VersionError("A-2-L-DISPLAY-TEXT requires schema version 52 (R23-11) or later")
+            data["a2l_display_text"] = xml_child.text
         xml_child = child_elements.get("SHORT-LABEL")
         if xml_child is not None:
             data["label"] = xml_child.text
@@ -7955,7 +7960,11 @@ class Reader:
         """
         xml_child = child_elements.get("DENOMINATOR-CONDITION")
         if xml_child is not None:
-            data["denominator_condition"] = ar_enum.xml_to_enum(ar_enum.DiagnosticDenominatorCondition, xml_child.text)
+            data["denominator_condition"] = ar_enum.xml_to_enum(
+                ar_enum.DiagnosticDenominatorCondition,
+                xml_child.text,
+                self.schema_version,
+            )
 
     def _read_obd_ratio_service_needs(
             self,

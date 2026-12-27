@@ -2,7 +2,7 @@
 from typing import Any
 import abc
 
-DEFAULT_SCHEMA_VERSION = 51
+DEFAULT_SCHEMA_VERSION = 52
 
 
 def split_ref(ref: str) -> list[str] | None:

@@ -207,8 +207,8 @@ class NumericalValueSpecification(ValueSpecification):
 
 
 class NotAvailableValueSpecification(ValueSpecification):
-    """Placeholder value specification indicating an unavailable optional value (draft in AUTOSAR R20-11 /
-    schema 50).
+    """Placeholder value specification indicating an unavailable optional value (promoted from draft to valid in
+    AUTOSAR R23-11 / schema 52).
 
     .. XML Mapping:
        Complex type AR:NOT-AVAILABLE-VALUE-SPECIFICATION

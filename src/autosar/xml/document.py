@@ -11,7 +11,7 @@ class DocumentMeta:
     """Metadata holding the target AUTOSAR XML schema version for a document.
 
     Args:
-        schema_version: AUTOSAR schema revision number (for example ``51`` for R22-11).
+        schema_version: AUTOSAR schema revision number (for example ``52`` for R23-11).
     """
 
     def __init__(self, schema_version: int) -> None:
@@ -79,7 +79,7 @@ class Document(ar_element.PackageCollection, DocumentMeta):
     Args:
         packages: Optional list of root packages to include in the document.
         schema_version: AUTOSAR XML schema revision number (defaults to
-            ``DEFAULT_SCHEMA_VERSION``, currently ``51`` / R22-11).
+            ``DEFAULT_SCHEMA_VERSION``, currently ``52`` / R23-11).
         file_info_comment: Optional :class:`~autosar.xml.element.FileInfoComment`
             (``<FILE-INFO-COMMENT>``).
         admin_data: Optional :class:`~autosar.xml.element.AdminData` (``<ADMIN-DATA>``).

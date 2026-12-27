@@ -75,16 +75,19 @@ class CompuScale(ARObject):
                  mask: int | None = None,
                  inverse_value: CompuConst | int | float | str | None = None,
                  lower_limit_type: ar_enum.IntervalType = ar_enum.IntervalType.CLOSED,
-                 upper_limit_type: ar_enum.IntervalType = ar_enum.IntervalType.CLOSED) -> None:
+                 upper_limit_type: ar_enum.IntervalType = ar_enum.IntervalType.CLOSED,
+                 a2l_display_text: str | None = None) -> None:
         super().__init__()
         # CHOICE(COMPU-SCALE-CONSTANT-CONTENTS, COMPU-SCALE-RATIONAL-FORMULA)
         self.content = content
-        self.lower_limit = lower_limit              # .LOWER-LIMIT
-        self.upper_limit = upper_limit              # .UPPER-LIMIT
+        self.a2l_display_text: str | None = None    # .A-2-L-DISPLAY-TEXT
+        self._assign_optional_strict("a2l_display_text", a2l_display_text, str)
         self.label = label                          # .SHORT-LABEL
         self.symbol = symbol                        # .SYMBOL
         self.desc = desc                            # .DESC
         self.mask = mask                            # .MASK
+        self.lower_limit = lower_limit              # .LOWER-LIMIT
+        self.upper_limit = upper_limit              # .UPPER-LIMIT
         self.inverse_value: CompuConst | None = None  # .COMPU-INVERSE-VALUE
         if inverse_value is not None:
             if isinstance(inverse_value, CompuConst):

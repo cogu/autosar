@@ -40,7 +40,7 @@ def main() -> None:
         "because the tag used for a complex type depends on its position in the XML tree.",
         "See the linked API documentation for the XML schema mapping.",
         "",
-        "The index follows AUTOSAR R22-11 (`AUTOSAR_00051.xsd`). The first release is the earliest",
+        "The index follows AUTOSAR R23-11 (`AUTOSAR_00052.xsd`). The first release is the earliest",
         "tagged library release containing the Python class, not necessarily every tag variant.",
     ]
     for title, description, rows in (

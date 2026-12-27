@@ -13,7 +13,7 @@ import autosar.base as ar_base
 import autosar.xml.document as ar_document
 import autosar.xml.element as ar_element
 import autosar.xml.enumeration as ar_enum
-# import autosar.xml.exception
+import autosar.xml.exception as ar_exception
 
 # Type aliases
 
@@ -182,7 +182,7 @@ class Writer(_XMLWriter):
     """Serializer for Classic AUTOSAR XML (ARXML) documents and standalone elements.
 
     Args:
-        schema_version: Target AUTOSAR XML schema revision number (``48``–``51``;
+        schema_version: Target AUTOSAR XML schema revision number (``48``–``52``;
             defaults to ``DEFAULT_SCHEMA_VERSION``).
     """
 
@@ -1349,6 +1349,10 @@ class Writer(_XMLWriter):
             self._add_content(tag)
             return
         self._add_child(tag)
+        if elem.a2l_display_text is not None:
+            if isinstance(self.schema_version, int) and self.schema_version < 52:
+                raise ar_exception.VersionError("A-2-L-DISPLAY-TEXT requires schema version 52 (R23-11) or later")
+            self._add_content("A-2-L-DISPLAY-TEXT", str(elem.a2l_display_text))
         if elem.label is not None:
             self._add_content("SHORT-LABEL", str(elem.label))
         if elem.symbol is not None:
@@ -6221,7 +6225,10 @@ class Writer(_XMLWriter):
         Writes group AR:OBD-RATIO-DENOMINATOR-NEEDS
         """
         if elem.denominator_condition is not None:
-            self._add_content("DENOMINATOR-CONDITION", ar_enum.enum_to_xml(elem.denominator_condition))
+            self._add_content(
+                "DENOMINATOR-CONDITION",
+                ar_enum.enum_to_xml(elem.denominator_condition, self.schema_version),
+            )
 
     def _write_obd_ratio_service_needs(
             self,

@@ -1906,7 +1906,8 @@ class OperationInvokedEvent(RteEvent):
 
 
 class OsTaskExecutionEvent(RteEvent):
-    """RTE event triggered directly by an OS task activation.
+    """RTE event triggered directly by an OS task activation (promoted from draft to valid in AUTOSAR R23-11 /
+    schema 52).
 
     .. XML Mapping:
        Complex type AR:OS-TASK-EXECUTION-EVENT

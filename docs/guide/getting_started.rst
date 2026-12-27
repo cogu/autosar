@@ -113,7 +113,7 @@ Next, create a ``SwBaseType`` followed by an ``ImplementationDataType`` referenc
     workspace.create_document("datatypes.arxml", packages="/DataTypes")
     workspace.write_documents()
 
-By default, ``write_documents()`` writes Classic AUTOSAR R22-11 (``schema_version=51``). Pass
+By default, ``write_documents()`` writes Classic AUTOSAR R23-11 (``schema_version=52``). Pass
 ``schema_version=48`` through ``51`` to target an earlier release.
 
 Adding a ``TEXTTABLE`` CompuMethod

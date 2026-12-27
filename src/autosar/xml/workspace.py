@@ -356,7 +356,7 @@ class Workspace(ar_element.PackageCollection):
         """Serialize all configured documents and document mappings to ARXML files.
 
         Args:
-            schema_version: AUTOSAR XML schema revision number (``48``–``51``; defaults
+            schema_version: AUTOSAR XML schema revision number (``48``–``52``; defaults
                 to ``DEFAULT_SCHEMA_VERSION``).
         """
         writer = Writer()

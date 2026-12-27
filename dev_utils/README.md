@@ -8,16 +8,17 @@ This directory contains developer tooling and utility scripts for developing, ex
 
 | Script | Purpose | Wrapper Script |
 |---|---|---|
+| [`diff_schema.py`](diff_schema.py) | Scoped XSD diff between two AUTOSAR schema revisions across implemented types, groups, and enums. | — |
 | [`explore_subelement.py`](explore_subelement.py) | Schema inspection, child element analysis, and dependency tree explorer. | — |
 | [`refresh_implementation.py`](refresh_implementation.py) | AST scanner that indexes implemented classes and enums into `.implementation_cache.json`. | — |
 | [`inspect_tags.py`](inspect_tags.py) | Reports XML tag mappings and the Git release tags scanned. | — |
-| [`validate_xml.py`](validate_xml.py) | Multi-schema XSD validator (`00048`–`00051`) using `lxml` and `references/schema/`. | `validate_xml.cmd`, `validate_xml.sh` |
+| [`validate_xml.py`](validate_xml.py) | Multi-schema XSD validator (`00048`–`00052`) using `lxml` and `references/schema/`. | `validate_xml.cmd`, `validate_xml.sh` |
 
 ---
 
 ## 1. Schema Explorer: `explore_subelement.py`
 
-Inspects AUTOSAR XSD schemas ([`references/schema/AUTOSAR_00051.xsd`](../references/schema/AUTOSAR_00051.xsd)) to analyze element structures, wrapper hierarchies, cardinality, and implementation wiring status.
+Inspects AUTOSAR XSD schemas ([`references/schema/AUTOSAR_00052.xsd`](../references/schema/AUTOSAR_00052.xsd)) to analyze element structures, wrapper hierarchies, cardinality, and implementation wiring status.
 
 ### Usage
 ```bash
@@ -62,7 +63,7 @@ python dev_utils/refresh_implementation.py
 
 ## 3. XML Schema Validator: `validate_xml.py`
 
-Validates generated `*.arxml` files across all target schemas in [`references/schema/`](../references/schema) (`00048` / R19-11 through `00051` / R22-11) using Python's `lxml` bindings.
+Validates generated `*.arxml` files across all target schemas in [`references/schema/`](../references/schema) (`00048` / R19-11 through `00052` / R23-11) using Python's `lxml` bindings.
 
 - **Silent on success** (exit code `0`).
 - **Detailed errors on failure** (exit code `1`, compiler-style `file:line:col` error format).
@@ -81,12 +82,27 @@ validate_xml.cmd -v
 validate_xml.cmd --all -v
 
 # Target specific schema versions
-python dev_utils/validate_xml.py examples/xml/port -s 48,51
+python dev_utils/validate_xml.py examples/xml/port -s 48,52
 ```
 
 ---
 
-## 4. XML Tag Diagnostics: `inspect_tags.py`
+## 4. Scoped Schema Diff: `diff_schema.py`
+
+Compares two AUTOSAR XSD schemas (default `00051` / R22-11 -> `00052` / R23-11) specifically across the complex types, groups, enumerations, and reference subtype enums implemented in `autosar.xml`.
+
+### Usage
+```bash
+# Diff R22-11 (00051) -> R23-11 (00052) using Classic Platform filter
+python dev_utils/diff_schema.py --refresh
+
+# Compare arbitrary schema versions
+python dev_utils/diff_schema.py --old 00050 --new 00052
+```
+
+---
+
+## 5. XML Tag Diagnostics: `inspect_tags.py`
 
 ```bash
 python dev_utils/refresh_implementation.py

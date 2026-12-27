@@ -16,6 +16,7 @@ SCHEMA_RELEASES = {
     '00049': {'release': 'R20-11', 'file': 'AUTOSAR_00049.xsd'},
     '00050': {'release': 'R21-11', 'file': 'AUTOSAR_00050.xsd'},
     '00051': {'release': 'R22-11', 'file': 'AUTOSAR_00051.xsd'},
+    '00052': {'release': 'R23-11', 'file': 'AUTOSAR_00052.xsd'},
 }
 
 # Directories requiring specific schema versions (newer features)
@@ -23,7 +24,7 @@ DIRECTORY_SCHEMA_EXCEPTIONS = {
     # SenderComponent uses <CAN-ENTERS> introduced in AUTOSAR R21-11 (00050)
     'examples/xml/component': {
         'min_schema': '00050',
-        'allowed': ['00050', '00051'],
+        'allowed': ['00050', '00051', '00052'],
         'reason': '<CAN-ENTERS> in RunnableEntity introduced in R21-11 (00050)'
     },
 }
@@ -221,7 +222,7 @@ def main():
     parser.add_argument(
         '--schema', '-s',
         default='all',
-        help="Schema version(s): 48, 49, 50, 51, or comma-separated list"
+        help="Schema version(s): 48, 49, 50, 51, 52, or comma-separated list"
     )
     parser.add_argument(
         '--schema-dir',

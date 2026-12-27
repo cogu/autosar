@@ -5,6 +5,26 @@ For legacy `v0.4.x` releases, see the `maintenance/0.4` branch.
 
 ## [Unreleased]
 
+### Added
+
+* AUTOSAR R23-11 (`AUTOSAR_00052.xsd` / `schema_version=52`) support:
+  * Added `'00052'` (`R23-11`) schema validation in `dev_utils/validate_xml.py` and updated
+    `DEFAULT_SCHEMA_VERSION` in `autosar.base` to `52`.
+  * Added `dev_utils/diff_schema.py` to diff AUTOSAR XSD revisions across implemented complex
+    types, groups, enumerations, and reference subtype enums.
+  * Added R23-11 `CompuScale.a2l_display_text` (`<A-2-L-DISPLAY-TEXT>`) and
+    `DiagnosticDenominatorCondition.EVAP_PURGE_FLOW` (`EVAPPURGEFLOW`) with schema-version
+    validation (`>= 52`).
+
+### Changed
+
+* Replaced hardcoded schema-version sets in `autosar.xml.enumeration` with minimum-version checks
+  so version-gated enum values (such as `ArrayImplPolicy`) work across schema `52` and future
+  revisions.
+* Updated docstrings for R23-11 status transitions (`NotAvailableValueSpecification` and
+  `OsTaskExecutionEvent` promoted to valid; `HandleTerminationAndRestart` and `ScaleConstraint`
+  marked removed/obsolete while retained for backwards compatibility).
+
 ## [v0.5.14] - 2026-12-27
 
 ### Added

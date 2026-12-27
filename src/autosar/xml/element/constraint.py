@@ -54,6 +54,8 @@ class ScaleConstraint(LimitObject):
     """Single bounded interval with a :class:`~autosar.xml.enumeration.ScaleConstraintValidity` inside an
     :class:`InternalConstraint` or :class:`PhysicalConstraint`.
 
+    Marked ``obsolete`` in AUTOSAR R23-11 (schema 52), retained for compatibility.
+
     .. XML Mapping:
        Complex type AR:SCALE-CONSTR.
        Tag variants: 'SCALE-CONSTR'

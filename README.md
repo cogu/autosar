@@ -48,13 +48,14 @@ AUTOSAR v0.5 has been rewritten and modernized.
 
 ## Supported AUTOSAR versions
 
-The implementation tries to follow release R22-11. However, the generated ARXML validates against all versions listed below.
-When calling `write_documents`, use the `schema_version` parameter to select desired version (integer with value 48-51).
+The implementation tries to follow release R23-11. However, the generated ARXML validates against all versions listed below.
+When calling `write_documents`, use the `schema_version` parameter to select desired version (integer with value 48-52).
 
 * 48 (R19-11, Classic AUTOSAR 4.5)
 * 49 (R20-11, Classic AUTOSAR 4.6)
 * 50 (R21-11, Classic AUTOSAR 4.7)
 * 51 (R22-11, Classic AUTOSAR 4.8)
+* 52 (R23-11, Classic AUTOSAR 4.9)
 
 Only Clasic AUTOSAR will be supported.
 

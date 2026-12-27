@@ -9,7 +9,7 @@ REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
 sys.path[:0] = [os.path.join(REPO_ROOT, 'src'), REPO_ROOT]
 import autosar.xml.enumeration as ar_enum  # noqa E402
 import autosar.xml.element as ar_element  # noqa E402
-from autosar.xml.exception import ElementTypeError  # noqa E402
+from autosar.xml.exception import ElementTypeError, VersionError  # noqa E402
 import autosar.xml  # noqa E402
 from tests.xml.utils import read_as  # noqa E402
 
@@ -182,6 +182,36 @@ class TestCompuScale(unittest.TestCase): # noqa D101
         elem = read_as(reader, xml, ar_element.CompuScale)
         assert elem.inverse_value is not None
         self.assertEqual(elem.inverse_value.value, -1)
+
+    def test_write_read_a2l_display_text_r23_11(self):
+        element = ar_element.CompuScale(
+            content=ar_element.CompuConst("OFF"),
+            lower_limit=0,
+            upper_limit=0,
+            label="OFF",
+            a2l_display_text="SystemOff",
+        )
+        writer = autosar.xml.Writer(schema_version=52)
+        xml = writer.write_str_elem(element)
+        self.assertEqual(xml, '''<COMPU-SCALE>
+  <A-2-L-DISPLAY-TEXT>SystemOff</A-2-L-DISPLAY-TEXT>
+  <SHORT-LABEL>OFF</SHORT-LABEL>
+  <LOWER-LIMIT INTERVAL-TYPE="CLOSED">0</LOWER-LIMIT>
+  <UPPER-LIMIT INTERVAL-TYPE="CLOSED">0</UPPER-LIMIT>
+  <COMPU-CONST>
+    <VT>OFF</VT>
+  </COMPU-CONST>
+</COMPU-SCALE>''')
+        reader = autosar.xml.Reader(schema_version=52)
+        elem = read_as(reader, xml, ar_element.CompuScale)
+        self.assertEqual(elem.a2l_display_text, "SystemOff")
+        self.assertEqual(elem.label, "OFF")
+
+        # Schema < 52 rejects A-2-L-DISPLAY-TEXT
+        with self.assertRaises(VersionError):
+            autosar.xml.Writer(schema_version=51).write_str_elem(element)
+        with self.assertRaises(VersionError):
+            autosar.xml.Reader(schema_version=51).read_str_elem(xml)
 
 
 class TestComputation(unittest.TestCase): # noqa D101

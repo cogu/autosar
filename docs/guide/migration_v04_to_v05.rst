@@ -24,7 +24,7 @@ High-Level Differences
      - Python 3.11+, full static type hints & ``StrEnum``
    * - **AUTOSAR Versions**
      - AUTOSAR 3.0 and 4.2
-     - Classic AUTOSAR R19-11 through R22-11 (``schema_version=48..51``; AUTOSAR 3.x removed)
+     - Classic AUTOSAR R19-11 through R23-11 (``schema_version=48..52``; AUTOSAR 3.x removed)
    * - **Naming Style**
      - ``camelCase`` (``createProvidePort``, ``saveXML``)
      - PEP 8 ``snake_case`` (``create_provide_port``, ``write_documents``)
@@ -297,4 +297,4 @@ Migration Checklist
    templates).
 6. Convert ``autosar.Template`` classes and custom port helpers into ``ElementTemplate[T]``,
    ``@swc_template`` / ``ApplicationSwcTemplate``, and ``PortTemplate`` / ``SignalTemplate``.
-7. Validate all exported ARXML files with ``./validate_xml.sh`` against schemas ``00048``–``00051``.
+7. Validate all exported ARXML files with ``./validate_xml.sh`` against schemas ``00048``–``00052``.

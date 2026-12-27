@@ -224,6 +224,7 @@ class DiagnosticDenominatorCondition(StrEnum):
 
     COLDSTART = "COLDSTART"
     EVAP = "EVAP"
+    EVAP_PURGE_FLOW = "EVAPPURGEFLOW"
     CONDITION_500_MILES = "-500-MILES"
     INDIVIDUAL = "INDIVIDUAL"
     OBD = "OBD"
@@ -405,6 +406,9 @@ class HandleOutOfRangeStatus(StrEnum):
 
 class HandleTerminationAndRestart(StrEnum):
     """Component lifecycle behavior upon partition termination or restart.
+
+    Marked ``removed`` in AUTOSAR R23-11 (schema 52), retained for R19-11 through R22-11
+    compatibility.
 
     .. XML Mapping:
        HANDLE-TERMINATION-AND-RESTART-ENUM--SIMPLE
@@ -1072,16 +1076,17 @@ class VerificationStatusIndicationMode(StrEnum):
 
 _StrEnumT = TypeVar("_StrEnumT", bound=StrEnum)
 
-# Schema-version restrictions for enum values not valid in all supported AUTOSAR releases.
-_VERSIONED_ENUM_VALUES: dict[StrEnum, set[int]] = {
-    ArrayImplPolicy.PAYLOAD_AS_ARRAY: {49, 50, 51},
-    ArrayImplPolicy.PAYLOAD_AS_POINTER_TO_ARRAY: {49, 50, 51},
+# Minimum schema version required for enum values not present in all supported AUTOSAR releases.
+_MIN_SCHEMA_VERSIONS: dict[StrEnum, int] = {
+    ArrayImplPolicy.PAYLOAD_AS_ARRAY: 49,
+    ArrayImplPolicy.PAYLOAD_AS_POINTER_TO_ARRAY: 49,
+    DiagnosticDenominatorCondition.EVAP_PURGE_FLOW: 52,
 }
 
 
 def _check_schema_version(member: StrEnum, schema_version: int, label: str) -> None:
-    valid_versions = _VERSIONED_ENUM_VALUES.get(member)
-    if valid_versions is not None and schema_version not in valid_versions:
+    min_version = _MIN_SCHEMA_VERSIONS.get(member)
+    if min_version is not None and schema_version < min_version:
         raise ar_exception.VersionError(f"'{label}'")
 
 

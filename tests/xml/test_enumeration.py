@@ -66,7 +66,7 @@ class TestXmlEnumerations(unittest.TestCase):
 
     def test_versioned_array_impl_policy(self):
         member = ar_enum.ArrayImplPolicy.PAYLOAD_AS_POINTER_TO_ARRAY
-        for valid_ver in (49, 50, 51):
+        for valid_ver in (49, 50, 51, 52):
             self.assertIs(
                 ar_enum.xml_to_enum(ar_enum.ArrayImplPolicy, "PAYLOAD-AS-POINTER-TO-ARRAY", valid_ver),
                 member,
@@ -77,6 +77,20 @@ class TestXmlEnumerations(unittest.TestCase):
             ar_enum.xml_to_enum(ar_enum.ArrayImplPolicy, "PAYLOAD-AS-POINTER-TO-ARRAY", schema_version=48)
         with self.assertRaises(ar_exc.VersionError):
             ar_enum.enum_to_xml(member, schema_version=48)
+
+    def test_versioned_diagnostic_denominator_condition_r23_11(self):
+        member = ar_enum.DiagnosticDenominatorCondition.EVAP_PURGE_FLOW
+        self.assertIs(
+            ar_enum.xml_to_enum(ar_enum.DiagnosticDenominatorCondition, "EVAPPURGEFLOW", schema_version=52),
+            member,
+        )
+        self.assertEqual(ar_enum.enum_to_xml(member, schema_version=52), "EVAPPURGEFLOW")
+
+        for old_ver in (48, 49, 50, 51):
+            with self.assertRaises(ar_exc.VersionError):
+                ar_enum.xml_to_enum(ar_enum.DiagnosticDenominatorCondition, "EVAPPURGEFLOW", schema_version=old_ver)
+            with self.assertRaises(ar_exc.VersionError):
+                ar_enum.enum_to_xml(member, schema_version=old_ver)
 
     def test_invalid_enum_or_literal_raises_key_error(self):
         with self.assertRaises(KeyError):

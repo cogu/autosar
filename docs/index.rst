@@ -22,12 +22,13 @@ Features
 Supported AUTOSAR Releases
 --------------------------
 
-Generated ARXML documents target Classic AUTOSAR R22-11 by default and validate against:
+Generated ARXML documents target Classic AUTOSAR R23-11 by default and validate against:
 
 * ``48`` — R19-11 (Classic AUTOSAR 4.5)
 * ``49`` — R20-11 (Classic AUTOSAR 4.6)
 * ``50`` — R21-11 (Classic AUTOSAR 4.7)
-* ``51`` — R22-11 (Classic AUTOSAR 4.8, default)
+* ``51`` — R22-11 (Classic AUTOSAR 4.8)
+* ``52`` — R23-11 (Classic AUTOSAR 4.9, default)
 
 Getting Started
 ---------------
