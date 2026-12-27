@@ -225,11 +225,11 @@ typedef Std_ReturnType (*Rte_Test_VehicleMonitor_NvmBlock_WriteBlock_Cb)(
 
 /* Spy + Stub controls */
 void Rte_Test_VehicleMonitor_SetStatus_NvmBlock_WriteBlock(Std_ReturnType status);
-void Rte_Test_VehicleMonitor_SetOut_NvmBlock_WriteBlock(uint8 status_out);
 void Rte_Test_VehicleMonitor_SetCallback_NvmBlock_WriteBlock(
     Rte_Test_VehicleMonitor_NvmBlock_WriteBlock_Cb cb);
 uint32 Rte_Test_VehicleMonitor_GetCallCount_NvmBlock_WriteBlock(void);
-const uint8 *Rte_Test_VehicleMonitor_GetLastArg_NvmBlock_WriteBlock_src(void);
+const uint8 *Rte_Test_VehicleMonitor_GetIn_NvmBlock_WriteBlock_src(void);
+void Rte_Test_VehicleMonitor_SetOut_NvmBlock_WriteBlock_status(uint8 value);
 ```
 
 Execution order inside generated `Rte_Call_VehicleMonitor_NvmBlock_WriteBlock(...)`:

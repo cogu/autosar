@@ -57,9 +57,10 @@ inspecting or mutating nested struct fields and debugger watches) and ergonomic
   and ``TransitionMode_<Port>_<MG>(newMode)`` (generated when ``SwcModeSwitchEvent`` definitions
   exist on the port, executing ``ON_EXIT`` -> ``RTE_TRANSITION_*`` -> ``ON_TRANSITION`` ->
   ``ON_ENTRY``).
-* **Client/Server Operations:** ``SetStatus_<Port>_<Op>()``, ``SetOut_<Port>_<Op>_<arg>()``,
-  ``GetCallCount_*()``, ``GetLastArg_<Port>_<Op>_<arg>()``, and ``SetCallback_<Port>_<Op>(cb)`` for
-  dynamic fakes or forwarding into CMocka / GoogleMock.
+* **Client/Server Operations:** ``SetStatus_<Port>_<Op>()``, ``GetCallCount_*()``,
+  ``GetIn_<Port>_<Op>_<arg>()`` (for ``IN`` and ``INOUT`` arguments), ``SetOut_<Port>_<Op>_<arg>()``
+  (for ``OUT`` and ``INOUT`` arguments), and ``SetCallback_<Port>_<Op>(cb)`` for dynamic fakes or
+  forwarding into CMocka / GoogleMock.
 * **Parameters, PIMs, IRVs, Triggers, Exclusive Areas:** ``SetPrm_*`` / ``SetCData_*``,
   ``GetPim_*``, ``SetIrv_*`` / ``GetIrv_*``, ``GetTriggerCount_*`` / ``SetCallback_*``, and
   ``Rte_Test_<SWC>_AreExclusiveAreasBalanced()`` to catch leaked ``Rte_Enter`` / ``Rte_Exit`` locks.

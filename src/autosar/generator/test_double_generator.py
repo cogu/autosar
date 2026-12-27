@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import os
+import re
 import cfile
 import cfile.core
 from autosar.generator._c_initializer import format_c_initializer
@@ -34,6 +35,13 @@ _DIR_SUFFIX = {
     "REQUIRE": "R",
     "PROVIDE_REQUIRE": "PR",
 }
+
+
+def _to_upper_snake(name: str) -> str:
+    """Convert a CamelCase / PascalCase C identifier into UPPER_SNAKE_CASE."""
+    step1 = re.sub(r"([^_])([A-Z][a-z]+)", r"\1_\2", name)
+    step2 = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", step1)
+    return re.sub(r"_+", "_", step2).upper()
 
 
 def _array_base_c_type(arr: rte_element.ArrayType) -> str:
@@ -66,9 +74,9 @@ def _array_decay_expr(expr: str, impl_type: rte_element.ImplementationType) -> s
     if isinstance(resolved, rte_element.ArrayType) and not resolved.is_pointer_to_array:
         ndim = len(resolved.sub_elements)
         if ndim > 1:
-            return f"&({expr})" + ("[0]" * ndim)
+            return f"&{expr}" + ("[0]" * ndim)
         return expr
-    return f"&({expr})"
+    return f"&{expr}"
 
 
 def _make_in_param(name: str, impl_type: rte_element.ImplementationType) -> cfile.core.Variable:
@@ -150,14 +158,14 @@ def _copy_in_stmts(
         return [
             C.if_statement(
                 f"{src_param} != NULL",
-                C.sequence([C.statement(f"(void)memcpy(&({dst_expr}), {src_param}, sizeof({dst_expr}))")]),
+                C.sequence([C.statement(f"(void)memcpy(&{dst_expr}, {src_param}, sizeof({dst_expr}))")]),
             )
         ]
     if _is_record_or_union(impl_type):
         return [
             C.if_statement(
                 f"{src_param} != NULL",
-                C.sequence([C.statement(f"{dst_expr} = *({src_param})")]),
+                C.sequence([C.statement(f"{dst_expr} = *{src_param}")]),
             )
         ]
     return [C.statement(f"{dst_expr} = {src_param}")]
@@ -173,13 +181,13 @@ def _copy_out_stmts(
         return [
             C.if_statement(
                 f"{dst_param} != NULL",
-                C.sequence([C.statement(f"(void)memcpy({dst_param}, &({src_expr}), sizeof({src_expr}))")]),
+                C.sequence([C.statement(f"(void)memcpy({dst_param}, &{src_expr}, sizeof({src_expr}))")]),
             )
         ]
     return [
         C.if_statement(
             f"{dst_param} != NULL",
-            C.sequence([C.statement(f"*({dst_param}) = {src_expr}")]),
+            C.sequence([C.statement(f"*{dst_param} = {src_expr}")]),
         )
     ]
 
@@ -189,7 +197,7 @@ def _return_read_expr(src_expr: str, impl_type: rte_element.ImplementationType) 
     if _is_c_array(impl_type):
         return _array_decay_expr(src_expr, impl_type)
     if _is_record_or_union(impl_type):
-        return f"&({src_expr})"
+        return f"&{src_expr}"
     return src_expr
 
 
@@ -197,7 +205,7 @@ def _return_ref_expr(src_expr: str, impl_type: rte_element.ImplementationType) -
     """Return C expression matching ``_make_ref_return_type`` for a state field."""
     if _is_c_array(impl_type):
         return _array_decay_expr(src_expr, impl_type)
-    return f"&({src_expr})"
+    return f"&{src_expr}"
 
 
 @dataclass
@@ -322,11 +330,11 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
             return []
         return [C.variable("ctx", C.type(f"{self.prefix}_Context", const=const), pointer=True)]
 
-    def _state_ptr_expr(self) -> str:
-        return "(&ctx->state)" if self.multi else f"(&{self.prefix})"
+    def _state_member_prefix(self) -> str:
+        return "ctx->state." if self.multi else f"{self.prefix}."
 
-    def _active_state_expr(self) -> str:
-        return f"(&{self.prefix}_ActiveCtx->state)" if self.multi else f"(&{self.prefix})"
+    def _active_state_prefix(self) -> str:
+        return f"{self.prefix}_ActiveCtx->state." if self.multi else f"{self.prefix}."
 
     def _rte_func_name(self, api_root: str, api_ext: str, take_addr: bool) -> str:
         if take_addr:
@@ -353,10 +361,10 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
             ]
         return []
 
-    def _rte_state_expr(self, take_addr: bool) -> str:
+    def _rte_state_prefix(self, take_addr: bool) -> str:
         if self.multi and take_addr:
-            return "(&ctx->state)"
-        return self._active_state_expr()
+            return "ctx->state."
+        return self._active_state_prefix()
 
     def _port_opt(self, port_name: str) -> tuple[bool, bool]:
         port = self._port_by_name.get(port_name)
@@ -370,7 +378,7 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
 
     def build_header_sequence(self) -> cfile.core.Sequence:
         """Build the ``cfile`` Sequence for ``Rte_<SWC>_Test.h``."""
-        guard = f"RTE_{self.sym}_TEST_H"
+        guard = f"RTE_{_to_upper_snake(self.sym)}_TEST_H"
         includes = [C.include_directive(f"Rte_{self.sym}.h")]
         body = C.sequence()
 
@@ -562,7 +570,7 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
         ]
         for arg in op.arguments:
             if arg.direction in (ar_enum.ArgumentDirection.IN, ar_enum.ArgumentDirection.INOUT):
-                sub_members.append(C.struct_member(f"last_{arg.name}", arg.impl_type.symbol_name))
+                sub_members.append(C.struct_member(f"in_{arg.name}", arg.impl_type.symbol_name))
             if arg.direction in (ar_enum.ArgumentDirection.OUT, ar_enum.ArgumentDirection.INOUT):
                 sub_members.append(C.struct_member(f"out_{arg.name}", arg.impl_type.symbol_name))
         return C.struct_member(f"{port.name}_{op.name}", C.struct(None, sub_members))
@@ -917,6 +925,16 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
             ),
         ]
         for arg in op.arguments:
+            if arg.direction in (ar_enum.ArgumentDirection.IN, ar_enum.ArgumentDirection.INOUT):
+                decls.append(
+                    C.declaration_statement(
+                        C.function(
+                            f"{self.prefix}_GetIn_{ext}_{arg.name}",
+                            _make_read_return_type(arg.impl_type),
+                            params=self._ctx_param(const=True),
+                        )
+                    )
+                )
             if arg.direction in (ar_enum.ArgumentDirection.OUT, ar_enum.ArgumentDirection.INOUT):
                 decls.append(
                     C.declaration_statement(
@@ -924,16 +942,6 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
                             f"{self.prefix}_SetOut_{ext}_{arg.name}",
                             "void",
                             params=self._ctx_param() + [_make_in_param("value", arg.impl_type)],
-                        )
-                    )
-                )
-            if arg.direction in (ar_enum.ArgumentDirection.IN, ar_enum.ArgumentDirection.INOUT):
-                decls.append(
-                    C.declaration_statement(
-                        C.function(
-                            f"{self.prefix}_GetLastArg_{ext}_{arg.name}",
-                            _make_read_return_type(arg.impl_type),
-                            params=self._ctx_param(const=True),
                         )
                     )
                 )
@@ -1068,13 +1076,13 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
                 if pim.is_ar_typed and pim.impl_type is not None:
                     expr = _return_ref_expr(f"{self.prefix}.Pim_{pim.name}", pim.impl_type)
                 else:
-                    expr = f"&({self.prefix}.Pim_{pim.name})"
+                    expr = f"&{self.prefix}.Pim_{pim.name}"
                 _emit_fn("Pim", pim.name, ret_t, [], [C.return_statement(expr)], take_addr=False)
 
         # Component-wide CData
         for cdata in self.component.cdata_params:
-            st_expr = self._rte_state_expr(False)
-            ret_expr = _return_read_expr(f"{st_expr}->CData_{cdata.name}.value", cdata.impl_type)
+            st = self._rte_state_prefix(False)
+            ret_expr = _return_read_expr(f"{st}CData_{cdata.name}.value", cdata.impl_type)
             _emit_fn(
                 "CData",
                 cdata.name,
@@ -1130,7 +1138,7 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
         imp_ext = f"{rn}_{ext}"
         take_addr, tx_err = self._port_opt(acc.port_name)
         ret_std = "void" if acc.no_return_value else "Std_ReturnType"
-        st = self._rte_state_expr(take_addr)
+        st = self._rte_state_prefix(take_addr)
         preamble = self._rte_self_state_stmt(take_addr)
         port = self._port_by_name.get(acc.port_name)
         de = next((d for d in port.data_elements if d.name == acc.data_element_name), None) if port else None
@@ -1143,24 +1151,24 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
                 params.append(_transformer_err_param())
                 stmts.append(C.statement("(void)transformerError"))
             stmts.extend([
-                C.statement(f"{st}->{ext}.read_count++"),
-                C.statement(f"{st}->{ext}.updated = FALSE"),
-                *_copy_out_stmts("data", f"{st}->{ext}.value", acc.impl_type),
-                C.return_statement(f"{st}->{ext}.status"),
+                C.statement(f"{st}{ext}.read_count++"),
+                C.statement(f"{st}{ext}.updated = FALSE"),
+                *_copy_out_stmts("data", f"{st}{ext}.value", acc.impl_type),
+                C.return_statement(f"{st}{ext}.status"),
             ])
             emit_fn("Read", ext, "Std_ReturnType", params, stmts, take_addr)  # type: ignore[operator]
             if acc.enable_update:
-                u_stmts = list(preamble) + [C.return_statement(f"{st}->{ext}.updated")]
+                u_stmts = list(preamble) + [C.return_statement(f"{st}{ext}.updated")]
                 emit_fn("IsUpdated", ext, "boolean", [], u_stmts, take_addr)  # type: ignore[operator]
         elif acc.access_kind == "DREAD":
             stmts = list(preamble) + [
-                C.statement(f"{st}->{ext}.read_count++"),
-                C.statement(f"{st}->{ext}.updated = FALSE"),
-                C.return_statement(_return_read_expr(f"{st}->{ext}.value", acc.impl_type)),
+                C.statement(f"{st}{ext}.read_count++"),
+                C.statement(f"{st}{ext}.updated = FALSE"),
+                C.return_statement(_return_read_expr(f"{st}{ext}.value", acc.impl_type)),
             ]
             emit_fn("DRead", ext, _make_read_return_type(acc.impl_type), [], stmts, take_addr)  # type: ignore[operator]
             if acc.enable_update:
-                u_stmts = list(preamble) + [C.return_statement(f"{st}->{ext}.updated")]
+                u_stmts = list(preamble) + [C.return_statement(f"{st}{ext}.updated")]
                 emit_fn("IsUpdated", ext, "boolean", [], u_stmts, take_addr)  # type: ignore[operator]
         elif acc.access_kind == "RECEIVE":
             params = [_make_out_param("data", acc.impl_type)]
@@ -1169,22 +1177,22 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
                 params.append(_transformer_err_param())
                 stmts.append(C.statement("(void)transformerError"))
             stmts.extend([
-                C.statement(f"{st}->{ext}.receive_count++"),
+                C.statement(f"{st}{ext}.receive_count++"),
                 C.if_statement(
-                    f"{st}->{ext}.status != RTE_E_OK",
-                    C.sequence([C.return_statement(f"{st}->{ext}.status")]),
+                    f"{st}{ext}.status != RTE_E_OK",
+                    C.sequence([C.return_statement(f"{st}{ext}.status")]),
                 ),
                 C.if_statement(
-                    f"{st}->{ext}.count == 0U",
+                    f"{st}{ext}.count == 0U",
                     C.sequence([C.return_statement("RTE_E_NO_DATA")]),
                 ),
-                *_copy_out_stmts("data", f"{st}->{ext}.items[{st}->{ext}.head]", acc.impl_type),
-                C.statement(f"{st}->{ext}.head = ({st}->{ext}.head + 1U) % {qlen}U"),
-                C.statement(f"{st}->{ext}.count--"),
+                *_copy_out_stmts("data", f"{st}{ext}.items[{st}{ext}.head]", acc.impl_type),
+                C.statement(f"{st}{ext}.head = ({st}{ext}.head + 1U) % {qlen}U"),
+                C.statement(f"{st}{ext}.count--"),
                 C.if_statement(
-                    f"{st}->{ext}.overflowed != FALSE",
+                    f"{st}{ext}.overflowed != FALSE",
                     C.sequence([
-                        C.statement(f"{st}->{ext}.overflowed = FALSE"),
+                        C.statement(f"{st}{ext}.overflowed = FALSE"),
                         C.return_statement("RTE_E_LOST_DATA"),
                     ]),
                 ),
@@ -1198,27 +1206,27 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
                 params.append(_transformer_err_param())
                 stmts.append(C.statement("(void)transformerError"))
             stmts.extend([
-                C.statement(f"{st}->{ext}.write_count++"),
-                C.statement(f"{st}->{ext}.invalidated = FALSE"),
-                *_copy_in_stmts(f"{st}->{ext}.value", "data", acc.impl_type),
+                C.statement(f"{st}{ext}.write_count++"),
+                C.statement(f"{st}{ext}.invalidated = FALSE"),
+                *_copy_in_stmts(f"{st}{ext}.value", "data", acc.impl_type),
                 C.if_statement(
-                    f"{st}->{ext}.on_write != NULL",
-                    C.sequence([C.statement(f"{st}->{ext}.on_write(data)")]),
+                    f"{st}{ext}.on_write != NULL",
+                    C.sequence([C.statement(f"{st}{ext}.on_write(data)")]),
                 ),
             ])
             if not acc.no_return_value:
-                stmts.append(C.return_statement(f"{st}->{ext}.status"))
+                stmts.append(C.return_statement(f"{st}{ext}.status"))
             emit_fn("Write", ext, ret_std, params, stmts, take_addr)  # type: ignore[operator]
             if acc.has_invalidation:
                 inv_stmts: list[cfile.core.Element] = list(preamble) + [
-                    C.statement(f"{st}->{ext}.invalidate_count++"),
-                    C.statement(f"{st}->{ext}.invalidated = TRUE"),
+                    C.statement(f"{st}{ext}.invalidate_count++"),
+                    C.statement(f"{st}{ext}.invalidated = TRUE"),
                 ]
                 if not acc.no_return_value:
-                    inv_stmts.append(C.return_statement(f"{st}->{ext}.status"))
+                    inv_stmts.append(C.return_statement(f"{st}{ext}.status"))
                 emit_fn("Invalidate", ext, ret_std, [], inv_stmts, take_addr)  # type: ignore[operator]
             if acc.has_feedback:
-                fb_stmts = list(preamble) + [C.return_statement(f"{st}->{ext}.feedback_status")]
+                fb_stmts = list(preamble) + [C.return_statement(f"{st}{ext}.feedback_status")]
                 emit_fn("Feedback", ext, "Std_ReturnType", [], fb_stmts, take_addr)  # type: ignore[operator]
         elif acc.access_kind == "SEND":
             params = [_make_in_param("data", acc.impl_type)]
@@ -1227,29 +1235,29 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
                 params.append(_transformer_err_param())
                 stmts.append(C.statement("(void)transformerError"))
             stmts.extend([
-                C.statement(f"{st}->{ext}.send_count++"),
+                C.statement(f"{st}{ext}.send_count++"),
                 C.if_statement(
-                    f"{st}->{ext}.status != RTE_E_OK",
+                    f"{st}{ext}.status != RTE_E_OK",
                     C.sequence([
-                        C.return_statement(f"{st}->{ext}.status") if not acc.no_return_value else C.return_statement()
+                        C.return_statement(f"{st}{ext}.status") if not acc.no_return_value else C.return_statement()
                     ]),
                 ),
                 C.if_statement(
-                    f"{st}->{ext}.count >= {qlen}U",
+                    f"{st}{ext}.count >= {qlen}U",
                     C.sequence([
-                        C.statement(f"{st}->{ext}.overflowed = TRUE"),
+                        C.statement(f"{st}{ext}.overflowed = TRUE"),
                         C.return_statement("RTE_E_LIMIT") if not acc.no_return_value else C.return_statement(),
                     ]),
                 ),
-                *_copy_in_stmts(f"{st}->{ext}.items[{st}->{ext}.tail]", "data", acc.impl_type),
-                C.statement(f"{st}->{ext}.tail = ({st}->{ext}.tail + 1U) % {qlen}U"),
-                C.statement(f"{st}->{ext}.count++"),
+                *_copy_in_stmts(f"{st}{ext}.items[{st}{ext}.tail]", "data", acc.impl_type),
+                C.statement(f"{st}{ext}.tail = ({st}{ext}.tail + 1U) % {qlen}U"),
+                C.statement(f"{st}{ext}.count++"),
             ])
             if not acc.no_return_value:
                 stmts.append(C.return_statement("RTE_E_OK"))
             emit_fn("Send", ext, ret_std, params, stmts, take_addr)  # type: ignore[operator]
             if acc.has_feedback:
-                fb_stmts = list(preamble) + [C.return_statement(f"{st}->{ext}.feedback_status")]
+                fb_stmts = list(preamble) + [C.return_statement(f"{st}{ext}.feedback_status")]
                 emit_fn("Feedback", ext, "Std_ReturnType", [], fb_stmts, take_addr)  # type: ignore[operator]
         elif acc.access_kind in ("IREAD", "IWRITE"):
             self._emit_implicit_sr_rte_fns(imp_ext, ext, acc, take_addr, emit_fn)
@@ -1262,7 +1270,7 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
         take_addr: bool,
         emit_fn: object,
     ) -> None:
-        st = self._rte_state_expr(take_addr)
+        st = self._rte_state_prefix(take_addr)
         preamble = self._rte_self_state_stmt(take_addr)
         de_expr = (
             f"ctx->de_{imp_ext}" if (self.multi and take_addr)
@@ -1273,14 +1281,14 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
         if acc.access_kind == "IREAD":
             if not self.multi or take_addr:
                 r_stmts = list(preamble) + [
-                    C.statement(f"{st}->{ext}.read_count++"),
+                    C.statement(f"{st}{ext}.read_count++"),
                     C.return_statement(_return_read_expr(f"{de_expr}.value", acc.impl_type)),
                 ]
                 emit_fn(  # type: ignore[operator]
                     "IRead", imp_ext, _make_read_return_type(acc.impl_type), [], r_stmts, take_addr
                 )
                 ref_stmts = list(preamble) + [
-                    C.statement(f"{st}->{ext}.read_count++"),
+                    C.statement(f"{st}{ext}.read_count++"),
                     C.return_statement(_return_ref_expr(f"{de_expr}.value", acc.impl_type)),
                 ]
                 emit_fn(  # type: ignore[operator]
@@ -1293,17 +1301,17 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
             needs_iwrite_fn = (not self.multi) or take_addr or (not _is_scalar_or_ptr(acc.impl_type))
             if needs_iwrite_fn:
                 w_stmts = list(preamble) + [
-                    C.statement(f"{st}->{ext}.write_count++"),
-                    C.statement(f"{st}->{ext}.invalidated = FALSE"),
+                    C.statement(f"{st}{ext}.write_count++"),
+                    C.statement(f"{st}{ext}.invalidated = FALSE"),
                     *_copy_in_stmts(f"{de_expr}.value", "data", acc.impl_type),
-                    *_copy_in_stmts(f"{st}->{ext}.value", "data", acc.impl_type),
+                    *_copy_in_stmts(f"{st}{ext}.value", "data", acc.impl_type),
                 ]
                 emit_fn(  # type: ignore[operator]
                     "IWrite", imp_ext, "void", [_make_in_param("data", acc.impl_type)], w_stmts, take_addr
                 )
             if not self.multi or take_addr:
                 ref_stmts = list(preamble) + [
-                    C.statement(f"{st}->{ext}.write_count++"),
+                    C.statement(f"{st}{ext}.write_count++"),
                     C.return_statement(_return_ref_expr(f"{de_expr}.value", acc.impl_type)),
                 ]
                 emit_fn(  # type: ignore[operator]
@@ -1314,8 +1322,8 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
                     emit_fn("IStatus", imp_ext, "Std_ReturnType", [], s_stmts, take_addr)  # type: ignore[operator]
             if acc.has_invalidation:
                 inv_stmts = list(preamble) + [
-                    C.statement(f"{st}->{ext}.invalidate_count++"),
-                    C.statement(f"{st}->{ext}.invalidated = TRUE"),
+                    C.statement(f"{st}{ext}.invalidate_count++"),
+                    C.statement(f"{st}{ext}.invalidated = TRUE"),
                 ]
                 emit_fn("IInvalidate", imp_ext, "void", [], inv_stmts, take_addr)  # type: ignore[operator]
 
@@ -1331,7 +1339,7 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
         ext = f"{port_name}_{op.name}"
         take_addr, tx_err = self._port_opt(port_name)
         ret_std = "void" if no_return_value else "Std_ReturnType"
-        st = self._rte_state_expr(take_addr)
+        st = self._rte_state_prefix(take_addr)
         preamble = self._rte_self_state_stmt(take_addr)
 
         if is_async:
@@ -1340,23 +1348,23 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
             if tx_err:
                 in_params.append(_transformer_err_param())
                 stmts.append(C.statement("(void)transformerError"))
-            stmts.append(C.statement(f"{st}->{ext}.call_count++"))
-            stmts.append(C.statement(f"{st}->{ext}.pending = TRUE"))
+            stmts.append(C.statement(f"{st}{ext}.call_count++"))
+            stmts.append(C.statement(f"{st}{ext}.pending = TRUE"))
             for arg in op.arguments:
                 if arg.direction == ar_enum.ArgumentDirection.IN:
-                    stmts.extend(_copy_in_stmts(f"{st}->{ext}.last_{arg.name}", arg.name, arg.impl_type))
+                    stmts.extend(_copy_in_stmts(f"{st}{ext}.in_{arg.name}", arg.name, arg.impl_type))
                 elif arg.direction == ar_enum.ArgumentDirection.INOUT:
                     if _is_c_array(arg.impl_type):
-                        stmts.extend(_copy_in_stmts(f"{st}->{ext}.last_{arg.name}", arg.name, arg.impl_type))
+                        stmts.extend(_copy_in_stmts(f"{st}{ext}.in_{arg.name}", arg.name, arg.impl_type))
                     else:
                         stmts.append(
                             C.if_statement(
                                 f"{arg.name} != NULL",
-                                C.sequence([C.statement(f"{st}->{ext}.last_{arg.name} = *({arg.name})")]),
+                                C.sequence([C.statement(f"{st}{ext}.in_{arg.name} = *{arg.name}")]),
                             )
                         )
             if not no_return_value:
-                stmts.append(C.return_statement(f"{st}->{ext}.status"))
+                stmts.append(C.return_statement(f"{st}{ext}.status"))
             emit_fn("Call", ext, ret_std, in_params, stmts, take_addr)  # type: ignore[operator]
 
             if has_result_point:
@@ -1365,46 +1373,46 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
                 if tx_err:
                     out_params.append(_transformer_err_param())
                     r_stmts.append(C.statement("(void)transformerError"))
-                r_stmts.append(C.statement(f"{st}->{ext}.result_count++"))
-                r_stmts.append(C.statement(f"{st}->{ext}.pending = FALSE"))
+                r_stmts.append(C.statement(f"{st}{ext}.result_count++"))
+                r_stmts.append(C.statement(f"{st}{ext}.pending = FALSE"))
                 for arg in op.arguments:
                     if arg.direction in (ar_enum.ArgumentDirection.OUT, ar_enum.ArgumentDirection.INOUT):
-                        r_stmts.extend(_copy_out_stmts(arg.name, f"{st}->{ext}.out_{arg.name}", arg.impl_type))
+                        r_stmts.extend(_copy_out_stmts(arg.name, f"{st}{ext}.out_{arg.name}", arg.impl_type))
                 if not no_return_value:
-                    r_stmts.append(C.return_statement(f"{st}->{ext}.result_status"))
+                    r_stmts.append(C.return_statement(f"{st}{ext}.result_status"))
                 emit_fn("Result", ext, ret_std, out_params, r_stmts, take_addr)  # type: ignore[operator]
         else:
             params = _make_op_params(op)
             if tx_err:
                 params.append(_transformer_err_param())
             call_args = ", ".join(p.name for p in params)
-            stmts = list(preamble) + [C.statement(f"{st}->{ext}.call_count++")]
+            stmts = list(preamble) + [C.statement(f"{st}{ext}.call_count++")]
             for arg in op.arguments:
                 if arg.direction == ar_enum.ArgumentDirection.IN:
-                    stmts.extend(_copy_in_stmts(f"{st}->{ext}.last_{arg.name}", arg.name, arg.impl_type))
+                    stmts.extend(_copy_in_stmts(f"{st}{ext}.in_{arg.name}", arg.name, arg.impl_type))
                 elif arg.direction == ar_enum.ArgumentDirection.INOUT:
                     if _is_c_array(arg.impl_type):
-                        stmts.extend(_copy_in_stmts(f"{st}->{ext}.last_{arg.name}", arg.name, arg.impl_type))
+                        stmts.extend(_copy_in_stmts(f"{st}{ext}.in_{arg.name}", arg.name, arg.impl_type))
                     else:
                         stmts.append(
                             C.if_statement(
                                 f"{arg.name} != NULL",
-                                C.sequence([C.statement(f"{st}->{ext}.last_{arg.name} = *({arg.name})")]),
+                                C.sequence([C.statement(f"{st}{ext}.in_{arg.name} = *{arg.name}")]),
                             )
                         )
             cb_body: list[cfile.core.Element] = (
-                [C.statement(f"(void){st}->{ext}.callback({call_args})"), C.return_statement()]
+                [C.statement(f"(void){st}{ext}.callback({call_args})"), C.return_statement()]
                 if no_return_value
-                else [C.return_statement(f"{st}->{ext}.callback({call_args})")]
+                else [C.return_statement(f"{st}{ext}.callback({call_args})")]
             )
-            stmts.append(C.if_statement(f"{st}->{ext}.callback != NULL", C.sequence(cb_body)))
+            stmts.append(C.if_statement(f"{st}{ext}.callback != NULL", C.sequence(cb_body)))
             if tx_err:
                 stmts.append(C.statement("(void)transformerError"))
             for arg in op.arguments:
                 if arg.direction in (ar_enum.ArgumentDirection.OUT, ar_enum.ArgumentDirection.INOUT):
-                    stmts.extend(_copy_out_stmts(arg.name, f"{st}->{ext}.out_{arg.name}", arg.impl_type))
+                    stmts.extend(_copy_out_stmts(arg.name, f"{st}{ext}.out_{arg.name}", arg.impl_type))
             if not no_return_value:
-                stmts.append(C.return_statement(f"{st}->{ext}.status"))
+                stmts.append(C.return_statement(f"{st}{ext}.status"))
             emit_fn("Call", ext, ret_std, params, stmts, take_addr)  # type: ignore[operator]
 
     def _emit_mode_rte_fns(  # pylint: disable=too-many-arguments,too-many-positional-arguments
@@ -1420,44 +1428,44 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
         ext = f"{port_name}_{mg_proto_name}"
         take_addr, _ = self._port_opt(port_name)
         mode_t = _mode_c_type(mode_group)
-        st = self._rte_state_expr(take_addr)
+        st = self._rte_state_prefix(take_addr)
         preamble = self._rte_self_state_stmt(take_addr)
 
         if access_kind == "MODE":
             stmts = list(preamble) + [
-                C.statement(f"{st}->{ext}.mode_count++"),
-                C.return_statement(f"{st}->{ext}.current_mode"),
+                C.statement(f"{st}{ext}.mode_count++"),
+                C.return_statement(f"{st}{ext}.current_mode"),
             ]
             emit_fn("Mode", ext, mode_t, [], stmts, take_addr)  # type: ignore[operator]
         elif access_kind == "SWITCH":
             ret_std = "void" if no_return_value else "Std_ReturnType"
             stmts = list(preamble) + [
-                C.statement(f"{st}->{ext}.switch_count++"),
-                C.statement(f"{st}->{ext}.previous_mode = {st}->{ext}.current_mode"),
-                C.statement(f"{st}->{ext}.next_mode = nextMode"),
-                C.statement(f"{st}->{ext}.current_mode = nextMode"),
+                C.statement(f"{st}{ext}.switch_count++"),
+                C.statement(f"{st}{ext}.previous_mode = {st}{ext}.current_mode"),
+                C.statement(f"{st}{ext}.next_mode = nextMode"),
+                C.statement(f"{st}{ext}.current_mode = nextMode"),
             ]
             if not no_return_value:
-                stmts.append(C.return_statement(f"{st}->{ext}.status"))
+                stmts.append(C.return_statement(f"{st}{ext}.status"))
             emit_fn(  # type: ignore[operator]
                 "Switch", ext, ret_std, [C.variable("nextMode", mode_t)], stmts, take_addr
             )
             if has_ack:
-                ack_stmts = list(preamble) + [C.return_statement(f"{st}->{ext}.ack_status")]
+                ack_stmts = list(preamble) + [C.return_statement(f"{st}{ext}.ack_status")]
                 emit_fn("SwitchAck", ext, "Std_ReturnType", [], ack_stmts, take_addr)  # type: ignore[operator]
 
     def _emit_trigger_rte_fn(self, port_name: str, trig_name: str, emit_fn: object) -> None:
         ext = f"{port_name}_{trig_name}"
         take_addr, _ = self._port_opt(port_name)
-        st = self._rte_state_expr(take_addr)
+        st = self._rte_state_prefix(take_addr)
         preamble = self._rte_self_state_stmt(take_addr)
         stmts = list(preamble) + [
-            C.statement(f"{st}->{ext}.trigger_count++"),
+            C.statement(f"{st}{ext}.trigger_count++"),
             C.if_statement(
-                f"{st}->{ext}.callback != NULL",
-                C.sequence([C.return_statement(f"{st}->{ext}.callback()")]),
+                f"{st}{ext}.callback != NULL",
+                C.sequence([C.return_statement(f"{st}{ext}.callback()")]),
             ),
-            C.return_statement(f"{st}->{ext}.status"),
+            C.return_statement(f"{st}{ext}.status"),
         ]
         emit_fn("Trigger", ext, "Std_ReturnType", [], stmts, take_addr)  # type: ignore[operator]
 
@@ -1470,9 +1478,9 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
     ) -> None:
         ext = f"{port_name}_{param_name}"
         take_addr, _ = self._port_opt(port_name)
-        st = self._rte_state_expr(take_addr)
+        st = self._rte_state_prefix(take_addr)
         preamble = self._rte_self_state_stmt(take_addr)
-        stmts = list(preamble) + [C.return_statement(_return_read_expr(f"{st}->{ext}.value", impl_type))]
+        stmts = list(preamble) + [C.return_statement(_return_read_expr(f"{st}{ext}.value", impl_type))]
         emit_fn("Prm", ext, _make_read_return_type(impl_type), [], stmts, take_addr)  # type: ignore[operator]
 
     def _emit_irv_rte_fns(  # pylint: disable=too-many-arguments,too-many-positional-arguments
@@ -1485,7 +1493,7 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
         emit_fn: object,
     ) -> None:
         ext = f"{rn}_{irv_name}"
-        st = self._rte_state_expr(False)
+        st = self._rte_state_prefix(False)
         if is_implicit:
             if direction == "READ":
                 emit_fn(  # type: ignore[operator]
@@ -1493,7 +1501,7 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
                     ext,
                     _make_read_return_type(impl_type),
                     [],
-                    [C.return_statement(_return_read_expr(f"{st}->Irv_{irv_name}.value", impl_type))],
+                    [C.return_statement(_return_read_expr(f"{st}Irv_{irv_name}.value", impl_type))],
                     False,
                 )
             else:
@@ -1502,7 +1510,7 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
                     ext,
                     "void",
                     [_make_in_param("data", impl_type)],
-                    _copy_in_stmts(f"{st}->Irv_{irv_name}.value", "data", impl_type),
+                    _copy_in_stmts(f"{st}Irv_{irv_name}.value", "data", impl_type),
                     False,
                 )
                 emit_fn(  # type: ignore[operator]
@@ -1510,7 +1518,7 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
                     ext,
                     _make_ref_return_type(impl_type),
                     [],
-                    [C.return_statement(_return_ref_expr(f"{st}->Irv_{irv_name}.value", impl_type))],
+                    [C.return_statement(_return_ref_expr(f"{st}Irv_{irv_name}.value", impl_type))],
                     False,
                 )
         else:
@@ -1521,7 +1529,7 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
                         ext,
                         _make_read_return_type(impl_type),
                         [],
-                        [C.return_statement(f"{st}->Irv_{irv_name}.value")],
+                        [C.return_statement(f"{st}Irv_{irv_name}.value")],
                         False,
                     )
                 else:
@@ -1530,7 +1538,7 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
                         ext,
                         "void",
                         [_make_out_param("data", impl_type)],
-                        _copy_out_stmts("data", f"{st}->Irv_{irv_name}.value", impl_type),
+                        _copy_out_stmts("data", f"{st}Irv_{irv_name}.value", impl_type),
                         False,
                     )
             else:
@@ -1539,22 +1547,22 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
                     ext,
                     "void",
                     [_make_in_param("data", impl_type)],
-                    _copy_in_stmts(f"{st}->Irv_{irv_name}.value", "data", impl_type),
+                    _copy_in_stmts(f"{st}Irv_{irv_name}.value", "data", impl_type),
                     False,
                 )
 
     def _emit_ea_rte_fns(self, ea_name: str, emit_fn: object) -> None:
-        st = self._rte_state_expr(False)
+        st = self._rte_state_prefix(False)
         enter_stmts = [
-            C.statement(f"{st}->Ea_{ea_name}.enter_count++"),
-            C.statement(f"{st}->Ea_{ea_name}.depth++"),
+            C.statement(f"{st}Ea_{ea_name}.enter_count++"),
+            C.statement(f"{st}Ea_{ea_name}.depth++"),
         ]
         exit_stmts = [
-            C.statement(f"{st}->Ea_{ea_name}.exit_count++"),
+            C.statement(f"{st}Ea_{ea_name}.exit_count++"),
             C.if_statement(
-                f"{st}->Ea_{ea_name}.depth > 0U",
-                C.sequence([C.statement(f"{st}->Ea_{ea_name}.depth--")]),
-            ).else_branch(C.sequence([C.statement(f"{st}->Ea_{ea_name}.underflow = TRUE")])),
+                f"{st}Ea_{ea_name}.depth > 0U",
+                C.sequence([C.statement(f"{st}Ea_{ea_name}.depth--")]),
+            ).else_branch(C.sequence([C.statement(f"{st}Ea_{ea_name}.underflow = TRUE")])),
         ]
         emit_fn("Enter", ea_name, "void", [], enter_stmts, False)  # type: ignore[operator]
         emit_fn("Exit", ea_name, "void", [], exit_stmts, False)  # type: ignore[operator]
@@ -1656,12 +1664,13 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
                 entries.append((f"Trigger_{trig}", cds_bindings[f"PDS_{port.name}_Trigger_{trig}"]))
         return entries
 
-    def _build_reset_stmts(self, st_expr: str, de_prefix: str) -> list[cfile.core.Element]:
+    def _build_reset_stmts(self, state_obj: str, de_prefix: str) -> list[cfile.core.Element]:
         """Build Reset() statements: zero-clear state, apply RTE_E_OK defaults, mode initials, and ARXML initValues."""
-        stmts: list[cfile.core.Element] = [C.statement(f"(void)memset({st_expr}, 0, sizeof(*({st_expr})))")]
+        st = f"{state_obj}."
+        stmts: list[cfile.core.Element] = [C.statement(f"(void)memset(&{state_obj}, 0, sizeof({state_obj}))")]
         for handle in self._implicit_handles:
             de_field = f"{de_prefix}{handle.field_name}"
-            stmts.append(C.statement(f"(void)memset(&({de_field}), 0, sizeof({de_field}))"))
+            stmts.append(C.statement(f"(void)memset(&{de_field}, 0, sizeof({de_field}))"))
             if handle.has_status:
                 stmts.append(C.statement(f"{de_field}.status = RTE_E_OK"))
 
@@ -1669,12 +1678,12 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
             if port.interface_kind in ("SENDER_RECEIVER", "NV_DATA"):
                 for de in port.data_elements:
                     ext = f"{port.name}_{de.name}"
-                    stmts.append(C.statement(f"{st_expr}->{ext}.status = RTE_E_OK"))
+                    stmts.append(C.statement(f"{st}{ext}.status = RTE_E_OK"))
                     if port.direction in ("PROVIDE", "PROVIDE_REQUIRE"):
-                        stmts.append(C.statement(f"{st_expr}->{ext}.feedback_status = RTE_E_TRANSMIT_ACK"))
+                        stmts.append(C.statement(f"{st}{ext}.feedback_status = RTE_E_TRANSMIT_ACK"))
                     if not de.is_queued and de.init_value is not None:
                         self._append_init_assignment(
-                            stmts, f"{st_expr}->{ext}.value", f"{self.prefix}_Init_{ext}", de.init_value, de.impl_type,
+                            stmts, f"{st}{ext}.value", f"{self.prefix}_Init_{ext}", de.init_value, de.impl_type,
                             de.app_type,
                         )
                         for handle in self._implicit_by_port_de.get((port.name, de.name), ()):
@@ -1691,40 +1700,40 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
                     ext = f"{port.name}_{prm.name}"
                     if prm.init_value is not None:
                         self._append_init_assignment(
-                            stmts, f"{st_expr}->{ext}.value", f"{self.prefix}_Init_{ext}", prm.init_value,
+                            stmts, f"{st}{ext}.value", f"{self.prefix}_Init_{ext}", prm.init_value,
                             prm.impl_type, prm.app_type,
                         )
             elif port.interface_kind == "MODE_SWITCH" and port.mode_group and port.mode_group_prototype_name:
                 ext = f"{port.name}_{port.mode_group_prototype_name}"
                 init_macro = _mode_literal_macro(port.mode_group, port.mode_group.initial_mode)
                 stmts.extend([
-                    C.statement(f"{st_expr}->{ext}.current_mode = {init_macro}"),
-                    C.statement(f"{st_expr}->{ext}.previous_mode = {init_macro}"),
-                    C.statement(f"{st_expr}->{ext}.next_mode = {init_macro}"),
-                    C.statement(f"{st_expr}->{ext}.status = RTE_E_OK"),
-                    C.statement(f"{st_expr}->{ext}.ack_status = RTE_E_OK"),
+                    C.statement(f"{st}{ext}.current_mode = {init_macro}"),
+                    C.statement(f"{st}{ext}.previous_mode = {init_macro}"),
+                    C.statement(f"{st}{ext}.next_mode = {init_macro}"),
+                    C.statement(f"{st}{ext}.status = RTE_E_OK"),
+                    C.statement(f"{st}{ext}.ack_status = RTE_E_OK"),
                 ])
             elif port.interface_kind == "CLIENT_SERVER" and port.direction in ("REQUIRE", "PROVIDE_REQUIRE"):
                 for op in port.operations:
                     ext = f"{port.name}_{op.name}"
-                    stmts.append(C.statement(f"{st_expr}->{ext}.status = RTE_E_OK"))
-                    stmts.append(C.statement(f"{st_expr}->{ext}.result_status = RTE_E_OK"))
+                    stmts.append(C.statement(f"{st}{ext}.status = RTE_E_OK"))
+                    stmts.append(C.statement(f"{st}{ext}.result_status = RTE_E_OK"))
             elif port.interface_kind == "TRIGGER" and port.direction in ("PROVIDE", "PROVIDE_REQUIRE"):
                 for trig in port.triggers:
                     ext = f"{port.name}_{trig}"
-                    stmts.append(C.statement(f"{st_expr}->{ext}.status = RTE_E_OK"))
+                    stmts.append(C.statement(f"{st}{ext}.status = RTE_E_OK"))
 
         for cdata in self.component.cdata_params:
             if cdata.init_value is not None:
                 self._append_init_assignment(
-                    stmts, f"{st_expr}->CData_{cdata.name}.value", f"{self.prefix}_Init_CData_{cdata.name}",
+                    stmts, f"{st}CData_{cdata.name}.value", f"{self.prefix}_Init_CData_{cdata.name}",
                     cdata.init_value, cdata.impl_type, cdata.app_type,
                 )
 
         for irv in self.component.irvs:
             if irv.init_value is not None:
                 self._append_init_assignment(
-                    stmts, f"{st_expr}->Irv_{irv.name}.value", f"{self.prefix}_Init_Irv_{irv.name}",
+                    stmts, f"{st}Irv_{irv.name}.value", f"{self.prefix}_Init_Irv_{irv.name}",
                     irv.init_value, irv.impl_type, irv.app_type,
                 )
 
@@ -1741,7 +1750,7 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
     ) -> None:
         is_comp, c_init = self._eval_and_format_init(init_value, impl_type, app_type)
         if is_comp:
-            stmts.append(C.statement(f"(void)memcpy(&({dst_expr}), &({init_const_name}), sizeof({dst_expr}))"))
+            stmts.append(C.statement(f"(void)memcpy(&{dst_expr}, &{init_const_name}, sizeof({dst_expr}))"))
         else:
             stmts.append(C.statement(f"{dst_expr} = {c_init}"))
 
@@ -1787,7 +1796,7 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
             code.append(inst_def)
 
         code.append(C.blank())
-        reset_stmts = self._build_reset_stmts(f"(&{self.prefix})", f"{self.prefix}_De_")
+        reset_stmts = self._build_reset_stmts(self.prefix, f"{self.prefix}_De_")
         code.append(C.declaration(C.function(f"{self.prefix}_Reset", "void"), C.sequence(reset_stmts)))
 
     def _append_multi_lifecycle_impls(
@@ -1846,7 +1855,7 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
             )
         )
         code.append(C.blank())
-        reset_stmts = self._build_reset_stmts("(&ctx->state)", "ctx->de_")
+        reset_stmts = self._build_reset_stmts("ctx->state", "ctx->de_")
         code.append(
             C.declaration(
                 C.function(f"{self.prefix}_Reset", "void", params=self._ctx_param()),
@@ -1855,7 +1864,7 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
         )
 
     def _append_helper_impls(self, code: cfile.core.Sequence) -> None:  # pylint: disable=too-many-branches
-        st = self._state_ptr_expr()
+        st = self._state_member_prefix()
         de_prefix = "ctx->de_" if self.multi else f"{self.prefix}_De_"
 
         for port in self.component.ports:
@@ -1867,11 +1876,11 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
                     ext = f"{port.name}_{prm.name}"
                     self._emit_helper(
                         code, f"SetPrm_{ext}", "void", self._ctx_param() + [_make_in_param("value", prm.impl_type)],
-                        _copy_in_stmts(f"{st}->{ext}.value", "value", prm.impl_type),
+                        _copy_in_stmts(f"{st}{ext}.value", "value", prm.impl_type),
                     )
                     self._emit_helper(
                         code, f"GetPrm_{ext}", _make_read_return_type(prm.impl_type), self._ctx_param(const=True),
-                        [C.return_statement(_return_read_expr(f"{st}->{ext}.value", prm.impl_type))],
+                        [C.return_statement(_return_read_expr(f"{st}{ext}.value", prm.impl_type))],
                     )
             elif port.interface_kind == "MODE_SWITCH" and port.mode_group and port.mode_group_prototype_name:
                 self._append_mode_helper_impls(code, port, port.mode_group, port.mode_group_prototype_name, st)
@@ -1883,28 +1892,28 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
                     ext = f"{port.name}_{trig}"
                     self._emit_helper(
                         code, f"GetTriggerCount_{ext}", "uint32", self._ctx_param(const=True),
-                        [C.return_statement(f"{st}->{ext}.trigger_count")],
+                        [C.return_statement(f"{st}{ext}.trigger_count")],
                     )
                     self._emit_helper(
                         code, f"SetStatus_{ext}", "void",
                         self._ctx_param() + [C.variable("status", "Std_ReturnType")],
-                        [C.statement(f"{st}->{ext}.status = status")],
+                        [C.statement(f"{st}{ext}.status = status")],
                     )
                     self._emit_helper(
                         code, f"SetCallback_{ext}", "void",
                         self._ctx_param() + [C.variable("cb", f"{self.prefix}_{ext}_Cb")],
-                        [C.statement(f"{st}->{ext}.callback = cb")],
+                        [C.statement(f"{st}{ext}.callback = cb")],
                     )
 
         for cdata in self.component.cdata_params:
             self._emit_helper(
                 code, f"SetCData_{cdata.name}", "void",
                 self._ctx_param() + [_make_in_param("value", cdata.impl_type)],
-                _copy_in_stmts(f"{st}->CData_{cdata.name}.value", "value", cdata.impl_type),
+                _copy_in_stmts(f"{st}CData_{cdata.name}.value", "value", cdata.impl_type),
             )
             self._emit_helper(
                 code, f"GetCData_{cdata.name}", _make_read_return_type(cdata.impl_type), self._ctx_param(const=True),
-                [C.return_statement(_return_read_expr(f"{st}->CData_{cdata.name}.value", cdata.impl_type))],
+                [C.return_statement(_return_read_expr(f"{st}CData_{cdata.name}.value", cdata.impl_type))],
             )
 
         for pim in self.component.pims:
@@ -1912,20 +1921,20 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
             if ret_t is None:
                 continue
             if pim.is_ar_typed and pim.impl_type is not None:
-                expr = _return_ref_expr(f"{st}->Pim_{pim.name}", pim.impl_type)
+                expr = _return_ref_expr(f"{st}Pim_{pim.name}", pim.impl_type)
             else:
-                expr = f"&({st}->Pim_{pim.name})"
+                expr = f"&{st}Pim_{pim.name}"
             self._emit_helper(code, f"GetPim_{pim.name}", ret_t, self._ctx_param(), [C.return_statement(expr)])
 
         for irv in self.component.irvs:
             self._emit_helper(
                 code, f"SetIrv_{irv.name}", "void",
                 self._ctx_param() + [_make_in_param("value", irv.impl_type)],
-                _copy_in_stmts(f"{st}->Irv_{irv.name}.value", "value", irv.impl_type),
+                _copy_in_stmts(f"{st}Irv_{irv.name}.value", "value", irv.impl_type),
             )
             self._emit_helper(
                 code, f"GetIrv_{irv.name}", _make_read_return_type(irv.impl_type), self._ctx_param(const=True),
-                [C.return_statement(_return_read_expr(f"{st}->Irv_{irv.name}.value", irv.impl_type))],
+                [C.return_statement(_return_read_expr(f"{st}Irv_{irv.name}.value", irv.impl_type))],
             )
 
         if self.component.exclusive_areas:
@@ -1933,7 +1942,7 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
             for ea_name in self.component.exclusive_areas:
                 bal_stmts.append(
                     C.if_statement(
-                        f"({st}->Ea_{ea_name}.depth != 0U) || ({st}->Ea_{ea_name}.underflow != FALSE)",
+                        f"({st}Ea_{ea_name}.depth != 0U) || ({st}Ea_{ea_name}.underflow != FALSE)",
                         C.sequence([C.return_statement("FALSE")]),
                     )
                 )
@@ -1967,15 +1976,15 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
             if port.direction in ("REQUIRE", "PROVIDE_REQUIRE"):
                 push_stmts: list[cfile.core.Element] = [
                     C.if_statement(
-                        f"{st}->{ext}.count >= {qlen}U",
+                        f"{st}{ext}.count >= {qlen}U",
                         C.sequence([
-                            C.statement(f"{st}->{ext}.overflowed = TRUE"),
+                            C.statement(f"{st}{ext}.overflowed = TRUE"),
                             C.return_statement("FALSE"),
                         ]),
                     ),
-                    *_copy_in_stmts(f"{st}->{ext}.items[{st}->{ext}.tail]", "value", de.impl_type),
-                    C.statement(f"{st}->{ext}.tail = ({st}->{ext}.tail + 1U) % {qlen}U"),
-                    C.statement(f"{st}->{ext}.count++"),
+                    *_copy_in_stmts(f"{st}{ext}.items[{st}{ext}.tail]", "value", de.impl_type),
+                    C.statement(f"{st}{ext}.tail = ({st}{ext}.tail + 1U) % {qlen}U"),
+                    C.statement(f"{st}{ext}.count++"),
                     C.return_statement("TRUE"),
                 ]
                 self._emit_helper(
@@ -1984,10 +1993,10 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
                 )
             if port.direction in ("PROVIDE", "PROVIDE_REQUIRE"):
                 pop_stmts: list[cfile.core.Element] = [
-                    C.if_statement(f"{st}->{ext}.count == 0U", C.sequence([C.return_statement("FALSE")])),
-                    *_copy_out_stmts("value", f"{st}->{ext}.items[{st}->{ext}.head]", de.impl_type),
-                    C.statement(f"{st}->{ext}.head = ({st}->{ext}.head + 1U) % {qlen}U"),
-                    C.statement(f"{st}->{ext}.count--"),
+                    C.if_statement(f"{st}{ext}.count == 0U", C.sequence([C.return_statement("FALSE")])),
+                    *_copy_out_stmts("value", f"{st}{ext}.items[{st}{ext}.head]", de.impl_type),
+                    C.statement(f"{st}{ext}.head = ({st}{ext}.head + 1U) % {qlen}U"),
+                    C.statement(f"{st}{ext}.count--"),
                     C.return_statement("TRUE"),
                 ]
                 self._emit_helper(
@@ -1997,23 +2006,23 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
                 self._emit_helper(
                     code, f"SetFeedbackStatus_{ext}", "void",
                     self._ctx_param() + [C.variable("status", "Std_ReturnType")],
-                    [C.statement(f"{st}->{ext}.feedback_status = status")],
+                    [C.statement(f"{st}{ext}.feedback_status = status")],
                 )
             self._emit_helper(
                 code, f"QueueCount_{ext}", "uint32", self._ctx_param(const=True),
-                [C.return_statement(f"{st}->{ext}.count")],
+                [C.return_statement(f"{st}{ext}.count")],
             )
             self._emit_helper(
                 code, f"SetStatus_{ext}", "void",
                 self._ctx_param() + [C.variable("status", "Std_ReturnType")],
-                [C.statement(f"{st}->{ext}.status = status")],
+                [C.statement(f"{st}{ext}.status = status")],
             )
             return
 
         if port.direction in ("REQUIRE", "PROVIDE_REQUIRE"):
             set_stmts: list[cfile.core.Element] = [
-                *_copy_in_stmts(f"{st}->{ext}.value", "value", de.impl_type),
-                C.statement(f"{st}->{ext}.updated = TRUE"),
+                *_copy_in_stmts(f"{st}{ext}.value", "value", de.impl_type),
+                C.statement(f"{st}{ext}.updated = TRUE"),
             ]
             for handle in self._implicit_by_port_de.get((port.name, de.name), ()):
                 if not handle.is_write:
@@ -2023,36 +2032,36 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
             )
             self._emit_helper(
                 code, f"GetReadCount_{ext}", "uint32", self._ctx_param(const=True),
-                [C.return_statement(f"{st}->{ext}.read_count")],
+                [C.return_statement(f"{st}{ext}.read_count")],
             )
         if port.direction in ("PROVIDE", "PROVIDE_REQUIRE"):
             self._emit_helper(
                 code, f"Get_{ext}", _make_read_return_type(de.impl_type), self._ctx_param(const=True),
-                [C.return_statement(_return_read_expr(f"{st}->{ext}.value", de.impl_type))],
+                [C.return_statement(_return_read_expr(f"{st}{ext}.value", de.impl_type))],
             )
             self._emit_helper(
                 code, f"GetWriteCount_{ext}", "uint32", self._ctx_param(const=True),
-                [C.return_statement(f"{st}->{ext}.write_count")],
+                [C.return_statement(f"{st}{ext}.write_count")],
             )
             self._emit_helper(
                 code, f"IsInvalidated_{ext}", "boolean", self._ctx_param(const=True),
-                [C.return_statement(f"{st}->{ext}.invalidated")],
+                [C.return_statement(f"{st}{ext}.invalidated")],
             )
             self._emit_helper(
                 code, f"GetInvalidateCount_{ext}", "uint32", self._ctx_param(const=True),
-                [C.return_statement(f"{st}->{ext}.invalidate_count")],
+                [C.return_statement(f"{st}{ext}.invalidate_count")],
             )
             self._emit_helper(
                 code, f"SetFeedbackStatus_{ext}", "void",
                 self._ctx_param() + [C.variable("status", "Std_ReturnType")],
-                [C.statement(f"{st}->{ext}.feedback_status = status")],
+                [C.statement(f"{st}{ext}.feedback_status = status")],
             )
             self._emit_helper(
                 code, f"SetOnWriteCallback_{ext}", "void",
                 self._ctx_param() + [C.variable("cb", f"{self.prefix}_{ext}_WriteCb")],
-                [C.statement(f"{st}->{ext}.on_write = cb")],
+                [C.statement(f"{st}{ext}.on_write = cb")],
             )
-        status_stmts: list[cfile.core.Element] = [C.statement(f"{st}->{ext}.status = status")]
+        status_stmts: list[cfile.core.Element] = [C.statement(f"{st}{ext}.status = status")]
         for handle in self._implicit_by_port_de.get((port.name, de.name), ()):
             if handle.has_status:
                 status_stmts.append(C.statement(f"{de_prefix}{handle.field_name}.status = status"))
@@ -2074,36 +2083,36 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
         self._emit_helper(
             code, f"SetMode_{ext}", "void", self._ctx_param() + [C.variable("mode", mode_t)],
             [
-                C.statement(f"{st}->{ext}.previous_mode = {st}->{ext}.current_mode"),
-                C.statement(f"{st}->{ext}.next_mode = mode"),
-                C.statement(f"{st}->{ext}.current_mode = mode"),
+                C.statement(f"{st}{ext}.previous_mode = {st}{ext}.current_mode"),
+                C.statement(f"{st}{ext}.next_mode = mode"),
+                C.statement(f"{st}{ext}.current_mode = mode"),
             ],
         )
         self._emit_helper(
             code, f"GetMode_{ext}", mode_t, self._ctx_param(const=True),
-            [C.return_statement(f"{st}->{ext}.current_mode")],
+            [C.return_statement(f"{st}{ext}.current_mode")],
         )
         self._emit_helper(
             code, f"GetPreviousMode_{ext}", mode_t, self._ctx_param(const=True),
-            [C.return_statement(f"{st}->{ext}.previous_mode")],
+            [C.return_statement(f"{st}{ext}.previous_mode")],
         )
         self._emit_helper(
             code, f"GetModeCount_{ext}", "uint32", self._ctx_param(const=True),
-            [C.return_statement(f"{st}->{ext}.mode_count")],
+            [C.return_statement(f"{st}{ext}.mode_count")],
         )
         self._emit_helper(
             code, f"GetSwitchCount_{ext}", "uint32", self._ctx_param(const=True),
-            [C.return_statement(f"{st}->{ext}.switch_count")],
+            [C.return_statement(f"{st}{ext}.switch_count")],
         )
         self._emit_helper(
             code, f"SetStatus_{ext}", "void",
             self._ctx_param() + [C.variable("status", "Std_ReturnType")],
-            [C.statement(f"{st}->{ext}.status = status")],
+            [C.statement(f"{st}{ext}.status = status")],
         )
         self._emit_helper(
             code, f"SetAckStatus_{ext}", "void",
             self._ctx_param() + [C.variable("status", "Std_ReturnType")],
-            [C.statement(f"{st}->{ext}.ack_status = status")],
+            [C.statement(f"{st}{ext}.ack_status = status")],
         )
 
         ms_events = self._mode_events_by_port.get((port.name, mg_proto_name))
@@ -2121,7 +2130,7 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
         mode_t = _mode_c_type(mode_group)
         run_call_arg = "&ctx->cds" if self.multi else ""
         stmts: list[cfile.core.Element] = [
-            C.declaration_statement(C.variable("oldMode", mode_t), f"{st}->{ext}.current_mode"),
+            C.declaration_statement(C.variable("oldMode", mode_t), f"{st}{ext}.current_mode"),
             C.if_statement("oldMode == newMode", C.sequence([C.return_statement()])),
         ]
 
@@ -2131,38 +2140,42 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
                 if dm.mode_group is not None:
                     dm_ext = f"{dm.port_name}_{dm.mode_group_prototype_name}"
                     dm_macro = _mode_literal_macro(dm.mode_group, dm.mode_name)
-                    conditions.append(f"({st}->{dm_ext}.current_mode != {dm_macro})")
-            full_cond = " && ".join(conditions)
+                    conditions.append(f"{st}{dm_ext}.current_mode != {dm_macro}")
+            full_cond = conditions[0] if len(conditions) == 1 else " && ".join(f"({c})" for c in conditions)
             return C.if_statement(full_cond, C.sequence([C.statement(f"{evt.runnable_symbol}({run_call_arg})")]))
 
         # 1. ON_EXIT runnables for oldMode
         for evt in ms_events:
             if evt.activation == ar_enum.ModeActivationKind.ON_EXIT:
                 m_macro = _mode_literal_macro(mode_group, evt.mode_name)
-                stmts.append(_invoke_event(evt, f"(oldMode == {m_macro})"))
+                stmts.append(_invoke_event(evt, f"oldMode == {m_macro}"))
 
         # 2. Transition state
+        on_transition_events = [
+            evt for evt in ms_events
+            if evt.activation == ar_enum.ModeActivationKind.ON_TRANSITION and evt.target_mode_name is not None
+        ]
         stmts.extend([
-            C.statement(f"{st}->{ext}.previous_mode = oldMode"),
-            C.statement(f"{st}->{ext}.next_mode = newMode"),
-            C.statement(f"{st}->{ext}.current_mode = {mode_group.transition_macro_name}"),
+            C.statement(f"{st}{ext}.previous_mode = oldMode"),
+            C.statement(f"{st}{ext}.next_mode = newMode"),
         ])
+        if on_transition_events:
+            stmts.append(C.statement(f"{st}{ext}.current_mode = {mode_group.transition_macro_name}"))
 
         # 3. ON_TRANSITION runnables matching (oldMode -> newMode)
-        for evt in ms_events:
-            if evt.activation == ar_enum.ModeActivationKind.ON_TRANSITION and evt.target_mode_name is not None:
-                from_macro = _mode_literal_macro(mode_group, evt.mode_name)
-                to_macro = _mode_literal_macro(mode_group, evt.target_mode_name)
-                stmts.append(_invoke_event(evt, f"(oldMode == {from_macro}) && (newMode == {to_macro})"))
+        for evt in on_transition_events:
+            from_macro = _mode_literal_macro(mode_group, evt.mode_name)
+            to_macro = _mode_literal_macro(mode_group, evt.target_mode_name)
+            stmts.append(_invoke_event(evt, f"(oldMode == {from_macro}) && (newMode == {to_macro})"))
 
         # 4. Commit newMode
-        stmts.append(C.statement(f"{st}->{ext}.current_mode = newMode"))
+        stmts.append(C.statement(f"{st}{ext}.current_mode = newMode"))
 
         # 5. ON_ENTRY runnables for newMode
         for evt in ms_events:
             if evt.activation == ar_enum.ModeActivationKind.ON_ENTRY:
                 m_macro = _mode_literal_macro(mode_group, evt.mode_name)
-                stmts.append(_invoke_event(evt, f"(newMode == {m_macro})"))
+                stmts.append(_invoke_event(evt, f"newMode == {m_macro}"))
 
         self._emit_helper(
             code, f"TransitionMode_{ext}", "void", self._ctx_param() + [C.variable("newMode", mode_t)], stmts
@@ -2179,32 +2192,32 @@ class TestDoubleGenerator:  # pylint: disable=too-many-instance-attributes
         self._emit_helper(
             code, f"SetStatus_{ext}", "void",
             self._ctx_param() + [C.variable("status", "Std_ReturnType")],
-            [C.statement(f"{st}->{ext}.status = status")],
+            [C.statement(f"{st}{ext}.status = status")],
         )
         self._emit_helper(
             code, f"SetResultStatus_{ext}", "void",
             self._ctx_param() + [C.variable("status", "Std_ReturnType")],
-            [C.statement(f"{st}->{ext}.result_status = status")],
+            [C.statement(f"{st}{ext}.result_status = status")],
         )
         self._emit_helper(
             code, f"SetCallback_{ext}", "void",
             self._ctx_param() + [C.variable("cb", f"{self.prefix}_{ext}_Cb")],
-            [C.statement(f"{st}->{ext}.callback = cb")],
+            [C.statement(f"{st}{ext}.callback = cb")],
         )
         self._emit_helper(
             code, f"GetCallCount_{ext}", "uint32", self._ctx_param(const=True),
-            [C.return_statement(f"{st}->{ext}.call_count")],
+            [C.return_statement(f"{st}{ext}.call_count")],
         )
         for arg in op.arguments:
+            if arg.direction in (ar_enum.ArgumentDirection.IN, ar_enum.ArgumentDirection.INOUT):
+                self._emit_helper(
+                    code, f"GetIn_{ext}_{arg.name}", _make_read_return_type(arg.impl_type),
+                    self._ctx_param(const=True),
+                    [C.return_statement(_return_read_expr(f"{st}{ext}.in_{arg.name}", arg.impl_type))],
+                )
             if arg.direction in (ar_enum.ArgumentDirection.OUT, ar_enum.ArgumentDirection.INOUT):
                 self._emit_helper(
                     code, f"SetOut_{ext}_{arg.name}", "void",
                     self._ctx_param() + [_make_in_param("value", arg.impl_type)],
-                    _copy_in_stmts(f"{st}->{ext}.out_{arg.name}", "value", arg.impl_type),
-                )
-            if arg.direction in (ar_enum.ArgumentDirection.IN, ar_enum.ArgumentDirection.INOUT):
-                self._emit_helper(
-                    code, f"GetLastArg_{ext}_{arg.name}", _make_read_return_type(arg.impl_type),
-                    self._ctx_param(const=True),
-                    [C.return_statement(_return_read_expr(f"{st}->{ext}.last_{arg.name}", arg.impl_type))],
+                    _copy_in_stmts(f"{st}{ext}.out_{arg.name}", "value", arg.impl_type),
                 )

@@ -305,6 +305,11 @@ class TestTestDoubleGeneratorC99Execution(unittest.TestCase):
             written = ar_gen.ContractPhaseGenerator(ws, vm_swc, config=config).generate(str(inc_dir))
             self.assertTrue(any(p.endswith("Rte_VehicleMonitor_Test.h") for p in written))
             self.assertTrue(any(p.endswith("Rte_VehicleMonitor_Test.c") for p in written))
+            header_text = (inc_dir / "Rte_VehicleMonitor_Test.h").read_text(encoding="utf-8")
+            source_text = (inc_dir / "Rte_VehicleMonitor_Test.c").read_text(encoding="utf-8")
+            self.assertIn("#ifndef RTE_VEHICLE_MONITOR_TEST_H", header_text)
+            self.assertNotIn("(&Rte_Test_VehicleMonitor)->", source_text)
+            self.assertNotIn("RTE_TRANSITION_EcuM_Mode", source_text)
 
             test_c = work_dir / "test_vehicle_monitor.c"
             test_c.write_text(
@@ -357,7 +362,8 @@ int main(void)
     VehicleMonitor_Run();
 
     assert(Rte_Test_VehicleMonitor_GetCallCount_FreeRunningTimer_IsTimerElapsed() == 1UL);
-    assert(Rte_Test_VehicleMonitor_GetLastArg_FreeRunningTimer_IsTimerElapsed_startTime() == 500UL);
+    assert(Rte_Test_VehicleMonitor_GetIn_FreeRunningTimer_IsTimerElapsed_startTime() == 500UL);
+    assert(Rte_Test_VehicleMonitor_GetIn_FreeRunningTimer_IsTimerElapsed_duration() == 100UL);
     assert(Rte_Test_VehicleMonitor_Get_OverSpeedWarning_WarningState() == InactiveActive_Inactive);
     assert(Rte_Test_VehicleMonitor_GetWriteCount_OverSpeedWarning_WarningState() == 2UL);
 
@@ -490,6 +496,13 @@ int main(void)
         )
         pkgs["iface"].append(mode_if)
 
+        cs_if = ar_element.ClientServerInterface("Calc_I")
+        op_adjust = cs_if.create_operation("Adjust")
+        op_adjust.create_in_argument("factor", type_ref=platform["uint16"].ref())
+        op_adjust.create_inout_argument("value", type_ref=platform["uint16"].ref())
+        op_adjust.create_out_argument("clamped", type_ref=platform["boolean"].ref())
+        pkgs["iface"].append(cs_if)
+
         # SWC
         swc = ar_element.ApplicationSoftwareComponentType("Controller")
         r_in = swc.create_require_port(
@@ -521,6 +534,7 @@ int main(void)
         )
         r_mode = swc.create_require_port("ModeReq", mode_if)
         p_mode = swc.create_provide_port("ModeMgr", mode_if)
+        r_calc = swc.create_require_port("Calc", cs_if)
         pkgs["swc"].append(swc)
 
         ib = swc.create_internal_behavior()
@@ -610,6 +624,12 @@ int main(void)
             write_local_variable=[
                 ar_element.VariableAccess("irv_w", ar_element.AutosarVariableRef(local_variable_ref=irv.ref()))
             ],
+            server_call_point=[
+                ar_element.SynchronousServerCallPoint(
+                    "scp_adjust",
+                    operation=ar_element.ROperationInAtomicSwcInstanceRef(r_calc.ref(), op_adjust.ref()),
+                )
+            ],
             can_enter_leave=[ar_element.ExclusiveAreaRefConditional(ea.ref())],
         )
         rn_exit = ib.create_runnable("OnExitInit")
@@ -691,6 +711,7 @@ void Step(void)
     Vec_T vec;
     uint16 cmd = 0U;
     uint16 total;
+    boolean clamped = FALSE;
 
     Rte_Enter_Lock();
     (*Rte_Pim_Counter())++;
@@ -701,6 +722,11 @@ void Step(void)
     if ((cfg.Enabled != FALSE) && (strcmp(cfg.Tag, "NODE1") == 0))
     {
         total = (uint16)(total + cfg.Gain + Rte_IrvRead_Step_Accum() * Rte_CData_Scale());
+    }
+    (void)Rte_Call_Calc_Adjust(3U, &total, &clamped);
+    if (clamped != FALSE)
+    {
+        total = (uint16)(total + 1U);
     }
     Rte_IrvWrite_Step_Accum(total);
     (void)Rte_Write_Out_Sum(total);
@@ -761,19 +787,25 @@ int main(void)
     assert(Rte_Test_Controller_GetMode_ModeReq_mode() == RTE_MODE_CtrlMode_ACTIVE);
     assert(Rte_Test_Controller_GetPreviousMode_ModeReq_mode() == RTE_MODE_CtrlMode_INIT);
 
-    /* 3. Queued FIFO push/pop, callback spy, PIM, IRV, Mode switch, ExclusiveArea balance */
+    /* 3. Queued FIFO push/pop, callback spy, C/S IN/INOUT/OUT, PIM, IRV, Mode switch, EA balance */
     assert(Rte_Test_Controller_Push_In_Cmd(100U) == TRUE);
     assert(Rte_Test_Controller_Push_In_Cmd(200U) == TRUE);
     assert(Rte_Test_Controller_QueueCount_In_Cmd() == 2UL);
     Rte_Test_Controller_SetOnWriteCallback_Out_Sum(on_sum_written);
+    Rte_Test_Controller_SetOut_Calc_Adjust_value(500U);
+    Rte_Test_Controller_SetOut_Calc_Adjust_clamped(TRUE);
 
     Step();
 
-    /* total = (10+20+30) + 250 + (5 * 2) = 320 */
-    assert(Rte_Test_Controller_Get_Out_Sum() == 320U);
-    assert(g_last_cb_sum == 320U);
+    /* Incoming value passed into Calc_Adjust was (10+20+30) + 250 + (5 * 2) = 320 */
+    assert(Rte_Test_Controller_GetCallCount_Calc_Adjust() == 1UL);
+    assert(Rte_Test_Controller_GetIn_Calc_Adjust_factor() == 3U);
+    assert(Rte_Test_Controller_GetIn_Calc_Adjust_value() == 320U);
+    /* Stubbed INOUT value=500 + clamped=TRUE (+1) => total = 501 */
+    assert(Rte_Test_Controller_Get_Out_Sum() == 501U);
+    assert(g_last_cb_sum == 501U);
     assert(Rte_Test_Controller_GetWriteCount_Out_Sum() == 1UL);
-    assert(Rte_Test_Controller_GetIrv_Accum() == 320U);
+    assert(Rte_Test_Controller_GetIrv_Accum() == 501U);
     assert(*Rte_Test_Controller_GetPim_Counter() == 1UL);
     assert(Rte_Test_Controller_GetSwitchCount_ModeMgr_mode() == 1UL);
     assert(Rte_Test_Controller_GetMode_ModeMgr_mode() == RTE_MODE_CtrlMode_ACTIVE);
