@@ -9,7 +9,7 @@ REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
 sys.path[:0] = [os.path.join(REPO_ROOT, 'src'), REPO_ROOT]
 import autosar.xml.enumeration as ar_enum  # noqa E402
 import autosar.xml.element as ar_element  # noqa E402
-from autosar.xml.exception import ElementTypeError, VersionError  # noqa E402
+from autosar.xml.exception import ElementTypeError, ParseError, VersionError  # noqa E402
 import autosar.xml  # noqa E402
 from tests.xml.utils import read_as  # noqa E402
 
@@ -73,6 +73,48 @@ class TestCompuRational(unittest.TestCase): # noqa D101
 
 
 class TestCompuScale(unittest.TestCase): # noqa D101
+
+    def test_compu_const_empty_text_from_writer_round_trip(self):
+        writer = autosar.xml.Writer()
+        element = ar_element.CompuScale(content=ar_element.CompuConst(""))
+        xml = writer.write_str_elem(element)
+        self.assertEqual(xml, "<COMPU-SCALE>\n  <COMPU-CONST>\n    <VT/>\n  </COMPU-CONST>\n</COMPU-SCALE>")
+        restored = read_as(autosar.xml.Reader(), xml, ar_element.CompuScale)
+        assert isinstance(restored.content, ar_element.CompuConst)
+        self.assertEqual(restored.content.value, "")
+        self.assertEqual(writer.write_str_elem(restored), xml)
+
+    def test_compu_const_round_trip_values(self):
+        cases = (
+            ("<VT/>", "<VT/>", ""),
+            ("<VT></VT>", "<VT/>", ""),
+            ("<VT> </VT>", "<VT> </VT>", " "),
+            ("<VT>0</VT>", "<VT>0</VT>", "0"),
+            ("<VT>ON</VT>", "<VT>ON</VT>", "ON"),
+            ("<V>0</V>", "<V>0</V>", 0),
+            ("<V>-17</V>", "<V>-17</V>", -17),
+            ("<V>65535</V>", "<V>65535</V>", 65535),
+        )
+        for input_value, output_value, expected in cases:
+            with self.subTest(input_value=input_value):
+                xml = f"<COMPU-SCALE>\n  <COMPU-CONST>\n    {input_value}\n  </COMPU-CONST>\n</COMPU-SCALE>"
+                expected_xml = xml.replace(input_value, output_value)
+                element = read_as(autosar.xml.Reader(), xml, ar_element.CompuScale)
+                assert isinstance(element.content, ar_element.CompuConst)
+                self.assertIs(type(element.content.value), type(expected))
+                self.assertEqual(element.content.value, expected)
+                output = autosar.xml.Writer().write_str_elem(element)
+                self.assertEqual(output, expected_xml)
+                restored = read_as(autosar.xml.Reader(), output, ar_element.CompuScale)
+                assert isinstance(restored.content, ar_element.CompuConst)
+                self.assertIs(type(restored.content.value), type(expected))
+                self.assertEqual(restored.content.value, expected)
+
+    def test_compu_const_rejects_missing_or_conflicting_values(self):
+        for content in ("", "<V>0</V><VT/>"):
+            with self.subTest(content=content), self.assertRaises(ParseError):
+                xml = f"<COMPU-SCALE><COMPU-CONST>{content}</COMPU-CONST></COMPU-SCALE>"
+                read_as(autosar.xml.Reader(), xml, ar_element.CompuScale)
 
     def test_write_read_label(self): # noqa D102
         element = ar_element.CompuScale(label="label")
