@@ -1583,7 +1583,7 @@ class Reader:
         if v_xml is not None:
             value = self._read_number(v_xml.text)
         elif vt_xml is not None:
-            value = vt_xml.text
+            value = vt_xml.text if vt_xml.text is not None else ""
         else:
             raise ar_exception.ParseError("COMPU-CONST without value isn't supported")
         return ar_element.CompuConst(value)
